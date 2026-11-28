@@ -367,7 +367,7 @@ The [Console Button Prompts](https://www.nexusmods.com/finalfantasy13/mods/60) m
 
 ### Boosters
 
-For a quicker or easier playthrough. Turn on **Boosters** on the Features & Mods tab, and in the game the keys F1 to F4 and F8 switch each booster on and off. Each one starts off, and any of them can be switched back off at any time. When you press a key, the boosters' states show at the top left of the screen for a few seconds. While Boosters is on, F1 to F4 and F8 do nothing else in the game.
+For a quicker or easier playthrough. Turn on **Boosters** on the Features & Mods tab, and in the game the keys F1 to F4 and F8 to F10 switch each booster on and off. Each one starts off, and any of them can be switched back off at any time. When you press a key, the boosters' states show at the top left of the screen for a few seconds. While Boosters is on, F1 to F4 and F8 to F10 do nothing else in the game (with the launcher's Profiler on, F10 stays the profiler's key).
 
 On Android, with the on-screen touch controls showing, a small **Boosters** button sits at the bottom centre of the screen. It opens a menu with one row per booster (tap a row to switch it) and **Back** to close it. The button is only there when Boosters is on.
 
@@ -376,6 +376,8 @@ On Android, with the on-screen touch controls showing, a small **Boosters** butt
 - **F3, Max Gil:** 999,999,999 gil to spend. Your own gil is kept meanwhile, along with any gil you earn. Spending is free, and when you switch Max Gil off your own gil comes back. If you save while it is on, the save holds 999,999,999 gil.
 - **F4, One-Hit Kills:** any hit defeats the enemy it lands on. An enemy that a scene needs alive still survives with the HP it must keep.
 - **F8, Max CP:** every character's CP stays at 999,999, so the Crystarium is free, as far as the story has opened it. Each character's own CP is kept meanwhile, and CP you earn still goes to it. When you switch Max CP off, everyone's own CP comes back. What you bought in the Crystarium stays bought. If you save while it is on, the save holds 999,999 CP.
+- **F9, CP Multiplier:** 1x, 2x, 4x, 8x, then back to 1x. The CP a battle gives is multiplied, and the results screen shows the multiplied CP. CP already earned stays as it is.
+- **F10, Item Drops:** Default, 100% Common, 100% Rare, then back to Default. In the game each defeated enemy drops at most one item: its rare one if that roll succeeds, else its common one. **100% Common:** every enemy drops its common item, never its rare one. **100% Rare:** every enemy drops its rare item; one that has no rare item drops its common one. The extra item some battles give on their own, and items from treasure spheres and scenes, are not changed.
 
 ## What the download contains
 

@@ -29,12 +29,14 @@ import "shared:iv_system/ren"
 import ui "shared:iv_ui"
 
 // the Boosters' keys in the game (ovr_game.c bst_keys), shown under the switch while it is on
-BOOST_KEYS := [5][2]string {
+BOOST_KEYS := [7][2]string {
 	{"F1", "Game speed: 1x, 2x, 4x, 8x, then back to 1x"},
 	{"F2", "Max stats on / off: in battle 99,999 HP and 9,999 Strength and Magic"},
 	{"F3", "Max gil on / off: 999,999,999 gil; your own gil comes back when off"},
 	{"F4", "One-hit kills on / off"},
 	{"F8", "Max CP on / off: every character at 999,999 CP; your own CP (still earned) comes back when off"},
+	{"F9", "CP multiplier: the CP battles give 1x, 2x, 4x, 8x, then back to 1x"},
+	{"F10", "Item drops: default, 100% common, 100% rare (an enemy with no rare item gives its common one)"},
 }
 
 LANGUAGES :: [2]string{"English", "Japanese"}
@@ -261,7 +263,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	{ // (for a quicker or easier playthrough: XRC_BOOST=1 in the .cfg; in the game F1-F4 turn each booster on and off -- ovr_game.c)
 		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Boosters:")
 		if on, ch := toggle(g, ctrl, settings.boost, active); ch {settings.boost = on; changed = true}
-		note_text(g, settings.boost ? "In the game these keys turn each one on and off (all start off; the state shows at the top left):" : "Off: F1-F4 and F8 do what the game makes them do", note, DIM)
+		note_text(g, settings.boost ? "In the game these keys turn each one on and off (all start off; the state shows at the top left):" : "Off: F1-F4 and F8-F10 do what the game makes them do", note, DIM)
 		if settings.boost {
 			for k in BOOST_KEYS {
 				kc, kn := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, k[0])

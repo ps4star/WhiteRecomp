@@ -337,6 +337,8 @@ More folders to look for saves in, each time the game starts: the `.dat` save fi
 
 If the game's own save folder can't be used (it can't be opened or written, or a save can't be copied into it), the game reads each save where it was found instead: the newest copy of each, from Steam's folders, these folders and the original game's folder (any that don't exist are skipped). New saves then go into the original game's save folder (`%LOCALAPPDATA%\SquareEnix\FinalFantasyXIII\save` on Windows), or else the first of these folders that isn't one of Steam's. The game's log says when this happens.
 
+**On Android** the app's own folder (`Android/data/com.whiterecomp.ff13`) can't be written, and on newer Androids not even read, by the phone's file manager or a PC over USB. So the game also keeps a copy of every save in **`WhiteRecomp Saves`** at the top of the internal storage, updated each time you save, for copying saves off the phone. To bring saves to the phone (`ff13-00.dat`, `ff13-01.dat` ... from a PC), put them in that folder, at the top of the internal storage or in `Download`. The next time the game starts, it takes in each one that is newer than its own copy (the one it replaces is kept in `save_cloud_backup`). This needs the access to your files that the app asks for at its first start.
+
 ### HD Textures
 
 Two HD mods can be imported, and one switch turns them on or off together: with **HD Textures** on, the game uses every HD pack that is installed (one or both); with it off, the game's own textures. Both go in `white_data_hd`, next to the game's `white_data` (or in the launcher's data folder when the game's folder can't be written). Your game files are not changed.

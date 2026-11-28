@@ -350,7 +350,12 @@ android_write_output :: proc(t: ^Task, x: ^Cross_Target, dir, lib: string) -> bo
 	fmt.sbprintf(&r, "   manage all files\" -- turn it on, then go back to the app). It then finds the game and starts.\n")
 	fmt.sbprintf(&r, "   (Or, without that permission: put the game folder in Android/data/com.whiterecomp.ff13/files/ instead,\n")
 	fmt.sbprintf(&r, "   e.g. adb push \"FINAL FANTASY XIII\" /sdcard/Android/data/com.whiterecomp.ff13/files/ after starting it once.)\n\n")
-	fmt.sbprintf(&r, "Saves, the game's log (ff13.log) and its shader cache are in Android/data/com.whiterecomp.ff13/files/.\n")
+	fmt.sbprintf(&r, "Saves: the game keeps a copy of every save in the folder \"WhiteRecomp Saves\" at the top of the phone's internal\n")
+	fmt.sbprintf(&r, "storage (with the access to your files from step 3), for copying off the phone. To bring saves from a PC (ff13-00.dat,\n")
+	fmt.sbprintf(&r, "ff13-01.dat ... from the launcher's save folder or Steam's), put them in that folder, at the top of the internal\n")
+	fmt.sbprintf(&r, "storage or in Download: the next time the game starts it takes in each one newer than its own (the one it replaces\n")
+	fmt.sbprintf(&r, "is kept in Android/data/com.whiterecomp.ff13/files/cdrive/.../save_cloud_backup).\n")
+	fmt.sbprintf(&r, "The game's log (ff13.log), its own save folder and its shader cache are in Android/data/com.whiterecomp.ff13/files/.\n")
 	fmt.sbprintf(&r, "If it does not start, that log says why: adb pull /sdcard/Android/data/com.whiterecomp.ff13/files/ff13.log\n")
 	return os.write_entire_file(pjoin({dir, "README.txt"}, context.temp_allocator), r.buf[:]) == nil
 }

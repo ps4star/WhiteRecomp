@@ -899,3 +899,31 @@ Off: F12 does nothing
 	Aus: F12 bewirkt nichts
 On: F12 in the game starts and stops a capture; the report is saved beside the game
 	Ein: F12 im Spiel startet und stoppt eine Aufzeichnung; der Bericht wird neben dem Spiel gespeichert
+Force Console Buttons:
+	Konsolentasten erzwingen:
+Auto
+	Automatisch
+Keyboard
+	Tastatur
+Generic Buttons
+	Allgemeine Tasten
+PS Buttons
+	PS-Tasten
+XB Buttons
+	XB-Tasten
+By the controllers plugged in
+	Nach den angeschlossenen Controllern
+Always the keyboard's keys
+	Immer die Tasten der Tastatur
+Always the game's own controller buttons
+	Immer die eigenen Controller-Tasten des Spiels
+Always these, whatever is plugged in
+	Immer diese, egal was angeschlossen ist
+Import the mod above for these icons (else the game's own)
+	Importieren Sie oben die Mod für diese Symbole (sonst die des Spiels)
+Uncapped (VSync)
+	Unbegrenzt (VSync)
+The display's refresh rate (VSync on)
+	Die Bildwiederholrate des Bildschirms (VSync an)
+Needs a display at least that fast (VSync on)
+	Braucht einen mindestens so schnellen Bildschirm (VSync an)

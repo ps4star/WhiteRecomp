@@ -933,3 +933,31 @@ Off: F12 does nothing
 	關：F12 沒有作用
 On: F12 in the game starts and stops a capture; the report is saved beside the game
 	開：在遊戲中按 F12 開始和停止擷取；報告會儲存在遊戲旁邊
+Force Console Buttons:
+	強制主機按鍵：
+Auto
+	自動
+Keyboard
+	鍵盤
+Generic Buttons
+	通用按鍵
+PS Buttons
+	PS 按鍵
+XB Buttons
+	XB 按鍵
+By the controllers plugged in
+	依已連接的控制器
+Always the keyboard's keys
+	一律顯示鍵盤按鍵
+Always the game's own controller buttons
+	一律顯示遊戲內建的手把按鍵
+Always these, whatever is plugged in
+	無論連接什麼都一律使用這些
+Import the mod above for these icons (else the game's own)
+	請先在上方匯入該模組以使用這些圖示（否則使用遊戲內建圖示）
+Uncapped (VSync)
+	不限幀（垂直同步）
+The display's refresh rate (VSync on)
+	顯示器的更新率（垂直同步開啟）
+Needs a display at least that fast (VSync on)
+	需要至少這麼快的顯示器（垂直同步開啟）

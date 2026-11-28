@@ -29,7 +29,16 @@ bb_open_page :: proc() {open_url(BB_URL)}
 
 // the .cfg's line: the switch On and the icons there (this computer's folder: not for a cross-compiled build)
 bb_cfg_line :: proc(b: ^strings.Builder) {
-	if settings.button_icons && bb_ready() {fmt.sbprintf(b, "XRC_BUTTON_ICONS=%s\n", bb_dir())}
+	if (settings.button_icons || settings.force_buttons >= 3) && bb_ready() {fmt.sbprintf(b, "XRC_BUTTON_ICONS=%s\n", bb_dir())} // (PS / XB forced: the imported icons too)
+}
+
+// Features & Mods > Force Console Buttons: the dropdown's values as the .cfg and the settings file write them
+// (XRC_FORCE_BUTTONS; hle_d3d9.c bbi_init); 0 Auto writes nothing
+FORCE_BUTTON_IDS := [5]string{"auto", "keyboard", "generic", "ps", "xb"}
+FORCE_BUTTON_NAMES := [5]string{"Auto", "Keyboard", "Generic Buttons", "PS Buttons", "XB Buttons"}
+force_buttons_cfg_line :: proc(b: ^strings.Builder) {
+	f := clamp(settings.force_buttons, 0, len(FORCE_BUTTON_IDS) - 1)
+	if f > 0 {fmt.sbprintf(b, "XRC_FORCE_BUTTONS=%s\n", FORCE_BUTTON_IDS[f])}
 }
 
 // the ZIP is the button mod's: it has both of its imgb copies

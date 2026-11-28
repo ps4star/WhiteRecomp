@@ -662,11 +662,15 @@ draw_options :: proc(g: ^Gui, r: ui.Rect) {
 	}
 	// FPS
 	{
-		_, ctrl, _ := next_row(g, oi, &row, row_h, label_w, ctrl_w, "FPS:")
+		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "FPS:")
 		fps := FPS_CHOICES
-		names := []string{"30", "60"}
-		sel := settings.fps == 30 ? 0 : 1
+		names := []string{"30", "60", "Uncapped (VSync)", "120", "144", "165", "240"}
+		sel := 1
+		for f, k in fps {if settings.fps == f {sel = k}}
 		if n, ch := dropdown(g, "fps", ctrl, names, sel, active = active); ch {settings.fps = fps[n]; changed = true}
+		// (over 60: the game logic at that rate, each update a shorter step -- XRC_FPS in the .cfg, ovr_game.c fl_rate;
+		// Uncapped: the display's refresh rate, with VSync on)
+		if settings.fps == FPS_VSYNC {note_text(g, "The display's refresh rate (VSync on)", note, DIM)} else if settings.fps > 60 {note_text(g, "Needs a display at least that fast (VSync on)", note, DIM)}
 	}
 	// Graphics Driver
 	{

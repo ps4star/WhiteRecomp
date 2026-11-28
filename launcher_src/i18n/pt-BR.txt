@@ -911,3 +911,31 @@ Off: F12 does nothing
 	Desligado: F12 não faz nada
 On: F12 in the game starts and stops a capture; the report is saved beside the game
 	Ligado: F12 no jogo inicia e para uma captura; o relatório é salvo ao lado do jogo
+Force Console Buttons:
+	Forçar botões de console:
+Auto
+	Automático
+Keyboard
+	Teclado
+Generic Buttons
+	Botões genéricos
+PS Buttons
+	Botões de PS
+XB Buttons
+	Botões de XB
+By the controllers plugged in
+	Conforme os controles conectados
+Always the keyboard's keys
+	Sempre as teclas do teclado
+Always the game's own controller buttons
+	Sempre os botões de controle do próprio jogo
+Always these, whatever is plugged in
+	Sempre estes, seja o que for conectado
+Import the mod above for these icons (else the game's own)
+	Importe o mod acima para estes ícones (senão, os do jogo)
+Uncapped (VSync)
+	Sem limite (VSync)
+The display's refresh rate (VSync on)
+	A taxa de atualização da tela (VSync ligado)
+Needs a display at least that fast (VSync on)
+	Precisa de uma tela pelo menos tão rápida (VSync ligado)

@@ -56,7 +56,7 @@ A **Build** compiles only what changed since the last one, so a second Build is 
   - The launcher lists every compiler it can use and offers to install Clang if there is none.
   - If you installed Clang and the launcher still doesn't find it, use **Choose clang.exe…** (Windows) or **Choose clang…** (macOS) in its "A C compiler is needed" dialog and pick the compiler yourself. The dialog also lists every compiler it tried and why it couldn't use it. LLVM's own Windows download targets Visual C++ and can't build the game: use LLVM-MinGW. On Windows the launcher also finds a compiler whose folder you added to PATH after the launcher was started.
   - **Steam Deck (SteamOS):** SteamOS removes the C headers from its system, so Clang alone can't build anything. The launcher's **Install it for me** unlocks SteamOS's read-only system, installs Clang and puts the headers back (it asks for your password: set one first with `passwd` in Konsole if you haven't). A SteamOS update undoes this; press Install it for me again afterwards.
-- **A GPU with Vulkan 1.3.**
+- **A GPU with Vulkan** (1.0 or newer; 1.3 is best). On Vulkan 1.3, or 1.1 and 1.2 with dynamic rendering, the game draws as it always has. An older driver (every Vulkan 1.0 one, and many older Android phones) gets the same picture through classic render passes.
 - **SDL2 (Linux):** the launcher's window and the game both use it, on Wayland or X11. Most desktops already have it, but not all (a fresh Xubuntu does not). When it is missing, the launcher says so in a dialog when it starts and offers to install it (it asks for your password); or install `libsdl2-2.0-0` (Ubuntu, Debian), `SDL2` (Fedora) or `sdl2` (Arch) yourself. The macOS app carries its own.
 - **Movies:** the converter is a 32-bit Windows program that uses the game's own Bink DLL. On Linux (x86-64) and macOS it runs through **Wine**, which must run 32-bit programs (Wine 9 or later; on Debian and Ubuntu also `wine32`). **On macOS, Wine comes inside WhiteRecomp.app**: nothing to install (on Apple silicon Macs it needs Rosetta 2, which the Requirements list offers to install). The Requirements list finds Wine and can install it. With no Wine installed, it uses the Wine inside one of Steam's **Proton** versions (from any Steam library, including a microSD card, and custom ones such as GE-Proton). On a **Steam Deck** that is the way: SteamOS's system partition is read-only and too small for Wine's packages, so the launcher does not offer to install them there. If no Proton is installed, install one in Steam (Library, search "Proton"). The launcher brings the FFmpeg program it needs (the Windows one, for Wine), and gives Wine a folder of its own in the launcher's data folder, so your own Wine setup isn't touched. On ARM64 Linux, convert on another PC. Playing converted movies needs no FFmpeg program, because the game has FFmpeg's libraries built in.
 - **Steam achievements and overlay (Windows, Linux):** have Steam running and signed in when you start the game. See [Steam Integration](#steam-integration).
@@ -124,7 +124,7 @@ Set **Peak Brightness** to your display's peak, and raise or lower **Paper White
 
 #### FPS
 
-The frame rate cap: **30** or **60** (default). The game's logic runs in 1/60 s steps, so these are the two supported rates.
+The frame rate cap: **30**, **60** (default), **120**, **144**, **165**, **240**, or **Uncapped (VSync)**, which runs at your display's refresh rate. Above 60 the game's logic itself runs at that rate in shorter steps (there are no in-between frames made up), so the game plays at its usual speed and the play time on your save stays real time. Faces in scenes keep their lip sync at any rate. Above 60 needs a display at least that fast, with VSync on: on a 60 Hz display a 120 setting still shows 60. Rates above 60 are new: if something in the game seems to run too fast or too slow, go back to 60 and report it.
 
 #### Graphics Driver
 
@@ -361,10 +361,13 @@ The [Console Button Prompts](https://www.nexusmods.com/finalfantasy13/mods/60) m
 - **Get** opens the mod's page on Nexus Mods (download its ZIP, v2.0).
 - **Import ZIP…** picks the ZIP and takes the two sets of button icons out of it (a few seconds; the game's own files are not changed, and the mod's installer is not run). **Button Icons** turns on by itself.
 - In the game, with no controller plugged in, the on-screen prompts show your keyboard's keys. With a PlayStation controller (DualShock, DualSense) they show Cross, Circle, Square and Triangle; with any other controller, the Xbox 360 buttons. Plugging a controller in or out switches them within a couple of seconds, and the game's **On-Screen Button Explanations** setting follows by itself.
+- **Force Console Buttons** picks one kind of prompt whatever is plugged in: **Keyboard** (always the keys), **Generic Buttons** (the game's own controller pictures), **PS Buttons** or **XB Buttons** (the imported icons: import the mod first, or these show the game's own). **Auto** (default) goes by the controllers, as above. It works for every build, cross-compiled ones too.
 
 ### Boosters
 
 For a quicker or easier playthrough. Turn on **Boosters** on the Features & Mods tab, and in the game the keys F1 to F4 and F8 switch each booster on and off. Each one starts off, and any of them can be switched back off at any time. When you press a key, the boosters' states show at the top left of the screen for a few seconds. While Boosters is on, F1 to F4 and F8 do nothing else in the game.
+
+On Android, with the on-screen touch controls showing, a small **Boosters** button sits at the bottom centre of the screen. It opens a menu with one row per booster (tap a row to switch it) and **Back** to close it. The button is only there when Boosters is on.
 
 - **F1, Game Speed:** 1x, 2x, 4x, 8x, then back to 1x. The game runs that many times as fast: battles, the field and scenes the engine plays. Movies and voices play at their usual speed, and the play time on your save counts real time.
 - **F2, Max Stats:** in battle the party has 99,999 HP and 9,999 Strength and Magic. Only the battle's copy changes: the Crystarium and the Status menu show your real stats. Switched off during a battle, the party's real stats come back at once, and their HP keep the same share of the max HP.

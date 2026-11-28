@@ -88,7 +88,7 @@ Settings :: struct {
 	audio:           bool,
 	tools:           bool, // the debugging and profiling switches (XRC_PROFILE, XRC_TRACE_*, ...)
 	profiler:        bool, // Profiler (with the tools only): XRC_PROF=1 in the .cfg -- F12 in the game starts / stops a capture (src/runtime/xrc_prof.c)
-	fps:             int, // 30 or 60
+	fps:             int, // 30 or 60 (the build's limit); 120 / 144 / 165 / 240, or FPS_VSYNC (-1): a 60 build with XRC_FPS in the .cfg
 	vulkan:          bool, // Graphics Driver: Vulkan, the default (else Direct3D 9, Windows only)
 	skip_movies:     bool, // Cutscenes: Auto-skip
 	movie_bink:      bool, // Cutscene Files: Bink2 (the game's .wmp files through its translated bink2w32.dll: XRC_MOVIES=bink in the .cfg), else MP4
@@ -119,6 +119,7 @@ Settings :: struct {
 	save_dirs:       [dynamic]string, // Features & Mods > Save Folders: more folders whose .dat saves the game takes in (XRC_SAVE_DIRS; host_steam.c)
 	hd_on:           bool, // Features & Mods > HD Textures: On (XRC_HD_DIR in the .cfg: hd.odin), once a ZIP has been imported
 	button_icons:    bool, // Features & Mods > Better Button Icons: On (XRC_BUTTON_ICONS in the .cfg: buttons.odin), once the mod is imported
+	force_buttons:   int,  // Features & Mods > Force Console Buttons: 0 Auto (by the controllers), 1 Keyboard, 2 Generic Buttons (the game's own), 3 PS Buttons, 4 XB Buttons (XRC_FORCE_BUTTONS; hle_d3d9.c bbi_*)
 	movie_colors_orig: bool, // Features & Mods > Cutscene Colors: Original, the retail look (XRC_MOVIE_COLORS=original); else Corrected, the default (hle_d3d9.c movie_shader_colors)
 	movie_brightness: int, // Features & Mods > Cutscenes: the movies' picture, percent (100 = as is): XRC_MOVIE_BRIGHTNESS 50..150,
 	movie_contrast:   int, // XRC_MOVIE_CONTRAST 50..150,
@@ -185,7 +186,7 @@ load_settings :: proc() {
 		case "profiler":
 			settings.profiler = v == "1"
 		case "fps":
-			if n_ok && (n == 30 || n == 60) {settings.fps = n}
+			if n_ok {for f in FPS_CHOICES {if n == f {settings.fps = n}}}
 		case "vulkan":
 			settings.vulkan = true // (the only renderer since 2026-11-22: Windows' D3D9 choice was removed)
 		case "skip_movies":
@@ -251,6 +252,8 @@ load_settings :: proc() {
 			settings.hd_on = n_ok && n == 1
 		case "button_icons":
 			settings.button_icons = v == "1"
+		case "force_buttons":
+			for id, k in FORCE_BUTTON_IDS {if v == id {settings.force_buttons = k}}
 		case "save_dir":
 			if v != "" {append(&settings.save_dirs, strings.clone(v))}
 		case "cross_target":
@@ -325,6 +328,7 @@ settings_text :: proc() -> string {
 	for d in settings.save_dirs {fmt.sbprintf(&b, "save_dir %s\n", d)}
 	fmt.sbprintf(&b, "hd %d\n", settings.hd_on ? 1 : 0)
 	fmt.sbprintf(&b, "button_icons %d\n", settings.button_icons ? 1 : 0)
+	fmt.sbprintf(&b, "force_buttons %s\n", FORCE_BUTTON_IDS[clamp(settings.force_buttons, 0, len(FORCE_BUTTON_IDS) - 1)])
 	fmt.sbprintf(&b, "cross_target %s\n", settings.cross_target)
 	fmt.sbprintf(&b, "cross_cpu %s\n", settings.cross_cpu)
 	fmt.sbprintf(&b, "appimage %d\n", settings.appimage ? 1 : 0)

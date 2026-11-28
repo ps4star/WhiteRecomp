@@ -63,7 +63,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	_, rest = ui.cut_top(rest, px(g, 8))
 	row_h := px(g, 50)
 	label_w, ctrl_w := px(g, 230), px(g, 270)
-	nrows := 2 + 4 + len(settings.save_dirs) + 1 + 4 + 2 + (settings.boost ? 1 + len(BOOST_KEYS) : 1) // (Boosters: the switch, and with it on the keys; Language: 2; Cutscenes: 4; Save Folders: one a folder, and Add Folder…; HD Textures: 4; Button Icons: 2)
+	nrows := 2 + 4 + len(settings.save_dirs) + 1 + 4 + 3 + (settings.boost ? 1 + len(BOOST_KEYS) : 1) // (Boosters: the switch, and with it on the keys; Language: 2; Cutscenes: 4; Save Folders: one a folder, and Add Folder…; HD Textures: 4; Button Icons: 3)
 	// the card as tall as its rows; taller than the tab, it fills the tab and scrolls (the wheel over it, or its scroll
 	// bar), as the Options tab does
 	total := px(g, 4) + 6 * px(g, 34) + 5 * px(g, 18) + nrows * row_h + px(g, 16)
@@ -245,6 +245,17 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Button Icons:")
 		if on, ch := toggle(g, ctrl, ready && settings.button_icons, active && ready); ch && ready {settings.button_icons = on; changed = true}
 		note_text(g, !ready ? "Import the mod first" : settings.button_icons ? "No controller: keyboard keys; a PlayStation controller: its buttons; any other: Xbox 360 buttons" : "The game's own prompts (as its settings say)", note, DIM)
+		ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Force Console Buttons:")
+		names := FORCE_BUTTON_NAMES
+		fsel := clamp(settings.force_buttons, 0, len(names) - 1)
+		if n, ch := dropdown(g, "force_buttons", ctrl, names[:], fsel, active = active); ch {settings.force_buttons = n; changed = true}
+		fnote := "By the controllers plugged in"
+		switch fsel {
+		case 1: fnote = "Always the keyboard's keys"
+		case 2: fnote = "Always the game's own controller buttons"
+		case 3, 4: fnote = ready ? "Always these, whatever is plugged in" : "Import the mod above for these icons (else the game's own)"
+		}
+		note_text(g, fnote, note, DIM)
 	}
 	section(g, oi, &row, &first, "Boosters")
 	{ // (for a quicker or easier playthrough: XRC_BOOST=1 in the .cfg; in the game F1-F4 turn each booster on and off -- ovr_game.c)

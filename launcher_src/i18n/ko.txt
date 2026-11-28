@@ -917,3 +917,31 @@ Off: F12 does nothing
 	끄기: F12는 아무 동작도 하지 않습니다
 On: F12 in the game starts and stops a capture; the report is saved beside the game
 	켜기: 게임 중 F12로 측정을 시작하고 멈춥니다. 보고서는 게임과 같은 폴더에 저장됩니다
+Force Console Buttons:
+	콘솔 버튼 강제:
+Auto
+	자동
+Keyboard
+	키보드
+Generic Buttons
+	일반 버튼
+PS Buttons
+	PS 버튼
+XB Buttons
+	XB 버튼
+By the controllers plugged in
+	연결된 컨트롤러에 따라
+Always the keyboard's keys
+	항상 키보드 키
+Always the game's own controller buttons
+	항상 게임 자체 컨트롤러 버튼
+Always these, whatever is plugged in
+	무엇이 연결되어 있든 항상 이것
+Import the mod above for these icons (else the game's own)
+	이 아이콘을 쓰려면 위에서 모드를 가져오세요 (없으면 게임 자체 아이콘)
+Uncapped (VSync)
+	제한 없음 (VSync)
+The display's refresh rate (VSync on)
+	디스플레이 주사율 (VSync 켜짐)
+Needs a display at least that fast (VSync on)
+	최소한 그만큼 빠른 디스플레이가 필요 (VSync 켜짐)

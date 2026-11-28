@@ -915,3 +915,31 @@ Off: F12 does nothing
 	Выкл.: F12 ничего не делает
 On: F12 in the game starts and stops a capture; the report is saved beside the game
 	Вкл.: F12 в игре запускает и останавливает запись; отчёт сохраняется рядом с игрой
+Force Console Buttons:
+	Принудительные кнопки консоли:
+Auto
+	Авто
+Keyboard
+	Клавиатура
+Generic Buttons
+	Обычные кнопки
+PS Buttons
+	Кнопки PS
+XB Buttons
+	Кнопки XB
+By the controllers plugged in
+	По подключённым контроллерам
+Always the keyboard's keys
+	Всегда клавиши клавиатуры
+Always the game's own controller buttons
+	Всегда собственные кнопки контроллера в игре
+Always these, whatever is plugged in
+	Всегда эти, что бы ни было подключено
+Import the mod above for these icons (else the game's own)
+	Импортируйте мод выше для этих значков (иначе — значки игры)
+Uncapped (VSync)
+	Без ограничения (VSync)
+The display's refresh rate (VSync on)
+	Частота обновления экрана (VSync вкл.)
+Needs a display at least that fast (VSync on)
+	Нужен экран не медленнее этого (VSync вкл.)

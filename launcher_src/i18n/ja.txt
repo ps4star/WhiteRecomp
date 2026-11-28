@@ -923,3 +923,31 @@ Off: F12 does nothing
 	オフ: F12 は何もしません
 On: F12 in the game starts and stops a capture; the report is saved beside the game
 	オン: ゲーム中に F12 で計測を開始・停止します。レポートはゲームと同じフォルダーに保存されます
+Force Console Buttons:
+	コンソールボタンを強制:
+Auto
+	自動
+Keyboard
+	キーボード
+Generic Buttons
+	汎用ボタン
+PS Buttons
+	PSボタン
+XB Buttons
+	XBボタン
+By the controllers plugged in
+	接続されているコントローラーに合わせる
+Always the keyboard's keys
+	常にキーボードのキー
+Always the game's own controller buttons
+	常にゲーム本来のコントローラーボタン
+Always these, whatever is plugged in
+	接続機器にかかわらず常にこれ
+Import the mod above for these icons (else the game's own)
+	このアイコンには上のMODをインポートしてください（なければゲーム本来のもの）
+Uncapped (VSync)
+	上限なし（VSync）
+The display's refresh rate (VSync on)
+	ディスプレイのリフレッシュレート（VSync オン）
+Needs a display at least that fast (VSync on)
+	少なくともその速さのディスプレイが必要（VSync オン）

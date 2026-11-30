@@ -22,21 +22,32 @@ import "core:strings"
 
 SCULPT_URL :: "https://www.nexusmods.com/finalfantasy13/mods/19?tab=files"
 
+// one of a character's questions in the mod's batch file: a body part (1-9) or one of Fang's colours (9 choices)
+Sculpt_Opt :: struct {
+	name: string, // (the tab's label)
+	q:    string, // (the question as the batch file asks it, bat_q: its CHOICE's /M or the line echoed before it)
+	vals: []string, // (the 9 answers, as the batch file lists them: answer k is key k)
+}
 Sculpt_Char :: struct {
-	name:  string,
-	model: string, // (the battle-and-field model the mod changes: chr/pc/<model>)
-	field: string, // (the model its .txt also reads)
-	bat:   string,
-	out:   string, // (the batch file's Data\<out>)
-	parts: []string, // (its questions, as the batch file names them, in the tab's order)
+	name:   string,
+	model:  string, // (the battle-and-field model the mod changes: chr/pc/<model>)
+	field:  string, // (the model its .txt also reads)
+	bat:    string,
+	out:    string, // (the batch file's Data\<out>)
+	opts:   []Sculpt_Opt, // (its questions, in the tab's order: settings.sculpt[c][i] is opts[i]'s answer 1..9)
+	models: []string, // (the model files its for /F reads: all the HD Project's Data/<model>.txt)
 }
+SCULPT_VALUES := []string{"1 (Smaller)", "2", "3", "4", "5 (As Is)", "6", "7", "8", "9 (Larger)"}
+SCULPT_SKIRT := []string{"1 (Shorter)", "2", "3", "4", "5 (As Is)", "6", "7", "8", "9 (Longer)"}
+SCULPT_SARI := []string{"Red", "Violet", "Green", "Pink", "Blue (As Is)", "Cyan", "Purple", "Grey", "Silver"}
+SCULPT_FUR := []string{"Cyan", "White", "Light Natural", "Lighter Natural", "Natural (As Is)", "Darker Natural", "Dark Natural", "Black", "Pink"}
 SCULPT_CHARS := [3]Sculpt_Char {
-	{"Lightning", "c201", "c001", "XIII Lightning Body Sculpting.bat", "Lightning_Sculpt.txt", {"Hips", "Legs", "Waist", "Butt", "Bust", "Biceps", "Arms", "Neck"}},
-	{"Vanille", "c205", "c005", "XIII Vanille Body Sculpting.bat", "Vanille_Sculpt.txt", {"Hips", "Legs", "Waist", "Skirt", "Bust", "Arms", "Neck"}},
-	{"Fang", "c206", "c006", "XIII Fang Body Sculpting.bat", "Fang_Sculpt.txt", {"Hips", "Legs", "Waist", "Bust", "Arms", "Neck"}},
+	{"Lightning", "c201", "c001", "XIII Lightning Body Sculpting.bat", "Lightning_Sculpt.txt", {{"Hips", "hips", SCULPT_VALUES}, {"Legs", "legs", SCULPT_VALUES}, {"Waist", "waist", SCULPT_VALUES}, {"Butt", "butt", SCULPT_VALUES}, {"Bust", "bust", SCULPT_VALUES}, {"Biceps", "biceps", SCULPT_VALUES}, {"Arms", "arms", SCULPT_VALUES}, {"Neck", "neck", SCULPT_VALUES}}, {"x_lightning2.txt", "x_lightning_hair2.txt"}},
+	{"Vanille", "c205", "c005", "XIII Vanille Body Sculpting.bat", "Vanille_Sculpt.txt", {{"Hips", "hips", SCULPT_VALUES}, {"Legs", "legs", SCULPT_VALUES}, {"Waist", "waist", SCULPT_VALUES}, {"Skirt", "skirt", SCULPT_SKIRT}, {"Bust", "bust", SCULPT_VALUES}, {"Arms", "arms", SCULPT_VALUES}, {"Neck", "neck", SCULPT_VALUES}}, {"x_vanille2.txt"}},
+	{"Fang", "c206", "c006", "XIII Fang Body Sculpting.bat", "Fang_Sculpt.txt", {{"Hips", "hips", SCULPT_VALUES}, {"Legs", "legs", SCULPT_VALUES}, {"Waist", "waist", SCULPT_VALUES}, {"Bust", "bust", SCULPT_VALUES}, {"Arms", "arms", SCULPT_VALUES}, {"Neck", "neck", SCULPT_VALUES}, {"Sari Color", "select fang's sari color", SCULPT_SARI}, {"Fur Color", "select fang's fur color", SCULPT_FUR}}, {"x_fang2.txt"}},
 }
-SCULPT_VALUES := [9]string{"1 (Smaller)", "2", "3", "4", "5 (As Is)", "6", "7", "8", "9 (Larger)"}
-SCULPT_SKIRT := [9]string{"1 (Shorter)", "2", "3", "4", "5 (As Is)", "6", "7", "8", "9 (Longer)"}
+// Lightning's other question: the HD Project 4.0 has her model with the HQ hair only (its c201.txt), so (H)Q
+SCULPT_FIXED :: [?][2]string{{"select the lighting model with the (h)q hair or the (n)ormal hair", "H"}}
 
 sculpt_src_dir :: proc() -> string {return data_path("mod_src/sculpt")}
 sculpt_work_dir :: proc() -> string {return data_path("sculpt/work")}
@@ -46,10 +57,10 @@ sculpt_ready :: proc() -> bool {return file_exists(pjoin({sculpt_src_dir(), "XII
 sculpt_value :: proc(s: Settings, c, p: int) -> int {v := int(s.sculpt[c][p]); return v >= 1 && v <= 9 ? v : 5}
 sculpt_text_of :: proc(s: Settings, c: int) -> string {
 	b := strings.builder_make(context.temp_allocator)
-	for _, p in SCULPT_CHARS[c].parts {fmt.sbprintf(&b, "%d", sculpt_value(s, c, p))}
+	for _, p in SCULPT_CHARS[c].opts {fmt.sbprintf(&b, "%d", sculpt_value(s, c, p))}
 	return strings.to_string(b)
 }
-sculpt_default :: proc(s: Settings, c: int) -> bool {for _, p in SCULPT_CHARS[c].parts {if sculpt_value(s, c, p) != 5 {return false}}; return true}
+sculpt_default :: proc(s: Settings, c: int) -> bool {for _, p in SCULPT_CHARS[c].opts {if sculpt_value(s, c, p) != 5 {return false}}; return true}
 // the model Apply made for character c, and the values it was made with ("" none)
 sculpt_model_file :: proc(c: int, ext: string) -> string {
 	m := SCULPT_CHARS[c].model
@@ -104,21 +115,32 @@ sculpt_import :: proc(t: ^Task, path: string, f: ^os.File, entries: []Zip_Entry)
 	set_status(t, 1, "Body Sculpting imported")
 }
 
-// ---- the batch files' sculpting part, interpreted
+// ---- the batch files, interpreted (from :CONTSCULPT on: the questions, the for /F over the model's .txt with its
+// :SARIFUR / :SCULPT calls, up to :MODIFYMODEL -- where the batch file would run the models tool, which Apply does)
 Bat_Node :: struct {
-	text: string, // (a command; an if's condition)
-	is_if: bool,
-	then, els: []Bat_Node,
+	kind:      enum {Cmd, If, For},
+	text:      string, // (a command; For: the file in its brackets)
+	not_, exist: bool, // (If: "if not", "if exist")
+	x, op, y:  string, // (If: the comparison, as written)
+	then, els: []Bat_Node, // (If's blocks; For's body in then)
 }
 Bat :: struct {
+	lines:   []string,
+	labels:  map[string]int, // (label, lower-case -> the line after it)
 	vars:    map[string]string, // (names lower-case, as cmd's are case-blind)
-	answers: map[string]int, // (CHOICE: the question's name -> 1..9)
-	prompt:  string, // (the last line echoed to the screen: the question CHOICE answers)
+	answers: map[string]string, // (CHOICE: its question, bat_q -> the key pressed)
+	files:   map[string]string, // (for /F: a file's name, lower-case -> its text)
+	args:    []string, // (the call's %1, %2 ...)
+	prompt:  string, // (the last line echoed to the screen: the question of a CHOICE without its own /M one)
 	out:     ^strings.Builder,
-	jump:    string, // (a goto: the label, "eof")
+	jump:    string, // (a goto: the label)
+	ret:     bool, // (GOTO:EOF)
+	stop:    string, // (a label the run ends at: "modifymodel" done, any other a failure)
 	steps:   int,
 	err:     string,
 }
+// a CHOICE's question as the settings name it: lower-case, without spaces and the colon at the end
+bat_q :: proc(s: string) -> string {return strings.to_lower(strings.trim_right(strings.trim_space(s), ": "), context.temp_allocator)}
 @(private = "file")
 bat_parse_block :: proc(lines: []string, i: int) -> (nodes: []Bat_Node, next: int) {
 	list := make([dynamic]Bat_Node, context.temp_allocator)
@@ -131,21 +153,49 @@ bat_parse_block :: proc(lines: []string, i: int) -> (nodes: []Bat_Node, next: in
 	}
 	return list[:], j
 }
+// one word of an if: "quoted" (spaces and = in it) or up to a space or ==
+@(private = "file")
+bat_word :: proc(s: string, k: ^int) -> string {
+	for k^ < len(s) && (s[k^] == ' ' || s[k^] == '\t') {k^ += 1}
+	a := k^
+	if k^ < len(s) && s[k^] == '"' {
+		k^ += 1
+		for k^ < len(s) && s[k^] != '"' {k^ += 1}
+		if k^ < len(s) {k^ += 1}
+		return s[a:k^]
+	}
+	for k^ < len(s) && s[k^] != ' ' && s[k^] != '\t' && !strings.has_prefix(s[k^:], "==") {k^ += 1}
+	return s[a:k^]
+}
 @(private = "file")
 bat_parse_stmt :: proc(lines: []string, i: int) -> (n: Bat_Node, next: int) {
 	line := strings.trim_space(lines[i])
-	if len(line) > 3 && strings.to_lower(line[:3], context.temp_allocator) == "if " {
-		// (if X OP Y ...: three words, then "(" -- a block, maybe ") else (" another -- or one command)
+	low := strings.to_lower(line, context.temp_allocator)
+	if strings.has_prefix(low, "for /f ") {
+		// (for /F "tokens=*" %%A in (FILE) do ( ...: the body, run for each of the file's lines)
+		o, c := strings.index_byte(line, '('), strings.index_byte(line, ')')
+		if o < 0 || c < o || !strings.has_suffix(line, "(") {return Bat_Node{text = line}, i + 1} // (not one the launcher reads: an error when run)
+		n.kind = .For
+		n.text = line[o + 1:c]
+		end: int
+		n.then, end = bat_parse_block(lines, i + 1)
+		return n, end + 1
+	}
+	if strings.has_prefix(low, "if ") {
 		rest := line[3:]
-		words := 0
 		k := 0
-		for words < 3 && k < len(rest) {
+		w := bat_word(rest, &k)
+		n.kind = .If
+		if strings.to_lower(w, context.temp_allocator) == "not" {n.not_ = true; w = bat_word(rest, &k)}
+		if strings.to_lower(w, context.temp_allocator) == "exist" {
+			n.exist = true
+			n.x = bat_word(rest, &k)
+		} else {
+			n.x = w
 			for k < len(rest) && (rest[k] == ' ' || rest[k] == '\t') {k += 1}
-			for k < len(rest) && rest[k] != ' ' && rest[k] != '\t' {k += 1}
-			words += 1
+			if strings.has_prefix(rest[k:], "==") {n.op = "=="; k += 2} else {n.op = strings.to_upper(bat_word(rest, &k), context.temp_allocator)}
+			n.y = bat_word(rest, &k)
 		}
-		n.is_if = true
-		n.text = strings.trim_space(rest[:k])
 		tail := strings.trim_space(rest[k:])
 		if tail == "(" {
 			end: int
@@ -162,38 +212,49 @@ bat_parse_stmt :: proc(lines: []string, i: int) -> (n: Bat_Node, next: int) {
 	}
 	return Bat_Node{text = line}, i + 1
 }
-// %name% from vars (as cmd does when it reads a whole command: before an if's block runs)
+// %name% from vars and %1.. from the call's arguments (as cmd does when it reads a whole command: before an if's block
+// runs); %% stays (a for's %%A, put in each time round)
 @(private = "file")
-bat_pct :: proc(s: string, vars: map[string]string) -> string {
+bat_pct :: proc(s: string, b: ^Bat) -> string {
 	if !strings.contains(s, "%") {return s}
-	b := strings.builder_make(context.temp_allocator)
+	o := strings.builder_make(context.temp_allocator)
 	for i := 0; i < len(s); {
-		if s[i] == '%' {
+		if s[i] == '%' && i + 1 < len(s) {
+			c := s[i + 1]
+			if c == '%' {strings.write_string(&o, "%%"); i += 2; continue}
+			if c >= '0' && c <= '9' {
+				k := int(c - '0')
+				if k >= 1 && k <= len(b.args) {strings.write_string(&o, b.args[k - 1])}
+				i += 2
+				continue
+			}
 			if j := strings.index_byte(s[i + 1:], '%'); j > 0 {
-				strings.write_string(&b, vars[strings.to_lower(s[i + 1:i + 1 + j], context.temp_allocator)] or_else "")
+				strings.write_string(&o, b.vars[strings.to_lower(s[i + 1:i + 1 + j], context.temp_allocator)] or_else "")
 				i += j + 2
 				continue
 			}
 		}
-		strings.write_byte(&b, s[i])
+		strings.write_byte(&o, s[i])
 		i += 1
 	}
-	return strings.to_string(b)
+	return strings.to_string(o)
 }
 @(private = "file")
-bat_pct_node :: proc(n: Bat_Node, vars: map[string]string) -> Bat_Node {
+bat_map_node :: proc(n: Bat_Node, f: proc(s: string, b: ^Bat, extra: string) -> string, b: ^Bat, extra: string) -> Bat_Node {
 	m := n
-	m.text = bat_pct(n.text, vars)
-	if n.is_if {
-		t := make([]Bat_Node, len(n.then), context.temp_allocator)
-		for x, k in n.then {t[k] = bat_pct_node(x, vars)}
-		e := make([]Bat_Node, len(n.els), context.temp_allocator)
-		for x, k in n.els {e[k] = bat_pct_node(x, vars)}
-		m.then, m.els = t, e
-	}
+	m.text, m.x, m.y = f(n.text, b, extra), f(n.x, b, extra), f(n.y, b, extra)
+	t := make([]Bat_Node, len(n.then), context.temp_allocator)
+	for x, k in n.then {t[k] = bat_map_node(x, f, b, extra)}
+	e := make([]Bat_Node, len(n.els), context.temp_allocator)
+	for x, k in n.els {e[k] = bat_map_node(x, f, b, extra)}
+	m.then, m.els = t, e
 	return m
 }
-// !name! and !name:~a,b! (delayed expansion: when the command runs)
+@(private = "file")
+bat_pct_f :: proc(s: string, b: ^Bat, _: string) -> string {return bat_pct(s, b)}
+@(private = "file")
+bat_forvar_f :: proc(s: string, _: ^Bat, line: string) -> string {r, _ := strings.replace_all(s, "%%A", line, context.temp_allocator); return r}
+// !name!, !name:~a,b! and !name:old=new! (delayed expansion: when the command runs)
 @(private = "file")
 bat_bang :: proc(s: string, vars: map[string]string) -> string {
 	if !strings.contains(s, "!") {return s}
@@ -202,10 +263,24 @@ bat_bang :: proc(s: string, vars: map[string]string) -> string {
 		if s[i] == '!' {
 			if j := strings.index_byte(s[i + 1:], '!'); j > 0 {
 				ref := s[i + 1:i + 1 + j]
-				name, sub := ref, ""
-				if c := strings.index(ref, ":~"); c >= 0 {name, sub = ref[:c], ref[c + 2:]}
+				name, sub, rep := ref, "", ""
+				is_rep := false
+				if c := strings.index(ref, ":~"); c >= 0 {
+					name, sub = ref[:c], ref[c + 2:]
+				} else if c := strings.index_byte(ref, ':'); c >= 0 && strings.contains(ref[c:], "=") {
+					name = ref[:c]
+					e := strings.index_byte(ref[c:], '=') + c
+					sub, rep, is_rep = ref[c + 1:e], ref[e + 1:], true
+				}
 				v := vars[strings.to_lower(name, context.temp_allocator)] or_else ""
-				if sub != "" {
+				if is_rep && sub != "" { 	// (case-blind, every one, as cmd's)
+					o := strings.builder_make(context.temp_allocator)
+					lv, ls := strings.to_lower(v, context.temp_allocator), strings.to_lower(sub, context.temp_allocator)
+					for k := 0; k < len(v); {
+						if strings.has_prefix(lv[k:], ls) {strings.write_string(&o, rep); k += len(sub)} else {strings.write_byte(&o, v[k]); k += 1}
+					}
+					v = strings.to_string(o)
+				} else if !is_rep && sub != "" {
 					parts := strings.split(sub, ",", context.temp_allocator)
 					a, _ := strconv.parse_int(strings.trim_space(parts[0]))
 					if a < 0 {a += len(v)}
@@ -269,33 +344,50 @@ bat_calc :: proc(expr: string, vars: map[string]string) -> (v: int, ok: bool) {
 	return sum, true
 }
 @(private = "file")
-bat_cond :: proc(b: ^Bat, cond: string) -> bool {
-	w := strings.fields(bat_bang(cond, b.vars), context.temp_allocator)
-	if len(w) != 3 {b.err = fmt.tprintf("an if the launcher does not read: %q", cond); return false}
-	x, xok := strconv.parse_int(w[0])
-	y, yok := strconv.parse_int(w[2])
+bat_cond :: proc(b: ^Bat, n: Bat_Node) -> bool {
+	if n.exist {return n.not_} // (if exist FILE: no file of the run's is there -- the _Sculpt.txt it would delete is made anew)
+	x, y := bat_bang(n.x, b.vars), bat_bang(n.y, b.vars)
+	xi, xok := strconv.parse_int(x)
+	yi, yok := strconv.parse_int(y)
 	c := 0
-	if xok && yok {c = x < y ? -1 : x > y ? 1 : 0} else {c = w[0] < w[2] ? -1 : w[0] > w[2] ? 1 : 0}
-	switch strings.to_upper(w[1], context.temp_allocator) {
-	case "EQU", "==": return c == 0
-	case "NEQ": return c != 0
-	case "LSS": return c < 0
-	case "LEQ": return c <= 0
-	case "GTR": return c > 0
-	case "GEQ": return c >= 0
+	if xok && yok {c = xi < yi ? -1 : xi > yi ? 1 : 0} else {c = x < y ? -1 : x > y ? 1 : 0}
+	r: bool
+	switch n.op {
+	case "EQU", "==": r = c == 0
+	case "NEQ": r = c != 0
+	case "LSS": r = c < 0
+	case "LEQ": r = c <= 0
+	case "GTR": r = c > 0
+	case "GEQ": r = c >= 0
+	case: b.err = fmt.tprintf("an if the launcher does not read: %s %s %s", n.x, n.op, n.y); return false
 	}
-	b.err = fmt.tprintf("an if the launcher does not read: %q", cond)
-	return false
+	return r != n.not_
 }
 @(private = "file")
 bat_exec :: proc(b: ^Bat, nodes: []Bat_Node) {
 	for n in nodes {
-		if b.jump != "" || b.err != "" {return}
+		if b.jump != "" || b.ret || b.stop != "" || b.err != "" {return}
 		b.steps += 1
-		if b.steps > 100000 {b.err = "the batch file does not end"; return}
-		if n.is_if {
-			if bat_cond(b, n.text) {bat_exec(b, n.then)} else {bat_exec(b, n.els)}
+		if b.steps > 1000000 {b.err = "the batch file does not end"; return}
+		switch n.kind {
+		case .If:
+			if bat_cond(b, n) {bat_exec(b, n.then)} else {bat_exec(b, n.els)}
 			continue
+		case .For:
+			name := strings.to_lower(filepath.base(strings.trim_space(bat_bang(n.text, b.vars))), context.temp_allocator)
+			src, has := b.files[name]
+			if !has {b.err = fmt.tprintf("the model file %s is not there", name); return}
+			src2, _ := strings.replace_all(src, "\r", "", context.temp_allocator)
+			for raw in strings.split(src2, "\n", context.temp_allocator) {
+				line := strings.trim_left(raw, " \t") // (for /F "tokens=*": leading spaces gone, blank and ; lines skipped)
+				if line == "" || line[0] == ';' {continue}
+				body := make([]Bat_Node, len(n.then), context.temp_allocator)
+				for x, k in n.then {body[k] = bat_map_node(x, bat_forvar_f, b, line)}
+				bat_exec(b, body)
+				if b.jump != "" || b.ret || b.stop != "" || b.err != "" {return}
+			}
+			continue
+		case .Cmd:
 		}
 		t := bat_bang(n.text, b.vars)
 		l := strings.to_lower(t, context.temp_allocator)
@@ -304,22 +396,40 @@ bat_exec :: proc(b: ^Bat, nodes: []Bat_Node) {
 		case strings.has_prefix(l, "@echo ") || strings.has_prefix(l, "echo "):
 			body := t[strings.index_byte(t, ' ') + 1:]
 			if r := strings.last_index(body, ">>"); r >= 0 { 	// (echo text >> file: the text as cmd writes it, its spaces too)
+				if !strings.has_suffix(strings.to_lower(strings.trim_space(body[r + 2:]), context.temp_allocator), "_sculpt.txt") {b.err = fmt.tprintf("an echo into another file: %q", t); return}
 				strings.write_string(b.out, body[:r])
 				strings.write_string(b.out, "\r\n")
 			} else if !strings.contains(body, "Default") {b.prompt = strings.trim_space(body)}
 		case strings.has_prefix(l, "rem") || strings.has_prefix(l, "@rem") || l == "":
 		case strings.has_prefix(l, "goto"):
-			b.jump = strings.to_lower(strings.trim_left(strings.trim_space(t[4:]), ":"), context.temp_allocator)
-			if b.jump == "" {b.err = "a goto without a label"}
+			to := strings.to_lower(strings.trim_left(strings.trim_space(t[4:]), ":"), context.temp_allocator)
+			if to == "eof" {b.ret = true} else if to == "" {b.err = "a goto without a label"} else {b.jump = to}
+		case strings.has_prefix(l, "call :"):
+			w := strings.fields(t[6:], context.temp_allocator)
+			if len(w) == 0 {b.err = "a call without a label"; return}
+			to, has := b.labels[strings.to_lower(w[0], context.temp_allocator)]
+			if !has {b.err = fmt.tprintf("a call to a missing label :%s", w[0]); return}
+			saved := b.args
+			b.args = w[1:]
+			bat_run_from(b, to)
+			b.args = saved
+			b.ret = false
 		case strings.has_prefix(l, "choice"):
-			v, has := b.answers[b.prompt]
-			if !has {b.err = fmt.tprintf("a question the launcher does not know: %q", b.prompt); return}
-			b.vars["errorlevel"] = fmt.tprintf("%d", v)
+			keys, msg := "", ""
+			if k := strings.index(l, "/c "); k >= 0 {kk := k + 3; keys = bat_word(t, &kk)}
+			if k := strings.index(l, "/m "); k >= 0 {kk := k + 3; msg = strings.trim(bat_word(t, &kk), "\"")}
+			q := bat_q(msg)
+			if msg == "" || strings.has_prefix(q, "1   2") {q = bat_q(b.prompt)}
+			key, has := b.answers[q]
+			if !has {b.err = fmt.tprintf("a question the launcher does not know: %q", q); return}
+			at := strings.index(strings.to_lower(keys, context.temp_allocator), strings.to_lower(key, context.temp_allocator))
+			if at < 0 {b.err = fmt.tprintf("%q is not one of %q's keys", key, q); return}
+			b.vars["errorlevel"] = fmt.tprintf("%d", at + 1)
 		case strings.has_prefix(l, "set /a "):
 			s := t[7:]
 			eq := strings.index_byte(s, '=')
-			if eq < 0 {b.err = fmt.tprintf("a set /A the launcher does not read: %q", t); return}
-			v, ok := bat_calc(s[eq + 1:], b.vars)
+			v, ok := eq < 0 ? 0 : 0, eq >= 0
+			if ok {v, ok = bat_calc(s[eq + 1:], b.vars)}
 			if !ok {b.err = fmt.tprintf("a set /A the launcher does not read: %q", t); return}
 			b.vars[strings.to_lower(strings.trim_space(s[:eq]), context.temp_allocator)] = fmt.tprintf("%d", v)
 		case strings.has_prefix(l, "set "):
@@ -333,65 +443,77 @@ bat_exec :: proc(b: ^Bat, nodes: []Bat_Node) {
 		}
 	}
 }
-// the batch file's lines from the label on (labels: index of the line after)
+// the batch file's lines from line i on, till a GOTO:EOF (a call's end), the file's end or a stop label
 @(private = "file")
-bat_run :: proc(b: ^Bat, lines: []string, labels: map[string]int, start: string) {
-	i, ok := labels[start]
-	if !ok {b.err = fmt.tprintf("the batch file has no :%s", start); return}
-	for i < len(lines) && b.err == "" {
-		line := strings.trim_space(lines[i])
+bat_run_from :: proc(b: ^Bat, start: int) {
+	i := start
+	for i < len(b.lines) && b.err == "" && b.stop == "" {
+		line := strings.trim_space(b.lines[i])
 		if line == "" || (line[0] == ':' && !strings.has_prefix(line, "::")) {i += 1; continue} // (a label)
 		if line[0] == ')' {i += 1; continue} // (a ) of no block: cmd passes over it -- Lightning's Butt part has one)
-		n, next := bat_parse_stmt(lines, i)
-		bat_exec(b, []Bat_Node{bat_pct_node(n, b.vars)})
+		n, next := bat_parse_stmt(b.lines, i)
+		bat_exec(b, []Bat_Node{bat_map_node(n, bat_pct_f, b, "")})
 		i = next
-		if b.jump == "eof" {return}
+		if b.ret {return}
 		if b.jump != "" {
-			to, has := labels[b.jump]
-			if !has {b.err = fmt.tprintf("a goto to a missing label :%s", b.jump); return}
+			to := b.jump
 			b.jump = ""
-			i = to
+			switch to {
+			case "modifymodel", "endbatch", "missingfiles": b.stop = to; return
+			}
+			at, has := b.labels[to]
+			if !has {b.err = fmt.tprintf("a goto to a missing label :%s", to); return}
+			i = at
 		}
 	}
 }
 
-// Data\<name>_Sculpt.txt as the mod's batch file writes it: the model's .txt (for /F "tokens=*": blank lines and ;
-// lines dropped, leading spaces too) with the SCULPTING line's place taken by the sculpting part's lines
-sculpt_make_txt :: proc(c: int, values: []int, model_txt: string) -> (out: string, err: string) {
+// the batch file's answers for character c: bat_q(question) -> the key pressed
+sculpt_answers :: proc(s: Settings, c: int) -> map[string]string {
+	m := make(map[string]string, context.temp_allocator)
+	for o, i in SCULPT_CHARS[c].opts {m[o.q] = fmt.tprintf("%d", sculpt_value(s, c, i))}
+	for f in SCULPT_FIXED {m[f[0]] = f[1]}
+	return m
+}
+// the model files the batch file reads (lower-case names) -> the HD Project's .txt of the character
+sculpt_models :: proc(c: int, text: string) -> map[string]string {
+	m := make(map[string]string, context.temp_allocator)
+	for n in SCULPT_CHARS[c].models {m[n] = text}
+	return m
+}
+// Data\<name>_Sculpt.txt as the mod's batch file writes it, from its :CONTSCULPT on. models: the batch file's model
+// files ("x_vanille2.txt") -> the HD Project's .txt; answers: bat_q(question) -> key
+sculpt_make_txt :: proc(c: int, answers: map[string]string, models: map[string]string) -> (out: string, err: string) {
 	ch := SCULPT_CHARS[c]
 	d, rerr := os.read_entire_file(pjoin({sculpt_src_dir(), ch.bat}, context.temp_allocator), context.temp_allocator)
 	if rerr != nil {return "", fmt.tprintf("Cannot read %s (import Body Sculpting again).", ch.bat)}
 	text, _ := strings.replace_all(string(d), "\r", "", context.temp_allocator)
-	lines := strings.split(text, "\n", context.temp_allocator)
-	labels := make(map[string]int, context.temp_allocator)
-	for l, i in lines {
-		s := strings.trim_space(l)
-		if len(s) > 1 && s[0] == ':' && s[1] != ':' {labels[strings.to_lower(strings.trim_space(s[1:]), context.temp_allocator)] = i + 1}
-	}
-	b := strings.builder_make(context.temp_allocator)
-	bat := Bat {
+	o := strings.builder_make(context.temp_allocator)
+	b := Bat {
+		lines   = strings.split(text, "\n", context.temp_allocator),
+		labels  = make(map[string]int, context.temp_allocator),
 		vars    = make(map[string]string, context.temp_allocator),
-		answers = make(map[string]int, context.temp_allocator),
-		out     = &b,
+		answers = answers,
+		files   = models,
+		out     = &o,
 	}
-	bat.vars["errorlevel"] = "0"
-	for p, k in ch.parts {bat.answers[p] = values[k]}
-	sculpted := false
-	mt, _ := strings.replace_all(model_txt, "\r", "", context.temp_allocator)
-	for raw in strings.split(mt, "\n", context.temp_allocator) {
-		line := strings.trim_left(raw, " \t")
-		if line == "" || line[0] == ';' {continue}
-		if strings.contains(line, "SCULPTING") {
-			bat_run(&bat, lines, labels, "sculpt")
-			if bat.err != "" {return "", fmt.tprintf("%s: %s", ch.bat, bat.err)}
-			sculpted = (bat.vars["sculpted"] or_else "") == "Y"
-			continue
+	cont := -1
+	for l, i in b.lines {
+		s := strings.trim_space(l)
+		if len(s) > 1 && s[0] == ':' && s[1] != ':' {
+			name := strings.to_lower(strings.trim_space(s[1:]), context.temp_allocator)
+			if name not_in b.labels {b.labels[name] = i + 1}
+			if name == "contsculpt" && cont < 0 {cont = i + 1}
 		}
-		strings.write_string(&b, line)
-		strings.write_string(&b, "\r\n")
+		// (what the batch file sets before :CONTSCULPT, its model file: set file=...)
+		if cont < 0 && strings.has_prefix(strings.to_lower(s, context.temp_allocator), "set file=") {b.vars["file"] = s[9:]}
 	}
-	if !sculpted {return "", fmt.tprintf("%s's model (the HD Project's Data/%s.txt) has no SCULPTING line.", ch.name, ch.model)}
-	return strings.to_string(b), ""
+	if cont < 0 {return "", fmt.tprintf("%s has no :CONTSCULPT", ch.bat)}
+	b.vars["errorlevel"] = "0"
+	bat_run_from(&b, cont)
+	if b.err != "" {return "", fmt.tprintf("%s: %s", ch.bat, b.err)}
+	if b.stop != "modifymodel" {return "", fmt.tprintf("%s's model (the HD Project's Data/%s.txt) could not be sculpted (it has no SCULPTING line?).", ch.name, ch.model)}
+	return strings.to_string(o), ""
 }
 
 // ---- Apply Sculpting
@@ -482,13 +604,11 @@ sculpt_apply_task :: proc(t: ^Task) {
 	for ch, c in SCULPT_CHARS {
 		stamp := pjoin({out, fmt.tprintf("%s.txt", ch.model)}, context.temp_allocator)
 		_ = os.remove(stamp)
-		if sculpt_default(settings, c) {continue} // (all 5: nothing to change -- the HD Project's own model stays)
+		if sculpt_default(settings, c) {continue} // (all as is: nothing to change -- the HD Project's own model stays)
 		set_status(t, 0.55 + 0.4 * f32(c) / 3, "Sculpting %s", ch.name)
 		mt, merr := os.read_entire_file(pjoin({work, "Data", fmt.tprintf("%s.txt", ch.model)}, context.temp_allocator), context.temp_allocator)
 		if merr != nil {logf(t, "The HD Project's ZIP has no Data/%s.txt (%s's model).", ch.model, ch.name); t.failed = true; return}
-		values := make([]int, len(ch.parts), context.temp_allocator)
-		for _, p in ch.parts {values[p] = sculpt_value(settings, c, p)}
-		txt, err := sculpt_make_txt(c, values, string(mt))
+		txt, err := sculpt_make_txt(c, sculpt_answers(settings, c), sculpt_models(c, string(mt)))
 		if err != "" {log_line(t, err); t.failed = true; return}
 		if os.write_entire_file(pjoin({work, "Data", ch.out}, context.temp_allocator), transmute([]u8)txt) != nil {logf(t, "Cannot write in %s.", work); t.failed = true; return}
 		mdir := pjoin({work, "models", "mod", "chr", "pc", ch.model, "bin"}, context.temp_allocator)
@@ -509,7 +629,7 @@ sculpt_apply_task :: proc(t: ^Task) {
 	save_settings()
 	gdir := game_out_dir()
 	if file_exists(pjoin({gdir, GAME_NAME + ".cfg"}, context.temp_allocator)) {_ = write_cfg(gdir)}
-	if made == 0 {logf(t, "Every shape is 5 (as is): the HD Project's own models are used.")} else {logf(t, "Body Sculpting applied to %d characters. The game uses them the next time it starts.", made)}
+	if made == 0 {logf(t, "Every choice is as is: the HD Project's own models are used.")} else {logf(t, "Body Sculpting applied to %d characters. The game uses them the next time it starts.", made)}
 	set_status(t, 1, "Body Sculpting applied")
 }
 

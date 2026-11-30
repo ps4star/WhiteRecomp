@@ -101,6 +101,7 @@ Settings :: struct {
 	aa_taa:          bool, // Anti-alias Method: TAA (XRC_TAA=1 in the .cfg, -MSAA=0; over aa_fxaa) -- vk_taa.h
 	aa_fsr:          bool, // Anti-alias Method: FSR 3.1 (Windows: XRC_FSR=1, XRC_FSR_DLL its tools/ copy; Linux + Linux ARM64 builds: XRC_FSR=1, the .so beside the game; with aa_taa: TAA elsewhere) -- vk_fsr.h
 	aa_dlss:         bool, // Anti-alias Method: DLSS 4.5 (Windows / Linux x86-64: the Build fetches NVIDIA's files, dlss.odin; with aa_taa: XRC_DLSS=1 + XRC_TAA=1) -- vk_dlss_rt.h
+	aa_fsr4:         bool, // Anti-alias Method: FSR 4 (Windows; with aa_fsr: the Build downloads AMD's SDK 2.4 DLLs, fsr4.odin; XRC_FSR=4 + XRC_FSR4_DLL) -- vk_fsr.h
 	aa_quality:      int, // Anti-alias Quality: 1 (off), 2, 4, 8
 	experimental:    bool, // Experimental Optimizations: -DXRC_EXPERIMENTAL
 	lto:             bool, // Link-Time Optimization: -flto
@@ -133,6 +134,9 @@ Settings :: struct {
 	hard:             [8]u8, // Features & Mods > Hard Mode: each option's choice (mods.odin HARD_MODS; 0 Off)
 	sculpt:           [3][8]u8, // Features & Mods > Body Sculpting: each character's parts 1..9 (sculpt.odin SCULPT_CHARS; 0: 5, as is)
 	sculpt_on:        bool, // its switch (the models Apply Sculpting made: XRC_MOD_DIR, mods.odin)
+	hdm:              [6]u8, // Features & Mods > HD Models+: each character's model (hdmodels.odin HDM_CHARS[c].opts; 0 Original)
+	hdm_on:           bool, // its switch (the models Apply HD Models made: XRC_MOD_DIR, mods.odin)
+	hdm_hide:         bool, // its Costume Weapons answer: the costumes without the gunblade / spear
 	boost:            bool, // Features & Mods > Boosters: F1-F4, F8 in the game turn each booster on and off (XRC_BOOST=1; ovr_game.c)
 	cross_target:    string, // the Cross-Compile tab's Target (cross.odin: a Cross_Target key; "": the first)
 	cross_cpu:       string, // its CPU (-mcpu=; "": the target's first, generic)
@@ -266,6 +270,12 @@ load_settings :: proc() {
 			sculpt_parse(v)
 		case "sculpt_on":
 			settings.sculpt_on = v == "1"
+		case "hd_models":
+			hdm_parse(v)
+		case "hd_models_on":
+			settings.hdm_on = v == "1"
+		case "hd_models_hide":
+			settings.hdm_hide = v == "1"
 		case "button_icons":
 			settings.button_icons = v == "1"
 		case "force_buttons":
@@ -283,7 +293,7 @@ load_settings :: proc() {
 		case "msaa": // (before version 3: MSAA only; Off kept, any other the new default, FXAA 4x)
 			if version < 3 && n_ok && n == 0 {settings.aa_quality = 1}
 		case "aa_method":
-			if version >= 3 {settings.aa_fxaa = v == "fxaa"; settings.aa_fsr = v == "fsr"; settings.aa_dlss = v == "dlss" && DLSS_PLATFORM; settings.aa_taa = v == "taa" || settings.aa_fsr || v == "dlss"; if settings.aa_taa {settings.aa_fxaa = true}}
+			if version >= 3 {settings.aa_fxaa = v == "fxaa"; settings.aa_fsr = v == "fsr" || v == "fsr4"; settings.aa_fsr4 = v == "fsr4"; settings.aa_dlss = v == "dlss" && DLSS_PLATFORM; settings.aa_taa = v == "taa" || settings.aa_fsr || v == "dlss"; if settings.aa_taa {settings.aa_fxaa = true}}
 		case "aa_quality":
 			if version >= 3 && n_ok && (n == 1 || n == 2 || n == 4 || n == 8) {settings.aa_quality = n}
 		case "graphics":
@@ -328,7 +338,7 @@ settings_text :: proc() -> string {
 		fmt.sbprintf(&b, "resolution %dx%d\n", r.w, r.h)
 	}
 	fmt.sbprintf(&b, "shadow_res %d\n", settings.shadow_res)
-	fmt.sbprintf(&b, "aa_method %s\n", settings.aa_dlss ? "dlss" : settings.aa_fsr ? "fsr" : settings.aa_taa ? "taa" : settings.aa_fxaa ? "fxaa" : "msaa")
+	fmt.sbprintf(&b, "aa_method %s\n", settings.aa_dlss ? "dlss" : settings.aa_fsr4 ? "fsr4" : settings.aa_fsr ? "fsr" : settings.aa_taa ? "taa" : settings.aa_fxaa ? "fxaa" : "msaa")
 	fmt.sbprintf(&b, "aa_quality %d\n", settings.aa_quality)
 	fmt.sbprintf(&b, "experimental %d\n", settings.experimental ? 1 : 0)
 	fmt.sbprintf(&b, "lto %d\n", settings.lto ? 1 : 0)
@@ -348,6 +358,9 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "hard %s\n", hard_text(settings))
 	fmt.sbprintf(&b, "sculpt %s\n", sculpt_text(settings))
 	fmt.sbprintf(&b, "sculpt_on %d\n", settings.sculpt_on ? 1 : 0)
+	fmt.sbprintf(&b, "hd_models %s\n", hdm_text(settings))
+	fmt.sbprintf(&b, "hd_models_on %d\n", settings.hdm_on ? 1 : 0)
+	fmt.sbprintf(&b, "hd_models_hide %d\n", settings.hdm_hide ? 1 : 0)
 	fmt.sbprintf(&b, "button_icons %d\n", settings.button_icons ? 1 : 0)
 	fmt.sbprintf(&b, "force_buttons %s\n", FORCE_BUTTON_IDS[clamp(settings.force_buttons, 0, len(FORCE_BUTTON_IDS) - 1)])
 	fmt.sbprintf(&b, "cross_target %s\n", settings.cross_target)

@@ -301,17 +301,50 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			cn: [len(SCULPT_CHARS)]string
 			for ch, c in SCULPT_CHARS {cn[c] = ch.name}
 			if n, ch := dropdown(g, "sculpt_char", ctrl, cn[:], sculpt_char, active = active); ch {sculpt_char = n}
-			note_text(g, sculpt_default(settings, sculpt_char) ? "All 5: this character keeps the HD Project's model" : fmt.tprintf("Shapes %s", sculpt_text_of(settings, sculpt_char)), note, DIM)
+			note_text(g, sculpt_default(settings, sculpt_char) ? "All as is: this character keeps the HD Project's model" : sculpt_applied(sculpt_char) == sculpt_text_of(settings, sculpt_char) ? "Its sculpted model matches these choices" : "Changed: Apply Sculpting below makes its model", note, DIM)
 			chr := SCULPT_CHARS[sculpt_char]
-			for part, p in chr.parts {
-				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, fmt.tprintf("%s:", part))
-				vals := part == "Skirt" ? SCULPT_SKIRT : SCULPT_VALUES
-				if n, ch := dropdown(g, fmt.tprintf("sculpt_%d_%d", sculpt_char, p), ctrl, vals[:], sculpt_value(settings, sculpt_char, p) - 1, active = active); ch {settings.sculpt[sculpt_char][p] = u8(n + 1); changed = true}
+			for o, p in chr.opts {
+				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, fmt.tprintf("%s:", o.name))
+				if n, ch := dropdown(g, fmt.tprintf("sculpt_%d_%d", sculpt_char, p), ctrl, o.vals, sculpt_value(settings, sculpt_char, p) - 1, active = active); ch {settings.sculpt[sculpt_char][p] = u8(n + 1); changed = true}
 			}
 			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "")
 			stale := sculpt_stale(settings)
 			if button(g, ctrl, "Apply Sculpting", active && hd) {sculpt_apply_start()}
 			note_text(g, !hd ? "Needs the HD Project imported, with its ZIP still there" : stale ? "Changed: Apply runs the HD Project's models tool for the changed characters (a minute or two)" : "Applied: the models match these shapes", note, stale ? TEXT : DIM)
+		}
+	}
+	section(g, oi, &row, &first, "HD Models+")
+	{ // (the HD Models+ mod: the main characters' cutscene-quality models, or costumes, made by its models tool -- hdmodels.odin)
+		ready := hdm_ready()
+		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "HD Models+ Files:")
+		gw := px(g, 80)
+		if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - px(g, 8), ctrl.h}, ready ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
+		if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {open_url(HDM_URL)}
+		note_text(g, !ready ? "Get opens the mod's page (Nexus Mods: FF XIII HD Models Plus); Import ZIP… takes its files" : "Imported: the characters' models in the game's cutscene quality, or costumes", note, DIM)
+		if ready {
+			applied := hdm_any_applied()
+			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "HD Models+:")
+			if on, ch := toggle(g, ctrl, settings.hdm_on, active && applied); ch {settings.hdm_on = on; changed = true}
+			note_text(g, !applied ? "Apply HD Models below first" : settings.hdm_on ? "The game uses the models made below" : "The game's models (or the HD Project's)", note, DIM)
+			for chr, c in HDM_CHARS {
+				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, fmt.tprintf("%s:", chr.name))
+				names := make([]string, len(chr.opts), context.temp_allocator)
+				for o, k in chr.opts {names[k] = o.name}
+				if n, ch := dropdown(g, fmt.tprintf("hdm_%d", c), ctrl, names, hdm_choice(settings, c), active = active); ch {settings.hdm[c] = u8(n); changed = true}
+				want := hdm_want(settings, c)
+				note_text(g, want == "" ? "The game's own model" : hdm_applied(c) == want ? "Made: the game uses it" : "Changed: Apply HD Models below makes it", note, DIM)
+			}
+			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Costume Weapons:")
+			if on, ch := toggle(g, ctrl, !settings.hdm_hide, active); ch {settings.hdm_hide = !on; changed = true}
+			note_text(g, settings.hdm_hide ? "Hidden: Lightning's and Fang's costumes without the gunblade / spear" : "Shown: Lightning's and Fang's costumes keep the gunblade / spear", note, DIM)
+			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "")
+			stale := hdm_stale(settings)
+			if button(g, ctrl, "Apply HD Models", active) {hdm_apply_start()}
+			note_text(g, stale ? "Changed: Apply runs the mod's models tool for the chosen characters (a minute or two)" : "Applied: the models match these choices", note, stale ? TEXT : DIM)
+			if settings.sculpt_on && sculpt_ready() {
+				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "")
+				note_text(g, "With Body Sculpting on, its sculpted characters use the sculpted model", {ctrl.x, ctrl.y, ctrl.w + note.w, ctrl.h}, DIM)
+			}
 		}
 	}
 	section(g, oi, &row, &first, "Boosters")

@@ -714,9 +714,24 @@ draw_options :: proc(g: ^Gui, r: ui.Rect) {
 	if custom {
 		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Anti-alias Method:", IND)
 		// (FSR off Windows: build_game.odin fsr_so_build; DLSS: dlss.odin, Windows / Linux x86-64)
-		names := DLSS_PLATFORM ? []string{"MSAA", "FXAA (Default)", "TAA", "FSR 3.1", "DLSS 4.5 (NVIDIA)"} : ODIN_OS == .Windows || ODIN_OS == .Linux ? []string{"MSAA", "FXAA (Default)", "TAA", "FSR 3.1"} : []string{"MSAA", "FXAA (Default)", "TAA"}
-		if n, ch := dropdown(g, "aa_method", ctrl, names, settings.aa_dlss && DLSS_PLATFORM ? 4 : settings.aa_fsr && (ODIN_OS == .Windows || ODIN_OS == .Linux) ? 3 : settings.aa_taa ? 2 : settings.aa_fxaa ? 1 : 0, active = active); ch {settings.aa_fxaa = n >= 1; settings.aa_taa = n >= 2; settings.aa_fsr = n == 3; settings.aa_dlss = n == 4; changed = true; game_changed = true}
-		note_text(g, settings.aa_dlss && DLSS_PLATFORM ? "NVIDIA DLSS 4.5 at native resolution (RTX GPUs; Build downloads NVIDIA's files; TAA elsewhere)" : settings.aa_fsr && ODIN_OS == .Windows ? "AMD FSR 3.1 at native resolution (temporal; AMD's DLL)" : settings.aa_fsr && ODIN_OS == .Linux ? "AMD FSR 3.1 at native resolution (temporal)" : settings.aa_taa ? "Temporal: smooth edges and less shimmer, a little softer" : settings.aa_fxaa ? "A cheap filter on the 3D image (not the HUD)" : "Multisampling: costly on integrated GPUs", note, DIM)
+		// (FSR 4: fsr4.odin, Windows)
+		Aa_M :: enum {MSAA, FXAA, TAA, FSR, FSR4, DLSS}
+		AA_NAMES := [Aa_M]string{.MSAA = "MSAA", .FXAA = "FXAA (Default)", .TAA = "TAA", .FSR = "FSR 3.1", .FSR4 = "FSR 4 (AMD)", .DLSS = "DLSS 4.5 (NVIDIA)"}
+		ms := make([dynamic]Aa_M, context.temp_allocator)
+		append(&ms, Aa_M.MSAA, Aa_M.FXAA, Aa_M.TAA)
+		if ODIN_OS == .Windows || ODIN_OS == .Linux {append(&ms, Aa_M.FSR)}
+		if FSR4_PLATFORM {append(&ms, Aa_M.FSR4)}
+		if DLSS_PLATFORM {append(&ms, Aa_M.DLSS)}
+		names := make([]string, len(ms), context.temp_allocator)
+		cur := settings.aa_dlss && DLSS_PLATFORM ? Aa_M.DLSS : settings.aa_fsr4 && FSR4_PLATFORM ? Aa_M.FSR4 : settings.aa_fsr && (ODIN_OS == .Windows || ODIN_OS == .Linux) ? Aa_M.FSR : settings.aa_taa ? Aa_M.TAA : settings.aa_fxaa ? Aa_M.FXAA : Aa_M.MSAA
+		sel := 0
+		for m, i in ms {names[i] = AA_NAMES[m]; if m == cur {sel = i}}
+		if n, ch := dropdown(g, "aa_method", ctrl, names, sel, active = active); ch {
+			m := ms[n]
+			settings.aa_fxaa = m >= .FXAA; settings.aa_taa = m >= .TAA; settings.aa_fsr = m == .FSR || m == .FSR4; settings.aa_fsr4 = m == .FSR4; settings.aa_dlss = m == .DLSS
+			changed = true; game_changed = true
+		}
+		note_text(g, settings.aa_dlss && DLSS_PLATFORM ? "NVIDIA DLSS 4.5 at native resolution (RTX GPUs; Build downloads NVIDIA's files; TAA elsewhere)" : settings.aa_fsr4 && FSR4_PLATFORM ? "AMD FSR 4 at native resolution (the Radeons AMD supports; Build downloads AMD's files; FSR 3.1 on other GPUs)" : settings.aa_fsr && ODIN_OS == .Windows ? "AMD FSR 3.1 at native resolution (temporal; AMD's DLL)" : settings.aa_fsr && ODIN_OS == .Linux ? "AMD FSR 3.1 at native resolution (temporal)" : settings.aa_taa ? "Temporal: smooth edges and less shimmer, a little softer" : settings.aa_fxaa ? "A cheap filter on the 3D image (not the HUD)" : "Multisampling: costly on integrated GPUs", note, DIM)
 	}
 	if custom && !settings.aa_taa {
 		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Anti-alias Quality:", IND)

@@ -126,6 +126,10 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	if own := data_path("ffmpeg"); x == nil && ffdir == own {append(&rt_flags, "-I", pjoin({own, "include"}, context.temp_allocator))}
 	append(&rt_flags, "-DXRC_VULKAN", "-I", pjoin({src, "vulkan", "include"}, context.temp_allocator))
 	if x != nil && x.android {append(&rt_flags, "-I", pjoin({spec.sysroot, "glue"}, context.temp_allocator))} // (android_native_app_glue.h)
+	// AMD FSR 4 (Anti-alias Method "FSR 4"): AMD's DLLs fetched (fsr4.odin) for the .cfg to name; otherwise FSR 3.1
+	if settings.aa_fsr4 && FSR4_PLATFORM && x == nil {
+		if fsr4_fetch(t) {logf(t, "FSR 4: AMD FidelityFX SDK %s DLLs in %s (AMD's license: license.md there)", FSR4_VER, fsr4_dir())} else {logf(t, "FSR 4: AMD's files could not be fetched: FSR 3.1 instead -- Build again to retry.")}
+	}
 	// NVIDIA DLSS (Anti-alias Method "DLSS 4.5"): NVIDIA's files fetched (dlss.odin), the runtime compiled with it;
 	// otherwise built without it (the .cfg's XRC_TAA=1 then)
 	dlss := false
@@ -428,7 +432,7 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if s.steam_off {fmt.sbprintf(b, "XRC_NO_STEAM=1\n")}
 	if s.tools && s.profiler && !(spec.cross != nil && spec.cross.android) {fmt.sbprintf(b, "XRC_PROF=1\n")} // (Options > Profiler: F12 in the game -- a game built with the Debug & Profile Tools)
 	// (TAA / FSR never on Android: a phone build stays as v18 had it -- issue #31; FXAA as set)
-	if s.aa_dlss && DLSS_PLATFORM && spec.cross == nil {fmt.sbprintf(b, "XRC_DLSS=1\nXRC_TAA=1\n")} else if s.aa_fsr && ODIN_OS == .Windows && (spec.cross == nil) {fmt.sbprintf(b, "XRC_FSR=1\nXRC_FSR_DLL=%s\n", data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && fsr_so_build(spec) {fmt.sbprintf(b, "XRC_FSR=1\n")} else if s.aa_taa && !(spec.cross != nil && spec.cross.android) {fmt.sbprintf(b, "XRC_TAA=1\n")} else if s.aa_fxaa && s.aa_quality > 1 {fmt.sbprintf(b, "XRC_FXAA=%d\n", s.aa_quality)}
+	if s.aa_dlss && DLSS_PLATFORM && spec.cross == nil {fmt.sbprintf(b, "XRC_DLSS=1\nXRC_TAA=1\n")} else if s.aa_fsr4 && FSR4_PLATFORM && spec.cross == nil && fsr4_have() {fmt.sbprintf(b, "XRC_FSR=4\nXRC_FSR4_DLL=%s\nXRC_FSR_DLL=%s\n", fsr4_loader(), data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && ODIN_OS == .Windows && (spec.cross == nil) {fmt.sbprintf(b, "XRC_FSR=1\nXRC_FSR_DLL=%s\n", data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && fsr_so_build(spec) {fmt.sbprintf(b, "XRC_FSR=1\n")} else if s.aa_taa && !(spec.cross != nil && spec.cross.android) {fmt.sbprintf(b, "XRC_TAA=1\n")} else if s.aa_fxaa && s.aa_quality > 1 {fmt.sbprintf(b, "XRC_FXAA=%d\n", s.aa_quality)}
 	if spec.cross != nil && spec.cross.android {
 		fmt.sbprintf(b, "XRC_VK_PIPE_THREADS=%d\n", s.pipe_threads)
 		return
@@ -467,13 +471,15 @@ cfg_text :: proc() -> string {
 }
 // ---------------------------------------------------------------------------------------------- a clean data folder
 // Clear Cache (and "Clear Cache and Build"): every bit of stored state but the launcher itself. Kept: the saves (cdrive),
-// the Android signing key (an APK signed with another will not install over the last one), and the launcher's own
+// the Android signing key (an APK signed with another will not install over the last one), the imported mods that are
+// only copies cut from a ZIP (the Button Icons' DDS, button_icons; Hard Mode's tables, mod_src -- players had to import
+// them again after every Clear Cache), and the launcher's own
 // settings -- settings.txt only when it is exactly what this launcher writes (settings_file_exact: a switch it no
 // longer has, a value it does not take, an older version's file -- deleted, and every setting back to its default),
 // language.txt only when it is one of its languages. Everything else in the data folder goes: unpacked sources,
 // objects, tools, the HD import, Wine, a player's own ffmpeg/ ... -- and beside the launcher, the files the launcher and
 // the game write there (clear_beside): never anything else of that folder (it is often Downloads, or the player's own).
-DATA_KEEP :: [?]string{"cdrive", "android_key.bin", "android_cert.der"}
+DATA_KEEP :: [?]string{"cdrive", "android_key.bin", "android_cert.der", "button_icons", "mod_src"}
 
 wipe_data_dir :: proc(t: ^Task) -> bool {
 	list, err := os.read_all_directory_by_path(data_dir, context.temp_allocator)
@@ -511,7 +517,7 @@ wipe_data_dir :: proc(t: ^Task) -> bool {
 		log_line(t, "The cache could not be cleared completely: close any program using its files and try again.")
 		return false
 	}
-	if settings_ok {logf(t, "Cleared the cache (%d items deleted; the saves, settings and the Android key stay).", n)} else {logf(t, "Cleared the cache (%d items deleted; the saves and the Android key stay).", n)}
+	if settings_ok {logf(t, "Cleared the cache (%d items deleted; the saves, settings, imported Button Icons / Hard Mode files and the Android key stay).", n)} else {logf(t, "Cleared the cache (%d items deleted; the saves, imported Button Icons / Hard Mode files and the Android key stay).", n)}
 	return true
 }
 

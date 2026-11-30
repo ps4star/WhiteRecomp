@@ -382,7 +382,7 @@ game_data_file :: proc(rel: string) -> string {
 }
 
 // <data>/mods made for the options now (removed with none): true when the .cfg is to name it. log: what happened.
-// Each region's two archives: white_img (Hard Mode's tables) and white_scr (Body Sculpting's models: sculpt.odin)
+// Each region's two archives: white_img (Hard Mode's tables) and white_scr (Body Sculpting's and HD Models+'s models: sculpt.odin, hdmodels.odin)
 mods_make :: proc(log: ^strings.Builder) -> bool {
 	dir := mods_dir()
 	manifest := pjoin({dir, "xrc_mods.txt"}, context.temp_allocator)
@@ -395,6 +395,7 @@ mods_make :: proc(log: ^strings.Builder) -> bool {
 		if !ok {fmt.sbprintf(log, "Hard Mode: its files cannot be read: import the ZIP again\n"); return false}
 	}
 	files := sculpt_files(settings)
+	for k, v in hdm_files(settings) {if k not_in files {files[k] = v}} // (HD Models+: hdmodels.odin; Body Sculpting's model of a character first)
 	if len(edits) == 0 && len(files) == 0 {return false}
 	m := strings.builder_make(context.temp_allocator)
 	for r in ([2]string{"u", "c"}) {

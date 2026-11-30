@@ -937,6 +937,7 @@ hd_import_any :: proc(t: ^Task, path: string) {
 	if entries, ok := zip_entries(f, context.temp_allocator); ok {
 		if hard_is_mod(entries[:]) {defer os.close(f); hard_import(t, path, f, entries[:]); return} // (Hard Mode: mods.odin)
 		if sculpt_is_mod(entries[:]) {defer os.close(f); sculpt_import(t, path, f, entries[:]); return} // (Body Sculpting: sculpt.odin)
+		if hdm_is_mod(entries[:]) {defer os.close(f); hdm_import(t, path, f, entries[:]); return} // (HD Models+: hdmodels.odin)
 		if bb_is_mod(entries[:]) {defer os.close(f); bb_import(t, path, f, entries[:]); return} // (Better Button Icons: buttons.odin)
 		for e in entries {
 			if strings.has_suffix(strings.to_lower(e.name, context.temp_allocator), "hd_textures/hash_database.txt") {

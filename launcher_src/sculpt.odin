@@ -1,16 +1,21 @@
 // Features & Mods > Body Sculpting (Nexus Mods 19, "FF XIII Body Sculpting" 4.0.5: the player's own ZIP, imported).
-// The mod reshapes Lightning's, Vanille's and Fang's HD models (HD Models+'s "Ultimate" ones -- the FF XIII HD
-// Project 4.0 has them: its Data/c201.txt, c205.txt, c206.txt with their ":/SCULPTING" line, FFXIII_Ultimate_Models.bin
-// and the models tool FFXIII_ModelsHD.exe, which the mod calls "FF XIII HD Models.exe"). Its batch files ask 1-9 for
-// each body part, write Data\<name>_Sculpt.txt -- the model's .txt with the sculpting lines in place of the SCULPTING
-// line --, run the models tool on it and put the model it makes into white_scr with ff13tool. Here:
+// The mod is an add-on of HD Models+ (hdmodels.odin, Nexus Mods 11): it reshapes that mod's "Ultimate" models of
+// Lightning, Vanille and Fang -- its Data/X_Lightning2.txt (HQ hair) or X_Lightning_Hair2.txt (normal hair),
+// X_Vanille2.txt and X_Fang2.txt, each with a ":/SCULPTING" line, its FFXIII_Ultimate_Models.bin and its models tool
+// "FF XIII HD Models.exe". Its batch files (meant to be put in the HD Models+ folder) ask 1-9 for each body part, write
+// Data\<name>_Sculpt.txt -- the model's .txt with the sculpting lines in place of the SCULPTING line --, run the
+// models tool on it and put the model it makes into white_scr with ff13tool. Here:
 //   - the questions are the tab's dropdowns, and the batch files' own sculpting part (from :SCULPT on) is read by a
 //     small interpreter of the batch commands it uses (bat_run: set, set /A, if, goto, echo >>; CHOICE answered from
-//     the settings) -- the same lines as the mod's, its numbers' text included;
-//   - Apply Sculpting (a task: it runs the HD Project's models tool, as Import of HD Textures does; Wine off Windows)
-//     unpacks what the tool reads from the HD Project's ZIP into <data>/sculpt/work (kept), the game's original models
-//     from the install's white_scr, and makes <data>/sculpt/out/chr/pc/c20N/bin/c20N.win32.trb/.imgb;
-//   - the game gets them through XRC_MOD_DIR (mods.odin, white_scr<r>'s entries), never in the install.
+//     the settings) -- the same lines as the mod's, its numbers' text included; Lightning's hair question is answered
+//     by her HD Models+ choice (a "Normal Hair" one: N, else the HQ hair);
+//   - Apply Sculpting (a task: it runs HD Models+'s models tool; Wine off Windows) copies the imported HD Models+ into
+//     <data>/sculpt/work, the game's original models from the install's white_scr, and makes, for each sculpted
+//     character, its sculpted Ultimate model and the Ultimate's second model as HD Models+ makes it (X_<name>1.txt:
+//     c001 / c005 / c006) in <data>/sculpt/out/chr/pc/...;
+//   - the game gets them through XRC_MOD_DIR (mods.odin, white_scr<r>'s entries), never in the install; a sculpted
+//     character's models come before HD Models+'s.
+// (2026-11-30: it had used the FF XIII HD Project's copies of these files; now HD Models+, the mod it was made for.)
 package launcher
 
 import "core:compress/deflate"
@@ -31,23 +36,26 @@ Sculpt_Opt :: struct {
 Sculpt_Char :: struct {
 	name:   string,
 	model:  string, // (the battle-and-field model the mod changes: chr/pc/<model>)
-	field:  string, // (the model its .txt also reads)
+	field:  string, // (the Ultimate's second model: chr/pc/<field>, made by HD Models+'s second .txt, second)
 	bat:    string,
 	out:    string, // (the batch file's Data\<out>)
 	opts:   []Sculpt_Opt, // (its questions, in the tab's order: settings.sculpt[c][i] is opts[i]'s answer 1..9)
-	models: []string, // (the model files its for /F reads: all the HD Project's Data/<model>.txt)
+	models: []string, // (the model files its for /F reads: HD Models+'s Data/<file>, lower case)
+	second: string, // (HD Models+'s .txt of the Ultimate's second model)
 }
 SCULPT_VALUES := []string{"1 (Smaller)", "2", "3", "4", "5 (As Is)", "6", "7", "8", "9 (Larger)"}
 SCULPT_SKIRT := []string{"1 (Shorter)", "2", "3", "4", "5 (As Is)", "6", "7", "8", "9 (Longer)"}
 SCULPT_SARI := []string{"Red", "Violet", "Green", "Pink", "Blue (As Is)", "Cyan", "Purple", "Grey", "Silver"}
 SCULPT_FUR := []string{"Cyan", "White", "Light Natural", "Lighter Natural", "Natural (As Is)", "Darker Natural", "Dark Natural", "Black", "Pink"}
 SCULPT_CHARS := [3]Sculpt_Char {
-	{"Lightning", "c201", "c001", "XIII Lightning Body Sculpting.bat", "Lightning_Sculpt.txt", {{"Hips", "hips", SCULPT_VALUES}, {"Legs", "legs", SCULPT_VALUES}, {"Waist", "waist", SCULPT_VALUES}, {"Butt", "butt", SCULPT_VALUES}, {"Bust", "bust", SCULPT_VALUES}, {"Biceps", "biceps", SCULPT_VALUES}, {"Arms", "arms", SCULPT_VALUES}, {"Neck", "neck", SCULPT_VALUES}}, {"x_lightning2.txt", "x_lightning_hair2.txt"}},
-	{"Vanille", "c205", "c005", "XIII Vanille Body Sculpting.bat", "Vanille_Sculpt.txt", {{"Hips", "hips", SCULPT_VALUES}, {"Legs", "legs", SCULPT_VALUES}, {"Waist", "waist", SCULPT_VALUES}, {"Skirt", "skirt", SCULPT_SKIRT}, {"Bust", "bust", SCULPT_VALUES}, {"Arms", "arms", SCULPT_VALUES}, {"Neck", "neck", SCULPT_VALUES}}, {"x_vanille2.txt"}},
-	{"Fang", "c206", "c006", "XIII Fang Body Sculpting.bat", "Fang_Sculpt.txt", {{"Hips", "hips", SCULPT_VALUES}, {"Legs", "legs", SCULPT_VALUES}, {"Waist", "waist", SCULPT_VALUES}, {"Bust", "bust", SCULPT_VALUES}, {"Arms", "arms", SCULPT_VALUES}, {"Neck", "neck", SCULPT_VALUES}, {"Sari Color", "select fang's sari color", SCULPT_SARI}, {"Fur Color", "select fang's fur color", SCULPT_FUR}}, {"x_fang2.txt"}},
+	{"Lightning", "c201", "c001", "XIII Lightning Body Sculpting.bat", "Lightning_Sculpt.txt", {{"Hips", "hips", SCULPT_VALUES}, {"Legs", "legs", SCULPT_VALUES}, {"Waist", "waist", SCULPT_VALUES}, {"Butt", "butt", SCULPT_VALUES}, {"Bust", "bust", SCULPT_VALUES}, {"Biceps", "biceps", SCULPT_VALUES}, {"Arms", "arms", SCULPT_VALUES}, {"Neck", "neck", SCULPT_VALUES}}, {"x_lightning2.txt", "x_lightning_hair2.txt"}, "X_Lightning1.txt"},
+	{"Vanille", "c205", "c005", "XIII Vanille Body Sculpting.bat", "Vanille_Sculpt.txt", {{"Hips", "hips", SCULPT_VALUES}, {"Legs", "legs", SCULPT_VALUES}, {"Waist", "waist", SCULPT_VALUES}, {"Skirt", "skirt", SCULPT_SKIRT}, {"Bust", "bust", SCULPT_VALUES}, {"Arms", "arms", SCULPT_VALUES}, {"Neck", "neck", SCULPT_VALUES}}, {"x_vanille2.txt"}, "X_Vanille1.txt"},
+	{"Fang", "c206", "c006", "XIII Fang Body Sculpting.bat", "Fang_Sculpt.txt", {{"Hips", "hips", SCULPT_VALUES}, {"Legs", "legs", SCULPT_VALUES}, {"Waist", "waist", SCULPT_VALUES}, {"Bust", "bust", SCULPT_VALUES}, {"Arms", "arms", SCULPT_VALUES}, {"Neck", "neck", SCULPT_VALUES}, {"Sari Color", "select fang's sari color", SCULPT_SARI}, {"Fur Color", "select fang's fur color", SCULPT_FUR}}, {"x_fang2.txt"}, "X_Fang1.txt"},
 }
-// Lightning's other question: the HD Project 4.0 has her model with the HQ hair only (its c201.txt), so (H)Q
-SCULPT_FIXED :: [?][2]string{{"select the lighting model with the (h)q hair or the (n)ormal hair", "H"}}
+// Lightning's other question (the batch file's CHOICE /C HN)
+SCULPT_HAIR_Q :: "select the lighting model with the (h)q hair or the (n)ormal hair"
+// her hair: N when her HD Models+ choice is one with the normal hair, else H (the HQ hair, the mod's first)
+sculpt_hair :: proc(s: Settings) -> string {return strings.contains(HDM_CHARS[0].opts[hdm_choice(s, 0)].name, "Normal Hair") ? "N" : "H"}
 
 sculpt_src_dir :: proc() -> string {return data_path("mod_src/sculpt")}
 sculpt_work_dir :: proc() -> string {return data_path("sculpt/work")}
@@ -61,22 +69,26 @@ sculpt_text_of :: proc(s: Settings, c: int) -> string {
 	return strings.to_string(b)
 }
 sculpt_default :: proc(s: Settings, c: int) -> bool {for _, p in SCULPT_CHARS[c].opts {if sculpt_value(s, c, p) != 5 {return false}}; return true}
-// the model Apply made for character c, and the values it was made with ("" none)
-sculpt_model_file :: proc(c: int, ext: string) -> string {
-	m := SCULPT_CHARS[c].model
-	return pjoin({sculpt_out_dir(), "chr", "pc", m, "bin", fmt.tprintf("%s.win32%s", m, ext)}, context.temp_allocator)
+// what character c's models are to be made with ("" none: all as is): its values, and Lightning's hair
+sculpt_want :: proc(s: Settings, c: int) -> string {
+	if sculpt_default(s, c) {return ""}
+	return c == 0 ? fmt.tprintf("%s%s", sculpt_text_of(s, c), sculpt_hair(s)) : sculpt_text_of(s, c)
 }
+// a model Apply made (m: the character's model or its second)
+sculpt_out_file :: proc(m, ext: string) -> string {return pjoin({sculpt_out_dir(), "chr", "pc", m, "bin", fmt.tprintf("%s.win32%s", m, ext)}, context.temp_allocator)}
+// what Apply made character c's models with ("" none)
 sculpt_applied :: proc(c: int) -> string {
-	d, err := os.read_entire_file(pjoin({sculpt_out_dir(), fmt.tprintf("%s.txt", SCULPT_CHARS[c].model)}, context.temp_allocator), context.temp_allocator)
-	if err != nil || !file_exists(sculpt_model_file(c, ".trb")) || !file_exists(sculpt_model_file(c, ".imgb")) {return ""}
+	ch := SCULPT_CHARS[c]
+	d, err := os.read_entire_file(pjoin({sculpt_out_dir(), fmt.tprintf("%s.txt", ch.model)}, context.temp_allocator), context.temp_allocator)
+	if err != nil {return ""}
+	for m in ([]string{ch.model, ch.field}) {
+		for x in ([]string{".trb", ".imgb"}) {if !file_exists(sculpt_out_file(m, x)) {return ""}}
+	}
 	return strings.trim_space(string(d))
 }
-// Apply is to run again: a character's values are not what its model was made with
+// Apply is to run again: a character's values (or Lightning's hair) are not what its models were made with
 sculpt_stale :: proc(s: Settings) -> bool {
-	for _, c in SCULPT_CHARS {
-		want := sculpt_default(s, c) ? "" : sculpt_text_of(s, c)
-		if sculpt_applied(c) != want {return true}
-	}
+	for _, c in SCULPT_CHARS {if sculpt_applied(c) != sculpt_want(s, c) {return true}}
 	return false
 }
 // the files mods.odin puts into white_scr: path in the archive -> the model's file (only what Apply made for the
@@ -85,8 +97,11 @@ sculpt_files :: proc(s: Settings) -> map[string]string {
 	m := make(map[string]string, context.temp_allocator)
 	if !s.sculpt_on {return m}
 	for ch, c in SCULPT_CHARS {
-		if sculpt_default(s, c) || sculpt_applied(c) != sculpt_text_of(s, c) {continue}
-		for x in ([]string{".trb", ".imgb"}) {m[fmt.tprintf("chr/pc/%s/bin/%s.win32%s", ch.model, ch.model, x)] = sculpt_model_file(c, x)}
+		w := sculpt_want(s, c)
+		if w == "" || sculpt_applied(c) != w {continue}
+		for mdl in ([]string{ch.model, ch.field}) {
+			for x in ([]string{".trb", ".imgb"}) {m[fmt.tprintf("chr/pc/%s/bin/%s.win32%s", mdl, mdl, x)] = sculpt_out_file(mdl, x)}
+		}
 	}
 	return m
 }
@@ -472,17 +487,25 @@ bat_run_from :: proc(b: ^Bat, start: int) {
 sculpt_answers :: proc(s: Settings, c: int) -> map[string]string {
 	m := make(map[string]string, context.temp_allocator)
 	for o, i in SCULPT_CHARS[c].opts {m[o.q] = fmt.tprintf("%d", sculpt_value(s, c, i))}
-	for f in SCULPT_FIXED {m[f[0]] = f[1]}
+	m[SCULPT_HAIR_Q] = sculpt_hair(s)
 	return m
 }
-// the model files the batch file reads (lower-case names) -> the HD Project's .txt of the character
-sculpt_models :: proc(c: int, text: string) -> map[string]string {
+// the model files the batch file reads (lower-case names) -> their text, from HD Models+'s Data/ in dir (any case)
+sculpt_models :: proc(c: int, dir: string) -> map[string]string {
 	m := make(map[string]string, context.temp_allocator)
-	for n in SCULPT_CHARS[c].models {m[n] = text}
+	fi, err := os.read_all_directory_by_path(dir, context.temp_allocator)
+	if err != nil {return m}
+	for e in fi {
+		l := strings.to_lower(e.name, context.temp_allocator)
+		for n in SCULPT_CHARS[c].models {
+			if l != n {continue}
+			if d, rerr := os.read_entire_file(pjoin({dir, e.name}, context.temp_allocator), context.temp_allocator); rerr == nil {m[n] = string(d)}
+		}
+	}
 	return m
 }
 // Data\<name>_Sculpt.txt as the mod's batch file writes it, from its :CONTSCULPT on. models: the batch file's model
-// files ("x_vanille2.txt") -> the HD Project's .txt; answers: bat_q(question) -> key
+// files ("x_vanille2.txt") -> HD Models+'s .txt; answers: bat_q(question) -> key
 sculpt_make_txt :: proc(c: int, answers: map[string]string, models: map[string]string) -> (out: string, err: string) {
 	ch := SCULPT_CHARS[c]
 	d, rerr := os.read_entire_file(pjoin({sculpt_src_dir(), ch.bat}, context.temp_allocator), context.temp_allocator)
@@ -511,8 +534,8 @@ sculpt_make_txt :: proc(c: int, answers: map[string]string, models: map[string]s
 	if cont < 0 {return "", fmt.tprintf("%s has no :CONTSCULPT", ch.bat)}
 	b.vars["errorlevel"] = "0"
 	bat_run_from(&b, cont)
-	if b.err != "" {return "", fmt.tprintf("%s: %s", ch.bat, b.err)}
-	if b.stop != "modifymodel" {return "", fmt.tprintf("%s's model (the HD Project's Data/%s.txt) could not be sculpted (it has no SCULPTING line?).", ch.name, ch.model)}
+	if b.err != "" {return "", fmt.tprintf("%s: %s (is HD Models+ 4.1.7 imported?)", ch.bat, b.err)}
+	if b.stop != "modifymodel" {return "", fmt.tprintf("%s's HD Models+ Ultimate model could not be sculpted (its .txt has no SCULPTING line: HD Models+ older than the mod?).", ch.name)}
 	return strings.to_string(o), ""
 }
 
@@ -526,8 +549,7 @@ sculpt_apply_task :: proc(t: ^Task) {
 	game := settings.game_dir
 	if game == "" {log_line(t, "Choose the FINAL FANTASY XIII folder first (Home)."); t.failed = true; return}
 	if !sculpt_ready() {log_line(t, "Import Body Sculpting's ZIP first."); t.failed = true; return}
-	zip := hd_zip_file()
-	if zip == "" {log_line(t, "Body Sculpting reshapes the HD Project's Ultimate models: import the FF XIII HD Project (HD Textures) first, and keep its ZIP where it was imported from."); t.failed = true; return}
+	if !hdm_ready() {log_line(t, "Body Sculpting reshapes HD Models+'s Ultimate models: import HD Models+ (Features & Mods) first."); t.failed = true; return}
 	work, out := sculpt_work_dir(), sculpt_out_dir()
 	if os.make_directory_all(work) != nil || os.make_directory_all(out) != nil {logf(t, "Cannot make %s.", work); t.failed = true; return}
 	logp := pjoin({work, "sculpt.log"}, context.temp_allocator)
@@ -535,29 +557,14 @@ sculpt_apply_task :: proc(t: ^Task) {
 	defer if h.log != nil {os.close(h.log)}
 	h.work = work
 
-	// ---- the HD Project's models tool, models (Data/) and the PCs' textures, from its ZIP (once: kept)
-	set_status(t, 0.05, "Reading %s", filepath.base(zip))
-	f, ferr := os.open(zip)
-	if ferr != nil {logf(t, "Cannot open %s.", zip); t.failed = true; return}
-	entries, zok := zip_entries(f, context.temp_allocator)
-	if !zok {os.close(f); logf(t, "%s is damaged.", zip); t.failed = true; return}
-	wanted := 0
-	for e in entries {
-		l := strings.to_lower(e.name, context.temp_allocator)
-		if strings.has_suffix(l, "/") || !(strings.has_prefix(l, "supportfiles/") || strings.has_prefix(l, "data/") || strings.has_prefix(l, "textures/pc/")) {continue}
-		wanted += 1
-		dest := pjoin({work, e.name}, context.temp_allocator)
-		if zip_have(e, dest) {continue}
-		set_status(t, 0.05 + 0.4 * f32(wanted) / 140, "Unpacking %s", e.name)
-		if !zip_extract(f, e, dest) {os.close(f); logf(t, "Cannot unpack %s from %s.", e.name, filepath.base(zip)); t.failed = true; return}
-		if cancelled(t) {os.close(f); t.failed = true; return}
-	}
-	os.close(f)
-	if !file_exists(pjoin({work, "SupportFiles", "FFXIII_ModelsHD.exe"}, context.temp_allocator)) {logf(t, "%s has no SupportFiles/FFXIII_ModelsHD.exe: not the HD Project 4.0.", filepath.base(zip)); t.failed = true; return}
+	// ---- HD Models+ (its models tool, Data/ and textures) and the mod's XIII_Sculpting.bin
+	set_status(t, 0.05, "Copying HD Models+'s files")
+	if !hdm_copy_tree(t, hdm_src_dir(), work) {t.failed = true; return}
+	if !file_exists(pjoin({work, "SupportFiles", "FF XIII HD Models.exe"}, context.temp_allocator)) {log_line(t, "HD Models+'s SupportFiles/FF XIII HD Models.exe is missing: import HD Models+ again."); t.failed = true; return}
 	if os.copy_file(pjoin({work, "Data", "XIII_Sculpting.bin"}, context.temp_allocator), pjoin({sculpt_src_dir(), "XIII_Sculpting.bin"}, context.temp_allocator)) != nil {logf(t, "Cannot copy XIII_Sculpting.bin into %s.", work); t.failed = true; return}
 
 	// ---- the original models, from the install's white_scr (the tool starts from them)
-	set_status(t, 0.5, "Reading the game's models")
+	set_status(t, 0.3, "Reading the game's models")
 	{
 		sys := pjoin({game, "white_data", "sys"}, context.temp_allocator)
 		r := file_exists(pjoin({sys, "white_scru.win32.bin"}, context.temp_allocator)) ? "u" : "c"
@@ -573,19 +580,29 @@ sculpt_apply_task :: proc(t: ^Task) {
 				for x in ([]string{".trb", ".imgb"}) {want[fmt.tprintf("chr/pc/%s/bin/%s.win32%s", m, m, x)] = true}
 			}
 		}
+		orig := pjoin({work, "models", "orig"}, context.temp_allocator)
 		got := 0
 		for e in fl.entries {
 			parts := strings.split_n(e.text, ":", 4, context.temp_allocator)
 			if len(parts) != 4 || !want[parts[3]] {continue}
 			data, ok := archive_entry(af, parts)
 			if !ok {logf(t, "Cannot read %s from the game's white_scr%s.", parts[3], r); t.failed = true; return}
-			dest := pjoin({work, "models", "orig", parts[3]}, context.temp_allocator)
+			dest := pjoin({orig, parts[3]}, context.temp_allocator)
 			_ = os.make_directory_all(filepath.dir(dest))
 			if os.write_entire_file(dest, data) != nil {logf(t, "Cannot write %s.", dest); t.failed = true; return}
 			got += 1
 		}
 		if got != len(want) {logf(t, "The game's white_scr%s does not have the main characters' models.", r); t.failed = true; return}
-		mirror_dirs(pjoin({work, "models", "orig"}, context.temp_allocator), pjoin({work, "models", "mod"}, context.temp_allocator))
+		for o in HDM_ORIG_SIZES { // (as HD Models+: it starts from the original models)
+			if !want[o.path] {continue}
+			fi, serr := os.stat(pjoin({orig, o.path}, context.temp_allocator), context.temp_allocator)
+			if serr != nil || fi.size != o.size {
+				logf(t, "The game's %s is not the original one (another mod's model, put into the game's files?). Body Sculpting starts from the original models: restore the game's files (Steam: Verify integrity of game files) and Apply again.", o.path)
+				t.failed = true
+				return
+			}
+		}
+		mirror_dirs(orig, pjoin({work, "models", "mod"}, context.temp_allocator))
 	}
 
 	// ---- Wine (Linux, macOS)
@@ -599,37 +616,43 @@ sculpt_apply_task :: proc(t: ^Task) {
 		}
 	}
 
-	// ---- each character: its _Sculpt.txt, the models tool on it, the model kept
+	// ---- each character: its _Sculpt.txt and the Ultimate's second .txt through the models tool, the models kept
 	made := 0
 	for ch, c in SCULPT_CHARS {
 		stamp := pjoin({out, fmt.tprintf("%s.txt", ch.model)}, context.temp_allocator)
 		_ = os.remove(stamp)
-		if sculpt_default(settings, c) {continue} // (all as is: nothing to change -- the HD Project's own model stays)
-		set_status(t, 0.55 + 0.4 * f32(c) / 3, "Sculpting %s", ch.name)
-		mt, merr := os.read_entire_file(pjoin({work, "Data", fmt.tprintf("%s.txt", ch.model)}, context.temp_allocator), context.temp_allocator)
-		if merr != nil {logf(t, "The HD Project's ZIP has no Data/%s.txt (%s's model).", ch.model, ch.name); t.failed = true; return}
-		txt, err := sculpt_make_txt(c, sculpt_answers(settings, c), sculpt_models(c, string(mt)))
+		want := sculpt_want(settings, c)
+		if want == "" {continue} // (all as is: nothing to change -- HD Models+'s choice, or the game's model, stays)
+		set_status(t, 0.45 + 0.5 * f32(c) / 3, "Sculpting %s", ch.name)
+		txt, err := sculpt_make_txt(c, sculpt_answers(settings, c), sculpt_models(c, pjoin({work, "Data"}, context.temp_allocator)))
 		if err != "" {log_line(t, err); t.failed = true; return}
 		if os.write_entire_file(pjoin({work, "Data", ch.out}, context.temp_allocator), transmute([]u8)txt) != nil {logf(t, "Cannot write in %s.", work); t.failed = true; return}
-		mdir := pjoin({work, "models", "mod", "chr", "pc", ch.model, "bin"}, context.temp_allocator)
-		for x in ([]string{".trb", ".imgb"}) {_ = os.remove(pjoin({mdir, fmt.tprintf("%s.win32%s", ch.model, x)}, context.temp_allocator))}
-		code, started := hd_tool(&h, "FFXIII_ModelsHD.exe", {fmt.tprintf("Data\\%s", ch.out)})
-		if !started || h.failed {t.failed = true; return}
-		if code != 0 {logf(t, "The models tool could not sculpt %s (exit %d). Log: %s", ch.name, code, logp); t.failed = true; return}
-		for x in ([]string{".trb", ".imgb"}) {
-			src := pjoin({mdir, fmt.tprintf("%s.win32%s", ch.model, x)}, context.temp_allocator)
-			dst := sculpt_model_file(c, x)
-			_ = os.make_directory_all(filepath.dir(dst))
-			if !file_exists(src) || os.copy_file(dst, src) != nil {logf(t, "The models tool made no %s for %s. Log: %s", filepath.base(src), ch.name, logp); t.failed = true; return}
+		for m in ([]string{ch.model, ch.field}) {
+			for x in ([]string{".trb", ".imgb"}) {_ = os.remove(pjoin({work, "models", "mod", "chr", "pc", m, "bin", fmt.tprintf("%s.win32%s", m, x)}, context.temp_allocator))}
 		}
-		if os.write_entire_file(stamp, transmute([]u8)sculpt_text_of(settings, c)) != nil {t.failed = true; return}
+		for run_txt in ([]string{ch.out, ch.second}) {
+			if !file_exists(pjoin({work, "Data", run_txt}, context.temp_allocator)) {logf(t, "HD Models+'s Data/%s is missing: import HD Models+ again.", run_txt); t.failed = true; return}
+			code, started := hd_tool(&h, "FF XIII HD Models.exe", {fmt.tprintf("Data\\%s", run_txt)})
+			if !started || h.failed {t.failed = true; return}
+			if code != 0 {logf(t, "The models tool could not make %s's model (Data\\%s: exit %d). Log: %s", ch.name, run_txt, code, logp); t.failed = true; return}
+			if cancelled(t) {t.failed = true; return}
+		}
+		for m in ([]string{ch.model, ch.field}) {
+			for x in ([]string{".trb", ".imgb"}) {
+				src := pjoin({work, "models", "mod", "chr", "pc", m, "bin", fmt.tprintf("%s.win32%s", m, x)}, context.temp_allocator)
+				dst := sculpt_out_file(m, x)
+				_ = os.make_directory_all(filepath.dir(dst))
+				if !file_exists(src) || os.copy_file(dst, src) != nil {logf(t, "The models tool made no %s for %s. Log: %s", filepath.base(src), ch.name, logp); t.failed = true; return}
+			}
+		}
+		if os.write_entire_file(stamp, transmute([]u8)want) != nil {t.failed = true; return}
 		made += 1
 	}
 	settings.sculpt_on = true
 	save_settings()
 	gdir := game_out_dir()
 	if file_exists(pjoin({gdir, GAME_NAME + ".cfg"}, context.temp_allocator)) {_ = write_cfg(gdir)}
-	if made == 0 {logf(t, "Every choice is as is: the HD Project's own models are used.")} else {logf(t, "Body Sculpting applied to %d characters. The game uses them the next time it starts.", made)}
+	if made == 0 {logf(t, "Every choice is as is: HD Models+'s models (or the game's) are used.")} else {logf(t, "Body Sculpting applied to %d characters (HD Models+'s Ultimate models, sculpted). The game uses them the next time it starts.", made)}
 	set_status(t, 1, "Body Sculpting applied")
 }
 

@@ -14,7 +14,8 @@
 //     models from the install's white_scr into <data>/hdmodels/work/models/orig and keeps what each choice makes in
 //     <data>/hdmodels/out/chr/pc/...;
 //   - the game gets them through XRC_MOD_DIR (mods.odin, white_scr<r>'s entries), never in the install. Body
-//     Sculpting's model of a character, when on, comes before this mod's (it reshapes the HD Project's own).
+//     Sculpting's models of a character, when on, come before this mod's (it reshapes this mod's Ultimate ones:
+//     sculpt.odin).
 package launcher
 
 import "core:fmt"
@@ -322,7 +323,6 @@ hdm_apply_task :: proc(t: ^Task) {
 }
 
 // src's files into dst (those whose size differs or that are missing)
-@(private = "file")
 hdm_copy_tree :: proc(t: ^Task, src, dst: string) -> bool {
 	fi, err := os.read_all_directory_by_path(src, context.temp_allocator)
 	if err != nil {logf(t, "Cannot read %s.", src); return false}

@@ -54,6 +54,7 @@ subtitle_for_game :: proc(k: int) -> string {return subtitle_id(k) if k < subtit
 
 // the tab's scroll position, and its scroll bar's drag (grab: the mouse's offset in the thumb)
 feat_scroll: int
+feat_h: int // (the rows' height as drawn last frame: the card's height and its scroll range -- 0: not drawn yet)
 feat_drag: bool
 feat_grab: int
 
@@ -70,7 +71,9 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	nrows := 2 + 4 + len(settings.save_dirs) + 1 + 4 + 3 + (settings.boost ? 1 + len(BOOST_KEYS) : 1) // (Boosters: the switch, and with it on the keys; Language: 2; Cutscenes: 4; Save Folders: one a folder, and Add Folder…; HD Textures: 4; Button Icons: 3)
 	// the card as tall as its rows; taller than the tab, it fills the tab and scrolls (the wheel over it, or its scroll
 	// bar), as the Options tab does
-	total := px(g, 4) + 6 * px(g, 34) + 5 * px(g, 18) + nrows * row_h + px(g, 16)
+	// (measured: the height the rows took last frame -- a count kept by hand fell behind the sections added since, and the
+	// last ones, Boosters among them, could not be scrolled to; the count only for the first frame)
+	total := feat_h > 0 ? feat_h + px(g, 16) : px(g, 4) + 6 * px(g, 34) + 5 * px(g, 18) + nrows * row_h + px(g, 16)
 	oc := rest
 	if total <= rest.h {oc, _ = ui.cut_top(rest, total)}
 	card(g, oc)
@@ -282,37 +285,6 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			}
 		}
 	}
-	section(g, oi, &row, &first, "Body Sculpting")
-	{ // (the Body Sculpting mod: the HD Project's Ultimate models of Lightning, Vanille and Fang reshaped by its models tool -- sculpt.odin)
-		ready := sculpt_ready()
-		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Body Sculpting Files:")
-		gw := px(g, 80)
-		if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - px(g, 8), ctrl.h}, ready ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
-		if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {open_url(SCULPT_URL)}
-		hd := hd_project_ready() && hd_zip_file() != ""
-		note_text(g, !ready ? "Get opens the mod's page (Nexus Mods: FF XIII Body Sculpting); Import ZIP… takes its files" : hd ? "Imported. It reshapes the FF XIII HD Project's models (HD Textures)" : "Imported. It reshapes the FF XIII HD Project's models: import that first (HD Textures), and keep its ZIP", note, DIM)
-		if ready {
-			applied := false
-			for _, c in SCULPT_CHARS {if sculpt_applied(c) != "" {applied = true}}
-			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Body Sculpting:")
-			if on, ch := toggle(g, ctrl, settings.sculpt_on, active && applied); ch {settings.sculpt_on = on; changed = true}
-			note_text(g, !applied ? "Apply Sculpting below first" : settings.sculpt_on ? "The game uses the sculpted models" : "The game's models (or the HD Project's)", note, DIM)
-			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Character:")
-			cn: [len(SCULPT_CHARS)]string
-			for ch, c in SCULPT_CHARS {cn[c] = ch.name}
-			if n, ch := dropdown(g, "sculpt_char", ctrl, cn[:], sculpt_char, active = active); ch {sculpt_char = n}
-			note_text(g, sculpt_default(settings, sculpt_char) ? "All as is: this character keeps the HD Project's model" : sculpt_applied(sculpt_char) == sculpt_text_of(settings, sculpt_char) ? "Its sculpted model matches these choices" : "Changed: Apply Sculpting below makes its model", note, DIM)
-			chr := SCULPT_CHARS[sculpt_char]
-			for o, p in chr.opts {
-				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, fmt.tprintf("%s:", o.name))
-				if n, ch := dropdown(g, fmt.tprintf("sculpt_%d_%d", sculpt_char, p), ctrl, o.vals, sculpt_value(settings, sculpt_char, p) - 1, active = active); ch {settings.sculpt[sculpt_char][p] = u8(n + 1); changed = true}
-			}
-			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "")
-			stale := sculpt_stale(settings)
-			if button(g, ctrl, "Apply Sculpting", active && hd) {sculpt_apply_start()}
-			note_text(g, !hd ? "Needs the HD Project imported, with its ZIP still there" : stale ? "Changed: Apply runs the HD Project's models tool for the changed characters (a minute or two)" : "Applied: the models match these shapes", note, stale ? TEXT : DIM)
-		}
-	}
 	section(g, oi, &row, &first, "HD Models+")
 	{ // (the HD Models+ mod: the main characters' cutscene-quality models, or costumes, made by its models tool -- hdmodels.odin)
 		ready := hdm_ready()
@@ -325,7 +297,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			applied := hdm_any_applied()
 			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "HD Models+:")
 			if on, ch := toggle(g, ctrl, settings.hdm_on, active && applied); ch {settings.hdm_on = on; changed = true}
-			note_text(g, !applied ? "Apply HD Models below first" : settings.hdm_on ? "The game uses the models made below" : "The game's models (or the HD Project's)", note, DIM)
+			note_text(g, !applied ? "Apply HD Models below first" : settings.hdm_on ? "The game uses the models made below" : "The game's own models", note, DIM)
 			for chr, c in HDM_CHARS {
 				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, fmt.tprintf("%s:", chr.name))
 				names := make([]string, len(chr.opts), context.temp_allocator)
@@ -343,8 +315,40 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			note_text(g, stale ? "Changed: Apply runs the mod's models tool for the chosen characters (a minute or two)" : "Applied: the models match these choices", note, stale ? TEXT : DIM)
 			if settings.sculpt_on && sculpt_ready() {
 				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "")
-				note_text(g, "With Body Sculpting on, its sculpted characters use the sculpted model", {ctrl.x, ctrl.y, ctrl.w + note.w, ctrl.h}, DIM)
+				note_text(g, "With Body Sculpting on, its sculpted characters use the sculpted Ultimate models (below)", {ctrl.x, ctrl.y, ctrl.w + note.w, ctrl.h}, DIM)
 			}
+		}
+	}
+	section(g, oi, &row, &first, "Body Sculpting")
+	{ // (the Body Sculpting mod, an add-on of HD Models+: its Ultimate models of Lightning, Vanille and Fang reshaped by its models tool -- sculpt.odin)
+		ready := sculpt_ready()
+		hdm := hdm_ready()
+		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Body Sculpting Files:")
+		gw := px(g, 80)
+		if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - px(g, 8), ctrl.h}, ready ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
+		if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {open_url(SCULPT_URL)}
+		note_text(g, !ready ? (hdm ? "Get opens the mod's page (Nexus Mods: FF XIII Body Sculpting); Import ZIP… takes its files" : "An add-on of HD Models+ (above: import it too). Get opens the mod's page; Import ZIP… takes its files") : hdm ? "Imported. It reshapes HD Models+'s Ultimate models" : "Imported. It reshapes HD Models+'s Ultimate models: import HD Models+ (above) first", note, DIM)
+		if ready {
+			applied := false
+			for _, c in SCULPT_CHARS {if sculpt_applied(c) != "" {applied = true}}
+			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Body Sculpting:")
+			if on, ch := toggle(g, ctrl, settings.sculpt_on, active && applied); ch {settings.sculpt_on = on; changed = true}
+			note_text(g, !applied ? "Apply Sculpting below first" : settings.sculpt_on ? "The game uses the sculpted models" : "The game's models (or HD Models+'s)", note, DIM)
+			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Character:")
+			cn: [len(SCULPT_CHARS)]string
+			for ch, c in SCULPT_CHARS {cn[c] = ch.name}
+			if n, ch := dropdown(g, "sculpt_char", ctrl, cn[:], sculpt_char, active = active); ch {sculpt_char = n}
+			sw := sculpt_want(settings, sculpt_char)
+			note_text(g, sw == "" ? "All as is: this character keeps its HD Models+ choice" : sculpt_applied(sculpt_char) == sw ? (sculpt_char == 0 ? fmt.tprintf("Its sculpted Ultimate model (%s hair) matches these choices", sculpt_hair(settings) == "N" ? "normal" : "HQ") : "Its sculpted Ultimate model matches these choices") : "Changed: Apply Sculpting below makes its model", note, DIM)
+			chr := SCULPT_CHARS[sculpt_char]
+			for o, p in chr.opts {
+				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, fmt.tprintf("%s:", o.name))
+				if n, ch := dropdown(g, fmt.tprintf("sculpt_%d_%d", sculpt_char, p), ctrl, o.vals, sculpt_value(settings, sculpt_char, p) - 1, active = active); ch {settings.sculpt[sculpt_char][p] = u8(n + 1); changed = true}
+			}
+			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "")
+			stale := sculpt_stale(settings)
+			if button(g, ctrl, "Apply Sculpting", active && hdm) {sculpt_apply_start()}
+			note_text(g, !hdm ? "Needs HD Models+ imported (above)" : stale ? "Changed: Apply runs HD Models+'s models tool for the changed characters (a minute or two; Lightning's hair as her HD Models+ choice)" : "Applied: the models match these shapes", note, stale ? TEXT : DIM)
 		}
 	}
 	section(g, oi, &row, &first, "Boosters")
@@ -359,6 +363,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			}
 		}
 	}
+	feat_h = row
 	if changed {
 		save_settings()
 		gdir := game_out_dir()

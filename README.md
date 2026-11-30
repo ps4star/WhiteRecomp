@@ -387,18 +387,6 @@ The [Gameplay Tweaks](https://www.nexusmods.com/finalfantasy13/mods/5) mod's **H
 - Changes take effect the next time the game starts; no Build needed. All Off is the game as it ships, and saves work either way.
 - Your game files are not changed. The launcher reads the battle tables from the game's archives (from the HD copies when HD Textures is on), applies the mod's changes, and keeps the changed tables in its data folder (`mods`, under a megabyte). The game reads them from there. Turning HD Textures on or off, or an update of the game, is handled by itself the next time the launcher writes the game's settings (open the launcher and change any option, or Build).
 
-### Body Sculpting
-
-The [FF XIII Body Sculpting](https://www.nexusmods.com/finalfantasy13/mods/19) mod (version 4.0.5) reshapes the HD models of Lightning, Vanille and Fang. It works on the FF XIII HD Project's "Ultimate" models, so import the [FF XIII HD Project](#hd-textures) first and keep its ZIP where you imported it from. On the Features & Mods tab, under **Body Sculpting**:
-
-- **Get** opens the mod's page on Nexus Mods; **Import ZIP…** picks its ZIP and keeps its files (a second).
-- **Character** picks Lightning, Vanille or Fang, and each of that character's body parts gets a setting from **1** (smaller) to **9** (larger), as the mod's own questions do. **5** leaves a part as it is. Lightning has Hips, Legs, Waist, Butt, Bust, Biceps, Arms and Neck; Vanille has Hips, Legs, Waist, Skirt (1 shorter, 9 longer), Bust, Arms and Neck; Fang has Hips, Legs, Waist, Bust, Arms and Neck.
-- Fang's outfit colours, from the mod too: **Sari Color** (Red, Violet, Green, Pink, Blue as is, Cyan, Purple, Grey or Silver) and **Fur Color** (Cyan, White, Light Natural, Lighter Natural, Natural as is, Darker Natural, Dark Natural, Black or Pink). They are made by Apply Sculpting with her shapes, so a colour alone is enough for her to get a new model.
-- The mod's other choice, Lightning's normal or HQ hair, isn't offered: the HD Project 4.0 has her model with the HQ hair only.
-- **Apply Sculpting** makes the models: it runs the HD Project's models tool (through Wine on Linux and macOS) on the shapes you picked, the same way the mod's own scripts do. The first time, it unpacks about 100 MB from the HD Project's ZIP; after that, a character takes about a minute. A character left as is everywhere keeps the HD Project's model. After you change a choice, the note under the button says to Apply again.
-- **Body Sculpting On/Off** switches between the sculpted models and the game's (or the HD Project's). It turns on by itself after an Apply. No Build needed; it takes effect the next time the game starts.
-- Your game files are not changed: the sculpted models are kept in the launcher's data folder and the game reads them from there, as with Hard Mode.
-
 ### HD Models+
 
 The [FF XIII HD Models Plus](https://www.nexusmods.com/finalfantasy13/mods/11) mod (version 4.1.7) gives the six main characters the higher-polygon models the game itself uses in some in-engine cutscenes, or other characters' models (costumes). On the Features & Mods tab, under **HD Models+**:
@@ -409,8 +397,20 @@ The [FF XIII HD Models Plus](https://www.nexusmods.com/finalfantasy13/mods/11) m
   - Costumes: Lightning as **Serah Farron**, **Lebreau**, **Rygdea** or **Jihl Nabaat**; Snow **Bandaged** (from the Estheim residence), with a **Bare Chest**, or as **Fang's Ragnarok**, **Cid Raines** or **Yaag Rosch**; Sazh as **Gadot**; Hope in the **Deportee Robe** or as **Maqui**; Vanille in the **Deportee Robe** or as **Nora Estheim**; Fang as **Amodar**, **Bartholomew Estheim**, **Jihl Nabaat** or **Yuj**.
 - **Costume Weapons:** On shows Lightning's gunblade and Fang's spear on their costume models, Off hides them (the mod's own question).
 - **Apply HD Models** makes the models: it runs the mod's models tool (through Wine on Linux and macOS) for the characters you set, as the mod's scripts do. It first copies the game's original character models out of the game's archives (about 100 MB in the launcher's data folder, as the mod's own setup keeps), so a game whose models another mod already changed in its files is refused: restore them first (Steam: Verify integrity of game files). After you change a choice, the note under the button says to Apply again.
-- **HD Models+ On/Off** switches between those models and the game's (or the HD Project's). It turns on by itself after an Apply. No Build needed; it takes effect the next time the game starts.
-- Your game files are not changed: the models are kept in the launcher's data folder and the game reads them from there, as with Hard Mode. With Body Sculpting on, a character it sculpted uses the sculpted model.
+- **HD Models+ On/Off** switches between those models and the game's. It turns on by itself after an Apply. No Build needed; it takes effect the next time the game starts.
+- Your game files are not changed: the models are kept in the launcher's data folder and the game reads them from there, as with Hard Mode. With Body Sculpting on, a character it sculpted uses its sculpted models.
+
+### Body Sculpting
+
+The [FF XIII Body Sculpting](https://www.nexusmods.com/finalfantasy13/mods/19) mod (version 4.0.5) is an add-on of [HD Models+](#hd-models): it reshapes that mod's "Ultimate" models of Lightning, Vanille and Fang. Import HD Models+ first (you don't need to Apply it for this). On the Features & Mods tab, under **Body Sculpting**:
+
+- **Get** opens the mod's page on Nexus Mods; **Import ZIP…** picks its ZIP and keeps its files (a second).
+- **Character** picks Lightning, Vanille or Fang, and each of that character's body parts gets a setting from **1** (smaller) to **9** (larger), as the mod's own questions do. **5** leaves a part as it is. Lightning has Hips, Legs, Waist, Butt, Bust, Biceps, Arms and Neck; Vanille has Hips, Legs, Waist, Skirt (1 shorter, 9 longer), Bust, Arms and Neck; Fang has Hips, Legs, Waist, Bust, Arms and Neck.
+- Fang's outfit colours, from the mod too: **Sari Color** (Red, Violet, Green, Pink, Blue as is, Cyan, Purple, Grey or Silver) and **Fur Color** (Cyan, White, Light Natural, Lighter Natural, Natural as is, Darker Natural, Dark Natural, Black or Pink). They are made by Apply Sculpting with her shapes, so a colour alone is enough for her to get a new model.
+- The mod's other choice, Lightning's HQ or normal hair, follows her HD Models+ setting: **Ultimate, Normal Hair** (or **High Quality, Normal Hair**) gives the normal hair, anything else the HQ hair.
+- **Apply Sculpting** makes the models: it runs HD Models+'s models tool (through Wine on Linux and macOS) on the shapes you picked, the same way the mod's own scripts do, and makes each sculpted character's whole Ultimate model set, as HD Models+'s Ultimate does. A character takes about a minute. A character left as is everywhere keeps its HD Models+ choice. After you change a choice (or Lightning's HD Models+ hair), the note under the button says to Apply again.
+- **Body Sculpting On/Off** switches between the sculpted models and the game's (or HD Models+'s). It turns on by itself after an Apply. No Build needed; it takes effect the next time the game starts. A sculpted character uses its sculpted models whatever its HD Models+ setting is.
+- Your game files are not changed: the sculpted models are kept in the launcher's data folder and the game reads them from there, as with Hard Mode.
 
 ### Boosters
 
@@ -457,4 +457,4 @@ The launcher's sources are in [`launcher_src/`](launcher_src/). It's written in 
 - **Dendonflo** (on Nexus Mods), the creator of the HD Font & GUI mod (with **MorningSpice**), whose textures **HD Fonts & GUI** imports.
 - **Krisan Thyme** (on Nexus Mods), the creator of the Console Button Prompts mod (with **Echelo** and **Scarlet Crusade**), whose icons **Better Button Icons** imports.
 - The creator of the Gameplay Tweaks mod on Nexus Mods, whose Hard Mode changes **Hard Mode** applies.
-- The creator of the FF XIII Body Sculpting mod on Nexus Mods, whose sculpting **Body Sculpting** applies, and the FF XIII HD Project's creator, whose models and models tool it reshapes them with.
+- The creator of the FF XIII Body Sculpting mod on Nexus Mods, whose sculpting **Body Sculpting** applies to HD Models+'s models with its models tool.

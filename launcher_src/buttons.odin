@@ -80,7 +80,7 @@ bb_import :: proc(t: ^Task, path: string, f: ^os.File, entries: []Zip_Entry) {
 	dest := bb_dir()
 	tmp := pjoin({dest, "unpack"}, context.temp_allocator)
 	_ = os.remove_all(tmp)
-	if os.make_directory_all(tmp) != nil {logf(t, "Cannot make %s.", tmp); t.failed = true; return}
+	if !make_dirs(tmp) {logf(t, "Cannot make %s.", tmp); t.failed = true; return}
 	defer os.remove_all(tmp)
 	for kind in ([2]string{"ps3", "360"}) {
 		ent: Zip_Entry

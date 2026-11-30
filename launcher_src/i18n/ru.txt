@@ -943,3 +943,35 @@ The display's refresh rate (VSync on)
 	Частота обновления экрана (VSync вкл.)
 Needs a display at least that fast (VSync on)
 	Нужен экран не медленнее этого (VSync вкл.)
+Game Options
+	Параметры игры
+Build Options
+	Параметры сборки
+The game reads these as it starts: no Build needed.
+	Игра считывает их при запуске: пересборка не нужна.
+The game was built with other Build Options: Build again to use these (Run does it first).
+	Игра собрана с другими параметрами сборки: соберите её снова, чтобы применить эти (кнопка «Запустить» сделает это сначала).
+DLSS is compiled into the game: Build again to add it (Run does it first).
+	DLSS встраивается в игру при сборке: соберите её снова, чтобы добавить его («Запустить» сделает это сначала).
+Compiled into the game: a change here needs a Build (Run does it first).
+	Встраиваются в игру при сборке: после изменения нужна сборка («Запустить» сделает её сначала).
+Build to Run
+	Собрать и запустить
+A Build Option changed since the game was built (or DLSS was picked, which is compiled in): the game is built again with it, then started.
+	После сборки игры изменился параметр сборки (или выбран DLSS, который встраивается при сборке): игра будет собрана заново с ним, затем запущена.
+NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
+	NVIDIA DLSS 4.5 в родном разрешении (GPU RTX; встраивается: следующая сборка скачает файлы NVIDIA; на других GPU — TAA)
+AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	AMD FSR 4 в родном разрешении (поддерживаемые AMD Radeon; файлы AMD скачиваются один раз; на других GPU — FSR 3.1)
+Builds the game with the Build Options (the Game Options need no Build).
+	Собирает игру с параметрами сборки (параметрам игры сборка не нужна).
+Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
+	Собирает игру для компьютера другого типа с параметрами игры и сборки. Она запускается там, а не здесь.
+Sets the Game Options and Build Options for a phone: 960x540, 60 fps, 512 shadows, anti-aliasing off, half-resolution effects, 4 GB memory, -O1, 2 pipeline threads. Builds for this computer use them too.
+	Настраивает параметры игры и сборки для телефона: 960x540, 60 fps, тени 512, без сглаживания, эффекты в половинном разрешении, 4 ГБ памяти, -O1, 2 потока конвейеров. Сборки для этого компьютера тоже их используют.
+Sets the options: 960x540, 60 fps, light graphics
+	Настраивает параметры: 960x540, 60 fps, облегчённая графика
+Mouse Sensitivity:
+	Чувствительность мыши:
+The camera's speed with a mouse (Android: the right side of the touch screen)
+	Скорость камеры при управлении мышью (Android: правая часть сенсорного экрана)

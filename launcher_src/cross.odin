@@ -218,7 +218,7 @@ draw_cross :: proc(g: ^Gui, r: ui.Rect) {
 		_, top = ui.cut_bottom(top, px(g, 10))
 	}
 	head, rest := ui.cut_top(top, px(g, 24))
-	label(g, g.font, "Builds the game for another kind of computer, with the Options tab's options. It runs there, not here.", head, DIM)
+	label(g, g.font, "Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.", head, DIM)
 	_, rest = ui.cut_top(rest, px(g, 8))
 
 	row_h := px(g, 46)
@@ -267,8 +267,8 @@ draw_cross :: proc(g: ^Gui, r: ui.Rect) {
 	if x.android {
 		ctrl, note := next(g, oi, &row, row_h, label_w, ctrl_w, "Settings:")
 		if button(g, ctrl, "Use Android Preset", active) {apply_android_preset()}
-		tooltip_zone(g, "xpreset", ctrl, "Sets the Options tab for a phone: 960x540, 60 fps, 512 shadows, anti-aliasing off, half-resolution effects, 4 GB memory, -O1, 2 pipeline threads. Builds for this computer use them too.")
-		label(g, g.small, "Sets the Options tab: 960x540, 60 fps, light graphics", note, DIM)
+		tooltip_zone(g, "xpreset", ctrl, "Sets the Game Options and Build Options for a phone: 960x540, 60 fps, 512 shadows, anti-aliasing off, half-resolution effects, 4 GB memory, -O1, 2 pipeline threads. Builds for this computer use them too.")
+		label(g, g.small, "Sets the options: 960x540, 60 fps, light graphics", note, DIM)
 	}
 	// Compiler and linker
 	{

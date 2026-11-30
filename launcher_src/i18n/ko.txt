@@ -945,3 +945,35 @@ The display's refresh rate (VSync on)
 	디스플레이 주사율 (VSync 켜짐)
 Needs a display at least that fast (VSync on)
 	최소한 그만큼 빠른 디스플레이가 필요 (VSync 켜짐)
+Game Options
+	게임 옵션
+Build Options
+	빌드 옵션
+The game reads these as it starts: no Build needed.
+	게임이 시작할 때 읽습니다. 빌드가 필요 없습니다.
+The game was built with other Build Options: Build again to use these (Run does it first).
+	게임이 다른 빌드 옵션으로 빌드되었습니다. 이 옵션을 쓰려면 다시 빌드하세요(실행하면 먼저 빌드합니다).
+DLSS is compiled into the game: Build again to add it (Run does it first).
+	DLSS는 게임에 컴파일되어 들어갑니다. 추가하려면 다시 빌드하세요(실행하면 먼저 빌드합니다).
+Compiled into the game: a change here needs a Build (Run does it first).
+	게임에 컴파일되어 들어갑니다. 여기를 바꾸면 빌드가 필요합니다(실행하면 먼저 빌드합니다).
+Build to Run
+	빌드 후 실행
+A Build Option changed since the game was built (or DLSS was picked, which is compiled in): the game is built again with it, then started.
+	게임을 빌드한 뒤 빌드 옵션이 바뀌었습니다(또는 컴파일이 필요한 DLSS를 골랐습니다). 바뀐 옵션으로 게임을 다시 빌드한 뒤 시작합니다.
+NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
+	네이티브 해상도의 NVIDIA DLSS 4.5 (RTX GPU, 컴파일 포함: 다음 빌드에서 NVIDIA 파일을 내려받음, 다른 GPU는 TAA)
+AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	네이티브 해상도의 AMD FSR 4 (AMD가 지원하는 Radeon, AMD 파일은 한 번만 내려받음, 다른 GPU는 FSR 3.1)
+Builds the game with the Build Options (the Game Options need no Build).
+	빌드 옵션으로 게임을 빌드합니다(게임 옵션은 빌드가 필요 없습니다).
+Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
+	게임 옵션과 빌드 옵션으로 다른 종류의 컴퓨터용 게임을 빌드합니다. 여기서가 아니라 그 컴퓨터에서 실행됩니다.
+Sets the Game Options and Build Options for a phone: 960x540, 60 fps, 512 shadows, anti-aliasing off, half-resolution effects, 4 GB memory, -O1, 2 pipeline threads. Builds for this computer use them too.
+	게임 옵션과 빌드 옵션을 휴대폰용으로 설정: 960x540, 60 fps, 그림자 512, 안티에일리어싱 끔, 절반 해상도 효과, 4 GB 메모리, -O1, 파이프라인 스레드 2개. 이 컴퓨터용 빌드에도 쓰입니다.
+Sets the options: 960x540, 60 fps, light graphics
+	옵션 설정: 960x540, 60 fps, 가벼운 그래픽
+Mouse Sensitivity:
+	마우스 감도:
+The camera's speed with a mouse (Android: the right side of the touch screen)
+	마우스 사용 시 카메라 속도 (Android: 터치 화면의 오른쪽)

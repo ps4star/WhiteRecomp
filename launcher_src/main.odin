@@ -105,7 +105,8 @@ wake_window :: proc() {} // (the window redraws every frame)
 Tab :: enum {
 	Home,
 	Cross,
-	Options,
+	Game_Options, // (draw_options: what the game reads from its .cfg as it starts)
+	Build_Options, // (draw_options: what is compiled into it)
 	Features,
 	Input, // (Input Map: inputmap.odin)
 }
@@ -118,6 +119,8 @@ no_compiler_dialog: int // 0 not decided yet, 1 showing, 2 closed
 log_scroll: int // lines up from the end
 frame_wheel: int // this frame's wheel steps
 game_running: bool // the game started by Run is running (game_windows.odin / game_posix.odin: start_game)
+played_last: bool // (game_running when last drawn: cfg_import as it ends)
+run_after_build: bool // (Build to Run: its Build succeeded -- draw_home starts the game)
 
 // the built game beside the launcher (build_game.odin), "" if there is none yet
 built_game :: proc() -> string {
@@ -133,17 +136,44 @@ built_game_file :: proc() -> string {
 // the game there was built by another launcher (its .build-id, written by Build, is not this bundle's -- or there is
 // none: built before 2026-11-22): it is built again before it runs. Checked once, and again after each Build
 BUILD_ID_FILE :: GAME_NAME + ".build-id"
+// Its second line: the Build Options it was built with (opts_sig), its third whether DLSS was asked for (dlss 0 / 1).
 stale_known: int = -1 // (-1: not checked yet; 0 / 1)
+built_opts: string // (the .build-id's Build Options; "": none recorded -- an older launcher's, stale anyway)
+built_dlss: bool
 build_stale :: proc() -> bool {
 	if stale_known < 0 {
 		d, err := os.read_entire_file(pjoin({game_out_dir(), BUILD_ID_FILE}, context.temp_allocator), context.temp_allocator)
-		stale_known = err == nil && strings.trim_space(string(d)) == fmt.tprintf("%016x", bundle_identity()) ? 0 : 1
+		lines := strings.split_lines(strings.trim_space(err == nil ? string(d) : ""), context.temp_allocator)
+		stale_known = err == nil && strings.trim_space(lines[0]) == fmt.tprintf("%016x", bundle_identity()) ? 0 : 1
+		delete(built_opts)
+		built_opts = len(lines) > 1 ? strings.clone(strings.trim_space(lines[1])) : ""
+		built_dlss = len(lines) > 2 && strings.trim_space(lines[2]) == "dlss 1"
 	}
 	return stale_known == 1
 }
-// after a Build: the game is this bundle's
-build_stamp :: proc(gdir: string) {
-	_ = os.write_entire_file(pjoin({gdir, BUILD_ID_FILE}, context.temp_allocator), transmute([]u8)fmt.tprintf("%016x\n", bundle_identity()))
+// The Build Options (the Build Options tab: what is compiled into the game). A game built with other ones -- or with
+// DLSS picked since and not asked for then (it is compiled in: dlss.odin) -- is built again before it runs (Home: Build
+// to Run). Every other option is a Game Option: in the .cfg, read as the game starts (cfg_game_lines), never a Build.
+opts_sig :: proc() -> string {
+	return fmt.tprintf("options %s|O%d|pgo %v|lto %v|experimental %v|tools %v", settings.compiler, settings.opt_level, settings.pgo, settings.lto, settings.experimental, settings.tools)
+}
+opts_dlss_wanted :: proc() -> bool {
+	if !settings.aa_dlss || !DLSS_PLATFORM {return false}
+	ok, _ := dlss_buildable({})
+	return ok
+}
+opts_stale :: proc() -> bool {
+	if built_game_file() == "" || build_stale() || built_opts == "" {return false}
+	return built_opts != opts_sig() || (opts_dlss_wanted() && !built_dlss)
+}
+// the Build Options tab's line at its top
+opts_head_build :: proc() -> string {
+	if opts_stale() {return built_opts != opts_sig() ? "The game was built with other Build Options: Build again to use these (Run does it first)." : "DLSS is compiled into the game: Build again to add it (Run does it first)."}
+	return "Compiled into the game: a change here needs a Build (Run does it first)."
+}
+// after a Build: the game is this bundle's, built with these Build Options
+build_stamp :: proc(gdir: string, dlss_asked: bool) {
+	_ = os.write_entire_file(pjoin({gdir, BUILD_ID_FILE}, context.temp_allocator), transmute([]u8)fmt.tprintf("%016x\n%s\ndlss %d\n", bundle_identity(), opts_sig(), dlss_asked ? 1 : 0))
 	stale_known = -1
 }
 
@@ -151,6 +181,7 @@ main :: proc() {
 	quiet_child_errors()
 	init_paths()
 	load_settings()
+	cfg_import() // (the in-game menu's changes, before anything writes the .cfg)
 	i18n_init()
 	if !bundle_open() {
 		fmt.eprintln("WhiteRecomp: its bundled sources are missing or damaged")
@@ -313,14 +344,16 @@ draw_window :: proc(g: ^Gui, w: ^platform.Window) {
 	bar, rest := ui.cut_top(body, px(g, 40))
 	lang_r: ui.Rect
 	lang_r, bar = ui.cut_right(bar, px(g, 190), px(g, 12))
-	tab = Tab(tabs(g, bar, {"Home", "Cross-Compile", "Options", "Features & Mods", "Input Map"}, int(tab)))
+	tab = Tab(tabs(g, bar, {"Home", "Cross-Compile", "Game Options", "Build Options", "Features & Mods", "Input Map"}, int(tab)))
 	lang_dropdown(g, {lang_r.x, lang_r.y + px(g, 4), lang_r.w, px(g, 32)})
 	_, rest = ui.cut_top(rest, px(g, 16))
 	switch tab {
 	case .Home:
 		draw_home(g, w, rest)
-	case .Options:
-		draw_options(g, rest)
+	case .Game_Options:
+		draw_options(g, rest, false)
+	case .Build_Options:
+		draw_options(g, rest, true)
 	case .Cross:
 		draw_cross(g, rest)
 	case .Features:
@@ -351,7 +384,22 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	}
 	exe := built_game()
 	playing := sync.atomic_load(&game_running)
-	if exe != "" {
+	if played_last && !playing {cfg_import()} // (the game ended: what its in-game menu changed -- options.odin)
+	played_last = playing
+	// (Build to Run done: the game started once its Build succeeded)
+	if sync.atomic_load(&run_after_build) && !running {
+		sync.atomic_store(&run_after_build, false)
+		if exe != "" && !opts_stale() && !playing && !start_game(exe, game_out_dir()) {task_start("Run", proc(t: ^Task) {logf(t, "Could not start %s.", built_game()); t.failed = true})}
+	}
+	if exe != "" && opts_stale() { 	// (built with other Build Options, or DLSS picked since: Build, then Run -- opts_stale)
+		run_r: ui.Rect
+		run_r, bottom = ui.cut_right(bottom, px(g, 150), px(g, 8))
+		run_r = ui.Rect{run_r.x, run_r.y, run_r.w, px(g, 44)}
+		if button(g, run_r, "Build to Run", !running && !playing && gs.ok && dep_get(.Compiler).path != "", f = g.bold, green = true) {
+			task_start("Build", proc(t: ^Task) {build_task(t); if !t.failed {sync.atomic_store(&run_after_build, true)}})
+		}
+		tooltip_zone(g, "run", run_r, "A Build Option changed since the game was built (or DLSS was picked, which is compiled in): the game is built again with it, then started.")
+	} else if exe != "" {
 		run_r: ui.Rect
 		run_r, bottom = ui.cut_right(bottom, px(g, 120), px(g, 8))
 		run_r = ui.Rect{run_r.x, run_r.y, run_r.w, px(g, 44)}
@@ -402,7 +450,7 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	}
 	// why a button cannot be pressed (or what it would do)
 	busy := running ? "Wait for the current task to finish." : ""
-	tooltip_zone(g, "build", build_r, busy != "" ? busy : playing ? "Close the game first: it cannot be rebuilt while it runs." : !gs.ok ? "Needs the game: choose its folder." : !cc_ok ? "Needs a C compiler." : "Builds the game with the options of the Options tab.")
+	tooltip_zone(g, "build", build_r, busy != "" ? busy : playing ? "Close the game first: it cannot be rebuilt while it runs." : !gs.ok ? "Needs the game: choose its folder." : !cc_ok ? "Needs a C compiler." : "Builds the game with the Build Options (the Game Options need no Build).")
 	conv_tip := busy != "" ? busy : !gs.ok ? "Needs the game." : !conv_ok ? conv_why : gs.to_convert == 0 ? "Every movie is converted." : fmt.tprintf("Converts the %d cutscenes that have no MP4 yet (it can be cancelled and continued later).", gs.to_convert)
 	tooltip_zone(g, "clear", clear_r, busy != "" ? busy : playing ? "Close the game first." : "Deletes what earlier Builds left in the data folder (unpacked sources, compiled objects, tools), so the next Build starts over and compiles everything. Saves and settings stay.")
 	tooltip_zone(g, "convert", conv_r, conv_tip)
@@ -520,17 +568,18 @@ CUTSCENE_TIP :: "Play: each cutscene plays from the files Cutscene Files chooses
 MOVIE_FILES_TIP :: "FINAL FANTASY XIII's cutscenes are Bink 2 videos (the .wmp files in white_data/movie). Only the kinds your game folder has are offered.\n\nBink2: the game's own videos, played by its own Bink library (bink2w32.dll, translated like the game). Nothing to convert.\nMP4: the MP4s Convert Movies made from them, played by FFmpeg (Windows, Linux, macOS) or the system's decoder (Android). Discard Movies removes the .wmp files afterwards, leaving MP4 the only choice.\n\nNeither there (the .wmp files discarded or missing, and no MP4s): every cutscene is skipped. Have Steam re-install the game (or verify its files) to get them back."
 
 // the options' scroll position (pixels from the top) and its scroll bar's drag
-opt_scroll: int
-opt_content_h: int
+opt_scroll: [2]int // (per tab: [0] Game Options, [1] Build Options)
+opt_content_h: [2]int
 opt_after_head: bool // (no line over the row right under a heading)
 opt_drag: bool
 opt_grab: int
 
-draw_options :: proc(g: ^Gui, r: ui.Rect) {
+draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
+	k := build ? 1 : 0
 	running := sync.atomic_load(&task.running)
 	active := !running
 	head, rest := ui.cut_top(r, px(g, 24))
-	label(g, g.font, running ? "The options can be changed once the current task has finished." : "Most apply at the next Build; Graphics and Memory the next time the game starts.", head, DIM)
+	label(g, g.font, running ? "The options can be changed once the current task has finished." : build ? opts_head_build() : "The game reads these as it starts: no Build needed.", head, build && !running && opts_stale() ? WARN : DIM)
 	_, rest = ui.cut_top(rest, px(g, 8))
 	custom := settings.graphics == GRAPHICS_CUSTOM
 	// one option a row: its name, its control, its note beside them (two lines at most), the options under a heading
@@ -538,7 +587,7 @@ draw_options :: proc(g: ^Gui, r: ui.Rect) {
 	row_h := px(g, 50)
 	card(g, rest)
 	view := ui.inset_xy(rest, px(g, 20), px(g, 8))
-	content_h := opt_content_h // (last frame's: known once the rows are laid out)
+	content_h := opt_content_h[k] // (last frame's: known once the rows are laid out)
 	max_scroll := max(0, content_h - view.h)
 	sb_w := px(g, 8)
 	track := ui.Rect{view.x + view.w - sb_w + px(g, 12), view.y, sb_w, view.h}
@@ -546,19 +595,19 @@ draw_options :: proc(g: ^Gui, r: ui.Rect) {
 	if max_scroll > 0 {oi.w -= px(g, 12)}
 	if max_scroll > 0 && live(g) {
 		min_th := px(g, 28)
-		th := ui.thumb(track, content_h, view.h, opt_scroll, true, min_th)
-		if inside(rest, g.mouse) {opt_scroll -= frame_wheel * px(g, 16)}
+		th := ui.thumb(track, content_h, view.h, opt_scroll[k], true, min_th)
+		if inside(rest, g.mouse) {opt_scroll[k] -= frame_wheel * px(g, 16)}
 		if g.clicked && inside(ui.outset(track, px(g, 4)), g.mouse) {
-			if inside(th, g.mouse) {opt_drag = true; opt_grab = g.mouse.y - th.y} else {opt_scroll += g.mouse.y < th.y ? -view.h : view.h}
+			if inside(th, g.mouse) {opt_drag = true; opt_grab = g.mouse.y - th.y} else {opt_scroll[k] += g.mouse.y < th.y ? -view.h : view.h}
 			g.clicked = false
 		}
 		if opt_drag {
-			if g.down {opt_scroll = ui.thumb_offset(track, content_h, view.h, g.mouse.y, opt_grab, true, min_th)} else {opt_drag = false}
+			if g.down {opt_scroll[k] = ui.thumb_offset(track, content_h, view.h, g.mouse.y, opt_grab, true, min_th)} else {opt_drag = false}
 		}
 	}
-	opt_scroll = clamp(opt_scroll, 0, max_scroll)
+	opt_scroll[k] = clamp(opt_scroll[k], 0, max_scroll)
 	if max_scroll > 0 {
-		th := ui.thumb(track, content_h, view.h, opt_scroll, true, px(g, 28))
+		th := ui.thumb(track, content_h, view.h, opt_scroll[k], true, px(g, 28))
 		fill_round(g, track, sb_w / 2, ren.Color{0, 0, 0, 12})
 		fill_round(g, th, sb_w / 2, opt_drag || inside(ui.outset(track, px(g, 4)), g.mouse) ? ren.Color{0, 0, 0, 110} : ren.Color{0, 0, 0, 70})
 	}
@@ -568,7 +617,7 @@ draw_options :: proc(g: ^Gui, r: ui.Rect) {
 	defer g.mouse = saved_mouse
 	ren.push_clip(g.dl, {view.x - px(g, 6), view.y, oi.w + px(g, 12), view.h})
 	defer ren.pop_clip(g.dl)
-	oi.y -= opt_scroll
+	oi.y -= opt_scroll[k]
 	label_w := px(g, 230)
 	ctrl_w := px(g, 270)
 	changed := false
@@ -595,336 +644,356 @@ draw_options :: proc(g: ^Gui, r: ui.Rect) {
 		return
 	}
 
-	// ---- Display
-	section(g, oi, &row, "Display")
-	// Aspect Ratio: which group of RESOLUTIONS the Resolution dropdown below shows (not saved: the resolution's own;
-	// picking one moves the resolution into that group -- res_for_aspect)
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Aspect Ratio:")
-		asp := res_aspect(clamp(settings.resolution, 0, len(RESOLUTIONS) - 1))
-		an := ASPECT_NAMES
-		if n, ch := dropdown(g, "aspect", ctrl, an[:], asp, active = active); ch && n != asp {settings.resolution = res_for_aspect(n, settings.resolution); changed = true; game_changed = true}
-		note_text(g, asp == ASPECT_4_3 ? "4:3: the whole screen, the view taller than at 16:9 (the HUD keeps its 16:9 shape; movies letterboxed)" : asp == ASPECT_16_10 ? "16:10: the whole screen, the view taller than at 16:9 (movies keep thin bars)" : asp == ASPECT_ULTRAWIDE ? "21:9 and 32:9: the 3D drawn across the whole width" : "The game's own shape", note, DIM)
-	}
-	// Resolution: the game's -Width= / -Height= (in its .cfg: no Build needed) -- those of the aspect ratio above
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Resolution:")
-		res := RESOLUTIONS
-		cur := clamp(settings.resolution, 0, len(res) - 1)
-		asp := res_aspect(cur)
-		names := make([dynamic]string, 0, len(res), context.temp_allocator)
-		idx := make([dynamic]int, 0, len(res), context.temp_allocator)
-		sel := 0
-		for r, i in res {
-			if res_aspect(i) != asp {continue}
-			if i == cur {sel = len(idx)}
-			append(&idx, i)
-			append(&names, i == RES_DEFAULT ? fmt.tprintf("%d x %d (Default)", r.w, r.h) : fmt.tprintf("%d x %d", r.w, r.h))
+	if !build {
+		// ---- Display
+		section(g, oi, &row, "Display")
+		// Aspect Ratio: which group of RESOLUTIONS the Resolution dropdown below shows (not saved: the resolution's own;
+		// picking one moves the resolution into that group -- res_for_aspect)
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Aspect Ratio:")
+			asp := res_aspect(clamp(settings.resolution, 0, len(RESOLUTIONS) - 1))
+			an := ASPECT_NAMES
+			if n, ch := dropdown(g, "aspect", ctrl, an[:], asp, active = active); ch && n != asp {settings.resolution = res_for_aspect(n, settings.resolution); changed = true; game_changed = true}
+			note_text(g, asp == ASPECT_4_3 ? "4:3: the whole screen, the view taller than at 16:9 (the HUD keeps its 16:9 shape; movies letterboxed)" : asp == ASPECT_16_10 ? "16:10: the whole screen, the view taller than at 16:9 (movies keep thin bars)" : asp == ASPECT_ULTRAWIDE ? "21:9 and 32:9: the 3D drawn across the whole width" : "The game's own shape", note, DIM)
 		}
-		if n, ch := dropdown(g, "resolution", ctrl, names[:], sel, active = active); ch {settings.resolution = idx[n]; changed = true; game_changed = true}
-		note_text(g, asp == ASPECT_ULTRAWIDE ? "Ultrawide: in the game, F5 / F6 widen / narrow the field of view, F7 resets it; no Build needed" : cur == RES_DEFAULT ? "What the game renders at; the window can be resized; no Build needed" : cur < RES_DEFAULT ? "Lower is faster on the GPU, less sharp; the window can be resized; no Build needed" : "Higher costs GPU time; the window can be resized; no Build needed", note, DIM)
-	}
-	// Window Scaling: the picture in a window of another shape than 16:9 (XRC_STRETCH in its .cfg: no Build needed)
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Window Scaling:")
-		if n, ch := dropdown(g, "scaling", ctrl, {"Fit (Default)", "Stretch"}, settings.stretch ? 1 : 0, active = active); ch {settings.stretch = n == 1; changed = true; game_changed = true}
-		note_text(g, settings.stretch ? "Fills the window; the picture is squeezed if the window is another shape" : "Keeps the picture's shape: black bars in a window of another shape", note, DIM)
-	}
-	// Start Fullscreen: On -- the game's window fullscreen (the desktop's mode, borderless) from the start (XRC_FULLSCREEN=1
-	// in its .cfg: no Build needed); F11 in the game toggles it either way
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Start Fullscreen:")
-		if on, ch := toggle(g, ctrl, settings.fullscreen, active); ch {settings.fullscreen = on; changed = true; game_changed = true}
-		note_text(g, settings.fullscreen ? "Borderless fullscreen from the start; F11 in the game switches to a window; no Build needed" : "A window to begin with; F11 in the game switches to fullscreen", note, DIM)
-	}
-	// HDR: On -- an HDR10 picture where the system's display is in HDR (XRC_HDR=1 and its Peak / Paper White in the .cfg:
-	// no Build needed; vk_hdr.h): the SDR picture kept at Paper White, the 3D image's highlights spread up to Peak, the HUD
-	// left as it is. Peak and Paper White: sliders, shown while it is On, saved when let go
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "HDR:")
-		if on, ch := toggle(g, ctrl, settings.hdr, active); ch {settings.hdr = on; changed = true; game_changed = true}
-		note_text(g, settings.hdr ? "HDR10 when the display is in HDR (Windows: Settings > Display > Use HDR); else SDR as always; no Build needed" : "The game's own SDR picture", note, DIM)
-	}
-	if settings.hdr {
-		Hs :: struct {name, id, tip: string, v: ^int, lo, hi, def: int}
-		hs := [2]Hs{
-			{"Peak Brightness:", "hdr_peak", "Your display's brightest (nits): highlights reach it", &settings.hdr_peak, 400, 4000, 1000},
-			{"Paper White:", "hdr_paper", "How bright the game's white and the HUD are (nits)", &settings.hdr_paper, 80, 400, 200},
-		}
-		for a in hs {
-			_, c2, n2 := next_row(g, oi, &row, row_h, label_w, ctrl_w, a.name, px(g, 24))
-			v, _, done := slider(g, a.id, c2, a.v^, a.lo, a.hi, active)
-			a.v^ = v
-			if done {changed = true; game_changed = true}
-			label(g, g.font, fmt.tprintf("%d nits", v), {n2.x, n2.y, px(g, 90), n2.h}, TEXT)
-			bx := n2.x + px(g, 94)
-			if v != a.def {
-				if button(g, {bx, n2.y + (n2.h - px(g, 28)) / 2, px(g, 80), px(g, 28)}, "Reset", active) {a.v^ = a.def; changed = true; game_changed = true}
-				bx += px(g, 92)
+		// Resolution: the game's -Width= / -Height= (in its .cfg: no Build needed) -- those of the aspect ratio above
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Resolution:")
+			res := RESOLUTIONS
+			cur := clamp(settings.resolution, 0, len(res) - 1)
+			asp := res_aspect(cur)
+			names := make([dynamic]string, 0, len(res), context.temp_allocator)
+			idx := make([dynamic]int, 0, len(res), context.temp_allocator)
+			sel := 0
+			for r, i in res {
+				if res_aspect(i) != asp {continue}
+				if i == cur {sel = len(idx)}
+				append(&idx, i)
+				append(&names, i == RES_DEFAULT ? fmt.tprintf("%d x %d (Default)", r.w, r.h) : fmt.tprintf("%d x %d", r.w, r.h))
 			}
-			note_text(g, a.tip, {bx, n2.y, n2.x + n2.w - bx, n2.h}, DIM)
+			if n, ch := dropdown(g, "resolution", ctrl, names[:], sel, active = active); ch {settings.resolution = idx[n]; changed = true; game_changed = true}
+			note_text(g, asp == ASPECT_ULTRAWIDE ? "Ultrawide: in the game, F5 / F6 widen / narrow the field of view, F7 resets it; no Build needed" : cur == RES_DEFAULT ? "What the game renders at; the window can be resized; no Build needed" : cur < RES_DEFAULT ? "Lower is faster on the GPU, less sharp; the window can be resized; no Build needed" : "Higher costs GPU time; the window can be resized; no Build needed", note, DIM)
 		}
-	}
-	// FPS
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "FPS:")
-		fps := FPS_CHOICES
-		names := []string{"30", "60", "Uncapped (VSync)", "120", "144", "165", "240"}
-		sel := 1
-		for f, k in fps {if settings.fps == f {sel = k}}
-		if n, ch := dropdown(g, "fps", ctrl, names, sel, active = active); ch {settings.fps = fps[n]; changed = true}
-		// (over 60: the game logic at that rate, each update a shorter step -- XRC_FPS in the .cfg, ovr_game.c fl_rate;
-		// Uncapped: the display's refresh rate, with VSync on)
-		if settings.fps == FPS_VSYNC {note_text(g, "The display's refresh rate (VSync on)", note, DIM)} else if settings.fps > 60 {note_text(g, "Needs a display at least that fast (VSync on)", note, DIM)}
-	}
-	// Graphics Driver
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Graphics Driver:")
-		_, _ = dropdown(g, "gfx", ctrl, {"Vulkan"}, 0, active = active) // (the only one)
-		note_text(g, "The port's Vulkan renderer", note, DIM)
-	}
-	// ---- Graphics
-	section(g, oi, &row, "Graphics")
-	// Graphics: a preset of Shadow Resolution and Anti-aliasing, or Custom -- those, indented below it. The game's
-	// arguments (in its .cfg: no Build needed)
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Graphics:")
-		names := GRAPHICS_NAMES
-		if n, ch := dropdown(g, "graphics", ctrl, names[:], clamp(settings.graphics, 0, GRAPHICS_CUSTOM), active = active); ch {
-			settings.graphics = n
-			graphics_apply()
-			changed = true; game_changed = true
+		// Window Scaling: the picture in a window of another shape than 16:9 (XRC_STRETCH in its .cfg: no Build needed)
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Window Scaling:")
+			if n, ch := dropdown(g, "scaling", ctrl, {"Fit (Default)", "Stretch"}, settings.stretch ? 1 : 0, active = active); ch {settings.stretch = n == 1; changed = true; game_changed = true}
+			note_text(g, settings.stretch ? "Fills the window; the picture is squeezed if the window is another shape" : "Keeps the picture's shape: black bars in a window of another shape", note, DIM)
 		}
-		notes := [5]string{"No shadows, no anti-aliasing: the fastest", "Low-resolution shadows, 2x FXAA", "The game's shadows, 4x FXAA", "The sharpest shadows, 8x FXAA: costly on the GPU", "Shadows and anti-aliasing as set below"}
-		note_text(g, fmt.tprintf("%s; no Build needed", notes[clamp(settings.graphics, 0, GRAPHICS_CUSTOM)]), note, DIM)
-	}
-	IND := px(g, 24)
-	if custom {
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Shadow Resolution:", IND)
-		res := SHADOW_CHOICES
-		names := make([]string, len(res), context.temp_allocator)
-		sel := 2
-		for v, i in res {
-			names[i] = v == 0 ? "Off (No Shadows)" : v == 1024 ? "1024 x 1024 (Default)" : fmt.tprintf("%d x %d", v, v)
-			if v == settings.shadow_res {sel = i}
+		// Start Fullscreen: On -- the game's window fullscreen (the desktop's mode, borderless) from the start (XRC_FULLSCREEN=1
+		// in its .cfg: no Build needed); F11 in the game toggles it either way
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Start Fullscreen:")
+			if on, ch := toggle(g, ctrl, settings.fullscreen, active); ch {settings.fullscreen = on; changed = true; game_changed = true}
+			note_text(g, settings.fullscreen ? "Borderless fullscreen from the start; F11 in the game switches to a window; no Build needed" : "A window to begin with; F11 in the game switches to fullscreen", note, DIM)
 		}
-		if n, ch := dropdown(g, "shadow", ctrl, names, sel, active = active); ch {settings.shadow_res = res[n]; changed = true; game_changed = true}
-		note_text(g, "Sharper shadows cost GPU time; Off is the fastest", note, DIM)
-	}
-	if custom {
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Anti-alias Method:", IND)
-		// (FSR off Windows: build_game.odin fsr_so_build; DLSS: dlss.odin, Windows / Linux x86-64)
-		// (FSR 4: fsr4.odin, Windows)
-		Aa_M :: enum {MSAA, FXAA, TAA, FSR, FSR4, DLSS}
-		AA_NAMES := [Aa_M]string{.MSAA = "MSAA", .FXAA = "FXAA (Default)", .TAA = "TAA", .FSR = "FSR 3.1", .FSR4 = "FSR 4 (AMD)", .DLSS = "DLSS 4.5 (NVIDIA)"}
-		ms := make([dynamic]Aa_M, context.temp_allocator)
-		append(&ms, Aa_M.MSAA, Aa_M.FXAA, Aa_M.TAA)
-		if ODIN_OS == .Windows || ODIN_OS == .Linux {append(&ms, Aa_M.FSR)}
-		if FSR4_PLATFORM {append(&ms, Aa_M.FSR4)}
-		if DLSS_PLATFORM {append(&ms, Aa_M.DLSS)}
-		names := make([]string, len(ms), context.temp_allocator)
-		cur := settings.aa_dlss && DLSS_PLATFORM ? Aa_M.DLSS : settings.aa_fsr4 && FSR4_PLATFORM ? Aa_M.FSR4 : settings.aa_fsr && (ODIN_OS == .Windows || ODIN_OS == .Linux) ? Aa_M.FSR : settings.aa_taa ? Aa_M.TAA : settings.aa_fxaa ? Aa_M.FXAA : Aa_M.MSAA
-		sel := 0
-		for m, i in ms {names[i] = AA_NAMES[m]; if m == cur {sel = i}}
-		if n, ch := dropdown(g, "aa_method", ctrl, names, sel, active = active); ch {
-			m := ms[n]
-			settings.aa_fxaa = m >= .FXAA; settings.aa_taa = m >= .TAA; settings.aa_fsr = m == .FSR || m == .FSR4; settings.aa_fsr4 = m == .FSR4; settings.aa_dlss = m == .DLSS
-			changed = true; game_changed = true
+		// HDR: On -- an HDR10 picture where the system's display is in HDR (XRC_HDR=1 and its Peak / Paper White in the .cfg:
+		// no Build needed; vk_hdr.h): the SDR picture kept at Paper White, the 3D image's highlights spread up to Peak, the HUD
+		// left as it is. Peak and Paper White: sliders, shown while it is On, saved when let go
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "HDR:")
+			if on, ch := toggle(g, ctrl, settings.hdr, active); ch {settings.hdr = on; changed = true; game_changed = true}
+			note_text(g, settings.hdr ? "HDR10 when the display is in HDR (Windows: Settings > Display > Use HDR); else SDR as always; no Build needed" : "The game's own SDR picture", note, DIM)
 		}
-		note_text(g, settings.aa_dlss && DLSS_PLATFORM ? "NVIDIA DLSS 4.5 at native resolution (RTX GPUs; Build downloads NVIDIA's files; TAA elsewhere)" : settings.aa_fsr4 && FSR4_PLATFORM ? "AMD FSR 4 at native resolution (the Radeons AMD supports; Build downloads AMD's files; FSR 3.1 on other GPUs)" : settings.aa_fsr && ODIN_OS == .Windows ? "AMD FSR 3.1 at native resolution (temporal; AMD's DLL)" : settings.aa_fsr && ODIN_OS == .Linux ? "AMD FSR 3.1 at native resolution (temporal)" : settings.aa_taa ? "Temporal: smooth edges and less shimmer, a little softer" : settings.aa_fxaa ? "A cheap filter on the 3D image (not the HUD)" : "Multisampling: costly on integrated GPUs", note, DIM)
-	}
-	if custom && !settings.aa_taa {
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Anti-alias Quality:", IND)
-		qs := AA_QUALITIES
-		names := []string{"1x (Off)", "2x", "4x (Default)", "8x"}
-		sel := 2
-		for v, i in qs {if v == settings.aa_quality {sel = i}}
-		if n, ch := dropdown(g, "aa_quality", ctrl, names, sel, active = active); ch {settings.aa_quality = qs[n]; changed = true; game_changed = true}
-		note_text(g, settings.aa_fxaa ? "FXAA strength: higher smooths longer edges" : "Samples per pixel (up to what the GPU has)", note, DIM)
-	}
-	// Effects Resolution: the blended effects (fire, sparks, magic) drawn at half resolution (XRC_VK_HALF_FX in its .cfg:
-	// no Build needed; Vulkan only)
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Effects Resolution:")
-		if n, ch := dropdown(g, "fx_res", ctrl, {"Half (Default)", "Full"}, settings.fx_full ? 1 : 0, active = active); ch {settings.fx_full = n == 1; changed = true; game_changed = true}
-		note_text(g, settings.fx_full ? "Effects as sharp as the rest; costly in battle on integrated GPUs" : "Battle effects cost a quarter of the GPU time, a little softer; no Build needed", note, DIM)
-	}
-	// Anisotropic Filtering: On -- 16x on every mipmapped texture (XRC_VK_ANISO in its .cfg: no Build needed)
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Anisotropic Filtering:")
-		if on, ch := toggle(g, ctrl, settings.aniso, active); ch {settings.aniso = on; changed = true; game_changed = true}
-		note_text(g, settings.aniso ? "16x: ground and walls stay sharp at a distance; no Build needed" : "The game's own texture filtering (blurrier at a distance); no Build needed", note, DIM)
-	}
-	// Minimap Shape: Default -- the game's own (a disc tilted 45 degrees: an oval about 1.4 times as wide as tall); Circle
-	// -- narrowed to a near circle (XRC_MINIMAP_CIRCLE=1 in its .cfg: no Build needed; hle_d3d9.c xrc_widescreen)
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Minimap Shape:")
-		if n, ch := dropdown(g, "minimap_shape", ctrl, {"Default", "Circle"}, settings.minimap_circle ? 1 : 0, active = active); ch {settings.minimap_circle = n == 1; changed = true; game_changed = true}
-		note_text(g, settings.minimap_circle ? "The field minimap narrowed to a near circle; no Build needed" : "The game's own tilted oval minimap, as released", note, DIM)
-	}
-	// ---- Audio & Controls
-	section(g, oi, &row, "Audio & Controls")
-	// Audio
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Audio:")
-		if on, ch := toggle(g, ctrl, settings.audio, active); ch {settings.audio = on; changed = true}
-		note_text(g, settings.audio ? "Music, sound and voices" : "No audio work at all (play your own music)", note, DIM)
-	}
-	// Music / Sound Effects / Voices: percent (100 = the game's own mix; XRC_VOL_* in the .cfg, read when the game starts: no
-	// Build). The game's sound categories (hle_xaudio2.c cat_volume): Music its music; Voices the speech, in battle, in the
-	// field and in the cutscenes' speech track; Sound Effects the rest (effects, menus, footsteps, surroundings). Saved when a
-	// slider is let go
-	{
-		Vol :: struct {name, id, tip: string, v: ^int}
-		vols := [3]Vol{
-			{"Music:", "vol_music", "The soundtrack (and a cutscene's music and effects)", &settings.vol_music},
-			{"Sound Effects:", "vol_sfx", "Effects, menus, footsteps and surroundings", &settings.vol_sfx},
-			{"Voices:", "vol_voice", "Speech: battle calls, field talk and cutscene dialogue", &settings.vol_voice},
+		if settings.hdr {
+			Hs :: struct {name, id, tip: string, v: ^int, lo, hi, def: int}
+			hs := [2]Hs{
+				{"Peak Brightness:", "hdr_peak", "Your display's brightest (nits): highlights reach it", &settings.hdr_peak, 400, 4000, 1000},
+				{"Paper White:", "hdr_paper", "How bright the game's white and the HUD are (nits)", &settings.hdr_paper, 80, 400, 200},
+			}
+			for a in hs {
+				_, c2, n2 := next_row(g, oi, &row, row_h, label_w, ctrl_w, a.name, px(g, 24))
+				v, _, done := slider(g, a.id, c2, a.v^, a.lo, a.hi, active)
+				a.v^ = v
+				if done {changed = true; game_changed = true}
+				label(g, g.font, fmt.tprintf("%d nits", v), {n2.x, n2.y, px(g, 90), n2.h}, TEXT)
+				bx := n2.x + px(g, 94)
+				if v != a.def {
+					if button(g, {bx, n2.y + (n2.h - px(g, 28)) / 2, px(g, 80), px(g, 28)}, "Reset", active) {a.v^ = a.def; changed = true; game_changed = true}
+					bx += px(g, 92)
+				}
+				note_text(g, a.tip, {bx, n2.y, n2.x + n2.w - bx, n2.h}, DIM)
+			}
 		}
-		for a in vols {
-			_, c2, n2 := next_row(g, oi, &row, row_h, label_w, ctrl_w, a.name)
-			on := active && settings.audio
-			v, _, done := slider(g, a.id, c2, a.v^, 0, 100, on)
-			a.v^ = v
+		// FPS
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "FPS:")
+			fps := FPS_CHOICES
+			names := []string{"30", "60", "Uncapped (VSync)", "120", "144", "165", "240"}
+			sel := 1
+			for f, k in fps {if settings.fps == f {sel = k}}
+			if n, ch := dropdown(g, "fps", ctrl, names, sel, active = active); ch {settings.fps = fps[n]; changed = true; game_changed = true}
+			// (over 60: the game logic at that rate, each update a shorter step -- XRC_FPS in the .cfg, ovr_game.c fl_rate;
+			// Uncapped: the display's refresh rate, with VSync on)
+			if settings.fps == FPS_VSYNC {note_text(g, "The display's refresh rate (VSync on)", note, DIM)} else if settings.fps > 60 {note_text(g, "Needs a display at least that fast (VSync on)", note, DIM)}
+		}
+		// ---- Graphics
+		section(g, oi, &row, "Graphics")
+		// Graphics: a preset of Shadow Resolution and Anti-aliasing, or Custom -- those, indented below it. The game's
+		// arguments (in its .cfg: no Build needed)
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Graphics:")
+			names := GRAPHICS_NAMES
+			if n, ch := dropdown(g, "graphics", ctrl, names[:], clamp(settings.graphics, 0, GRAPHICS_CUSTOM), active = active); ch {
+				settings.graphics = n
+				graphics_apply()
+				changed = true; game_changed = true
+			}
+			notes := [5]string{"No shadows, no anti-aliasing: the fastest", "Low-resolution shadows, 2x FXAA", "The game's shadows, 4x FXAA", "The sharpest shadows, 8x FXAA: costly on the GPU", "Shadows and anti-aliasing as set below"}
+			note_text(g, fmt.tprintf("%s; no Build needed", notes[clamp(settings.graphics, 0, GRAPHICS_CUSTOM)]), note, DIM)
+		}
+		IND := px(g, 24)
+		if custom {
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Shadow Resolution:", IND)
+			res := SHADOW_CHOICES
+			names := make([]string, len(res), context.temp_allocator)
+			sel := 2
+			for v, i in res {
+				names[i] = v == 0 ? "Off (No Shadows)" : v == 1024 ? "1024 x 1024 (Default)" : fmt.tprintf("%d x %d", v, v)
+				if v == settings.shadow_res {sel = i}
+			}
+			if n, ch := dropdown(g, "shadow", ctrl, names, sel, active = active); ch {settings.shadow_res = res[n]; changed = true; game_changed = true}
+			note_text(g, "Sharper shadows cost GPU time; Off is the fastest", note, DIM)
+		}
+		if custom {
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Anti-alias Method:", IND)
+			// (FSR off Windows: build_game.odin fsr_so_build; DLSS: dlss.odin, Windows / Linux x86-64)
+			// (FSR 4: fsr4.odin, Windows)
+			Aa_M :: enum {MSAA, FXAA, TAA, FSR, FSR4, DLSS}
+			AA_NAMES := [Aa_M]string{.MSAA = "MSAA", .FXAA = "FXAA (Default)", .TAA = "TAA", .FSR = "FSR 3.1", .FSR4 = "FSR 4 (AMD)", .DLSS = "DLSS 4.5 (NVIDIA)"}
+			ms := make([dynamic]Aa_M, context.temp_allocator)
+			append(&ms, Aa_M.MSAA, Aa_M.FXAA, Aa_M.TAA)
+			if ODIN_OS == .Windows || ODIN_OS == .Linux {append(&ms, Aa_M.FSR)}
+			if FSR4_PLATFORM {append(&ms, Aa_M.FSR4)}
+			if DLSS_PLATFORM {append(&ms, Aa_M.DLSS)}
+			names := make([]string, len(ms), context.temp_allocator)
+			cur := settings.aa_dlss && DLSS_PLATFORM ? Aa_M.DLSS : settings.aa_fsr4 && FSR4_PLATFORM ? Aa_M.FSR4 : settings.aa_fsr && (ODIN_OS == .Windows || ODIN_OS == .Linux) ? Aa_M.FSR : settings.aa_taa ? Aa_M.TAA : settings.aa_fxaa ? Aa_M.FXAA : Aa_M.MSAA
+			sel := 0
+			for m, i in ms {names[i] = AA_NAMES[m]; if m == cur {sel = i}}
+			if n, ch := dropdown(g, "aa_method", ctrl, names, sel, active = active); ch {
+				m := ms[n]
+				settings.aa_fxaa = m >= .FXAA; settings.aa_taa = m >= .TAA; settings.aa_fsr = m == .FSR || m == .FSR4; settings.aa_fsr4 = m == .FSR4; settings.aa_dlss = m == .DLSS
+				changed = true; game_changed = true
+				if m == .FSR4 && FSR4_PLATFORM && !fsr4_have() {fsr4_fetch_start()} // (AMD's files now, not at a Build)
+			}
+			note_text(g, settings.aa_dlss && DLSS_PLATFORM ? "NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)" : settings.aa_fsr4 && FSR4_PLATFORM ? "AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)" : settings.aa_fsr && ODIN_OS == .Windows ? "AMD FSR 3.1 at native resolution (temporal; AMD's DLL)" : settings.aa_fsr && ODIN_OS == .Linux ? "AMD FSR 3.1 at native resolution (temporal)" : settings.aa_taa ? "Temporal: smooth edges and less shimmer, a little softer" : settings.aa_fxaa ? "A cheap filter on the 3D image (not the HUD)" : "Multisampling: costly on integrated GPUs", note, DIM)
+		}
+		if custom && !settings.aa_taa {
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Anti-alias Quality:", IND)
+			qs := AA_QUALITIES
+			names := []string{"1x (Off)", "2x", "4x (Default)", "8x"}
+			sel := 2
+			for v, i in qs {if v == settings.aa_quality {sel = i}}
+			if n, ch := dropdown(g, "aa_quality", ctrl, names, sel, active = active); ch {settings.aa_quality = qs[n]; changed = true; game_changed = true}
+			note_text(g, settings.aa_fxaa ? "FXAA strength: higher smooths longer edges" : "Samples per pixel (up to what the GPU has)", note, DIM)
+		}
+		// Effects Resolution: the blended effects (fire, sparks, magic) drawn at half resolution (XRC_VK_HALF_FX in its .cfg:
+		// no Build needed; Vulkan only)
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Effects Resolution:")
+			if n, ch := dropdown(g, "fx_res", ctrl, {"Half (Default)", "Full"}, settings.fx_full ? 1 : 0, active = active); ch {settings.fx_full = n == 1; changed = true; game_changed = true}
+			note_text(g, settings.fx_full ? "Effects as sharp as the rest; costly in battle on integrated GPUs" : "Battle effects cost a quarter of the GPU time, a little softer; no Build needed", note, DIM)
+		}
+		// Anisotropic Filtering: On -- 16x on every mipmapped texture (XRC_VK_ANISO in its .cfg: no Build needed)
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Anisotropic Filtering:")
+			if on, ch := toggle(g, ctrl, settings.aniso, active); ch {settings.aniso = on; changed = true; game_changed = true}
+			note_text(g, settings.aniso ? "16x: ground and walls stay sharp at a distance; no Build needed" : "The game's own texture filtering (blurrier at a distance); no Build needed", note, DIM)
+		}
+		// Minimap Shape: Default -- the game's own (a disc tilted 45 degrees: an oval about 1.4 times as wide as tall); Circle
+		// -- narrowed to a near circle (XRC_MINIMAP_CIRCLE=1 in its .cfg: no Build needed; hle_d3d9.c xrc_widescreen)
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Minimap Shape:")
+			if n, ch := dropdown(g, "minimap_shape", ctrl, {"Default", "Circle"}, settings.minimap_circle ? 1 : 0, active = active); ch {settings.minimap_circle = n == 1; changed = true; game_changed = true}
+			note_text(g, settings.minimap_circle ? "The field minimap narrowed to a near circle; no Build needed" : "The game's own tilted oval minimap, as released", note, DIM)
+		}
+		// ---- Audio & Controls
+		section(g, oi, &row, "Audio & Controls")
+		// Audio
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Audio:")
+			if on, ch := toggle(g, ctrl, settings.audio, active); ch {settings.audio = on; changed = true; game_changed = true}
+			note_text(g, settings.audio ? "Music, sound and voices" : "No audio work at all (play your own music)", note, DIM)
+		}
+		// Music / Sound Effects / Voices: percent (100 = the game's own mix; XRC_VOL_* in the .cfg, read when the game starts: no
+		// Build). The game's sound categories (hle_xaudio2.c cat_volume): Music its music; Voices the speech, in battle, in the
+		// field and in the cutscenes' speech track; Sound Effects the rest (effects, menus, footsteps, surroundings). Saved when a
+		// slider is let go
+		{
+			Vol :: struct {name, id, tip: string, v: ^int}
+			vols := [3]Vol{
+				{"Music:", "vol_music", "The soundtrack (and a cutscene's music and effects)", &settings.vol_music},
+				{"Sound Effects:", "vol_sfx", "Effects, menus, footsteps and surroundings", &settings.vol_sfx},
+				{"Voices:", "vol_voice", "Speech: battle calls, field talk and cutscene dialogue", &settings.vol_voice},
+			}
+			for a in vols {
+				_, c2, n2 := next_row(g, oi, &row, row_h, label_w, ctrl_w, a.name)
+				on := active && settings.audio
+				v, _, done := slider(g, a.id, c2, a.v^, 0, 100, on)
+				a.v^ = v
+				if done {changed = true; game_changed = true}
+				label(g, g.font, fmt.tprintf("%d%%", v), {n2.x, n2.y, px(g, 56), n2.h}, on ? TEXT : FAINT)
+				bx := n2.x + px(g, 60)
+				if v != 100 {
+					if button(g, {bx, n2.y + (n2.h - px(g, 28)) / 2, px(g, 80), px(g, 28)}, "Reset", on) {a.v^ = 100; changed = true; game_changed = true}
+					bx += px(g, 92)
+				}
+				note_text(g, a.tip, {bx, n2.y, n2.x + n2.w - bx, n2.h}, DIM)
+			}
+		}
+		// Mouse Sensitivity: percent, 20..400 (100 = the game's own; XRC_MOUSE_SENS in the .cfg, no Build -- xrc_rt.c
+		// xrc_mouse_sens; on Android the touch screen's right-side camera). Also in the game's F1 menu
+		{
+			_, c2, n2 := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Mouse Sensitivity:")
+			v, _, done := slider(g, "mouse_sens", c2, settings.mouse_sens, 20, 400, active)
+			settings.mouse_sens = v
 			if done {changed = true; game_changed = true}
-			label(g, g.font, fmt.tprintf("%d%%", v), {n2.x, n2.y, px(g, 56), n2.h}, on ? TEXT : FAINT)
+			label(g, g.font, fmt.tprintf("%d%%", v), {n2.x, n2.y, px(g, 56), n2.h}, active ? TEXT : FAINT)
 			bx := n2.x + px(g, 60)
 			if v != 100 {
-				if button(g, {bx, n2.y + (n2.h - px(g, 28)) / 2, px(g, 80), px(g, 28)}, "Reset", on) {a.v^ = 100; changed = true; game_changed = true}
+				if button(g, {bx, n2.y + (n2.h - px(g, 28)) / 2, px(g, 80), px(g, 28)}, "Reset", active) {settings.mouse_sens = 100; changed = true; game_changed = true}
 				bx += px(g, 92)
 			}
-			note_text(g, a.tip, {bx, n2.y, n2.x + n2.w - bx, n2.h}, DIM)
+			note_text(g, "The camera's speed with a mouse (Android: the right side of the touch screen)", {bx, n2.y, n2.x + n2.w - bx, n2.h}, DIM)
 		}
-	}
-	// Gamepad Scanning
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Gamepad Scanning:")
-		names := []string{"Every 2 seconds (Default)", "Once"}
-		if n, ch := dropdown(g, "pad_scan", ctrl, names, settings.pad_once ? 1 : 0, active = active); ch {settings.pad_once = n == 1; changed = true}
-		note_text(g, settings.pad_once ? "Only the controllers there at the start (plug one in: restart the game)" : "A controller plugged in while playing is found within 2 seconds", note, DIM)
-	}
-	// ---- Cutscenes
-	section(g, oi, &row, "Cutscenes")
-	// Cutscene Files: MP4 or Bink2, each offered only if the game has those files (main.odin movie_files); none: grayed
-	// out, and every cutscene skipped (no Build needed to switch: XRC_MOVIES in the .cfg)
-	mf := movie_files()
-	{
-		whole, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Cutscene Files:")
-		gs := get_game()
-		kinds := make([dynamic]Movie_Files, context.temp_allocator)
-		names := make([dynamic]string, context.temp_allocator)
-		if !gs.checked || !gs.ok || gs.has_mp4 {append(&kinds, Movie_Files.MP4); append(&names, "MP4")}
-		if !gs.checked || !gs.ok || gs.has_bink {append(&kinds, Movie_Files.Bink); append(&names, "Bink2")}
-		if mf == .None {
-			dropdown(g, "movie_files", ctrl, {"None found"}, 0, active = false)
-			note_text(g, "No cutscene files: re-install the game fresh from Steam for cutscenes to work", note, BAD)
-		} else {
-			sel := 0
-			for k, i in kinds {if k == mf {sel = i}}
-			if n, ch := dropdown(g, "movie_files", ctrl, names[:], sel, active = active); ch {settings.movie_bink = kinds[n] == .Bink; changed = true; game_changed = true}
-			note_text(g, mf == .Bink ? "The game's own Bink 2 videos, no conversion; no Build needed" : "The MP4s Convert Movies made; no Build needed", note, DIM)
-		}
-		tooltip_zone(g, "movie_files", whole, MOVIE_FILES_TIP)
-	}
-	// Cutscenes (with its tooltip over the whole row): forced to Auto-skip with no cutscene files
-	{
-		whole, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Cutscenes:")
-		names := []string{mf == .Bink ? "Play" : "Play if converted", "Auto-skip"}
-		if n, ch := dropdown(g, "cutscenes", ctrl, names, movie_skip() ? 1 : 0, active = active && mf != .None); ch {settings.skip_movies = n == 1; changed = true}
-		note_text(g, mf == .None ? "No cutscene files to play" : "Hover for how cutscenes work", note, DIM)
-		tooltip_zone(g, "cutscenes", whole, CUTSCENE_TIP)
-	}
-	// ---- Steam (host_steam.c -- Windows: the achievements helper; Linux x86-64 and macOS: the player's steamclient.so /
-	// .dylib; Linux ARM64: an x86-64 helper through FEX / Box64; the overlay on Windows and Linux x86-64 only)
-	{
-		section(g, oi, &row, "Steam")
-		// Steam Integration: achievements and the overlay (XRC_NO_STEAM=1 in its .cfg when off: no Build needed)
+		// Gamepad Scanning
 		{
-			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Steam Integration:")
-			if on, ch := toggle(g, ctrl, !settings.steam_off, active); ch {settings.steam_off = !on; changed = true; game_changed = true}
-			note_text(g, settings.steam_off ? "No achievements or cloud saves; Steam does not show the game as running" : STEAM_NOTE, note, DIM)
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Gamepad Scanning:")
+			names := []string{"Every 2 seconds (Default)", "Once"}
+			if n, ch := dropdown(g, "pad_scan", ctrl, names, settings.pad_once ? 1 : 0, active = active); ch {settings.pad_once = n == 1; changed = true; game_changed = true}
+			note_text(g, settings.pad_once ? "Only the controllers there at the start (plug one in: restart the game)" : "A controller plugged in while playing is found within 2 seconds", note, DIM)
 		}
-	}
-	// ---- Performance
-	section(g, oi, &row, "Performance")
-	// Pipeline Build Threads (in its .cfg: no Build needed)
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Pipeline Build Threads:")
-		n_max, best := max_pipe_threads(), best_pipe_threads()
-		names := make([]string, n_max, context.temp_allocator)
-		for i in 0 ..< n_max {names[i] = i + 1 == best ? fmt.tprintf("%d (Best)", i + 1) : fmt.tprintf("%d", i + 1)}
-		sel := pipe_threads() - 1
-		if n, ch := dropdown(g, "pipes", ctrl, names, sel, active = active); ch {settings.pipe_threads = n + 1 == best ? 0 : n + 1; changed = true; game_changed = true}
-		note_text(g, "Threads preparing new graphics effects in the background; no Build needed", note, DIM)
-	}
-	// Memory (in its .cfg: no Build needed)
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Memory:")
-		names := []string{"2GB", "4GB (Recommended)"}
-		if n, ch := dropdown(g, "memory", ctrl, names, settings.memory_2gb ? 0 : 1, active = active); ch {settings.memory_2gb = n == 0; changed = true; game_changed = true}
-		note_text(g, settings.memory_2gb ? "The 2 GB the original exe gets; no Build needed" : "The address space a 4 GB-patched exe gets; no Build needed", note, DIM)
-	}
-	// ---- Build
-	section(g, oi, &row, "Build")
-	// Compiler
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Compiler:")
-		cs := compilers_get()
-		if len(cs) == 0 {
-			label(g, g.font, deps_checked ? "No C compiler found" : "Looking for compilers…", ctrl, deps_checked ? BAD : DIM)
-			if deps_checked && button(g, {ctrl.x + ctrl.w + px(g, 12), ctrl.y, px(g, 150), ctrl.h}, "Where to get one", active) {no_compiler_dialog = 1}
-		} else {
-			names := make([]string, len(cs), context.temp_allocator)
-			sel := 0
-			for c, i in cs {
-				names[i] = c.label
-				if c.path == settings.compiler {sel = i}
+		// ---- Cutscenes
+		section(g, oi, &row, "Cutscenes")
+		// Cutscene Files: MP4 or Bink2, each offered only if the game has those files (main.odin movie_files); none: grayed
+		// out, and every cutscene skipped (no Build needed to switch: XRC_MOVIES in the .cfg)
+		mf := movie_files()
+		{
+			whole, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Cutscene Files:")
+			gs := get_game()
+			kinds := make([dynamic]Movie_Files, context.temp_allocator)
+			names := make([dynamic]string, context.temp_allocator)
+			if !gs.checked || !gs.ok || gs.has_mp4 {append(&kinds, Movie_Files.MP4); append(&names, "MP4")}
+			if !gs.checked || !gs.ok || gs.has_bink {append(&kinds, Movie_Files.Bink); append(&names, "Bink2")}
+			if mf == .None {
+				dropdown(g, "movie_files", ctrl, {"None found"}, 0, active = false)
+				note_text(g, "No cutscene files: re-install the game fresh from Steam for cutscenes to work", note, BAD)
+			} else {
+				sel := 0
+				for k, i in kinds {if k == mf {sel = i}}
+				if n, ch := dropdown(g, "movie_files", ctrl, names[:], sel, active = active); ch {settings.movie_bink = kinds[n] == .Bink; changed = true; game_changed = true}
+				note_text(g, mf == .Bink ? "The game's own Bink 2 videos, no conversion; no Build needed" : "The MP4s Convert Movies made; no Build needed", note, DIM)
 			}
-			if n, ch := dropdown(g, "compiler", ctrl, names, sel, active = active); ch {select_compiler(cs[n].path); changed = true}
-			note_text(g, cs[sel].clang ? cs[sel].path : fmt.tprintf("%s (Clang makes a faster game; no PGO with GCC)", cs[sel].path), note, DIM)
+			tooltip_zone(g, "movie_files", whole, MOVIE_FILES_TIP)
+		}
+		// Cutscenes (with its tooltip over the whole row): forced to Auto-skip with no cutscene files
+		{
+			whole, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Cutscenes:")
+			names := []string{mf == .Bink ? "Play" : "Play if converted", "Auto-skip"}
+			if n, ch := dropdown(g, "cutscenes", ctrl, names, movie_skip() ? 1 : 0, active = active && mf != .None); ch {settings.skip_movies = n == 1; changed = true; game_changed = true}
+			note_text(g, mf == .None ? "No cutscene files to play" : "Hover for how cutscenes work", note, DIM)
+			tooltip_zone(g, "cutscenes", whole, CUTSCENE_TIP)
+		}
+		// ---- Steam (host_steam.c -- Windows: the achievements helper; Linux x86-64 and macOS: the player's steamclient.so /
+		// .dylib; Linux ARM64: an x86-64 helper through FEX / Box64; the overlay on Windows and Linux x86-64 only)
+		{
+			section(g, oi, &row, "Steam")
+			// Steam Integration: achievements and the overlay (XRC_NO_STEAM=1 in its .cfg when off: no Build needed)
+			{
+				_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Steam Integration:")
+				if on, ch := toggle(g, ctrl, !settings.steam_off, active); ch {settings.steam_off = !on; changed = true; game_changed = true}
+				note_text(g, settings.steam_off ? "No achievements or cloud saves; Steam does not show the game as running" : STEAM_NOTE, note, DIM)
+			}
+		}
+		// ---- Performance
+		section(g, oi, &row, "Performance")
+		// Pipeline Build Threads (in its .cfg: no Build needed)
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Pipeline Build Threads:")
+			n_max, best := max_pipe_threads(), best_pipe_threads()
+			names := make([]string, n_max, context.temp_allocator)
+			for i in 0 ..< n_max {names[i] = i + 1 == best ? fmt.tprintf("%d (Best)", i + 1) : fmt.tprintf("%d", i + 1)}
+			sel := pipe_threads() - 1
+			if n, ch := dropdown(g, "pipes", ctrl, names, sel, active = active); ch {settings.pipe_threads = n + 1 == best ? 0 : n + 1; changed = true; game_changed = true}
+			note_text(g, "Threads preparing new graphics effects in the background; no Build needed", note, DIM)
+		}
+		// Memory (in its .cfg: no Build needed)
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Memory:")
+			names := []string{"2GB", "4GB (Recommended)"}
+			if n, ch := dropdown(g, "memory", ctrl, names, settings.memory_2gb ? 0 : 1, active = active); ch {settings.memory_2gb = n == 0; changed = true; game_changed = true}
+			note_text(g, settings.memory_2gb ? "The 2 GB the original exe gets; no Build needed" : "The address space a 4 GB-patched exe gets; no Build needed", note, DIM)
+		}
+		// Profiler (with the Debug & Profile Tools only, a Build Option: the cfg line)
+		if settings.tools {
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Profiler:")
+			if on, ch := toggle(g, ctrl, settings.profiler, active); ch {settings.profiler = on; changed = true; game_changed = true}
+			note_text(g, settings.profiler ? "On: F12 in the game starts and stops a capture; the report is saved beside the game" : "Off: F12 does nothing", note, DIM)
 		}
 	}
-	// Optimization Level
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Optimization Level:")
-		levels := OPT_LEVELS
-		if n, ch := dropdown(g, "opt", ctrl, levels[:], settings.opt_level, active = active); ch {settings.opt_level = n; changed = true}
-		note_text(g, "Higher: a slower build, a faster game", note, DIM)
+	if build {
+		// ---- Build
+		section(g, oi, &row, "Build")
+		// Compiler
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Compiler:")
+			cs := compilers_get()
+			if len(cs) == 0 {
+				label(g, g.font, deps_checked ? "No C compiler found" : "Looking for compilers…", ctrl, deps_checked ? BAD : DIM)
+				if deps_checked && button(g, {ctrl.x + ctrl.w + px(g, 12), ctrl.y, px(g, 150), ctrl.h}, "Where to get one", active) {no_compiler_dialog = 1}
+			} else {
+				names := make([]string, len(cs), context.temp_allocator)
+				sel := 0
+				for c, i in cs {
+					names[i] = c.label
+					if c.path == settings.compiler {sel = i}
+				}
+				if n, ch := dropdown(g, "compiler", ctrl, names, sel, active = active); ch {select_compiler(cs[n].path); changed = true}
+				note_text(g, cs[sel].clang ? cs[sel].path : fmt.tprintf("%s (Clang makes a faster game; no PGO with GCC)", cs[sel].path), note, DIM)
+			}
+		}
+		// Optimization Level
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Optimization Level:")
+			levels := OPT_LEVELS
+			if n, ch := dropdown(g, "opt", ctrl, levels[:], settings.opt_level, active = active); ch {settings.opt_level = n; changed = true}
+			note_text(g, "Higher: a slower build, a faster game", note, DIM)
+		}
+		// Profile-Guided Optimization
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Profile-Guided Optimization:")
+			if on, ch := toggle(g, ctrl, settings.pgo, active); ch {settings.pgo = on; changed = true}
+			why := pgo_blocked()
+			pgo_note := !settings.pgo ? "Off: the game built without the profile" : why == "" ? "On: optimized for how the game runs (a faster game)" : why
+			note_text(g, pgo_note, note, settings.pgo && why != "" ? WARN : DIM)
+		}
+		// Link-Time Optimization
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Link-Time Optimization:")
+			if on, ch := toggle(g, ctrl, settings.lto, active); ch {settings.lto = on; changed = true}
+			lto_note := !settings.lto ? "Off: a faster Build" : lto_on() ? "On: optimizes across files (a much slower Build)" : "Needs LLVM's linker (lld) beside Clang: not found"
+			note_text(g, lto_note, note, settings.lto && !lto_on() ? WARN : DIM)
+		}
+		// Experimental Optimizations
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Experimental Optimizations:")
+			if on, ch := toggle(g, ctrl, settings.experimental, active); ch {settings.experimental = on; changed = true}
+			note_text(g, settings.experimental ? "On: less-tested speed-ups that may break things" : "Off: only the tested ones", note, settings.experimental ? WARN : DIM)
+		}
+		// Debug & Profile Tools
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Debug & Profile Tools:")
+			if on, ch := toggle(g, ctrl, settings.tools, active); ch {settings.tools = on; changed = true; game_changed = true}
+			note_text(g, settings.tools ? "Logs, tracing, the profiler and an FPS counter (console window)" : "Off: no console window, nothing printed", note, DIM)
+		}
+		// Graphics Driver
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Graphics Driver:")
+			_, _ = dropdown(g, "gfx", ctrl, {"Vulkan"}, 0, active = active) // (the only one)
+			note_text(g, "The port's Vulkan renderer", note, DIM)
+		}
 	}
-	// Profile-Guided Optimization
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Profile-Guided Optimization:")
-		if on, ch := toggle(g, ctrl, settings.pgo, active); ch {settings.pgo = on; changed = true}
-		why := pgo_blocked()
-		pgo_note := !settings.pgo ? "Off: the game built without the profile" : why == "" ? "On: optimized for how the game runs (a faster game)" : why
-		note_text(g, pgo_note, note, settings.pgo && why != "" ? WARN : DIM)
-	}
-	// Link-Time Optimization
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Link-Time Optimization:")
-		if on, ch := toggle(g, ctrl, settings.lto, active); ch {settings.lto = on; changed = true}
-		lto_note := !settings.lto ? "Off: a faster Build" : lto_on() ? "On: optimizes across files (a much slower Build)" : "Needs LLVM's linker (lld) beside Clang: not found"
-		note_text(g, lto_note, note, settings.lto && !lto_on() ? WARN : DIM)
-	}
-	// Experimental Optimizations
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Experimental Optimizations:")
-		if on, ch := toggle(g, ctrl, settings.experimental, active); ch {settings.experimental = on; changed = true}
-		note_text(g, settings.experimental ? "On: less-tested speed-ups that may break things" : "Off: only the tested ones", note, settings.experimental ? WARN : DIM)
-	}
-	// Debug & Profile Tools
-	{
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Debug & Profile Tools:")
-		if on, ch := toggle(g, ctrl, settings.tools, active); ch {settings.tools = on; changed = true; game_changed = true}
-		note_text(g, settings.tools ? "Logs, tracing, the profiler and an FPS counter (console window)" : "Off: no console window, nothing printed", note, DIM)
-	}
-	// Profiler (with the tools only: the cfg line, no Build)
-	if settings.tools {
-		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Profiler:")
-		if on, ch := toggle(g, ctrl, settings.profiler, active); ch {settings.profiler = on; changed = true; game_changed = true}
-		note_text(g, settings.profiler ? "On: F12 in the game starts and stops a capture; the report is saved beside the game" : "Off: F12 does nothing", note, DIM)
-	}
-	opt_content_h = row + px(g, 12)
+	opt_content_h[k] = row + px(g, 12)
 	if changed {save_settings()}
 	if game_changed {
 		gdir := game_out_dir()

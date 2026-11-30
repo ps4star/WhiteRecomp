@@ -133,6 +133,7 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	// NVIDIA DLSS (Anti-alias Method "DLSS 4.5"): NVIDIA's files fetched (dlss.odin), the runtime compiled with it;
 	// otherwise built without it (the .cfg's XRC_TAA=1 then)
 	dlss := false
+	dlss_asked := x == nil && settings.aa_dlss && DLSS_PLATFORM // (the .build-id: main.odin opts_stale)
 	if settings.aa_dlss && DLSS_PLATFORM {
 		if ok, why := dlss_buildable(spec); !ok {
 			if x == nil {logf(t, "DLSS: not in this build: %s (TAA instead).", why)}
@@ -338,8 +339,9 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 		dlss_appimage = dlss
 		ai := pjoin({gdir, appimage_file(appimage_arch())}, context.temp_allocator)
 		if !appimage_pack(t, ai, out_exe, cfg_text(), appimage_arch(), portable = false) {t.failed = true; return}
+		_ = write_cfg(gdir) // (and the .cfg beside it, which the game reads instead: the Game Options, no Build -- write_cfg)
 		_ = os.make_directory_all(data_path("cdrive"))
-		build_stamp(gdir) // (main.odin: this launcher's build -- Run offers it)
+		build_stamp(gdir, dlss_asked) // (main.odin: this launcher's build -- Run offers it)
 		logf(t, "Built %s", ai)
 		set_status(t, 1, "Built")
 		return
@@ -352,7 +354,7 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	when ODIN_OS == .Linux {fsr_so_write(gdir, appimage_arch())}
 	if dlss {_ = dlss_feature_write(t, gdir)} // (the DLSS library beside the game: where NGX looks -- vk_dlss_rt.h)
 	_ = os.make_directory_all(data_path("cdrive"))
-	build_stamp(gdir) // (main.odin: this launcher's build -- Run offers it)
+	build_stamp(gdir, dlss_asked) // (main.odin: this launcher's build -- Run offers it)
 	logf(t, "Built %s", out_exe)
 	when ODIN_OS == .Darwin {_ = mac_app_install(t, out_exe, gdir)} // (~/Applications: the game started without the launcher -- mac_app.odin)
 	set_status(t, 1, "Built")
@@ -414,13 +416,14 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if s.vol_music != 100 {fmt.sbprintf(b, "XRC_VOL_MUSIC=%d\n", s.vol_music)} // (Options > Audio & Controls: the volumes, percent; hle_xaudio2.c)
 	if s.vol_sfx != 100 {fmt.sbprintf(b, "XRC_VOL_SFX=%d\n", s.vol_sfx)}
 	if s.vol_voice != 100 {fmt.sbprintf(b, "XRC_VOL_VOICE=%d\n", s.vol_voice)}
+	if s.mouse_sens != 100 {fmt.sbprintf(b, "XRC_MOUSE_SENS=%d\n", s.mouse_sens)} // (Options > Audio & Controls > Mouse Sensitivity: xrc_rt.c xrc_mouse_sens)
 	if s.movie_brightness != 100 {fmt.sbprintf(b, "XRC_MOVIE_BRIGHTNESS=%d\n", s.movie_brightness)} // (Features & Mods > Cutscenes: the picture, percent)
 	if s.movie_contrast != 100 {fmt.sbprintf(b, "XRC_MOVIE_CONTRAST=%d\n", s.movie_contrast)}
 	if s.movie_saturation != 100 {fmt.sbprintf(b, "XRC_MOVIE_SATURATION=%d\n", s.movie_saturation)}
 	// (Features & Mods > Boosters: read by the game at start -- ovr_game.c)
 	if s.boost {fmt.sbprintf(b, "XRC_BOOST=1\n")} // (Boosters: F1-F4, F8 in the game, ovr_game.c)
 	input_map_cfg_lines(b, s) // (Input Map: XRC_PAD_MAP / XRC_KEY_MAP -- inputmap.odin)
-	if s.fps == FPS_VSYNC {fmt.sbprintf(b, "XRC_FPS=vsync\n")} else if s.fps > 60 {fmt.sbprintf(b, "XRC_FPS=%d\n", s.fps)} // (Options > FPS over 60: the game at that rate -- ovr_game.c fl_rate)
+	if s.fps == FPS_VSYNC {fmt.sbprintf(b, "XRC_FPS=vsync\n")} else if s.fps > 60 || s.fps == 30 {fmt.sbprintf(b, "XRC_FPS=%d\n", s.fps)} // (Options > FPS over 60: the game at that rate -- ovr_game.c fl_rate)
 	if s.shadow_res == 0 {fmt.sbprintf(b, "XRC_NO_SHADOWS=1\n")}
 	if s.memory_2gb {fmt.sbprintf(b, "XRC_GUEST_2GB=1\n")}
 	if s.stretch {fmt.sbprintf(b, "XRC_STRETCH=1\n")}
@@ -430,6 +433,11 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if s.hdr {fmt.sbprintf(b, "XRC_HDR=1\nXRC_HDR_PEAK=%d\nXRC_HDR_PAPER=%d\n", s.hdr_peak, s.hdr_paper)} // (Options > Display > HDR: vk_hdr.h)
 	if s.aniso {fmt.sbprintf(b, "XRC_VK_ANISO=16\n")} // (Anisotropic Filtering: On -- up to what the GPU has)
 	if s.steam_off {fmt.sbprintf(b, "XRC_NO_STEAM=1\n")}
+	// (Game Options that were build flags until 2026-11-30: the runtime reads them as it starts -- xrc_rt.c xrc_frame_limit
+	// for XRC_FPS=30 above, host_audio.c / hle_bink.c, hle_dinput.c pad_refresh, hle_bink.c / xrc_bink_dll.c xrc_skip_movies)
+	if !s.audio {fmt.sbprintf(b, "XRC_NO_AUDIO=1\n")}
+	if s.pad_once {fmt.sbprintf(b, "XRC_PAD_ONCE=1\n")}
+	if s.skip_movies || movie_files() == .None {fmt.sbprintf(b, "XRC_SKIP_MOVIES=1\n")} // (main.odin movie_skip: also with no cutscene files)
 	if s.tools && s.profiler && !(spec.cross != nil && spec.cross.android) {fmt.sbprintf(b, "XRC_PROF=1\n")} // (Options > Profiler: F12 in the game -- a game built with the Debug & Profile Tools)
 	// (TAA / FSR never on Android: a phone build stays as v18 had it -- issue #31; FXAA as set)
 	if s.aa_dlss && DLSS_PLATFORM && spec.cross == nil {fmt.sbprintf(b, "XRC_DLSS=1\nXRC_TAA=1\n")} else if s.aa_fsr4 && FSR4_PLATFORM && spec.cross == nil && fsr4_have() {fmt.sbprintf(b, "XRC_FSR=4\nXRC_FSR4_DLL=%s\nXRC_FSR_DLL=%s\n", fsr4_loader(), data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && ODIN_OS == .Windows && (spec.cross == nil) {fmt.sbprintf(b, "XRC_FSR=1\nXRC_FSR_DLL=%s\n", data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && fsr_so_build(spec) {fmt.sbprintf(b, "XRC_FSR=1\n")} else if s.aa_taa && !(spec.cross != nil && spec.cross.android) {fmt.sbprintf(b, "XRC_TAA=1\n")} else if s.aa_fxaa && s.aa_quality > 1 {fmt.sbprintf(b, "XRC_FXAA=%d\n", s.aa_quality)}
@@ -440,9 +448,15 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	fmt.sbprintf(b, "XRC_VK_PIPE_THREADS=%d\n", pipe_threads())
 }
 
+// (a Linux AppImage of the Home tab in gdir: also the .cfg beside it, named after it -- WhiteRecomp-x86_64.cfg -- which the
+// game reads instead of the one inside it, xrc_rt.c load_cfg: a Game Option changed needs no Build there either)
 write_cfg :: proc(gdir: string) -> bool {
 	when ODIN_OS == .Darwin {mac_libs_copy(gdir)}
 	text := cfg_text()
+	when ODIN_OS == .Linux {
+		ai := pjoin({gdir, appimage_file(appimage_arch())}, context.temp_allocator)
+		if file_exists(ai) {_ = os.write_entire_file(strings.concatenate({strings.trim_suffix(ai, ".AppImage"), ".cfg"}, context.temp_allocator), transmute([]u8)text)}
+	}
 	return os.write_entire_file(pjoin({gdir, GAME_NAME + ".cfg"}, context.temp_allocator), transmute([]u8)text) == nil
 }
 

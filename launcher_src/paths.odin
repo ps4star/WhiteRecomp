@@ -58,6 +58,12 @@ pjoin :: proc(parts: []string, allocator := context.temp_allocator) -> string {
 	s, _ := filepath.join(parts, allocator)
 	return s
 }
+// make_dirs: the folder p and its parents made -- true when it is there afterwards. (Odin's os.make_directory_all returns
+// .Exist for a folder that is there already, on every system: checked as an error, every write after the first failed --
+// the mods' .cfg line lost, a second import refused.)
+make_dirs :: proc(p: string) -> bool {
+	return os.make_directory_all(p) == nil || os.is_dir(p)
+}
 
 file_exists :: proc(p: string) -> bool {return os.exists(p) && !os.is_dir(p)}
 dir_exists :: proc(p: string) -> bool {return os.is_dir(p)}
@@ -129,6 +135,7 @@ Settings :: struct {
 	vol_music:        int, // Options > Audio & Controls: Music / Sound Effects / Voices volume, percent 0..100 (100: the game's own mix):
 	vol_sfx:          int, // XRC_VOL_MUSIC / XRC_VOL_SFX / XRC_VOL_VOICE in the .cfg (hle_xaudio2.c cat_volume: the game's sound categories;
 	vol_voice:        int, // read at start, no Build)
+	mouse_sens:       int, // Options > Audio & Controls > Mouse Sensitivity, percent 20..400 (100: the game's own): XRC_MOUSE_SENS (xrc_rt.c; Android: the touch camera)
 	pad_map:          [16]u8, // Input Map > Controller: the game's input k from the controller's button pad_map[k] - 1 (0: its own; inputmap.odin)
 	key_map:          [256]u8, // Input Map > Keyboard: the key p (SDL scancode) acts as the game's key key_map[p] (0: itself)
 	hard:             [8]u8, // Features & Mods > Hard Mode: each option's choice (mods.odin HARD_MODS; 0 Off)
@@ -156,6 +163,7 @@ settings := Settings {
 	vol_music        = 100,
 	vol_sfx          = 100,
 	vol_voice        = 100,
+	mouse_sens       = 100,
 	movie_contrast   = 100,
 	movie_saturation = 100,
 	aa_fxaa         = true,
@@ -211,6 +219,8 @@ load_settings :: proc() {
 			if n_ok && n >= 0 && n <= 100 {settings.vol_sfx = n}
 		case "vol_voice":
 			if n_ok && n >= 0 && n <= 100 {settings.vol_voice = n}
+		case "mouse_sens":
+			if n_ok && n >= 20 && n <= 400 {settings.mouse_sens = n}
 		case "movie_brightness":
 			if n_ok && n >= 50 && n <= 150 {settings.movie_brightness = n}
 		case "movie_contrast":
@@ -324,7 +334,7 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "movie_files %s\n", settings.movie_bink ? "bink" : "mp4")
 	fmt.sbprintf(&b, "movie_colors %s\n", settings.movie_colors_orig ? "original" : "corrected")
 	fmt.sbprintf(&b, "movie_brightness %d\nmovie_contrast %d\nmovie_saturation %d\n", settings.movie_brightness, settings.movie_contrast, settings.movie_saturation)
-	fmt.sbprintf(&b, "vol_music %d\nvol_sfx %d\nvol_voice %d\n", settings.vol_music, settings.vol_sfx, settings.vol_voice)
+	fmt.sbprintf(&b, "vol_music %d\nvol_sfx %d\nvol_voice %d\nmouse_sens %d\n", settings.vol_music, settings.vol_sfx, settings.vol_voice, settings.mouse_sens)
 	fmt.sbprintf(&b, "boost %d\n", settings.boost ? 1 : 0)
 	if t := pad_map_text(settings); t != "" {fmt.sbprintf(&b, "pad_map %s\n", t)}
 	if t := key_map_text(settings); t != "" {fmt.sbprintf(&b, "key_map %s\n", t)}

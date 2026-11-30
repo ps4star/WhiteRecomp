@@ -114,7 +114,7 @@ sculpt_is_mod :: proc(entries: []Zip_Entry) -> bool {
 sculpt_import :: proc(t: ^Task, path: string, f: ^os.File, entries: []Zip_Entry) {
 	set_status(t, 0, "Importing %s", filepath.base(path))
 	dest := sculpt_src_dir()
-	if os.make_directory_all(dest) != nil {logf(t, "Cannot make %s.", dest); t.failed = true; return}
+	if !make_dirs(dest) {logf(t, "Cannot make %s.", dest); t.failed = true; return}
 	for e in entries {
 		base := filepath.base(e.name)
 		l := strings.to_lower(base, context.temp_allocator)
@@ -551,7 +551,7 @@ sculpt_apply_task :: proc(t: ^Task) {
 	if !sculpt_ready() {log_line(t, "Import Body Sculpting's ZIP first."); t.failed = true; return}
 	if !hdm_ready() {log_line(t, "Body Sculpting reshapes HD Models+'s Ultimate models: import HD Models+ (Features & Mods) first."); t.failed = true; return}
 	work, out := sculpt_work_dir(), sculpt_out_dir()
-	if os.make_directory_all(work) != nil || os.make_directory_all(out) != nil {logf(t, "Cannot make %s.", work); t.failed = true; return}
+	if !make_dirs(work) || !make_dirs(out) {logf(t, "Cannot make %s.", work); t.failed = true; return}
 	logp := pjoin({work, "sculpt.log"}, context.temp_allocator)
 	if lf, err := os.open(logp, {.Write, .Create, .Trunc}); err == nil {h.log = lf}
 	defer if h.log != nil {os.close(h.log)}

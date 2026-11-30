@@ -937,3 +937,35 @@ The display's refresh rate (VSync on)
 	Częstotliwość odświeżania ekranu (VSync wł.)
 Needs a display at least that fast (VSync on)
 	Wymaga ekranu co najmniej tak szybkiego (VSync wł.)
+Game Options
+	Opcje gry
+Build Options
+	Opcje budowania
+The game reads these as it starts: no Build needed.
+	Gra wczytuje je przy starcie: budowanie nie jest potrzebne.
+The game was built with other Build Options: Build again to use these (Run does it first).
+	Gra została zbudowana z innymi opcjami budowania: zbuduj ją ponownie, aby użyć tych (Uruchom zrobi to najpierw).
+DLSS is compiled into the game: Build again to add it (Run does it first).
+	DLSS jest wkompilowany w grę: zbuduj ją ponownie, aby go dodać (Uruchom zrobi to najpierw).
+Compiled into the game: a change here needs a Build (Run does it first).
+	Wkompilowane w grę: zmiana tutaj wymaga budowania (Uruchom zrobi to najpierw).
+Build to Run
+	Zbuduj i uruchom
+A Build Option changed since the game was built (or DLSS was picked, which is compiled in): the game is built again with it, then started.
+	Od zbudowania gry zmieniła się opcja budowania (albo wybrano DLSS, który jest wkompilowany): gra zostanie zbudowana ponownie z nią, a potem uruchomiona.
+NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
+	NVIDIA DLSS 4.5 w natywnej rozdzielczości (GPU RTX; wkompilowany: następne budowanie pobierze pliki NVIDIA; gdzie indziej TAA)
+AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	AMD FSR 4 w natywnej rozdzielczości (Radeony obsługiwane przez AMD; pliki AMD pobierane raz; na innych GPU FSR 3.1)
+Builds the game with the Build Options (the Game Options need no Build).
+	Buduje grę z opcjami budowania (opcje gry nie wymagają budowania).
+Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
+	Buduje grę na inny rodzaj komputera, z opcjami gry i budowania. Działa tam, nie tutaj.
+Sets the Game Options and Build Options for a phone: 960x540, 60 fps, 512 shadows, anti-aliasing off, half-resolution effects, 4 GB memory, -O1, 2 pipeline threads. Builds for this computer use them too.
+	Ustawia opcje gry i budowania dla telefonu: 960x540, 60 fps, cienie 512, wygładzanie wyłączone, efekty w połowie rozdzielczości, 4 GB pamięci, -O1, 2 wątki potoków. Buildy na ten komputer też ich używają.
+Sets the options: 960x540, 60 fps, light graphics
+	Ustawia opcje: 960x540, 60 fps, lekka grafika
+Mouse Sensitivity:
+	Czułość myszy:
+The camera's speed with a mouse (Android: the right side of the touch screen)
+	Szybkość kamery przy myszy (Android: prawa strona ekranu dotykowego)

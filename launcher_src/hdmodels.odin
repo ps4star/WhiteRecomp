@@ -157,7 +157,7 @@ hdm_is_mod :: proc(entries: []Zip_Entry) -> bool {
 hdm_import :: proc(t: ^Task, path: string, f: ^os.File, entries: []Zip_Entry) {
 	set_status(t, 0, "Importing %s", filepath.base(path))
 	dest := hdm_src_dir()
-	if os.make_directory_all(dest) != nil {logf(t, "Cannot make %s.", dest); t.failed = true; return}
+	if !make_dirs(dest) {logf(t, "Cannot make %s.", dest); t.failed = true; return}
 	// (the folder holding SupportFiles/: the ZIP may have a folder of its own around it)
 	root := ""
 	for e in entries {
@@ -217,7 +217,7 @@ hdm_apply_task :: proc(t: ^Task) {
 	if game == "" {log_line(t, "Choose the FINAL FANTASY XIII folder first (Home)."); t.failed = true; return}
 	if !hdm_ready() {log_line(t, "Import HD Models+'s ZIP first."); t.failed = true; return}
 	src, work, out := hdm_src_dir(), hdm_work_dir(), hdm_out_dir()
-	if os.make_directory_all(work) != nil || os.make_directory_all(out) != nil {logf(t, "Cannot make %s.", work); t.failed = true; return}
+	if !make_dirs(work) || !make_dirs(out) {logf(t, "Cannot make %s.", work); t.failed = true; return}
 	logp := pjoin({work, "hdmodels.log"}, context.temp_allocator)
 	if lf, err := os.open(logp, {.Write, .Create, .Trunc}); err == nil {h.log = lf}
 	defer if h.log != nil {os.close(h.log)}

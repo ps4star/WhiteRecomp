@@ -66,7 +66,7 @@ hard_is_mod :: proc(entries: []Zip_Entry) -> bool {
 hard_import :: proc(t: ^Task, path: string, f: ^os.File, entries: []Zip_Entry) {
 	set_status(t, 0, "Importing %s", filepath.base(path))
 	dest := hard_src_dir()
-	if os.make_directory_all(dest) != nil {logf(t, "Cannot make %s.", dest); t.failed = true; return}
+	if !make_dirs(dest) {logf(t, "Cannot make %s.", dest); t.failed = true; return}
 	n := 0
 	for e in entries {
 		base := filepath.base(e.name)
@@ -454,7 +454,7 @@ mods_archive :: proc(log, m: ^strings.Builder, dir, list_rel, arc_rel: string, e
 		changed += 1
 	}
 	if changed == 0 {return true}
-	if os.make_directory_all(pjoin({dir, "sys"}, context.temp_allocator)) != nil {return false}
+	if sd := pjoin({dir, "sys"}, context.temp_allocator); !make_dirs(sd) {fmt.sbprintf(log, "mods: cannot make %s\n", sd); return false}
 	new_list, wok := filelist_write(fl)
 	if !wok {fmt.sbprintf(log, "mods: %s cannot hold the changes\n", lp); return false}
 	if os.write_entire_file(pjoin({dir, list_rel}, context.temp_allocator), new_list) != nil ||

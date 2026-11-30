@@ -961,3 +961,35 @@ The display's refresh rate (VSync on)
 	显示器的刷新率（垂直同步开启）
 Needs a display at least that fast (VSync on)
 	需要至少这么快的显示器（垂直同步开启）
+Game Options
+	游戏选项
+Build Options
+	构建选项
+The game reads these as it starts: no Build needed.
+	游戏启动时读取这些设置：无需构建。
+The game was built with other Build Options: Build again to use these (Run does it first).
+	游戏是用其他构建选项构建的：请再次构建以使用这些选项（“运行”会先构建）。
+DLSS is compiled into the game: Build again to add it (Run does it first).
+	DLSS 会编译进游戏：请再次构建以加入（“运行”会先构建）。
+Compiled into the game: a change here needs a Build (Run does it first).
+	这些会编译进游戏：更改后需要构建（“运行”会先构建）。
+Build to Run
+	构建后运行
+A Build Option changed since the game was built (or DLSS was picked, which is compiled in): the game is built again with it, then started.
+	游戏构建后有构建选项发生了变化（或选择了需要编译进游戏的 DLSS）：将用新选项重新构建游戏，然后启动。
+NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
+	原生分辨率的 NVIDIA DLSS 4.5（RTX GPU；编译进游戏：下次构建时下载 NVIDIA 的文件；其他 GPU 使用 TAA）
+AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	原生分辨率的 AMD FSR 4（AMD 支持的 Radeon；AMD 的文件只下载一次；其他 GPU 使用 FSR 3.1）
+Builds the game with the Build Options (the Game Options need no Build).
+	使用构建选项构建游戏（游戏选项无需构建）。
+Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
+	使用游戏选项和构建选项，为另一种电脑构建游戏。游戏在那里运行，而不是这里。
+Sets the Game Options and Build Options for a phone: 960x540, 60 fps, 512 shadows, anti-aliasing off, half-resolution effects, 4 GB memory, -O1, 2 pipeline threads. Builds for this computer use them too.
+	将游戏选项和构建选项设为适合手机：960x540、60 fps、阴影 512、关闭抗锯齿、半分辨率特效、4 GB 内存、-O1、2 个管线线程。为这台电脑构建时也会使用。
+Sets the options: 960x540, 60 fps, light graphics
+	设置选项：960x540、60 fps、轻量画面
+Mouse Sensitivity:
+	鼠标灵敏度:
+The camera's speed with a mouse (Android: the right side of the touch screen)
+	使用鼠标时的镜头速度（Android：触摸屏的右侧）

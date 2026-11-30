@@ -927,3 +927,35 @@ The display's refresh rate (VSync on)
 	Die Bildwiederholrate des Bildschirms (VSync an)
 Needs a display at least that fast (VSync on)
 	Braucht einen mindestens so schnellen Bildschirm (VSync an)
+Game Options
+	Spieloptionen
+Build Options
+	Build-Optionen
+The game reads these as it starts: no Build needed.
+	Das Spiel liest sie beim Start: kein Erstellen nötig.
+The game was built with other Build Options: Build again to use these (Run does it first).
+	Das Spiel wurde mit anderen Build-Optionen erstellt: erneut erstellen, um diese zu verwenden („Starten“ erledigt das zuerst).
+DLSS is compiled into the game: Build again to add it (Run does it first).
+	DLSS wird ins Spiel kompiliert: erneut erstellen, um es hinzuzufügen („Starten“ erledigt das zuerst).
+Compiled into the game: a change here needs a Build (Run does it first).
+	Wird ins Spiel kompiliert: eine Änderung hier erfordert Erstellen („Starten“ erledigt das zuerst).
+Build to Run
+	Erstellen und starten
+A Build Option changed since the game was built (or DLSS was picked, which is compiled in): the game is built again with it, then started.
+	Eine Build-Option wurde seit dem Erstellen des Spiels geändert (oder DLSS gewählt, das hineinkompiliert wird): Das Spiel wird damit neu erstellt und dann gestartet.
+NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
+	NVIDIA DLSS 4.5 in nativer Auflösung (RTX-GPUs; hineinkompiliert: das nächste Erstellen lädt NVIDIAs Dateien herunter; sonst TAA)
+AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	AMD FSR 4 in nativer Auflösung (von AMD unterstützte Radeons; AMDs Dateien werden einmal heruntergeladen; sonst FSR 3.1)
+Builds the game with the Build Options (the Game Options need no Build).
+	Erstellt das Spiel mit den Build-Optionen (die Spieloptionen brauchen kein Erstellen).
+Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
+	Erstellt das Spiel für eine andere Art von Computer, mit den Spiel- und Build-Optionen. Es läuft dort, nicht hier.
+Sets the Game Options and Build Options for a phone: 960x540, 60 fps, 512 shadows, anti-aliasing off, half-resolution effects, 4 GB memory, -O1, 2 pipeline threads. Builds for this computer use them too.
+	Stellt die Spiel- und Build-Optionen für ein Telefon ein: 960x540, 60 fps, Schatten 512, Kantenglättung aus, Effekte in halber Auflösung, 4 GB Speicher, -O1, 2 Pipeline-Threads. Builds für diesen Computer verwenden sie auch.
+Sets the options: 960x540, 60 fps, light graphics
+	Stellt die Optionen ein: 960x540, 60 fps, leichte Grafik
+Mouse Sensitivity:
+	Mausempfindlichkeit:
+The camera's speed with a mouse (Android: the right side of the touch screen)
+	Kamerageschwindigkeit mit der Maus (Android: die rechte Seite des Touchscreens)

@@ -927,3 +927,35 @@ The display's refresh rate (VSync on)
 	La frequenza di aggiornamento dello schermo (VSync attivo)
 Needs a display at least that fast (VSync on)
 	Richiede uno schermo almeno così veloce (VSync attivo)
+Game Options
+	Opzioni di gioco
+Build Options
+	Opzioni di compilazione
+The game reads these as it starts: no Build needed.
+	Il gioco le legge all'avvio: non serve compilare.
+The game was built with other Build Options: Build again to use these (Run does it first).
+	Il gioco è stato compilato con altre opzioni di compilazione: compila di nuovo per usare queste (Avvia lo fa prima).
+DLSS is compiled into the game: Build again to add it (Run does it first).
+	DLSS viene compilato nel gioco: compila di nuovo per aggiungerlo (Avvia lo fa prima).
+Compiled into the game: a change here needs a Build (Run does it first).
+	Compilato nel gioco: una modifica qui richiede di compilare (Avvia lo fa prima).
+Build to Run
+	Compila e avvia
+A Build Option changed since the game was built (or DLSS was picked, which is compiled in): the game is built again with it, then started.
+	Un'opzione di compilazione è cambiata da quando il gioco è stato compilato (o è stato scelto DLSS, che viene compilato nel gioco): il gioco viene ricompilato con essa, poi avviato.
+NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
+	NVIDIA DLSS 4.5 a risoluzione nativa (GPU RTX; compilato nel gioco: la prossima compilazione scarica i file di NVIDIA; TAA altrove)
+AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	AMD FSR 4 a risoluzione nativa (le Radeon supportate da AMD; file di AMD scaricati una volta; FSR 3.1 sulle altre GPU)
+Builds the game with the Build Options (the Game Options need no Build).
+	Compila il gioco con le opzioni di compilazione (le opzioni di gioco non richiedono di compilare).
+Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
+	Compila il gioco per un altro tipo di computer, con le opzioni di gioco e di compilazione. Gira lì, non qui.
+Sets the Game Options and Build Options for a phone: 960x540, 60 fps, 512 shadows, anti-aliasing off, half-resolution effects, 4 GB memory, -O1, 2 pipeline threads. Builds for this computer use them too.
+	Imposta le opzioni di gioco e di compilazione per un telefono: 960x540, 60 fps, ombre 512, antialiasing disattivato, effetti a metà risoluzione, 4 GB di memoria, -O1, 2 thread delle pipeline. Anche le compilazioni per questo computer le usano.
+Sets the options: 960x540, 60 fps, light graphics
+	Imposta le opzioni: 960x540, 60 fps, grafica leggera
+Mouse Sensitivity:
+	Sensibilità del mouse:
+The camera's speed with a mouse (Android: the right side of the touch screen)
+	Velocità della telecamera con il mouse (Android: il lato destro del touchscreen)

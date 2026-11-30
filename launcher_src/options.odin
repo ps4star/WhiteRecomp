@@ -1,19 +1,27 @@
-// The build options (the Options tab; kept in settings.txt) and what they make of the game's build:
+// The options (kept in settings.txt), on two tabs since 2026-11-30 (main.odin draw_options):
+//   Build Options: Compiler, Optimization Level, Profile-Guided / Link-Time / Experimental Optimizations, Debug &
+//                  Profile Tools, Graphics Driver -- compiled into the game. One changed since the game's Build (its
+//                  .build-id: main.odin opts_sig), the game is built again before it runs (Home: Build to Run); also
+//                  DLSS picked since (compiled in: dlss.odin)
+//   Game Options:  everything else -- lines of the game's .cfg (build_game.odin cfg_game_lines), rewritten as they change
+//                  and read as the game starts: never a Build (FSR 4's files are downloaded when it is picked)
+// What each makes of the game:
 //   Compiler                  the C compiler (deps.odin finds them; Clang first: it makes the faster game; GCC on Linux too)
 //   Optimization Level        -O0 (the fastest build, the slowest game) .. -O3; 1 is the default
-//   Audio                     OFF: -DXRC_NO_AUDIO -- no sound output, no mixing, no movie audio thread, no XAudio2
-//                             (the game's own audio engine is a silent stand-in that only keeps its time)
+//   Audio                     OFF: XRC_NO_AUDIO=1 in the .cfg -- no sound output, no mixing, no movie audio thread
+//                             (the game's audio engine keeps its time; a build with -DXRC_NO_AUDIO: none at all)
 //   Debug & Profile Tools     OFF: -DXRC_NO_TOOLS -- the XRC_PROFILE / XRC_TRACE_* / log switches cannot be turned on,
 //                             nothing is printed (src/runtime/xrc_quiet.h) and on Windows there is no console window;
 //                             ON: stack dumps and the profiler walk the guest's frame chain for every caller (free);
 //                             a build with -DXRC_DEEP_STACKS (pages and runtime: tools/xrc_build.sh XRC_CFLAGS / XRC_DEFS)
 //                             records each call instead -- exact, but ~35% slower, so not the launcher's
-//   FPS                       -DXRC_FRAME_LIMIT=30|60
+//   FPS                       the limiter built in at 60 (-DXRC_FRAME_LIMIT=60); 30: XRC_FPS=30 in the .cfg (xrc_rt.c
+//                             xrc_frame_limit); over 60 / VSync: XRC_FPS=N / vsync (ovr_game.c fl_rate)
 //   Graphics Driver           Vulkan, the only one (the launcher always builds it in: -DXRC_VULKAN; Windows' real Direct3D 9
 //                             path was removed 2026-11-22)
-//   Gamepad Scanning          Once: -DXRC_PAD_ONCE -- the game controllers looked for once, at the start (else every 2
+//   Gamepad Scanning          Once: XRC_PAD_ONCE=1 in the .cfg -- the game controllers looked for once, at the start (else every 2
 //                             seconds, the default: the game asks that often; src/runtime/hle_dinput.c)
-//   Cutscenes                 Auto-skip: -DXRC_SKIP_MOVIES (every movie skipped)
+//   Cutscenes                 Auto-skip: XRC_SKIP_MOVIES=1 in the .cfg (every movie skipped: xrc_rt.c xrc_skip_movies)
 //   Aspect Ratio              16:9, 16:10, Ultrawide or 4:3: which resolutions the Resolution dropdown shows (not saved
 //                             itself: the resolution's; RESOLUTIONS)
 //   Pipeline Build Threads    XRC_VK_PIPE_THREADS=N in WhiteRecomp.cfg (no Build needed): the threads that make the
@@ -65,6 +73,7 @@ package launcher
 import "core:fmt"
 import "core:os"
 import "core:path/filepath"
+import "core:strconv"
 import "core:strings"
 
 OPT_LEVELS :: [4]string{"0 (Fastest)", "1 (Recommended)", "2", "3 (Slowest)"}
@@ -235,13 +244,12 @@ runtime_option_flags :: proc(spec: Build_Spec = {}) -> []string {
 	append(&f, fmt.tprintf("-O%d", clamp(bs.opt_level, 0, 3)), "-w")
 	append(&f, ..common_flags(spec))
 	if spec.cross != nil || compiler_is_clang() {append(&f, "-fno-addrsig")}
-	append(&f, fmt.tprintf("-DXRC_FRAME_LIMIT=%d", bs.fps == 30 ? 30 : 60))
-	if !settings.audio {append(&f, "-DXRC_NO_AUDIO")}
+	// (the frame limiter built in at 60; FPS 30, Audio Off, Gamepad Scanning Once and Cutscenes Auto-skip are .cfg lines since
+	// 2026-11-30 -- build_game.odin cfg_game_lines: Game Options, no Build)
+	append(&f, "-DXRC_FRAME_LIMIT=60")
 	// (an Android build never has the Debug & Profile Tools: no tracing, profiling or test hooks on a phone, whatever
 	// this computer's own build has)
 	if !settings.tools || (spec.cross != nil && spec.cross.android) {append(&f, "-DXRC_NO_TOOLS")}
-	if movie_skip() {append(&f, "-DXRC_SKIP_MOVIES")} // (also when the game has no cutscene files: main.odin movie_files)
-	if settings.pad_once {append(&f, "-DXRC_PAD_ONCE")}
 	if settings.experimental {append(&f, "-DXRC_EXPERIMENTAL")}
 	return f[:]
 }
@@ -344,4 +352,81 @@ game_args :: proc(s: Settings = settings) -> string {
 compiler_is_clang :: proc() -> bool {
 	for c in compilers_get() {if c.path == settings.compiler {return c.clang}}
 	return strings.contains(strings.to_lower(settings.compiler, context.temp_allocator), "clang")
+}
+
+// The in-game menu's changes (2026-11-30: F1 in the game -- src/runtime/xrc_menu.c -- writes the Game Options it
+// changes into the game's .cfg, KEY=value). Taken back into the settings here -- as the launcher starts, and when a game
+// it ran ends (its options are locked meanwhile) -- before anything writes the .cfg again (write_cfg would put the old
+// values back). Only the keys there count: a key the launcher left out is its default, already in the settings. Linux:
+// the .cfg beside the .AppImage first (the game writes that one when there is an AppImage).
+cfg_import :: proc() {
+	gdir := game_out_dir()
+	if gdir == "" {return}
+	path := pjoin({gdir, GAME_NAME + ".cfg"}, context.temp_allocator)
+	when ODIN_OS == .Linux {
+		ai := pjoin({gdir, appimage_file(appimage_arch())}, context.temp_allocator)
+		aic := strings.concatenate({strings.trim_suffix(ai, ".AppImage"), ".cfg"}, context.temp_allocator)
+		if file_exists(aic) {path = aic}
+	}
+	d, err := os.read_entire_file(path, context.temp_allocator)
+	if err != nil {return}
+	kv := make(map[string]string, 64, context.temp_allocator)
+	for line in strings.split_lines(string(d), context.temp_allocator) {
+		l := strings.trim_right(line, "\r")
+		if len(l) == 0 || l[0] == '#' {continue}
+		k, _, v := strings.partition(l, "=")
+		kv[k] = v
+	}
+	{ // (only the keys the menu changed: XRC_MENU_KEYS -- none, nothing to take)
+		mk, ok := kv["XRC_MENU_KEYS"]
+		if !ok {return}
+		want := make(map[string]bool, 64, context.temp_allocator)
+		for k in strings.split(strings.trim_space(mk), ",", context.temp_allocator) {want[k] = true}
+		sel := make(map[string]string, 64, context.temp_allocator)
+		for k, v in kv {if want[k] {sel[k] = v}}
+		kv = sel
+	}
+	before := settings_text()
+	num :: proc(v: string) -> (int, bool) {return strconv.parse_int(strings.trim_space(v))}
+	flag :: proc(v: string) -> bool {s := strings.trim_space(v); return len(s) > 0 && s != "0"}
+	if v, ok := kv["XRC_FULLSCREEN"]; ok {settings.fullscreen = flag(v)}
+	if v, ok := kv["XRC_STRETCH"]; ok {settings.stretch = flag(v)}
+	if v, ok := kv["XRC_MINIMAP_CIRCLE"]; ok {settings.minimap_circle = strings.trim_space(v) == "1"}
+	if v, ok := kv["XRC_HDR"]; ok {settings.hdr = flag(v)}
+	if v, ok := kv["XRC_HDR_PEAK"]; ok {if n, nok := num(v); nok && n >= 400 && n <= 4000 {settings.hdr_peak = n}}
+	if v, ok := kv["XRC_HDR_PAPER"]; ok {if n, nok := num(v); nok && n >= 80 && n <= 400 {settings.hdr_paper = n}}
+	if v, ok := kv["XRC_FPS"]; ok {
+		s := strings.trim_space(v)
+		if s == "vsync" || s == "max" {settings.fps = FPS_VSYNC} else if n, nok := num(s); nok {for f in FPS_CHOICES {if n == f {settings.fps = n}}}
+	}
+	if v, ok := kv["XRC_VK_ANISO"]; ok {n, _ := num(v); settings.aniso = n >= 2}
+	if v, ok := kv["XRC_VK_HALF_FX"]; ok {n, nok := num(v); settings.fx_full = nok && n == 0}
+	if v, ok := kv["XRC_NO_SHADOWS"]; ok {if flag(v) {settings.shadow_res = 0} else if settings.shadow_res == 0 {settings.shadow_res = 512}} // (Off's maps were 512: game_args)
+	if v, ok := kv["XRC_NO_AUDIO"]; ok {settings.audio = !flag(v)}
+	if v, ok := kv["XRC_PAD_ONCE"]; ok {settings.pad_once = flag(v)}
+	if v, ok := kv["XRC_SKIP_MOVIES"]; ok && movie_files() != .None {settings.skip_movies = flag(v)} // (no cutscene files: always written 1)
+	if v, ok := kv["XRC_MOVIE_COLORS"]; ok {s := strings.trim_space(v); settings.movie_colors_orig = s == "original" || s == "0"}
+	pct :: proc(kv: map[string]string, k: string, lo, hi: int, dst: ^int) {if v, ok := kv[k]; ok {if n, nok := strconv.parse_int(strings.trim_space(v)); nok && n >= lo && n <= hi {dst^ = n}}}
+	pct(kv, "XRC_VOL_MUSIC", 0, 100, &settings.vol_music)
+	pct(kv, "XRC_VOL_SFX", 0, 100, &settings.vol_sfx)
+	pct(kv, "XRC_VOL_VOICE", 0, 100, &settings.vol_voice)
+	pct(kv, "XRC_MOUSE_SENS", 20, 400, &settings.mouse_sens)
+	pct(kv, "XRC_MOVIE_BRIGHTNESS", 0, 200, &settings.movie_brightness)
+	pct(kv, "XRC_MOVIE_CONTRAST", 0, 200, &settings.movie_contrast)
+	pct(kv, "XRC_MOVIE_SATURATION", 0, 200, &settings.movie_saturation)
+	{ // (anti-aliasing: XRC_DLSS / XRC_FSR / XRC_TAA / XRC_FXAA, any there -- the menu writes all four; XRC_FXAA empty: the game's MSAA)
+		dl, dok := kv["XRC_DLSS"]; fs, fok := kv["XRC_FSR"]; ta, tok := kv["XRC_TAA"]; fx, xok := kv["XRC_FXAA"]
+		if dok || fok || tok || xok {
+			d, _ := num(dl); f, _ := num(fs); t, _ := num(ta); q, qok := num(fx)
+			M :: enum {MSAA, FXAA, TAA, FSR, FSR4, DLSS} // (main.odin Aa_M's order)
+			m := M.MSAA
+			if d > 0 {m = .DLSS} else if f == 4 {m = .FSR4} else if f > 0 {m = .FSR} else if t > 0 {m = .TAA} else if xok && strings.trim_space(fx) != "" {m = .FXAA}
+			if m == .FXAA && qok {settings.aa_quality = q >= 8 ? 8 : q >= 4 ? 4 : q >= 2 ? 2 : 1}
+			if m != .MSAA || xok {
+				settings.aa_fxaa = m >= .FXAA; settings.aa_taa = m >= .TAA; settings.aa_fsr = m == .FSR || m == .FSR4; settings.aa_fsr4 = m == .FSR4; settings.aa_dlss = m == .DLSS
+			}
+		}
+	}
+	if settings_text() != before {save_settings()}
+	_ = write_cfg(gdir) // (without XRC_MENU_KEYS: taken)
 }

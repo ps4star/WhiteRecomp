@@ -74,12 +74,20 @@ macOS support is new and has not been run on a Mac yet. Reports of what works an
 
 ## Options
 
-The **Options** tab is saved between sessions.
+The options are saved between sessions, on two tabs:
 
-- **Build options:** most options change how the game is compiled, so they take effect the next time you press **Build**.
-- **Game options:** **Resolution**, **Window Scaling**, **Start Fullscreen**, **HDR**, **Graphics**, **Effects Resolution**, **Steam Integration**, **Pipeline Build Threads** and **Memory** are passed to the game when it starts. They take effect the next time you start the game, with no rebuild.
+- **Game Options:** almost everything. These are passed to the game when it starts, so they take effect the next time you start the game, with no rebuild. Most of them can also be changed while you play, in the in-game options menu (see below).
+- **Build Options:** only what changes how the game is compiled: **Compiler**, **Optimization Level**, **Profile-Guided Optimization**, **Link-Time Optimization**, **Experimental Optimizations**, **Debug & Profile Tools** and **Graphics Driver**. After changing one, the Home tab's button reads **Build to Run**: it builds the game again, then starts it.
 
-The options are grouped as on the tab: Display, Graphics, Audio & Controls, Cutscenes, Steam (Windows, Linux), Performance and Build.
+### In-game options menu
+
+Press **F1** in the game to open a menu of the game options and change them while you play. **Up** and **Down** choose a row, **Left** and **Right** (or **Enter** and **Space**) change it, and **Escape** or **Backspace** close the menu. While it is open the game gets no keys. Changes apply at once, except the few marked with **\***, which apply the next time you start the game: turning **HDR** on or off, and switching **Anti-Aliasing** to or from FSR 3.1, FSR 4, DLSS or MSAA. Each change is saved to the game's settings, and the launcher picks it up the next time it starts or when the game exits.
+
+The menu has Display (fullscreen, stretch, minimap shape, HDR brightness), Graphics (frame rate, anti-aliasing, anisotropic filtering, effects resolution, shadows), Audio (sound on or off, music, sound effect and voice volumes), Controls (mouse sensitivity, gamepad scanning) and Cutscenes (skipping, colours, brightness, contrast, saturation). With **Boosters** on, their rows are in it too, and **F1** to **F4** and **F8** to **F10** still press them while the menu is open.
+
+On Android, tap the **OPTIONS** button at the bottom centre of the screen (shown with the touch controls), or press **LB and RB together** on a controller. Tap a row to change it (tap its left third to step back), drag to scroll, and tap outside the menu to close it. On a controller, the d-pad or left stick moves and changes, **A** changes, and **B**, Back, Start or LB and RB again close it.
+
+The options are grouped as on the tabs: Display, Graphics, Audio & Controls, Cutscenes, Steam (Windows, Linux) and Performance on Game Options; Build on Build Options.
 
 ### Display
 
@@ -169,6 +177,10 @@ How the game's glowing effects (fire, sparks, magic, most of a battle's spell ef
 
 - **On** (default): music, sound effects and voices.
 - **Off:** no sound output and no audio processing at all, for example if you want to play your own music. The game's audio engine is replaced by a silent stand-in that only keeps time.
+
+#### Mouse Sensitivity
+
+How fast the camera turns with the mouse, from **20%** to **400%** (**100%**, the default, is the game's own speed). The pointer in menus is not affected. On Android it sets how fast the camera turns when you drag on the right side of the touch screen. Also in the in-game menu (Controls).
 
 #### Gamepad Scanning
 
@@ -414,9 +426,9 @@ The [FF XIII Body Sculpting](https://www.nexusmods.com/finalfantasy13/mods/19) m
 
 ### Boosters
 
-For a quicker or easier playthrough. Turn on **Boosters** on the Features & Mods tab, and in the game the keys F1 to F4 and F8 to F10 switch each booster on and off. Each one starts off, and any of them can be switched back off at any time. When you press a key, the boosters' states show at the top left of the screen for a few seconds. While Boosters is on, F1 to F4 and F8 to F10 do nothing else in the game (with the launcher's Profiler on, F10 stays the profiler's key).
+For a quicker or easier playthrough. Turn on **Boosters** on the Features & Mods tab, and in the game the keys F2 to F4 and F8 to F10 switch each booster on and off. F1 opens the in-game options menu; press F1 again in it for Game Speed (the other keys work there too). Each one starts off, and any of them can be switched back off at any time. When you press a key, the boosters' states show at the top left of the screen for a few seconds. While Boosters is on, F1 to F4 and F8 to F10 do nothing else in the game (with the launcher's Profiler on, F10 stays the profiler's key).
 
-On Android, with the on-screen touch controls showing, a small **Boosters** button sits at the bottom centre of the screen. It opens a menu with one row per booster (tap a row to switch it) and **Back** to close it. The button is only there when Boosters is on. With a game controller, press **LB and RB together** to open the same menu (also while the touch controls are hidden): up and down (the d-pad or the left stick) move the highlight, **A** switches the highlighted booster (or closes the menu on **Back**), and **B**, the controller's Back or Start button, or LB and RB together again close it. While the menu is open the game gets nothing from the controller.
+The boosters also have rows at the bottom of the in-game options menu (**F1** opens it, and **F1** to **F4** and **F8** to **F10** still press the boosters while it is open). On Android, the **OPTIONS** button and **LB and RB together** on a controller open that menu: tap a booster's row, or choose it and press **A**, to switch it. See [In-game options menu](#in-game-options-menu).
 
 - **F1, Game Speed:** 1x, 2x, 4x, 8x, then back to 1x. The game runs that many times as fast: battles, the field and scenes the engine plays. Movies and voices play at their usual speed, and the play time on your save counts real time.
 - **F2, Max Stats:** in battle the party has 99,999 HP and 9,999 Strength and Magic. Only the battle's copy changes: the Crystarium and the Status menu show your real stats. Switched off during a battle, the party's real stats come back at once, and their HP keep the same share of the max HP.

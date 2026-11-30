@@ -47,6 +47,17 @@ fsr4_check :: proc(p: string, f: Fsr4_File) -> bool {
 	for b in sum {fmt.sbprintf(&hex, "%02x", b)}
 	return strings.to_string(hex) == f.sha
 }
+// FSR 4 picked (Game Options) without AMD's files: they are downloaded at once, a task, and the built game's .cfg
+// written again to name them -- no Build (a Build fetches them too, if they are still missing)
+fsr4_fetch_start :: proc() {
+	task_start("Download FSR 4", proc(t: ^Task) {
+		if !fsr4_fetch(t) {logf(t, "FSR 4: AMD's files could not be fetched: FSR 3.1 instead -- pick FSR 4 again to retry."); t.failed = true; return}
+		gdir := game_out_dir()
+		if file_exists(pjoin({gdir, GAME_NAME + ".cfg"}, context.temp_allocator)) {_ = write_cfg(gdir)}
+		logf(t, "FSR 4: AMD FidelityFX SDK %s DLLs in %s (AMD's license: license.md there)", FSR4_VER, fsr4_dir())
+		set_status(t, 1, "FSR 4 ready")
+	})
+}
 // all of AMD's files there (the .cfg names the loader only then)
 fsr4_have :: proc() -> bool {
 	for f in FSR4_FILES {

@@ -947,3 +947,35 @@ The display's refresh rate (VSync on)
 	La frecuencia de actualización de la pantalla (VSync activado)
 Needs a display at least that fast (VSync on)
 	Necesita una pantalla al menos así de rápida (VSync activado)
+Game Options
+	Opciones del juego
+Build Options
+	Opciones de compilación
+The game reads these as it starts: no Build needed.
+	El juego las lee al iniciarse: no hace falta compilar.
+The game was built with other Build Options: Build again to use these (Run does it first).
+	El juego se compiló con otras opciones de compilación: compila de nuevo para usar estas (Ejecutar lo hace primero).
+DLSS is compiled into the game: Build again to add it (Run does it first).
+	DLSS se compila dentro del juego: compila de nuevo para añadirlo (Ejecutar lo hace primero).
+Compiled into the game: a change here needs a Build (Run does it first).
+	Se compila dentro del juego: un cambio aquí requiere compilar (Ejecutar lo hace primero).
+Build to Run
+	Compilar y ejecutar
+A Build Option changed since the game was built (or DLSS was picked, which is compiled in): the game is built again with it, then started.
+	Una opción de compilación cambió desde que se compiló el juego (o se eligió DLSS, que va compilado dentro): el juego se vuelve a compilar con ella y luego se inicia.
+NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
+	NVIDIA DLSS 4.5 a resolución nativa (GPU RTX; va compilado: la próxima compilación descarga los archivos de NVIDIA; TAA en las demás)
+AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	AMD FSR 4 a resolución nativa (las Radeon que AMD admite; los archivos de AMD se descargan una vez; FSR 3.1 en otras GPU)
+Builds the game with the Build Options (the Game Options need no Build).
+	Compila el juego con las opciones de compilación (las opciones del juego no necesitan compilar).
+Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
+	Compila el juego para otro tipo de ordenador, con las opciones del juego y de compilación. Se ejecuta allí, no aquí.
+Sets the Game Options and Build Options for a phone: 960x540, 60 fps, 512 shadows, anti-aliasing off, half-resolution effects, 4 GB memory, -O1, 2 pipeline threads. Builds for this computer use them too.
+	Ajusta las opciones del juego y de compilación para un teléfono: 960x540, 60 fps, sombras 512, sin antialiasing, efectos a media resolución, 4 GB de memoria, -O1, 2 hilos de pipelines. Las compilaciones para este ordenador también las usan.
+Sets the options: 960x540, 60 fps, light graphics
+	Ajusta las opciones: 960x540, 60 fps, gráficos ligeros
+Mouse Sensitivity:
+	Sensibilidad del ratón:
+The camera's speed with a mouse (Android: the right side of the touch screen)
+	Velocidad de la cámara con el ratón (Android: el lado derecho de la pantalla táctil)

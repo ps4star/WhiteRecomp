@@ -951,3 +951,35 @@ The display's refresh rate (VSync on)
 	ディスプレイのリフレッシュレート（VSync オン）
 Needs a display at least that fast (VSync on)
 	少なくともその速さのディスプレイが必要（VSync オン）
+Game Options
+	ゲームオプション
+Build Options
+	ビルドオプション
+The game reads these as it starts: no Build needed.
+	ゲームの起動時に読み込まれます。ビルドは不要です。
+The game was built with other Build Options: Build again to use these (Run does it first).
+	ゲームは別のビルドオプションでビルドされています。これらを使うには再ビルドしてください（「実行」でも先にビルドされます）。
+DLSS is compiled into the game: Build again to add it (Run does it first).
+	DLSS はゲームに組み込まれます。追加するには再ビルドしてください（「実行」でも先にビルドされます）。
+Compiled into the game: a change here needs a Build (Run does it first).
+	ゲームに組み込まれる設定です。変更するとビルドが必要です（「実行」でも先にビルドされます）。
+Build to Run
+	ビルドして実行
+A Build Option changed since the game was built (or DLSS was picked, which is compiled in): the game is built again with it, then started.
+	ゲームのビルド後にビルドオプションが変更されました（または組み込みが必要な DLSS が選ばれました）。それを反映してゲームを再ビルドし、起動します。
+NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
+	ネイティブ解像度の NVIDIA DLSS 4.5（RTX GPU。組み込み式：次のビルドで NVIDIA のファイルをダウンロード。他の GPU では TAA）
+AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	ネイティブ解像度の AMD FSR 4（AMD が対応する Radeon。AMD のファイルを一度だけダウンロード。他の GPU では FSR 3.1）
+Builds the game with the Build Options (the Game Options need no Build).
+	ビルドオプションでゲームをビルドします（ゲームオプションにはビルド不要）。
+Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
+	別の種類のコンピューター向けに、ゲームオプションとビルドオプションでゲームをビルドします。ここではなく、そちらで動きます。
+Sets the Game Options and Build Options for a phone: 960x540, 60 fps, 512 shadows, anti-aliasing off, half-resolution effects, 4 GB memory, -O1, 2 pipeline threads. Builds for this computer use them too.
+	ゲームオプションとビルドオプションをスマートフォン向けに設定：960x540、60 fps、影 512、アンチエイリアスなし、エフェクト半解像度、メモリー 4 GB、-O1、パイプラインスレッド 2。このコンピューター向けのビルドにも使われます。
+Sets the options: 960x540, 60 fps, light graphics
+	オプションを設定：960x540、60 fps、軽量グラフィック
+Mouse Sensitivity:
+	マウス感度:
+The camera's speed with a mouse (Android: the right side of the touch screen)
+	マウスでのカメラの速さ（Android: タッチ画面の右側）

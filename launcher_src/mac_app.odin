@@ -59,7 +59,7 @@ mac_app_install :: proc(t: ^Task, exe, dir: string) -> bool {
 		contents := pjoin({app, "Contents"}, context.temp_allocator)
 		macos := pjoin({contents, "MacOS"}, context.temp_allocator)
 		res := pjoin({contents, "Resources"}, context.temp_allocator)
-		if os.make_directory_all(macos) != nil || os.make_directory_all(res) != nil {
+		if !make_dirs(macos) || !make_dirs(res) {
 			logf(t, "Could not make %s: start the game with Run.", app)
 			return false
 		}

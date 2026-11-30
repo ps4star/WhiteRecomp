@@ -523,7 +523,7 @@ hd_import_task :: proc(t: ^Task, zip_path: string) {
 		if !strings.has_suffix(l, "/") && hd_zip_wanted(l) {zip_keep[l] = true}
 	}
 	hd_work_clean(h.work, zip_keep)
-	if os.make_directory_all(h.out) != nil {logf(t, "Cannot make %s.", h.out); t.failed = true; return}
+	if !make_dirs(h.out) {logf(t, "Cannot make %s.", h.out); t.failed = true; return}
 	{ // (room for it: about 25 GB while it runs, less what an earlier import already unpacked -- a disk that fills midway
 		// leaves a half-made import and, on some systems, everything else stuck too)
 		have: u64 = 0
@@ -998,7 +998,7 @@ hd_gui_import :: proc(t: ^Task, path: string, f: ^os.File, files: []Gui_File, is
 	keep := make(map[string]bool, context.temp_allocator)
 	for e in todo {keep[strings.to_lower(e.name[len(prefix):], context.temp_allocator)] = true}
 	prune_tree(tmp, "", keep)
-	if os.make_directory_all(tmp) != nil {logf(t, "Cannot make %s.", tmp); t.failed = true; return}
+	if !make_dirs(tmp) {logf(t, "Cannot make %s.", tmp); t.failed = true; return}
 	ok := false
 	defer if !ok && dir_exists(tmp) {logf(t, "The files unpacked so far were kept in %s: the next Import goes on from them.", tmp)}
 	logf(t, "Importing %s (%d files, %.1f GB) into %s", filepath.base(path), len(todo), f64(total) / 1e9, pjoin({dest, "hd_textures"}, context.temp_allocator))

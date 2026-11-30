@@ -416,6 +416,7 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if s.vol_music != 100 {fmt.sbprintf(b, "XRC_VOL_MUSIC=%d\n", s.vol_music)} // (Options > Audio & Controls: the volumes, percent; hle_xaudio2.c)
 	if s.vol_sfx != 100 {fmt.sbprintf(b, "XRC_VOL_SFX=%d\n", s.vol_sfx)}
 	if s.vol_voice != 100 {fmt.sbprintf(b, "XRC_VOL_VOICE=%d\n", s.vol_voice)}
+	if s.gui_scale != 100 {fmt.sbprintf(b, "XRC_GUI_SCALE=%d\n", s.gui_scale)} // (Options > GUI Scale, percent: hle_d3d9.c gui_scale)
 	if s.mouse_sens != 100 {fmt.sbprintf(b, "XRC_MOUSE_SENS=%d\n", s.mouse_sens)} // (Options > Audio & Controls > Mouse Sensitivity: xrc_rt.c xrc_mouse_sens)
 	if s.movie_brightness != 100 {fmt.sbprintf(b, "XRC_MOVIE_BRIGHTNESS=%d\n", s.movie_brightness)} // (Features & Mods > Cutscenes: the picture, percent)
 	if s.movie_contrast != 100 {fmt.sbprintf(b, "XRC_MOVIE_CONTRAST=%d\n", s.movie_contrast)}
@@ -436,6 +437,8 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	// (Game Options that were build flags until 2026-11-30: the runtime reads them as it starts -- xrc_rt.c xrc_frame_limit
 	// for XRC_FPS=30 above, host_audio.c / hle_bink.c, hle_dinput.c pad_refresh, hle_bink.c / xrc_bink_dll.c xrc_skip_movies)
 	if !s.audio {fmt.sbprintf(b, "XRC_NO_AUDIO=1\n")}
+	if !s.vibration {fmt.sbprintf(b, "XRC_VIBRATION=0\n")} // (Options > Audio & Controls > Vibration: hle_dinput.c xrc_vibrate)
+	if !s.cutscene_blur {fmt.sbprintf(b, "XRC_CUTSCENE_BLUR=0\n")} // (Options > Cutscenes > Cutscene Blur: Off -- ovr_game.c pfx_dof_on / pfx_blur_on)
 	if s.pad_once {fmt.sbprintf(b, "XRC_PAD_ONCE=1\n")}
 	if s.skip_movies || movie_files() == .None {fmt.sbprintf(b, "XRC_SKIP_MOVIES=1\n")} // (main.odin movie_skip: also with no cutscene files)
 	if s.tools && s.profiler && !(spec.cross != nil && spec.cross.android) {fmt.sbprintf(b, "XRC_PROF=1\n")} // (Options > Profiler: F12 in the game -- a game built with the Debug & Profile Tools)

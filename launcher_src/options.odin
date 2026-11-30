@@ -403,6 +403,8 @@ cfg_import :: proc() {
 	if v, ok := kv["XRC_VK_HALF_FX"]; ok {n, nok := num(v); settings.fx_full = nok && n == 0}
 	if v, ok := kv["XRC_NO_SHADOWS"]; ok {if flag(v) {settings.shadow_res = 0} else if settings.shadow_res == 0 {settings.shadow_res = 512}} // (Off's maps were 512: game_args)
 	if v, ok := kv["XRC_NO_AUDIO"]; ok {settings.audio = !flag(v)}
+	if v, ok := kv["XRC_VIBRATION"]; ok {settings.vibration = v != "0"}
+	if v, ok := kv["XRC_CUTSCENE_BLUR"]; ok {settings.cutscene_blur = v != "0"}
 	if v, ok := kv["XRC_PAD_ONCE"]; ok {settings.pad_once = flag(v)}
 	if v, ok := kv["XRC_SKIP_MOVIES"]; ok && movie_files() != .None {settings.skip_movies = flag(v)} // (no cutscene files: always written 1)
 	if v, ok := kv["XRC_MOVIE_COLORS"]; ok {s := strings.trim_space(v); settings.movie_colors_orig = s == "original" || s == "0"}
@@ -411,6 +413,7 @@ cfg_import :: proc() {
 	pct(kv, "XRC_VOL_SFX", 0, 100, &settings.vol_sfx)
 	pct(kv, "XRC_VOL_VOICE", 0, 100, &settings.vol_voice)
 	pct(kv, "XRC_MOUSE_SENS", 20, 400, &settings.mouse_sens)
+	pct(kv, "XRC_GUI_SCALE", 50, 200, &settings.gui_scale)
 	pct(kv, "XRC_MOVIE_BRIGHTNESS", 0, 200, &settings.movie_brightness)
 	pct(kv, "XRC_MOVIE_CONTRAST", 0, 200, &settings.movie_contrast)
 	pct(kv, "XRC_MOVIE_SATURATION", 0, 200, &settings.movie_saturation)

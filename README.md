@@ -83,7 +83,7 @@ The options are saved between sessions, on two tabs:
 
 Press **F1** in the game to open a menu of the game options and change them while you play. **Up** and **Down** choose a row, **Left** and **Right** (or **Enter** and **Space**) change it, and **Escape** or **Backspace** close the menu. While it is open the game gets no keys. Changes apply at once, except the few marked with **\***, which apply the next time you start the game: turning **HDR** on or off, and switching **Anti-Aliasing** to or from FSR 3.1, FSR 4, DLSS or MSAA. Each change is saved to the game's settings, and the launcher picks it up the next time it starts or when the game exits.
 
-The menu has Display (fullscreen, stretch, minimap shape, HDR brightness), Graphics (frame rate, anti-aliasing, anisotropic filtering, effects resolution, shadows), Audio (sound on or off, music, sound effect and voice volumes), Controls (mouse sensitivity, gamepad scanning) and Cutscenes (skipping, colours, brightness, contrast, saturation). With **Boosters** on, their rows are in it too, and **F1** to **F4** and **F8** to **F10** still press them while the menu is open.
+The menu has Display (fullscreen, stretch, minimap shape, HDR brightness), Graphics (frame rate, anti-aliasing, anisotropic filtering, effects resolution, shadows, GUI scale), Audio (sound on or off, music, sound effect and voice volumes), Controls (mouse sensitivity, vibration, gamepad scanning) and Cutscenes (skipping, blur, colours, brightness, contrast, saturation). With **Boosters** on, their rows are in it too, and **F1** to **F4** and **F8** to **F10** still press them while the menu is open.
 
 On Android, tap the **OPTIONS** button at the bottom centre of the screen (shown with the touch controls), or press **LB and RB together** on a controller. Tap a row to change it (tap its left third to step back), drag to scroll, and tap outside the menu to close it. On a controller, the d-pad or left stick moves and changes, **A** changes, and **B**, Back, Start or LB and RB again close it.
 
@@ -96,7 +96,7 @@ The options are grouped as on the tabs: Display, Graphics, Audio & Controls, Cut
 The picture's shape, which chooses the resolutions **Resolution** offers: **16:9** (default), **16:10** or **Ultrawide** (21:9 and 32:9). It is not a setting of its own: it follows the resolution chosen.
 
 - **16:10** fills a 16:10 screen at its own resolution (sharp, no scaling, nothing stretched): the view keeps 16:9's width and shows more above and below, and the menus and HUD keep their 16:9 layout in the middle. Only the prerendered movies, made for 16:9, have thin black bars above and below.
-- **Ultrawide** widens the view with the Ultrawide Fix's patches (see Thanks): the menus stay 16:9 in the middle.
+- **Ultrawide** widens the view with the Ultrawide Fix's patches (see Thanks): the menus stay 16:9 in the middle. In battle the HUD's panels move out toward the screen's left and right edges, and the field minimap moves to the right edge, so they sit where they do at 16:9. The prerendered movies get black bars at the sides instead of stretching into them (the real-time cutscenes still fill the screen).
 
 #### Resolution
 
@@ -171,6 +171,10 @@ How the game's glowing effects (fire, sparks, magic, most of a battle's spell ef
 - **Half (Default):** the effects that add light are drawn at half the resolution and then added to the picture. They cost about a quarter of the GPU time, which matters in effect-heavy battles on integrated GPUs. They look a little softer, and an effect just behind the edge of a character can show slightly past it.
 - **Full:** every effect at full resolution, as the original game draws them.
 
+#### GUI Scale
+
+How big the game's HUD and menus are, from **0.50x** to **2.00x** in steps of 0.05x (**1.00x**, the default, is the game's own size). In battle every HUD panel and battle menu grows or shrinks toward its own corner or edge: the command menu and ATB gauge toward the bottom left, the party toward the bottom right, the target's name and HP toward the top left. In the field it scales the menus and button prompts in the middle of the screen (such as **[A] Examine**) about the screen's centre. The main menu (**E**), the minimap, the title screen, the movies and the cutscenes' subtitles keep their own size. No Build needed; also in the in-game menu (Graphics), where it changes at once.
+
 ### Audio & Controls
 
 #### Audio
@@ -181,6 +185,10 @@ How the game's glowing effects (fire, sparks, magic, most of a battle's spell ef
 #### Mouse Sensitivity
 
 How fast the camera turns with the mouse, from **20%** to **400%** (**100%**, the default, is the game's own speed). The pointer in menus is not affected. On Android it sets how fast the camera turns when you drag on the right side of the touch screen. Also in the in-game menu (Controls).
+
+#### Vibration
+
+The PC version never vibrates a controller. With **On** (default) the game does, as the console versions did: a pulse when a party member is hit (stronger and longer the more of their HP it takes) and a light tick when the party's attacks land. It works with any controller that has motors and that SDL2 knows (Xbox, PlayStation, Switch and most others); on Android, with each connected controller's own vibration (the phone itself does not vibrate). **Off:** no vibration. No Build needed; also in the in-game menu (Controls).
 
 #### Gamepad Scanning
 
@@ -198,6 +206,8 @@ Which files the game plays its cutscenes from. FINAL FANTASY XIII's cutscenes ar
 - **Bink2:** the game's own videos, played by its own Bink library (`bink2w32.dll`, translated like the rest of the game). Nothing to convert. Offered while the `.wmp` files are complete (not cut down by Discard Movies).
 - **MP4:** the MP4s **Convert Movies** made from them, played with FFmpeg's libraries (Windows, Linux, macOS) or the system's decoder (Android). Offered once some exist.
 
+Above 720p the original game leaves a thin line of wrong pixels along the right and bottom edges of the movies (the picture is placed for 1280 x 720 and its edge pixels read past the picture). WhiteRecomp fits the movie to whole pixels at your resolution and keeps those edge pixels inside the picture, with either kind.
+
 If neither is there (the `.wmp` files discarded or missing, and no MP4s), the option is grayed out, every cutscene is skipped, and the launcher says to re-install the game from Steam (or verify its files) to get them back. Switching needs no new Build. A Build's `WhiteRecomp.cfg` follows what is there: after Discard Movies, the game uses the MP4s.
 
 The setting chooses which kind is tried **first**. If a cutscene doesn't open that way (its MP4 not converted yet or damaged, or its `.wmp` file cut down by Discard Movies), the game plays it the other way, and only skips it if neither works. So with MP4 chosen, a cutscene you haven't converted yet still plays from its `.wmp` file, and with Bink2 chosen, a discarded one still plays from its MP4.
@@ -210,6 +220,7 @@ Many movie files hold several cutscenes one after another (`z016_us.win32.wmp` h
 
 - **Play** (with Bink2) or **Play if converted** (with MP4; default): with MP4, a cutscene plays from its MP4 once that exists, and until then from its `.wmp` file if that is complete (see [Cutscene Files](#cutscene-files)); it is skipped only when it has neither.
 - **Auto-skip:** every cutscene is skipped, even converted ones, which is handy for replays and speedruns. The game goes straight on to what follows (before v0.0.19's update, skipping the opening cutscene left a black screen for a few minutes). Converted ones play again if you switch back (followed by a new Build).
+- **Cutscene Blur:** **On** (default) keeps the depth of field and blur that the real-time cutscenes (the ones drawn by the game, not the movies) use to soften the background. **Off** draws them sharp, which helps if cutscenes look blurry to you even with anti-aliasing. Battles and the field keep their own effects. No Build needed; also in the in-game menu (Cutscenes), where it changes at once.
 
 ### Steam
 
@@ -426,11 +437,11 @@ The [FF XIII Body Sculpting](https://www.nexusmods.com/finalfantasy13/mods/19) m
 
 ### Boosters
 
-For a quicker or easier playthrough. Turn on **Boosters** on the Features & Mods tab, and in the game the keys F2 to F4 and F8 to F10 switch each booster on and off. F1 opens the in-game options menu; press F1 again in it for Game Speed (the other keys work there too). Each one starts off, and any of them can be switched back off at any time. When you press a key, the boosters' states show at the top left of the screen for a few seconds. While Boosters is on, F1 to F4 and F8 to F10 do nothing else in the game (with the launcher's Profiler on, F10 stays the profiler's key).
+For a quicker or easier playthrough. Turn on **Boosters** on the Features & Mods tab, and in the game the keys F2 to F4 and F8 to F10 switch each booster on and off. F1 opens the in-game options menu; press F1 again in it to go to the Game Speed slider (the other keys work there too). Each one starts off, and any of them can be switched back off at any time. When you press a key, the boosters' states show at the top left of the screen for a few seconds. While Boosters is on, F1 to F4 and F8 to F10 do nothing else in the game (with the launcher's Profiler on, F10 stays the profiler's key).
 
 The boosters also have rows at the bottom of the in-game options menu (**F1** opens it, and **F1** to **F4** and **F8** to **F10** still press the boosters while it is open). On Android, the **OPTIONS** button and **LB and RB together** on a controller open that menu: tap a booster's row, or choose it and press **A**, to switch it. See [In-game options menu](#in-game-options-menu).
 
-- **F1, Game Speed:** 1x, 2x, 4x, 8x, then back to 1x. The game runs that many times as fast: battles, the field and scenes the engine plays. Movies and voices play at their usual speed, and the play time on your save counts real time.
+- **F1, Game Speed:** a slider from **1x** to **8x** in steps of 0.25x: in the in-game menu (F1, then F1 again), **Left** and **Right** change it. The game runs that many times as fast: battles, the field and scenes the engine plays. Movies and voices play at their usual speed, and the play time on your save counts real time.
 - **F2, Max Stats:** in battle the party has 99,999 HP and 9,999 Strength and Magic. Only the battle's copy changes: the Crystarium and the Status menu show your real stats. Switched off during a battle, the party's real stats come back at once, and their HP keep the same share of the max HP.
 - **F3, Max Gil:** 999,999,999 gil to spend. Your own gil is kept meanwhile, along with any gil you earn. Spending is free, and when you switch Max Gil off your own gil comes back. If you save while it is on, the save holds 999,999,999 gil.
 - **F4, One-Hit Kills:** any hit defeats the enemy it lands on. An enemy that a scene needs alive still survives with the HP it must keep.

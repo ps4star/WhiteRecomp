@@ -977,3 +977,19 @@ Mouse Sensitivity:
 	마우스 감도:
 The camera's speed with a mouse (Android: the right side of the touch screen)
 	마우스 사용 시 카메라 속도 (Android: 터치 화면의 오른쪽)
+Vibration:
+	진동:
+The controller vibrates when the party is hit and when its attacks land
+	파티가 공격받을 때와 공격이 적중할 때 컨트롤러가 진동합니다
+No controller vibration
+	컨트롤러 진동 없음
+Cutscene Blur:
+	컷신 흐림 효과:
+Cutscenes blur their backgrounds as the game made them
+	컷신이 원래대로 배경을 흐리게 표시합니다
+Cutscenes are drawn sharp: no depth of field or blur
+	컷신을 선명하게 표시합니다(피사계 심도·흐림 없음)
+GUI Scale:
+	UI 크기:
+The battle HUD and menus, and the field's centred menus and button prompts
+	전투 HUD와 메뉴, 필드 가운데의 메뉴와 버튼 안내

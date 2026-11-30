@@ -14,8 +14,8 @@
 //     Brightness, Contrast, Saturation  sliders, percent (100 = as is): XRC_MOVIE_BRIGHTNESS / _CONTRAST / _SATURATION, folded
 //                 into the movie shader's rows when the game starts (hle_d3d9.c movie_shader_colors)
 //   Boosters    one switch: XRC_BOOST=1 (overrides/Final Fantasy XIII/ovr_game.c). In the game, F1-F4 and F8 then turn
-//               each booster on and off (all off at the start; the keys are not the game's then): F1 game speed 1x, 2x, 4x,
-//               8x; F2 max stats (the party's battle HP, Strength and Magic); F3 max gil (999,999,999, the real gil put
+//               each booster on and off (all off at the start; the keys are not the game's then): F1 game speed 1x..8x by 0.25x (an F1 menu slider);
+//               F2 max stats (the party's battle HP, Strength and Magic); F3 max gil (999,999,999, the real gil put
 //               back when off); F4 one-hit kills; F8 max CP (every character at 999,999; the real CP, still
 //               earned, put back when off). Each change shows the boosters' states at the top left for a moment.
 package launcher
@@ -30,7 +30,7 @@ import ui "shared:iv_ui"
 
 // the Boosters' keys in the game (ovr_game.c bst_keys), shown under the switch while it is on
 BOOST_KEYS := [7][2]string {
-	{"F1", "Game speed: 1x, 2x, 4x, 8x, then back to 1x"},
+	{"F1", "Game speed: 1x to 8x in steps of 0.25x (F1 opens the menu, F1 again picks the slider, Left / Right change it)"},
 	{"F2", "Max stats on / off: in battle 99,999 HP and 9,999 Strength and Magic"},
 	{"F3", "Max gil on / off: 999,999,999 gil; your own gil comes back when off"},
 	{"F4", "One-hit kills on / off"},

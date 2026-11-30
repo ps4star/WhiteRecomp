@@ -975,3 +975,19 @@ Mouse Sensitivity:
 	Чувствительность мыши:
 The camera's speed with a mouse (Android: the right side of the touch screen)
 	Скорость камеры при управлении мышью (Android: правая часть сенсорного экрана)
+Vibration:
+	Вибрация:
+The controller vibrates when the party is hit and when its attacks land
+	Контроллер вибрирует, когда отряд получает удар и когда его атаки попадают
+No controller vibration
+	Без вибрации контроллера
+Cutscene Blur:
+	Размытие в катсценах:
+Cutscenes blur their backgrounds as the game made them
+	Катсцены размывают фон, как задумано в игре
+Cutscenes are drawn sharp: no depth of field or blur
+	Катсцены отображаются чётко: без глубины резкости и размытия
+GUI Scale:
+	Масштаб интерфейса:
+The battle HUD and menus, and the field's centred menus and button prompts
+	Интерфейс и меню боя, а также меню по центру экрана и подсказки кнопок на локациях

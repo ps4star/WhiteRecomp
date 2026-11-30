@@ -969,3 +969,19 @@ Mouse Sensitivity:
 	Czułość myszy:
 The camera's speed with a mouse (Android: the right side of the touch screen)
 	Szybkość kamery przy myszy (Android: prawa strona ekranu dotykowego)
+Vibration:
+	Wibracje:
+The controller vibrates when the party is hit and when its attacks land
+	Kontroler wibruje, gdy drużyna zostaje trafiona i gdy jej ataki trafiają
+No controller vibration
+	Brak wibracji kontrolera
+Cutscene Blur:
+	Rozmycie w przerywnikach:
+Cutscenes blur their backgrounds as the game made them
+	Przerywniki rozmywają tło tak jak w oryginalnej grze
+Cutscenes are drawn sharp: no depth of field or blur
+	Przerywniki są ostre: bez głębi ostrości i rozmycia
+GUI Scale:
+	Skala interfejsu:
+The battle HUD and menus, and the field's centred menus and button prompts
+	Interfejs i menu walki oraz wyśrodkowane menu i podpowiedzi przycisków w terenie

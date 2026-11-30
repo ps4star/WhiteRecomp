@@ -983,3 +983,19 @@ Mouse Sensitivity:
 	マウス感度:
 The camera's speed with a mouse (Android: the right side of the touch screen)
 	マウスでのカメラの速さ（Android: タッチ画面の右側）
+Vibration:
+	振動:
+The controller vibrates when the party is hit and when its attacks land
+	パーティが攻撃を受けたときと、攻撃が命中したときにコントローラーが振動します
+No controller vibration
+	コントローラーは振動しません
+Cutscene Blur:
+	イベントシーンのぼかし:
+Cutscenes blur their backgrounds as the game made them
+	イベントシーンは本来どおり背景をぼかします
+Cutscenes are drawn sharp: no depth of field or blur
+	イベントシーンをくっきり表示します（被写界深度・ぼかしなし）
+GUI Scale:
+	UIの大きさ:
+The battle HUD and menus, and the field's centred menus and button prompts
+	バトルのHUDとメニュー、フィールド中央のメニューとボタン表示

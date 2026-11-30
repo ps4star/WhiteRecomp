@@ -993,3 +993,19 @@ Mouse Sensitivity:
 	鼠标灵敏度:
 The camera's speed with a mouse (Android: the right side of the touch screen)
 	使用鼠标时的镜头速度（Android：触摸屏的右侧）
+Vibration:
+	振动:
+The controller vibrates when the party is hit and when its attacks land
+	队伍受到攻击时以及攻击命中时，手柄会振动
+No controller vibration
+	手柄不振动
+Cutscene Blur:
+	过场动画模糊:
+Cutscenes blur their backgrounds as the game made them
+	过场动画按原样模糊背景
+Cutscenes are drawn sharp: no depth of field or blur
+	过场动画清晰显示：无景深、无模糊
+GUI Scale:
+	界面缩放:
+The battle HUD and menus, and the field's centred menus and button prompts
+	战斗界面与菜单，以及场景中居中的菜单和按键提示

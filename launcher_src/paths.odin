@@ -92,12 +92,14 @@ Settings :: struct {
 	compiler:        string, // the C compiler's path ("": not chosen yet -- the best one found, Clang first)
 	opt_level:       int, // -O0 .. -O3
 	audio:           bool,
+	vibration:       bool, // Options > Audio & Controls > Vibration: On (default; Off: XRC_VIBRATION=0 in the .cfg -- hle_dinput.c xrc_vibrate)
 	tools:           bool, // the debugging and profiling switches (XRC_PROFILE, XRC_TRACE_*, ...)
 	profiler:        bool, // Profiler (with the tools only): XRC_PROF=1 in the .cfg -- F12 in the game starts / stops a capture (src/runtime/xrc_prof.c)
 	fps:             int, // 30 or 60 (the build's limit); 120 / 144 / 165 / 240, or FPS_VSYNC (-1): a 60 build with XRC_FPS in the .cfg
 	vulkan:          bool, // Graphics Driver: Vulkan, the default (else Direct3D 9, Windows only)
 	skip_movies:     bool, // Cutscenes: Auto-skip
 	movie_bink:      bool, // Cutscene Files: Bink2 (the game's .wmp files through its translated bink2w32.dll: XRC_MOVIES=bink in the .cfg), else MP4
+	cutscene_blur:   bool, // Options > Cutscenes > Cutscene Blur: On (default; Off: XRC_CUTSCENE_BLUR=0 in the .cfg -- the real-time cutscenes' depth of field and blur off)
 	pad_once:        bool, // Gamepad Scanning: Once (-DXRC_PAD_ONCE); else every 2 seconds
 	pipe_threads:    int, // Pipeline Build Threads: the renderer's pipeline builders (XRC_VK_PIPE_THREADS in the .cfg; 0: the best, options.odin)
 	resolution:      int, // Resolution: an index into RESOLUTIONS (options.odin) -- the game's -Width= / -Height=
@@ -135,6 +137,8 @@ Settings :: struct {
 	vol_music:        int, // Options > Audio & Controls: Music / Sound Effects / Voices volume, percent 0..100 (100: the game's own mix):
 	vol_sfx:          int, // XRC_VOL_MUSIC / XRC_VOL_SFX / XRC_VOL_VOICE in the .cfg (hle_xaudio2.c cat_volume: the game's sound categories;
 	vol_voice:        int, // read at start, no Build)
+	gui_scale:        int, // Options > GUI Scale, percent 50..200 (100: the game's own): XRC_GUI_SCALE (hle_d3d9.c gui_scale: the battle HUD and menus, the
+	                       // field's centred menus and prompts; read live, no Build). Also in the game's F1 menu
 	mouse_sens:       int, // Options > Audio & Controls > Mouse Sensitivity, percent 20..400 (100: the game's own): XRC_MOUSE_SENS (xrc_rt.c; Android: the touch camera)
 	pad_map:          [16]u8, // Input Map > Controller: the game's input k from the controller's button pad_map[k] - 1 (0: its own; inputmap.odin)
 	key_map:          [256]u8, // Input Map > Keyboard: the key p (SDL scancode) acts as the game's key key_map[p] (0: itself)
@@ -153,6 +157,8 @@ Settings :: struct {
 settings := Settings {
 	opt_level       = 1,
 	audio           = true,
+	cutscene_blur   = true,
+	vibration       = true,
 	fps             = 60,
 	vulkan          = true,
 	graphics        = GRAPHICS_FANCY,
@@ -164,6 +170,7 @@ settings := Settings {
 	vol_sfx          = 100,
 	vol_voice        = 100,
 	mouse_sens       = 100,
+	gui_scale        = 100,
 	movie_contrast   = 100,
 	movie_saturation = 100,
 	aa_fxaa         = true,
@@ -199,6 +206,10 @@ load_settings :: proc() {
 			if n_ok && n >= 0 && n <= 3 {settings.opt_level = n}
 		case "audio":
 			settings.audio = v != "0"
+		case "cutscene_blur":
+			settings.cutscene_blur = v != "0"
+		case "vibration":
+			settings.vibration = v != "0"
 		case "tools":
 			settings.tools = v == "1"
 		case "profiler":
@@ -221,6 +232,8 @@ load_settings :: proc() {
 			if n_ok && n >= 0 && n <= 100 {settings.vol_voice = n}
 		case "mouse_sens":
 			if n_ok && n >= 20 && n <= 400 {settings.mouse_sens = n}
+		case "gui_scale":
+			if n_ok && n >= 50 && n <= 200 {settings.gui_scale = n}
 		case "movie_brightness":
 			if n_ok && n >= 50 && n <= 150 {settings.movie_brightness = n}
 		case "movie_contrast":
@@ -326,6 +339,7 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "compiler %s\n", settings.compiler)
 	fmt.sbprintf(&b, "opt_level %d\n", settings.opt_level)
 	fmt.sbprintf(&b, "audio %d\n", settings.audio ? 1 : 0)
+	fmt.sbprintf(&b, "vibration %d\n", settings.vibration ? 1 : 0)
 	fmt.sbprintf(&b, "tools %d\n", settings.tools ? 1 : 0)
 	fmt.sbprintf(&b, "profiler %d\n", settings.profiler ? 1 : 0)
 	fmt.sbprintf(&b, "fps %d\n", settings.fps)
@@ -335,10 +349,12 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "movie_colors %s\n", settings.movie_colors_orig ? "original" : "corrected")
 	fmt.sbprintf(&b, "movie_brightness %d\nmovie_contrast %d\nmovie_saturation %d\n", settings.movie_brightness, settings.movie_contrast, settings.movie_saturation)
 	fmt.sbprintf(&b, "vol_music %d\nvol_sfx %d\nvol_voice %d\nmouse_sens %d\n", settings.vol_music, settings.vol_sfx, settings.vol_voice, settings.mouse_sens)
+	fmt.sbprintf(&b, "gui_scale %d\n", settings.gui_scale)
 	fmt.sbprintf(&b, "boost %d\n", settings.boost ? 1 : 0)
 	if t := pad_map_text(settings); t != "" {fmt.sbprintf(&b, "pad_map %s\n", t)}
 	if t := key_map_text(settings); t != "" {fmt.sbprintf(&b, "key_map %s\n", t)}
 	fmt.sbprintf(&b, "pad_once %d\n", settings.pad_once ? 1 : 0)
+	fmt.sbprintf(&b, "cutscene_blur %d\n", settings.cutscene_blur ? 1 : 0)
 	fmt.sbprintf(&b, "pipe_threads %d\n", settings.pipe_threads)
 	keys := GRAPHICS_KEYS
 	fmt.sbprintf(&b, "graphics %s\n", keys[clamp(settings.graphics, 0, GRAPHICS_CUSTOM)])

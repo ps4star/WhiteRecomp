@@ -103,6 +103,7 @@ apply_android_preset :: proc() {
 	settings.shadow_res = ANDROID_SHADOW_RES
 	settings.aa_taa = false
 	settings.aa_fsr = false
+	settings.aa_dlss = false
 	settings.aa_fxaa = true
 	settings.aa_quality = 1
 	settings.fx_full = false
@@ -315,6 +316,7 @@ graphics_apply :: proc() {
 	settings.aa_fxaa = true
 	settings.aa_taa = false
 	settings.aa_fsr = false
+	settings.aa_dlss = false
 	settings.aa_quality = p[settings.graphics].aa_quality
 }
 

@@ -126,6 +126,20 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	if own := data_path("ffmpeg"); x == nil && ffdir == own {append(&rt_flags, "-I", pjoin({own, "include"}, context.temp_allocator))}
 	append(&rt_flags, "-DXRC_VULKAN", "-I", pjoin({src, "vulkan", "include"}, context.temp_allocator))
 	if x != nil && x.android {append(&rt_flags, "-I", pjoin({spec.sysroot, "glue"}, context.temp_allocator))} // (android_native_app_glue.h)
+	// NVIDIA DLSS (Anti-alias Method "DLSS 4.5"): NVIDIA's files fetched (dlss.odin), the runtime compiled with it;
+	// otherwise built without it (the .cfg's XRC_TAA=1 then)
+	dlss := false
+	if settings.aa_dlss && DLSS_PLATFORM {
+		if ok, why := dlss_buildable(spec); !ok {
+			if x == nil {logf(t, "DLSS: not in this build: %s (TAA instead).", why)}
+		} else if !dlss_fetch(t) {
+			logf(t, "DLSS: not in this build (TAA instead): NVIDIA's files could not be fetched -- Build again to retry.")
+		} else {
+			dlss = true
+			append(&rt_flags, ..dlss_compile_flags())
+			logf(t, "DLSS: NVIDIA DLSS %s in this build (NVIDIA's license: %s)", DLSS_VER, pjoin({dlss_dir(), "LICENSE.txt"}, context.temp_allocator))
+		}
+	}
 	logf(t, "Options: %v", runtime_option_flags(spec))
 	if settings.lto && !lto_on(spec) {logf(t, "Link-Time Optimization is off for this build: Clang's needs LLVM's linker (ld.lld) beside it, and there is none.")}
 	if list, err := os.read_all_directory_by_path(pjoin({src, "gen", "src"}, context.temp_allocator), context.temp_allocator); err == nil {
@@ -288,6 +302,7 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 		append(&args, ..CROSS_LINUX_SYS_LIBS)
 	} else {
 		append(&args, ..FFMPEG_SYS_LIBS)
+		if dlss {append(&args, ..dlss_link_flags())} // (NGX's library: before the system's)
 		append(&args, ..link_libs())
 	}
 	// Debug & Profile Tools OFF: nothing is printed (xrc_quiet.h), so no console window either (a GUI program; its
@@ -316,6 +331,7 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	when ODIN_OS == .Windows {_ = bundle_extract(t, data_dir, {"tools/"})}
 	when ODIN_OS == .Linux && ODIN_ARCH == .arm64 {_ = bundle_extract(t, data_dir, {STEAMHELPER_LINUX})} // (Steam's x86-64 helper: src/runtime/host_steam.c)
 	if appimage { 	// (its .cfg inside it, with this computer's paths)
+		dlss_appimage = dlss
 		ai := pjoin({gdir, appimage_file(appimage_arch())}, context.temp_allocator)
 		if !appimage_pack(t, ai, out_exe, cfg_text(), appimage_arch(), portable = false) {t.failed = true; return}
 		_ = os.make_directory_all(data_path("cdrive"))
@@ -329,6 +345,8 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 		t.failed = true
 		return
 	}
+	when ODIN_OS == .Linux {fsr_so_write(gdir, appimage_arch())}
+	if dlss {_ = dlss_feature_write(t, gdir)} // (the DLSS library beside the game: where NGX looks -- vk_dlss_rt.h)
 	_ = os.make_directory_all(data_path("cdrive"))
 	build_stamp(gdir) // (main.odin: this launcher's build -- Run offers it)
 	logf(t, "Built %s", out_exe)
@@ -384,6 +402,7 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	fmt.sbprintf(b, "XRC_LANGUAGE=%s\n", subtitle_for_game(s.subs)) // (the text language: Features & Mods > Subtitles & UI)
 	if len(s.save_dirs) > 0 {fmt.sbprintf(b, "XRC_SAVE_DIRS=%s\n", strings.join(s.save_dirs[:], "|", context.temp_allocator))} // (Features & Mods > Save Folders; "|": in no Windows path)
 	if spec.cross == nil {hd_cfg_line(b)} // (Features & Mods > HD Textures: this computer's folder)
+	if spec.cross == nil {mods_cfg_line(b)} // (Features & Mods > Hard Mode: the changed tables, this computer's -- mods.odin)
 	if spec.cross == nil {bb_cfg_line(b)} // (Features & Mods > Better Button Icons)
 	force_buttons_cfg_line(b) // (Features & Mods > Force Console Buttons: every build's, cross-compiled too)
 	if movie_files() == .Bink {fmt.sbprintf(b, "XRC_MOVIES=bink\n")} // (Cutscene Files: Bink2 -- the game's .wmp files through its translated bink2w32.dll)
@@ -396,6 +415,7 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if s.movie_saturation != 100 {fmt.sbprintf(b, "XRC_MOVIE_SATURATION=%d\n", s.movie_saturation)}
 	// (Features & Mods > Boosters: read by the game at start -- ovr_game.c)
 	if s.boost {fmt.sbprintf(b, "XRC_BOOST=1\n")} // (Boosters: F1-F4, F8 in the game, ovr_game.c)
+	input_map_cfg_lines(b, s) // (Input Map: XRC_PAD_MAP / XRC_KEY_MAP -- inputmap.odin)
 	if s.fps == FPS_VSYNC {fmt.sbprintf(b, "XRC_FPS=vsync\n")} else if s.fps > 60 {fmt.sbprintf(b, "XRC_FPS=%d\n", s.fps)} // (Options > FPS over 60: the game at that rate -- ovr_game.c fl_rate)
 	if s.shadow_res == 0 {fmt.sbprintf(b, "XRC_NO_SHADOWS=1\n")}
 	if s.memory_2gb {fmt.sbprintf(b, "XRC_GUEST_2GB=1\n")}
@@ -408,7 +428,7 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if s.steam_off {fmt.sbprintf(b, "XRC_NO_STEAM=1\n")}
 	if s.tools && s.profiler && !(spec.cross != nil && spec.cross.android) {fmt.sbprintf(b, "XRC_PROF=1\n")} // (Options > Profiler: F12 in the game -- a game built with the Debug & Profile Tools)
 	// (TAA / FSR never on Android: a phone build stays as v18 had it -- issue #31; FXAA as set)
-	if s.aa_fsr && ODIN_OS == .Windows && (spec.cross == nil) {fmt.sbprintf(b, "XRC_FSR=1\nXRC_FSR_DLL=%s\n", data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_taa && !(spec.cross != nil && spec.cross.android) {fmt.sbprintf(b, "XRC_TAA=1\n")} else if s.aa_fxaa && s.aa_quality > 1 {fmt.sbprintf(b, "XRC_FXAA=%d\n", s.aa_quality)}
+	if s.aa_dlss && DLSS_PLATFORM && spec.cross == nil {fmt.sbprintf(b, "XRC_DLSS=1\nXRC_TAA=1\n")} else if s.aa_fsr && ODIN_OS == .Windows && (spec.cross == nil) {fmt.sbprintf(b, "XRC_FSR=1\nXRC_FSR_DLL=%s\n", data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && fsr_so_build(spec) {fmt.sbprintf(b, "XRC_FSR=1\n")} else if s.aa_taa && !(spec.cross != nil && spec.cross.android) {fmt.sbprintf(b, "XRC_TAA=1\n")} else if s.aa_fxaa && s.aa_quality > 1 {fmt.sbprintf(b, "XRC_FXAA=%d\n", s.aa_quality)}
 	if spec.cross != nil && spec.cross.android {
 		fmt.sbprintf(b, "XRC_VK_PIPE_THREADS=%d\n", s.pipe_threads)
 		return
@@ -523,4 +543,17 @@ clear_beside :: proc(t: ^Task, failed: ^int) -> int {
 		}
 	}
 	return n
+}
+
+// FSR 3.1 off Windows (11-28): libamd_fidelityfx_vk.so, AMD's FidelityFX SDK built from source (tools/ffx_port: the
+// upscaler only), one per CPU in the bundle; always put beside the game (the .cfg can turn FSR on without a Build), where
+// the game looks for it (src/runtime/vk_fsr.h). Linux only: Android keeps v18's look (#31), macOS runs the Windows game.
+FSR_SO :: "libamd_fidelityfx_vk.so"
+fsr_so_bundle :: proc(arch: string) -> string {return fmt.tprintf("tools/libamd_fidelityfx_vk_%s.so", arch)} // (arch: appimage_arch's x86_64 / aarch64)
+fsr_so_build :: proc(spec: Build_Spec = {}) -> bool {
+	if x := spec.cross; x != nil {return x.key == "linux_arm64"}
+	return ODIN_OS == .Linux
+}
+fsr_so_write :: proc(dir, arch: string) {
+	if so, ok := bundle_read(fsr_so_bundle(arch), context.temp_allocator); ok {_ = os.write_entire_file(pjoin({dir, FSR_SO}, context.temp_allocator), so)}
 }

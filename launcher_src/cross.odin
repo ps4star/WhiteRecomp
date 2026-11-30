@@ -139,9 +139,10 @@ cross_write_extras :: proc(t: ^Task, x: ^Cross_Target, dir, lib: string, appimag
 	fmt.sbprintf(&b, "XRC_GAME_DIR=./FINAL FANTASY XIII\n")
 	fmt.sbprintf(&b, "XRC_EXE=./FINAL FANTASY XIII/white_data/prog/win/bin/ffxiiiimg.exe\n")
 	fmt.sbprintf(&b, "XRC_CDRIVE=./cdrive\n")
-	cfg_game_lines(&b)
+	cfg_game_lines(&b, {cross = x})
 	if os.write_entire_file(pjoin({dir, GAME_NAME + ".cfg"}, context.temp_allocator), b.buf[:]) != nil {return false}
 	_ = os.make_directory_all(pjoin({dir, "cdrive"}, context.temp_allocator))
+	if x.key == "linux_arm64" {fsr_so_write(dir, "aarch64")} // (FSR 3.1: build_game.odin fsr_so_write)
 	if x.key == "linux_arm64" { 	// (Steam's x86-64 helper, beside the game: src/runtime/host_steam.c looks there)
 		if h, hok := bundle_read(STEAMHELPER_LINUX, context.temp_allocator); hok {
 			hp := pjoin({dir, "steamhelper_linux_x64"}, context.temp_allocator)

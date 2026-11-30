@@ -328,7 +328,7 @@ hd_single :: proc(code: string) -> (cat: string, ok: bool) {
 @(private = "file")
 HD_PC_SIZES := [][3]int{{201, 794339, 2130264}, {202, 886815, 2410136}, {203, 777069, 2128868}, {204, 714859, 2326632}, {205, 719745, 2164820}, {206, 830980, 2288372}}
 
-@(private = "file")
+// (sculpt.odin too)
 Hd :: struct {
 	t:      ^Task,
 	work:   string, // the mod's folder (what the batch files' %~dp0 is)
@@ -340,7 +340,7 @@ Hd :: struct {
 }
 
 // a path for the tools' command line: as given (relative, with \), or an absolute one as the tools see it
-@(private = "file")
+// (sculpt.odin too)
 hw :: proc(p: string) -> string {
 	when ODIN_OS == .Windows {
 		s, _ := strings.replace_all(p, "/", "\\", context.temp_allocator)
@@ -349,14 +349,14 @@ hw :: proc(p: string) -> string {
 		return win_path(p)
 	}
 }
-@(private = "file")
+// (sculpt.odin too)
 hlog :: proc(h: ^Hd, f: string, args: ..any) {
 	if h.log != nil {_, _ = os.write_string(h.log, fmt.tprintf(f, ..args)); _, _ = os.write_string(h.log, "\n")}
 }
 
 // one of the mod's tools (SupportFiles/<exe>), run in dir (the work folder or one inside it); its exit code as the
 // batch files' %ERRORLEVEL% sees it (signed)
-@(private = "file")
+// (sculpt.odin too)
 hd_tool :: proc(h: ^Hd, exe: string, args: []string, dir: string = "") -> (code: int, ok: bool) {
 	prog := pjoin({h.work, "SupportFiles", exe}, context.temp_allocator)
 	cmd := make([dynamic]string, context.temp_allocator)
@@ -420,7 +420,7 @@ copy_tree :: proc(h: ^Hd, src, dst: string, exts: []string) -> bool {
 	return true
 }
 // src's folders made again under dst, without files (robocopy /e /xf *)
-@(private = "file")
+// (sculpt.odin too)
 mirror_dirs :: proc(src, dst: string) {
 	_ = os.make_directory_all(dst)
 	list, err := os.read_all_directory_by_path(src, context.temp_allocator)
@@ -935,6 +935,8 @@ hd_import_any :: proc(t: ^Task, path: string) {
 		return
 	}
 	if entries, ok := zip_entries(f, context.temp_allocator); ok {
+		if hard_is_mod(entries[:]) {defer os.close(f); hard_import(t, path, f, entries[:]); return} // (Hard Mode: mods.odin)
+		if sculpt_is_mod(entries[:]) {defer os.close(f); sculpt_import(t, path, f, entries[:]); return} // (Body Sculpting: sculpt.odin)
 		if bb_is_mod(entries[:]) {defer os.close(f); bb_import(t, path, f, entries[:]); return} // (Better Button Icons: buttons.odin)
 		for e in entries {
 			if strings.has_suffix(strings.to_lower(e.name, context.temp_allocator), "hd_textures/hash_database.txt") {

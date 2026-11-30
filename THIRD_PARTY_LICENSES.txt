@@ -29,8 +29,10 @@ the converter; it is not linked with the launcher, the converter or the game).
      (github.com/Gcenx/macOS_Wine_builds) without its Gecko and Mono parts, in the app's Contents/Resources/wine; it
      runs the Windows movie converter and the HD Textures import's tools. Its source: gitlab.winehq.org/wine/wine.
      The license text is appended at the end of this file in the macOS release
-  13. Windows only: AMD FidelityFX SDK (MIT license), its Vulkan DLL amd_fidelityfx_vk.dll in the launcher's tools
-     folder, used by the Anti-alias Method "FSR 3.1" (section 13 below)
+  13. AMD FidelityFX SDK v1.1.4 (MIT license), used by the Anti-alias Method "FSR 3.1" (section 13 below): on Windows
+     AMD's Vulkan DLL amd_fidelityfx_vk.dll in the launcher's tools folder; on Linux (x86-64, ARM64)
+     libamd_fidelityfx_vk.so beside the built game, the SDK's FSR 3.1 upscaler compiled from its source (with small
+     portability changes: tools/ffx_port in the source)
 
 
 --------------------------------------------------------------------------------------------------------------------
@@ -1544,7 +1546,7 @@ freely, subject to the following restrictions:
 
 
 --------------------------------------------------------------------------------------------------------------------
-13. AMD FidelityFX SDK (https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK; Windows only: amd_fidelityfx_vk.dll)
+13. AMD FidelityFX SDK (https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK; amd_fidelityfx_vk.dll, libamd_fidelityfx_vk.so)
 --------------------------------------------------------------------------------------------------------------------
 
 This file is part of the FidelityFX SDK.

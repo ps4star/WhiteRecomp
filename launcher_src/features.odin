@@ -57,6 +57,8 @@ feat_scroll: int
 feat_drag: bool
 feat_grab: int
 
+sculpt_char: int // (Body Sculpting: the character whose shapes show)
+
 draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	running := sync.atomic_load(&task.running)
 	active := !running
@@ -258,6 +260,59 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		case 3, 4: fnote = ready ? "Always these, whatever is plugged in" : "Import the mod above for these icons (else the game's own)"
 		}
 		note_text(g, fnote, note, DIM)
+	}
+	section(g, oi, &row, &first, "Hard Mode")
+	{ // (the Gameplay Tweaks mod's Hard Mode files: the game's battle tables changed at each write of the .cfg, never the install -- mods.odin)
+		ready := hard_ready()
+		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Hard Mode Files:")
+		gw := px(g, 80)
+		if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - px(g, 8), ctrl.h}, ready ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
+		if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {open_url(HARD_URL)}
+		note_text(g, ready ? "Imported: the options apply the next time the game starts (saves stay compatible)" : "Get opens the mod's page (Nexus Mods: Gameplay Tweaks, its Hard Mode file); Import ZIP… takes its files", note, DIM)
+		if ready {
+			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Preset:")
+			pn := HARD_PRESET_NAMES
+			if n, ch := dropdown(g, "hard_preset", ctrl, pn[:], hard_preset(settings), active = active); ch && n > 0 {settings.hard = HARD_PRESETS[n]; changed = true}
+			note_text(g, "The mod's ReadMe's suggestions; Everything: all at their hardest. Off everywhere: the game as it ships", note, DIM)
+			for m, i in HARD_MODS {
+				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, m.name)
+				sel := clamp(int(settings.hard[i]), 0, len(m.choices) - 1)
+				if n, ch := dropdown(g, fmt.tprintf("hard_%d", i), ctrl, m.choices, sel, active = active); ch {settings.hard[i] = u8(n); changed = true}
+				note_text(g, m.tip, note, DIM)
+			}
+		}
+	}
+	section(g, oi, &row, &first, "Body Sculpting")
+	{ // (the Body Sculpting mod: the HD Project's Ultimate models of Lightning, Vanille and Fang reshaped by its models tool -- sculpt.odin)
+		ready := sculpt_ready()
+		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Body Sculpting Files:")
+		gw := px(g, 80)
+		if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - px(g, 8), ctrl.h}, ready ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
+		if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {open_url(SCULPT_URL)}
+		hd := hd_project_ready() && hd_zip_file() != ""
+		note_text(g, !ready ? "Get opens the mod's page (Nexus Mods: FF XIII Body Sculpting); Import ZIP… takes its files" : hd ? "Imported. It reshapes the FF XIII HD Project's models (HD Textures)" : "Imported. It reshapes the FF XIII HD Project's models: import that first (HD Textures), and keep its ZIP", note, DIM)
+		if ready {
+			applied := false
+			for _, c in SCULPT_CHARS {if sculpt_applied(c) != "" {applied = true}}
+			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Body Sculpting:")
+			if on, ch := toggle(g, ctrl, settings.sculpt_on, active && applied); ch {settings.sculpt_on = on; changed = true}
+			note_text(g, !applied ? "Apply Sculpting below first" : settings.sculpt_on ? "The game uses the sculpted models" : "The game's models (or the HD Project's)", note, DIM)
+			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Character:")
+			cn: [len(SCULPT_CHARS)]string
+			for ch, c in SCULPT_CHARS {cn[c] = ch.name}
+			if n, ch := dropdown(g, "sculpt_char", ctrl, cn[:], sculpt_char, active = active); ch {sculpt_char = n}
+			note_text(g, sculpt_default(settings, sculpt_char) ? "All 5: this character keeps the HD Project's model" : fmt.tprintf("Shapes %s", sculpt_text_of(settings, sculpt_char)), note, DIM)
+			chr := SCULPT_CHARS[sculpt_char]
+			for part, p in chr.parts {
+				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, fmt.tprintf("%s:", part))
+				vals := part == "Skirt" ? SCULPT_SKIRT : SCULPT_VALUES
+				if n, ch := dropdown(g, fmt.tprintf("sculpt_%d_%d", sculpt_char, p), ctrl, vals[:], sculpt_value(settings, sculpt_char, p) - 1, active = active); ch {settings.sculpt[sculpt_char][p] = u8(n + 1); changed = true}
+			}
+			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "")
+			stale := sculpt_stale(settings)
+			if button(g, ctrl, "Apply Sculpting", active && hd) {sculpt_apply_start()}
+			note_text(g, !hd ? "Needs the HD Project imported, with its ZIP still there" : stale ? "Changed: Apply runs the HD Project's models tool for the changed characters (a minute or two)" : "Applied: the models match these shapes", note, stale ? TEXT : DIM)
+		}
 	}
 	section(g, oi, &row, &first, "Boosters")
 	{ // (for a quicker or easier playthrough: XRC_BOOST=1 in the .cfg; in the game F1-F4 turn each booster on and off -- ovr_game.c)

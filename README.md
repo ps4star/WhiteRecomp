@@ -150,6 +150,9 @@ A preset for shadows and anti-aliasing. Takes effect the next time the game star
 - **Anti-alias Method:**
   - **FXAA** (default): a cheap smoothing filter on the 3D image, applied before the HUD is drawn so the HUD stays sharp.
   - **MSAA:** the game's own multisampling, passed as `-MSAA=N` like the original launcher. Sharper on fine detail, but costly, especially on integrated GPUs.
+  - **TAA:** temporal anti-aliasing. It blends each frame with the ones before it, which smooths edges and shimmer better than FXAA at a small cost. Not on Android.
+  - **FSR 3.1:** AMD's FidelityFX Super Resolution 3.1 as native-resolution anti-aliasing (no upscaling). Windows and Linux (x86-64 and ARM64); on other systems TAA is used instead.
+  - **DLSS 4.5 (NVIDIA):** NVIDIA's DLAA (DLSS at native resolution, preset M) on NVIDIA RTX GPUs, on Windows and Linux x86-64, for the game built on this computer. Nothing of NVIDIA's comes with the launcher: with this option on, **Build** downloads NVIDIA's DLSS files (release 310.9.16, from NVIDIA's own GitHub repository, under NVIDIA's license; checked, and kept for later Builds) and builds the game with DLSS. On a GPU or driver that can't run DLSS, the game uses TAA instead, and its log says why.
 - **Anti-alias Quality:** **1x** (off), **2x**, **4x** (default) or **8x**. For FXAA, higher smooths longer edges; for MSAA it's the samples per pixel, and if your GPU can't do the count you pick, the game uses the most it supports.
 
 #### Effects Resolution
@@ -365,6 +368,34 @@ The [Console Button Prompts](https://www.nexusmods.com/finalfantasy13/mods/60) m
 - In the game, with no controller plugged in, the on-screen prompts show your keyboard's keys. With a PlayStation controller (DualShock, DualSense) they show Cross, Circle, Square and Triangle; with any other controller, the Xbox 360 buttons. Plugging a controller in or out switches them within a couple of seconds, and the game's **On-Screen Button Explanations** setting follows by itself.
 - **Force Console Buttons** picks one kind of prompt whatever is plugged in: **Keyboard** (always the keys), **Generic Buttons** (the game's own controller pictures), **PS Buttons** or **XB Buttons** (the imported icons: import the mod first, or these show the game's own). **Auto** (default) goes by the controllers, as above. It works for every build, cross-compiled ones too.
 
+### Hard Mode
+
+The [Gameplay Tweaks](https://www.nexusmods.com/finalfantasy13/mods/5) mod's **Hard Mode** files (version 1.16), for harder battles. On the Features & Mods tab, under **Hard Mode**:
+
+- **Get** opens the mod's page on Nexus Mods (download its **Hard Mode** ZIP from the Files tab).
+- **Import ZIP…** picks the ZIP and keeps the mod's text files (a second; the mod's own tools are not run, and nothing else from Gameplay Tweaks is needed).
+- Each of the mod's options gets its own setting, **Off** by default. **Preset** sets them all at once to one of the mod's ReadMe suggestions: **Harder Normal** (Faster Enemy ATB +30%, Chain Bonus Limit 600%, Enemy HP +50%), **Easy Hard** (that plus Enemy Strength & Magic +20%), **Hard** (Faster Enemy ATB +50%, Chain Bonus Limit, Enemy HP +75%, Enemy Strength & Magic +20%, Stagger Time -25%) or **Everything** (every option at its hardest).
+  - **Faster Enemy ATB:** +30% or +50%. Enemies' ATB gauges fill faster, so they act more often.
+  - **Chain Bonus Limit:** 600%. The chain gauge stops at 600% instead of 999.9%, and a stagger adds 60% instead of 100%.
+  - **Enemy HP:** +50% (option 1) or +75% (option 2), mostly for enemies under 100,000 HP. Option 2 also gives +25% at 100,000 HP, down to +10% from 1,000,000.
+  - **Enemy Strength & Magic:** +20% (option 1) or +35% (option 2) to each enemy's favored stat. Enemies with balanced stats get +15% or +25% to both.
+  - **Enemy Stagger Gauge:** each attack fills it half as much, so staggers take longer.
+  - **Stagger Time:** a stagger lasts at most 33.75 seconds instead of 45.
+  - **Vercingetorix Poison:** Mission 64's Vercingetorix resists Poison more (it is not immune).
+  - **Fewer Character HP:** about 20% less HP from Crystarium levels 1 to 8 (about 10% less by the end of the game).
+- Changes take effect the next time the game starts; no Build needed. All Off is the game as it ships, and saves work either way.
+- Your game files are not changed. The launcher reads the battle tables from the game's archives (from the HD copies when HD Textures is on), applies the mod's changes, and keeps the changed tables in its data folder (`mods`, under a megabyte). The game reads them from there. Turning HD Textures on or off, or an update of the game, is handled by itself the next time the launcher writes the game's settings (open the launcher and change any option, or Build).
+
+### Body Sculpting
+
+The [FF XIII Body Sculpting](https://www.nexusmods.com/finalfantasy13/mods/19) mod (version 4.0.5) reshapes the HD models of Lightning, Vanille and Fang. It works on the FF XIII HD Project's "Ultimate" models, so import the [FF XIII HD Project](#hd-textures) first and keep its ZIP where you imported it from. On the Features & Mods tab, under **Body Sculpting**:
+
+- **Get** opens the mod's page on Nexus Mods; **Import ZIP…** picks its ZIP and keeps its files (a second).
+- **Character** picks Lightning, Vanille or Fang, and each of that character's body parts gets a setting from **1** (smaller) to **9** (larger), as the mod's own questions do. **5** leaves a part as it is. Lightning has Hips, Legs, Waist, Butt, Bust, Biceps, Arms and Neck; Vanille has Hips, Legs, Waist, Skirt (1 shorter, 9 longer), Bust, Arms and Neck; Fang has Hips, Legs, Waist, Bust, Arms and Neck.
+- **Apply Sculpting** makes the models: it runs the HD Project's models tool (through Wine on Linux and macOS) on the shapes you picked, the same way the mod's own scripts do. The first time, it unpacks about 100 MB from the HD Project's ZIP; after that, a character takes about a minute. A character left at 5 everywhere keeps the HD Project's model. After you change a shape, the note under the button says to Apply again.
+- **Body Sculpting On/Off** switches between the sculpted models and the game's (or the HD Project's). It turns on by itself after an Apply. No Build needed; it takes effect the next time the game starts.
+- Your game files are not changed: the sculpted models are kept in the launcher's data folder and the game reads them from there, as with Hard Mode.
+
 ### Boosters
 
 For a quicker or easier playthrough. Turn on **Boosters** on the Features & Mods tab, and in the game the keys F1 to F4 and F8 to F10 switch each booster on and off. Each one starts off, and any of them can be switched back off at any time. When you press a key, the boosters' states show at the top left of the screen for a few seconds. While Boosters is on, F1 to F4 and F8 to F10 do nothing else in the game (with the launcher's Profiler on, F10 stays the profiler's key).
@@ -378,6 +409,14 @@ On Android, with the on-screen touch controls showing, a small **Boosters** butt
 - **F8, Max CP:** every character's CP stays at 999,999, so the Crystarium is free, as far as the story has opened it. Each character's own CP is kept meanwhile, and CP you earn still goes to it. When you switch Max CP off, everyone's own CP comes back. What you bought in the Crystarium stays bought. If you save while it is on, the save holds 999,999 CP.
 - **F9, CP Multiplier:** 1x, 2x, 4x, 8x, then back to 1x. The CP a battle gives is multiplied, and the results screen shows the multiplied CP. CP already earned stays as it is.
 - **F10, Item Drops:** Default, 100% Common, 100% Rare, then back to Default. In the game each defeated enemy drops at most one item: its rare one if that roll succeeds, else its common one. **100% Common:** every enemy drops its common item, never its rare one. **100% Rare:** every enemy drops its rare item; one that has no rare item drops its common one. The extra item some battles give on their own, and items from treasure spheres and scenes, are not changed.
+
+## Input Map
+
+The **Input Map** tab changes which controller button or key presses each of the game's inputs. It is read when the game starts, so no Build is needed.
+
+- **Controller:** one row for each of the game's controller inputs (A/Cross through RT/R2), each showing the button on your controller that presses it. Pick another button to change it. Two inputs never share a button: picking one that's taken swaps the two. **Reset Controller** puts every button back.
+- **Keyboard:** **Remap a Key…**, then press the key you want to use, then the game's key it should act as. Each remapped key gets a row with **Undo**; **Reset Keyboard** puts every key back. The Boosters' F-keys, F11 (fullscreen) and F12 can't be remapped.
+- The game's on-screen prompts keep showing its own buttons and keys.
 
 ## What the download contains
 
@@ -401,3 +440,5 @@ The launcher's sources are in [`launcher_src/`](launcher_src/). It's written in 
 - **killer-m** (on Nexus Mods), the creator of the FINAL FANTASY XIII Ultrawide Fix. The ultrawide support (21:9, 32:9 and wider) re-implements that mod's patches.
 - **Dendonflo** (on Nexus Mods), the creator of the HD Font & GUI mod (with **MorningSpice**), whose textures **HD Fonts & GUI** imports.
 - **Krisan Thyme** (on Nexus Mods), the creator of the Console Button Prompts mod (with **Echelo** and **Scarlet Crusade**), whose icons **Better Button Icons** imports.
+- The creator of the Gameplay Tweaks mod on Nexus Mods, whose Hard Mode changes **Hard Mode** applies.
+- The creator of the FF XIII Body Sculpting mod on Nexus Mods, whose sculpting **Body Sculpting** applies, and the FF XIII HD Project's creator, whose models and models tool it reshapes them with.

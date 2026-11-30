@@ -107,6 +107,7 @@ Tab :: enum {
 	Cross,
 	Options,
 	Features,
+	Input, // (Input Map: inputmap.odin)
 }
 tab: Tab
 confirm_discard: bool
@@ -262,6 +263,8 @@ main :: proc() {
 	task_start("Checking", check_all_task)
 
 	ctx: input.Context(Signal)
+	input_ctx = &ctx // (the Input Map tab's Remap a Key…)
+	defer input_ctx = nil
 	// The frame rate: 60 a second for a second after anything happened (input, a window event, a task running, a dialog
 	// open), else 20. The renderer's present does not hold the loop back everywhere: Vulkan's MAILBOX mode (taken
 	// when offered: Mesa on Linux does) returns at once, and the launcher drew as fast as it could (70% of the CPU).
@@ -310,7 +313,7 @@ draw_window :: proc(g: ^Gui, w: ^platform.Window) {
 	bar, rest := ui.cut_top(body, px(g, 40))
 	lang_r: ui.Rect
 	lang_r, bar = ui.cut_right(bar, px(g, 190), px(g, 12))
-	tab = Tab(tabs(g, bar, {"Home", "Cross-Compile", "Options", "Features & Mods"}, int(tab)))
+	tab = Tab(tabs(g, bar, {"Home", "Cross-Compile", "Options", "Features & Mods", "Input Map"}, int(tab)))
 	lang_dropdown(g, {lang_r.x, lang_r.y + px(g, 4), lang_r.w, px(g, 32)})
 	_, rest = ui.cut_top(rest, px(g, 16))
 	switch tab {
@@ -322,6 +325,8 @@ draw_window :: proc(g: ^Gui, w: ^platform.Window) {
 		draw_cross(g, rest)
 	case .Features:
 		draw_features(g, w, rest)
+	case .Input:
+		draw_input_map(g, rest)
 	}
 	if update_dialog < 0 {update_dialog = built_game_file() != "" && build_stale() ? 1 : 0}
 	if update_dialog == 1 && !confirm_discard {draw_update(g)}
@@ -708,9 +713,10 @@ draw_options :: proc(g: ^Gui, r: ui.Rect) {
 	}
 	if custom {
 		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Anti-alias Method:", IND)
-		names := ODIN_OS == .Windows ? []string{"MSAA", "FXAA (Default)", "TAA", "FSR 3.1"} : []string{"MSAA", "FXAA (Default)", "TAA"}
-		if n, ch := dropdown(g, "aa_method", ctrl, names, settings.aa_fsr && ODIN_OS == .Windows ? 3 : settings.aa_taa ? 2 : settings.aa_fxaa ? 1 : 0, active = active); ch {settings.aa_fxaa = n >= 1; settings.aa_taa = n >= 2; settings.aa_fsr = n == 3; changed = true; game_changed = true}
-		note_text(g, settings.aa_fsr && ODIN_OS == .Windows ? "AMD FSR 3.1 at native resolution (temporal; AMD's DLL)" : settings.aa_taa ? "Temporal: smooth edges and less shimmer, a little softer" : settings.aa_fxaa ? "A cheap filter on the 3D image (not the HUD)" : "Multisampling: costly on integrated GPUs", note, DIM)
+		// (FSR off Windows: build_game.odin fsr_so_build; DLSS: dlss.odin, Windows / Linux x86-64)
+		names := DLSS_PLATFORM ? []string{"MSAA", "FXAA (Default)", "TAA", "FSR 3.1", "DLSS 4.5 (NVIDIA)"} : ODIN_OS == .Windows || ODIN_OS == .Linux ? []string{"MSAA", "FXAA (Default)", "TAA", "FSR 3.1"} : []string{"MSAA", "FXAA (Default)", "TAA"}
+		if n, ch := dropdown(g, "aa_method", ctrl, names, settings.aa_dlss && DLSS_PLATFORM ? 4 : settings.aa_fsr && (ODIN_OS == .Windows || ODIN_OS == .Linux) ? 3 : settings.aa_taa ? 2 : settings.aa_fxaa ? 1 : 0, active = active); ch {settings.aa_fxaa = n >= 1; settings.aa_taa = n >= 2; settings.aa_fsr = n == 3; settings.aa_dlss = n == 4; changed = true; game_changed = true}
+		note_text(g, settings.aa_dlss && DLSS_PLATFORM ? "NVIDIA DLSS 4.5 at native resolution (RTX GPUs; Build downloads NVIDIA's files; TAA elsewhere)" : settings.aa_fsr && ODIN_OS == .Windows ? "AMD FSR 3.1 at native resolution (temporal; AMD's DLL)" : settings.aa_fsr && ODIN_OS == .Linux ? "AMD FSR 3.1 at native resolution (temporal)" : settings.aa_taa ? "Temporal: smooth edges and less shimmer, a little softer" : settings.aa_fxaa ? "A cheap filter on the 3D image (not the HUD)" : "Multisampling: costly on integrated GPUs", note, DIM)
 	}
 	if custom && !settings.aa_taa {
 		_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Anti-alias Quality:", IND)

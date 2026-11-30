@@ -99,6 +99,8 @@ appimage_pack :: proc(t: ^Task, out, exe, cfg: string, arch: string, portable: b
 		App_File{fmt.tprintf("usr/bin/%s.cfg", GAME_NAME), transmute([]u8)cfg, false},
 	)
 	// (ARM64: Steam's x86-64 helper beside the game -- where the game looks for it: src/runtime/host_steam.c)
+	if so, sok := bundle_read(fsr_so_bundle(arch), context.temp_allocator); sok {append(&files, App_File{fmt.tprintf("usr/bin/%s", FSR_SO), so, false})} // (FSR 3.1: build_game.odin fsr_so_write)
+	when DLSS_PLATFORM && ODIN_OS == .Linux {if dlss_appimage {if d, dok := dlss_feature(context.temp_allocator); dok {append(&files, App_File{fmt.tprintf("usr/bin/%s", DLSS_FEATURE_NAME), d, false})}}} // (DLSS: dlss.odin)
 	if arch == "aarch64" {
 		if h, hok := bundle_read(STEAMHELPER_LINUX, context.temp_allocator); hok {append(&files, App_File{"usr/bin/steamhelper_linux_x64", h, true})}
 	}

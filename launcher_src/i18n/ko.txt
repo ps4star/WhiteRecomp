@@ -1023,3 +1023,9 @@ Some files could not be deleted (see above): close the game and Uninstall again.
 	일부 파일을 삭제하지 못했습니다(위 참조): 게임을 닫고 다시 제거하세요.
 There is nothing of the HD Project to uninstall.
 	제거할 HD Project 파일이 없습니다.
+Better Camera:
+	개선된 카메라:
+The camera is centred on the party leader when exploring
+	탐색 중 카메라가 파티 리더를 화면 중앙에 둡니다
+The game's own camera: the leader a little left of centre
+	게임 원래 카메라: 리더가 중앙보다 약간 왼쪽

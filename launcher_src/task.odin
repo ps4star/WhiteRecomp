@@ -141,7 +141,15 @@ Output_Mode :: enum {
 // long as Wine's server runs, and the HD import keeps that server up for the whole import (wine_server_keep): waiting
 // for the pipe to close hung the XIII HD import for good right after its unzip (2026-11-30, macOS). So the pipe is
 // read while it has something, and once the program has ended, for RUN_DRAIN at most.
+//
+// Nor can a program that will not die hang the launcher: Cancel (or a timeout) kills it -- on Windows with everything
+// it started (child_windows.odin: a job object) -- and a program still there KILL_GRACE later (one running as
+// administrator cannot be killed by the launcher) is left behind: run() stops waiting for it and says so.
+// idle > 0: a program that prints nothing for that long is stopped too (stalled); note > 0: every `note` the log says
+// it is still running, so a slow step does not look like a frozen launcher. timed_out: set when it was stopped for a
+// timeout (not for Cancel).
 RUN_DRAIN :: 2 * time.Second
+KILL_GRACE :: 10 * time.Second
 run :: proc(
 	t: ^Task,
 	cmd: []string,
@@ -150,6 +158,9 @@ run :: proc(
 	capture: ^strings.Builder = nil,
 	on_line: proc(t: ^Task, line: string) = nil,
 	timeout: time.Duration = 0,
+	idle: time.Duration = 0,
+	note: time.Duration = 0,
+	timed_out: ^bool = nil,
 ) -> (
 	code: int,
 	started: bool,
@@ -162,8 +173,15 @@ run :: proc(
 	task_add_child(t, c)
 	defer task_remove_child(t, c)
 	start := time.tick_now()
-	ended: time.Tick
+	last_out := start
+	noted := time.Duration(0)
+	ended, killed_at: time.Tick
 	exited, killed := false, false
+	kill :: proc(t: ^Task, c: Child, killed: ^bool, killed_at: ^time.Tick) {
+		child_kill(c)
+		killed^ = true
+		killed_at^ = time.tick_now()
+	}
 
 	line := make([dynamic]u8, context.temp_allocator)
 	buf: [4096]u8
@@ -184,16 +202,44 @@ run :: proc(
 				if ec, done := child_exited(c); done {exited = true; code = ec; ended = time.tick_now()}
 			}
 			if exited && time.tick_since(ended) > RUN_DRAIN {break} // (something it left running holds the pipe)
-			if !exited && !killed && timeout > 0 && time.tick_since(start) > timeout {
-				logf(t, "%s did not finish within %d seconds: stopped.", run_name(cmd), int(timeout / time.Second))
-				child_kill(c)
-				killed = true
+			if !exited {
+				el := time.tick_since(start)
+				if !killed && cancelled(t) {kill(t, c, &killed, &killed_at)}
+				if !killed && timeout > 0 && el > timeout {
+					if timeout >= time.Minute {
+						logf(t, "%s did not finish within %d minutes: stopped.", run_name(cmd), int(timeout / time.Minute))
+					} else {
+						logf(t, "%s did not finish within %d seconds: stopped.", run_name(cmd), int(timeout / time.Second))
+					}
+					if timed_out != nil {timed_out^ = true}
+					kill(t, c, &killed, &killed_at)
+				}
+				if !killed && idle > 0 && time.tick_since(last_out) > idle {
+					if idle >= time.Minute {
+						logf(t, "%s printed nothing for %d minutes (stalled?): stopped.", run_name(cmd), int(idle / time.Minute))
+					} else {
+						logf(t, "%s printed nothing for %d seconds (stalled?): stopped.", run_name(cmd), int(idle / time.Second))
+					}
+					if timed_out != nil {timed_out^ = true}
+					kill(t, c, &killed, &killed_at)
+				}
+				if !killed && note > 0 && el - noted >= note {
+					noted = el
+					logf(t, "(%s is still running: %d min so far)", run_name(cmd), int(el / time.Minute))
+				}
+				if killed && time.tick_since(killed_at) > KILL_GRACE { 	// (it will not die: not waited for any longer)
+					logf(t, "%s could not be stopped (it may run as administrator): the launcher no longer waits for it.", run_name(cmd))
+					child_close(c, r)
+					return -1, true
+				}
 			}
 			continue
 		}
 		if p < 0 {break}
 		n := child_read(r, buf[:])
 		if n <= 0 {break}
+		last_out = time.tick_now()
+		if exited && time.tick_since(ended) > 10 * RUN_DRAIN {break} // (something it left running keeps printing)
 		for b in buf[:n] {
 			switch b {
 			case '\n', '\r':
@@ -205,8 +251,25 @@ run :: proc(
 		}
 	}
 	if len(line) > 0 {emit(t, string(line[:]), false, &last_cr, mode, capture, on_line)}
-	if exited {child_close(c, r)} else {code = child_wait(c, r)}
-	if killed {code = -1}
+	// (its output has ended but it may still run -- one that closes its output and goes on: waited for as above, with
+	// Cancel, the timeout and KILL_GRACE, not blindly)
+	for !exited {
+		if ec, done := child_exited(c); done {exited = true; code = ec; break}
+		if !killed && (cancelled(t) || (timeout > 0 && time.tick_since(start) > timeout)) {
+			if !cancelled(t) {
+				logf(t, "%s did not finish in time: stopped.", run_name(cmd))
+				if timed_out != nil {timed_out^ = true}
+			}
+			kill(t, c, &killed, &killed_at)
+		}
+		if killed && time.tick_since(killed_at) > KILL_GRACE {
+			logf(t, "%s could not be stopped (it may run as administrator): the launcher no longer waits for it.", run_name(cmd))
+			break
+		}
+		time.sleep(100 * time.Millisecond)
+	}
+	child_close(c, r)
+	if killed || !exited {code = -1}
 	return code, true
 }
 

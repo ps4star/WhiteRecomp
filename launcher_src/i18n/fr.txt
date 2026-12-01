@@ -1029,3 +1029,9 @@ Some files could not be deleted (see above): close the game and Uninstall again.
 	Certains fichiers n'ont pas pu être supprimés (voir ci-dessus) : fermez le jeu et désinstallez à nouveau.
 There is nothing of the HD Project to uninstall.
 	Il n'y a rien du HD Project à désinstaller.
+Better Camera:
+	Caméra améliorée :
+The camera is centred on the party leader when exploring
+	En exploration, la caméra est centrée sur le chef du groupe
+The game's own camera: the leader a little left of centre
+	La caméra d'origine du jeu : le chef un peu à gauche du centre

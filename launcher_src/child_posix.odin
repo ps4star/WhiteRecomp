@@ -132,14 +132,15 @@ sh_quote :: proc(cmd: []string) -> string {
 	return strings.to_string(b)
 }
 
-run_elevated :: proc(t: ^Task, cmd: []string) -> (code: int, started: bool) {
+// (timeout > 0: as run()'s -- a program running as root cannot be killed by the launcher, which then stops waiting)
+run_elevated :: proc(t: ^Task, cmd: []string, timeout: time.Duration = 0, timed_out: ^bool = nil) -> (code: int, started: bool) {
 	logf(t, "Asking for administrator permission to run: %s", sh_quote(cmd))
 	when ODIN_OS == .Darwin {
 		line := sh_quote(cmd)
 		esc, _ := strings.replace_all(line, `\`, `\\`, context.temp_allocator)
 		esc, _ = strings.replace_all(esc, `"`, `\"`, context.temp_allocator)
 		script := strings.concatenate({`do shell script "`, esc, `" with administrator privileges`}, context.temp_allocator)
-		return run(t, {"/usr/bin/osascript", "-e", script})
+		return run(t, {"/usr/bin/osascript", "-e", script}, timeout = timeout, note = time.Minute, timed_out = timed_out)
 	} else {
 		pk := find_program("pkexec")
 		if pk == "" {
@@ -150,7 +151,7 @@ run_elevated :: proc(t: ^Task, cmd: []string) -> (code: int, started: bool) {
 		args := make([dynamic]string, context.temp_allocator)
 		append(&args, pk)
 		append(&args, ..cmd)
-		code, started = run(t, args[:])
+		code, started = run(t, args[:], timeout = timeout, note = time.Minute, timed_out = timed_out)
 		if started && (code == 126 || code == 127) {log_line(t, "Administrator permission was not given.")}
 		return
 	}

@@ -168,11 +168,16 @@ fit :: proc(f: ^ren.Font, s: string, w: int) -> string {
 	return strings.concatenate({s[:lo], "…"}, context.temp_allocator)
 }
 
+// The color text is drawn in, from the color asked: the same here (XIII-2's launcher: darker over its pink background; LR's:
+// light over its black one). Not inside the light controls (ink_plain: buttons, drop-downs, the open list) or a dialog.
+ink_plain: int
+ink :: proc(g: ^Gui, c: ren.Color) -> ren.Color {return c}
+
 label :: proc(g: ^Gui, f: ^ren.Font, s: string, r: ui.Rect, c: ren.Color, center := false, raw := false) {
 	t := fit(f, raw ? s : tr(s), r.w) // (raw: as it is, not translated)
 	w := text_w(f, t)
 	x := r.x + (center ? (r.w - w) / 2 : 0)
-	ren.draw_text(g.dl, f, t, {x, r.y + (r.h - f.line_height) / 2}, c)
+	ren.draw_text(g.dl, f, t, {x, r.y + (r.h - f.line_height) / 2}, ink(g, c))
 }
 
 // the lines of s that fit w pixels (words kept whole; "\n" breaks). Chinese and Japanese, written without spaces, break
@@ -223,6 +228,7 @@ wrap :: proc(f: ^ren.Font, s: string, w: int) -> []string {
 // wrapped text from (r.x, r.y); returns the height used
 paragraph :: proc(g: ^Gui, f: ^ren.Font, s: string, r: ui.Rect, c: ren.Color, gap := 0) -> int {
 	y := r.y
+	c := ink(g, c)
 	for l in wrap(f, s, r.w) {
 		ren.draw_text(g.dl, f, l, {r.x, y}, c)
 		y += f.line_height + gap
@@ -250,7 +256,9 @@ button :: proc(g: ^Gui, r: ui.Rect, text: string, enabled := true, primary := fa
 		ren.draw_rect(g.dl, {r.x + rad, r.y + r.h - 1, r.w - 2 * rad, 1}, BTN_BORDER_BOTTOM)
 		if hot && g.down {tc = DIM}
 	}
+	ink_plain += 1
 	label(g, f, text, ui.inset_xy(r, px(g, 10), 0), tc, center = true)
+	ink_plain -= 1
 	return hot && g.clicked
 }
 
@@ -296,7 +304,9 @@ dropdown :: proc(g: ^Gui, id: string, r: ui.Rect, items: []string, sel: int, ena
 		ren.draw_rect(g.dl, {r.x + rad, r.y + r.h - 1, r.w - 2 * rad, 1}, BTN_BORDER_BOTTOM)
 	}
 	text := res >= 0 && res < len(items) ? items[res] : ""
+	ink_plain += 1
 	label(g, g.font, text, {r.x + px(g, 11), r.y, r.w - px(g, 40), r.h}, active ? TEXT : FAINT, raw = raw)
+	ink_plain -= 1
 	chevron(g, r.x + r.w - px(g, 18), r.y + r.h / 2, active ? DIM : FAINT)
 	if hot && g.clicked {
 		for s in g.dd_items {delete(s)}
@@ -329,6 +339,8 @@ dd_item_rect :: proc(g: ^Gui, box: ui.Rect, item_h, i: int) -> ui.Rect {
 }
 @(private = "file")
 draw_dd_list :: proc(g: ^Gui) {
+	ink_plain += 1
+	defer ink_plain -= 1
 	box, item_h := dd_box(g)
 	for k in 1 ..= 4 {fill_round(g, ui.translate(ui.outset(box, k), 0, k), px(g, 8) + k, ren.Color{0, 0, 0, 7})} // (the shadow)
 	round_box(g, box, px(g, 7), ren.Color{249, 249, 249, 255}, ren.Color{206, 206, 206, 255})
@@ -420,7 +432,7 @@ link :: proc(g: ^Gui, x, y: int, text, url: string, f: ^ren.Font = nil) -> int {
 	w := text_w(f, text)
 	r := ui.Rect{x, y, w, f.line_height}
 	hot := live(g) && inside(r, g.mouse)
-	ren.draw_text(g.dl, f, text, {x, y}, hot ? ACCENT_HOT : ACCENT)
+	ren.draw_text(g.dl, f, text, {x, y}, ink(g, hot ? ACCENT_HOT : ACCENT))
 	if hot {
 		ren.draw_rect(g.dl, {x, y + f.ascent + px(g, 2), w, max(1, px(g, 1))}, ACCENT_HOT)
 		g.cursor = .Hand
@@ -444,3 +456,53 @@ progress_bar :: proc(g: ^Gui, r: ui.Rect, t: f32, moving: bool) {
 
 // a status dot
 dot :: proc(g: ^Gui, x, y: int, c: ren.Color) {circle(g, x, y, px(g, 10), c)}
+
+// ---------------------------------------------------------------------------------------------- the sidebar, headings
+// text and hover tints on the window's background itself -- the header, the sidebar, the page titles (the usual colours
+// here; LR's launcher: light, over its black background)
+on_bg :: proc(dim := false) -> ren.Color {return dim ? DIM : TEXT}
+on_bg_hover :: proc(down := false) -> ren.Color {return ren.Color{0, 0, 0, down ? 20 : 10}}
+// a sidebar entry: its icon, and its name when the sidebar is open (closed: the name as a tooltip); the current one
+// tinted, with a bar at its left
+nav_item :: proc(g: ^Gui, r: ui.Rect, icon, name: string, sel, open: bool) -> bool {
+	hot := live(g) && inside(r, g.mouse)
+	if sel {
+		fill_round(g, r, px(g, 6), ren.Color{ACCENT.r, ACCENT.g, ACCENT.b, 26})
+		fill_round(g, {r.x, r.y + px(g, 10), px(g, 3), r.h - px(g, 20)}, px(g, 2), ACCENT)
+	} else if hot {
+		fill_round(g, r, px(g, 6), on_bg_hover())
+	}
+	isz := px(g, 20)
+	ix := open ? r.x + px(g, 16) : r.x + (r.w - isz) / 2
+	draw_icon(g, icon, {ix, r.y + (r.h - isz) / 2, isz, isz}, sel ? ACCENT : hot ? on_bg() : on_bg(true))
+	if open {
+		lx := ix + isz + px(g, 12)
+		label(g, sel ? g.bold : g.font, name, {lx, r.y, r.x + r.w - lx - px(g, 4), r.h}, sel || hot ? on_bg() : on_bg(true))
+	} else {
+		tooltip_zone(g, name, r, name)
+	}
+	return hot && g.clicked
+}
+
+// a flat button that is only an icon (the header's menu button)
+icon_button :: proc(g: ^Gui, r: ui.Rect, icon: string, c: ren.Color) -> bool {
+	hot := live(g) && inside(r, g.mouse)
+	if hot {fill_round(g, r, px(g, 6), on_bg_hover(g.down))}
+	isz := px(g, 22)
+	draw_icon(g, icon, {r.x + (r.w - isz) / 2, r.y + (r.h - isz) / 2, isz, isz}, hot ? on_bg() : c)
+	return hot && g.clicked
+}
+
+// a category's heading in a card, at (x, y), w wide: its icon and name, a note at the right (if any), a line under them
+// (26 pixels tall and the line at 30, as the headings were before their icons)
+section_head :: proc(g: ^Gui, x, y, w: int, name: string, note := "") {
+	isz := px(g, 18)
+	draw_icon(g, section_icon(name), {x, y + (px(g, 26) - isz) / 2, isz, isz}, ACCENT)
+	tx := x + isz + px(g, 10)
+	label(g, g.bold, name, {tx, y, w - (tx - x), px(g, 26)}, ACCENT)
+	if note != "" {
+		nw := text_w(g.font, tr(note))
+		label(g, g.font, note, {x + w - nw, y, nw, px(g, 26)}, DIM)
+	}
+	separator(g, {x, y + px(g, 30), w, 2})
+}

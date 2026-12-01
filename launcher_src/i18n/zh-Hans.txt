@@ -1039,3 +1039,9 @@ Some files could not be deleted (see above): close the game and Uninstall again.
 	部分文件无法删除（见上文）：请关闭游戏后再次卸载。
 There is nothing of the HD Project to uninstall.
 	没有可卸载的 HD Project 文件。
+Better Camera:
+	改进镜头:
+The camera is centred on the party leader when exploring
+	探索时镜头以队伍领队为中心
+The game's own camera: the leader a little left of centre
+	游戏原本的镜头：领队略偏画面中心左侧

@@ -198,10 +198,7 @@ draw_input_map :: proc(g: ^Gui, r: ui.Rect) {
 	section :: proc(g: ^Gui, oi: ui.Rect, row: ^int, name, note: string) {
 		top := row^ > 0 ? px(g, 18) : px(g, 4)
 		y := oi.y + row^ + top
-		label(g, g.bold, name, {oi.x, y, oi.w, px(g, 26)}, ACCENT)
-		nw := text_w(g.font, note)
-		label(g, g.font, note, {oi.x + oi.w - nw, y, nw, px(g, 26)}, DIM)
-		separator(g, {oi.x, y + px(g, 30), oi.w, 2})
+		section_head(g, oi.x, y, oi.w, name, note)
 		row^ += top + px(g, 34)
 	}
 	pad_connected := false

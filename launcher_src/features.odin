@@ -116,8 +116,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	section :: proc(g: ^Gui, oi: ui.Rect, row: ^int, first: ^bool, name: string) {
 		top := row^ > 0 ? px(g, 18) : px(g, 4)
 		y := oi.y + row^ + top
-		label(g, g.bold, name, {oi.x, y, oi.w, px(g, 26)}, ACCENT)
-		separator(g, {oi.x, y + px(g, 30), oi.w, 2})
+		section_head(g, oi.x, y, oi.w, name)
 		row^ += top + px(g, 34)
 		first^ = true
 	}

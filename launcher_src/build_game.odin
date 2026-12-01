@@ -238,6 +238,7 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 			args := make([dynamic]string, context.temp_allocator)
 			append(&args, j.cc)
 			append(&args, ..u.flags)
+			if is_cxx_driver(j.cc) {append(&args, "-x", "c")} // (a C++ driver with no C one beside it: the sources are C -- c_driver)
 			append(&args, "-c", u.src, "-o", u.obj)
 			out := strings.builder_make(context.temp_allocator)
 			_ = os.remove(u.obj)
@@ -438,6 +439,7 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	// for XRC_FPS=30 above, host_audio.c / hle_bink.c, hle_dinput.c pad_refresh, hle_bink.c / xrc_bink_dll.c xrc_skip_movies)
 	if !s.audio {fmt.sbprintf(b, "XRC_NO_AUDIO=1\n")}
 	if !s.vibration {fmt.sbprintf(b, "XRC_VIBRATION=0\n")} // (Options > Audio & Controls > Vibration: hle_dinput.c xrc_vibrate)
+	if s.better_camera {fmt.sbprintf(b, "XRC_BETTER_CAMERA=1\n")} // (Options > Audio & Controls > Better Camera: ovr_game.c bc_select)
 	if !s.cutscene_blur {fmt.sbprintf(b, "XRC_CUTSCENE_BLUR=0\n")} // (Options > Cutscenes > Cutscene Blur: Off -- ovr_game.c pfx_dof_on / pfx_blur_on)
 	if s.pad_once {fmt.sbprintf(b, "XRC_PAD_ONCE=1\n")}
 	if s.skip_movies || movie_files() == .None {fmt.sbprintf(b, "XRC_SKIP_MOVIES=1\n")} // (main.odin movie_skip: also with no cutscene files)

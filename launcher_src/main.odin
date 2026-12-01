@@ -205,6 +205,21 @@ main :: proc() {
 			for l in task.log {fmt.println(l)}
 			os.exit(task.failed ? 1 : 0)
 		}
+		if a == "--install" { 	// (--install [compiler|ffmpeg|wine]: Requirements' "Install it for me", without a window)
+			k := Dep_Kind.Compiler
+			for b, i in os.args {
+				if b == "--install" && i + 1 < len(os.args) {
+					switch os.args[i + 1] {case "ffmpeg": k = .FFmpeg; case "wine": k = .Wine}
+				}
+			}
+			task_start("Checking", check_all_task)
+			thread_join_task()
+			task_start("Install", install_dep_task, rawptr(uintptr(k)))
+			for sync.atomic_load(&task.running) {time.sleep(200 * time.Millisecond)}
+			for l in task.log {fmt.println(l)}
+			if sync.atomic_load(&install_failed_dialog) == 1 {fmt.printfln("[failure dialog] %s", install_failed_get().why)}
+			os.exit(task.failed ? 1 : 0)
+		}
 		if a == "--clear-cache" { 	// (the Home tab's Clear Cache, without a window: wipe_data_dir)
 			task_start("Clear Cache", proc(t: ^Task) {if !wipe_data_dir(t) {t.failed = true}})
 			thread_join_task()
@@ -284,7 +299,7 @@ main :: proc() {
 		}
 	}
 
-	win_desc := platform.Window_Desc{title = launcher_title("WhiteRecomp"), width = 1080, height = 760, min_width = 940, min_height = 640, background = [3]u8{WIN_BG.r, WIN_BG.g, WIN_BG.b}}
+	win_desc := platform.Window_Desc{title = launcher_title("WhiteRecomp"), width = 1240, height = 800, min_width = 960, min_height = 660, background = [3]u8{WIN_BG.r, WIN_BG.g, WIN_BG.b}}
 	app, ok := iv.open(win_desc)
 	when ODIN_OS != .Windows {
 		// (the reason in a dialog, a launcher started from a file manager has no terminal; SDL2 offered for installing
@@ -321,9 +336,23 @@ main :: proc() {
 	fonts_make(&g) // (i18n.odin: with the fallbacks for the chosen language)
 	shaders_init(&app.renderer, &lib) // the window background, its blurred copy and the glass panels (shaders.odin)
 	defer shaders_destroy(&app.renderer)
+	icon_ren = &app.renderer // (the sidebar's and the headings' icons, the logo: icons.odin)
+	defer icons_destroy()
 
 	task_start("Checking", check_all_task)
 	release_check_start() // (a newer release on GitHub: release_check.odin)
+	// (--tab NAME: the window opens on that tab -- home, cross, game, build, features, input -- for scripts and screenshots)
+	for b, i in os.args {
+		if b == "--tab" && i + 1 < len(os.args) {
+			switch os.args[i + 1] {
+			case "cross": tab = .Cross
+			case "game": tab = .Game_Options
+			case "build": tab = .Build_Options
+			case "features": tab = .Features
+			case "input": tab = .Input
+			}
+		}
+	}
 
 	ctx: input.Context(Signal)
 	input_ctx = &ctx // (the Input Map tab's Remap a Key…)
@@ -335,18 +364,25 @@ main :: proc() {
 	for !app.window.close_requested {
 		frame_start := time.tick_now()
 		win_events := iv.pump(app, &ctx)
-		if len(app.window.input) > 0 || win_events != {} || sync.atomic_load(&task.running) || confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || release_dialog == 1 || browser_is_open() {
+		if len(app.window.input) > 0 || win_events != {} || sync.atomic_load(&task.running) || confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || release_dialog == 1 || sync.atomic_load(&install_failed_dialog) == 1 || browser_is_open() {
 			last_active = frame_start
 		}
 		mx, my := input.mouse_position(&ctx)
 		g.mouse = {int(mx), int(my)}
 		g.clicked = input.mouse_pressed(&ctx, .Left)
 		g.down = input.mouse_down(&ctx, .Left)
+		when INSTALL_TEST_AUTO { 	// (test builds only: "Install it for me" pressed once the check is done)
+			@(static) auto_done: bool
+			if !auto_done && sync.atomic_load(&deps_checked) && !sync.atomic_load(&task.running) {
+				auto_done = true
+				task_start("Install LLVM-MinGW (winget)", install_dep_task, rawptr(uintptr(Dep_Kind.Compiler)))
+			}
+		}
 		if no_compiler_dialog == 0 && sync.atomic_load(&deps_checked) && !sync.atomic_load(&task.running) {
-			no_compiler_dialog = len(compilers_get()) == 0 ? 1 : 2
+			no_compiler_dialog = len(compilers_get()) == 0 && sync.atomic_load(&install_failed_dialog) != 1 ? 1 : 2 // (after a failed install: its own dialog)
 		}
 		pick_poll()
-		g.modal = confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || no_compiler_dialog == 1 || release_dialog == 1 || browser_is_open()
+		g.modal = confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || no_compiler_dialog == 1 || release_dialog == 1 || sync.atomic_load(&install_failed_dialog) == 1 || browser_is_open()
 		_, wy := input.wheel(&ctx)
 		frame_wheel = int(wy * 3)
 		if !g.modal {log_scroll = max(0, log_scroll + frame_wheel)}
@@ -371,14 +407,53 @@ thread_join_task :: proc() {
 	for sync.atomic_load(&task.running) {time.sleep(10 * time.Millisecond)}
 }
 
+// the sidebar (the menu button in the header): 0 -- as the window's width says (open from NAV_WIDE logical pixels: its
+// entries' names; narrower: only their icons), 1 open, 2 closed
+nav_mode: int
+NAV_WIDE :: 1100
+TAB_NAMES :: [Tab]string{.Home = "Home", .Cross = "Cross-Compile", .Game_Options = "Game Options", .Build_Options = "Build Options", .Features = "Features & Mods", .Input = "Input Map"}
+
 draw_window :: proc(g: ^Gui, w: ^platform.Window) {
-	body := ui.inset_xy(g.screen, px(g, 24), px(g, 12))
-	bar, rest := ui.cut_top(body, px(g, 40))
-	lang_r: ui.Rect
-	lang_r, bar = ui.cut_right(bar, px(g, 190), px(g, 12))
-	tab = Tab(tabs(g, bar, {"Home", "Cross-Compile", "Game Options", "Build Options", "Features & Mods", "Input Map"}, int(tab)))
-	lang_dropdown(g, {lang_r.x, lang_r.y + px(g, 4), lang_r.w, px(g, 32)})
-	_, rest = ui.cut_top(rest, px(g, 16))
+	// the header: the menu button, the logo, the app's name; the language at the right
+	head, below := ui.cut_top(g.screen, px(g, 72))
+	hi := ui.inset_xy(head, px(g, 16), px(g, 10))
+	open := nav_mode == 1 || (nav_mode == 0 && f32(g.screen.w) / g.s >= NAV_WIDE)
+	mb := ui.Rect{hi.x, hi.y + (hi.h - px(g, 38)) / 2, px(g, 38), px(g, 38)}
+	if icon_button(g, mb, "menu", on_bg(true)) {nav_mode = open ? 2 : 1}
+	tooltip_zone(g, "menu", mb, open ? "Show the menu as icons only" : "Show the menu with its names")
+	logo := ui.Rect{mb.x + mb.w + px(g, 12), hi.y + (hi.h - px(g, 44)) / 2, px(g, 44), px(g, 44)}
+	draw_logo(g, logo)
+	tx := logo.x + logo.w + px(g, 12)
+	lang_w := px(g, 190)
+	name_w := hi.x + hi.w - lang_w - px(g, 12) - tx
+	ty := hi.y + (hi.h - g.big.line_height - g.small.line_height) / 2
+	label(g, g.big, GAME_NAME, {tx, ty, name_w, g.big.line_height}, on_bg(), raw = true)
+	label(g, g.small, "Game Recompilation & Modernization Suite", {tx, ty + g.big.line_height, name_w, g.small.line_height}, on_bg(true))
+	lang_dropdown(g, {hi.x + hi.w - lang_w, hi.y + (hi.h - px(g, 32)) / 2, lang_w, px(g, 32)})
+	separator(g, {g.screen.x, head.y + head.h - 1, g.screen.w, 1})
+
+	// the sidebar: an entry a tab
+	side_w := open ? px(g, 220) : px(g, 64)
+	side_all, content := ui.cut_left(below, side_w + px(g, 16))
+	side := ui.Rect{side_all.x + px(g, 16), side_all.y + px(g, 16), side_w, side_all.h - px(g, 28)}
+	card(g, side)
+	names := TAB_NAMES
+	y := side.y + px(g, 10)
+	for t in Tab {
+		it := ui.Rect{side.x + px(g, 8), y, side.w - px(g, 16), px(g, 44)}
+		if nav_item(g, it, tab_icon(t), names[t], t == tab, open) {tab = t}
+		y += px(g, 50)
+	}
+
+	// the page: its title (with its icon), then the tab's own
+	rest := ui.Rect{content.x + px(g, 16), content.y + px(g, 16), content.w - px(g, 40), content.h - px(g, 28)}
+	if tab != .Home {
+		th, after := ui.cut_top(rest, px(g, 40))
+		isz := px(g, 28)
+		draw_icon(g, tab_icon(tab), {th.x, th.y + (th.h - isz) / 2, isz, isz}, ACCENT)
+		label(g, g.big, names[tab], {th.x + isz + px(g, 12), th.y, th.w - isz - px(g, 12), th.h}, on_bg())
+		_, rest = ui.cut_top(after, px(g, 6))
+	}
 	switch tab {
 	case .Home:
 		draw_home(g, w, rest)
@@ -399,25 +474,19 @@ draw_window :: proc(g: ^Gui, w: ^platform.Window) {
 	if confirm_hd_discard && !confirm_discard {draw_hd_discard_confirm(g)}
 	if confirm_hd_uninstall && !confirm_discard && !confirm_hd_discard {draw_hd_uninstall_confirm(g)}
 	if no_compiler_dialog == 1 {draw_no_compiler(g, w)}
+	if sync.atomic_load(&install_failed_dialog) == 1 && no_compiler_dialog != 1 {draw_install_failed(g, w)}
 	// (a newer release on GitHub: once nothing else is asked)
-	if release_dialog != 1 && !g.modal && update_dialog != 1 && no_compiler_dialog != 1 && !confirm_discard && !confirm_hd_discard && !confirm_hd_uninstall {_ = release_dialog_wanted()}
+	if release_dialog != 1 && !g.modal && update_dialog != 1 && no_compiler_dialog != 1 && sync.atomic_load(&install_failed_dialog) != 1 && !confirm_discard && !confirm_hd_discard && !confirm_hd_uninstall {_ = release_dialog_wanted()}
 	if release_dialog == 1 {draw_release_dialog(g)}
 	if browser_is_open() {draw_browser(g, frame_wheel)}
 }
 
 // ---------------------------------------------------------------------------------------------- Home
+// The game's card (its name, whether it is built, Run and Build), the game folder, the requirements, the task's log, and
+// at the bottom right the movie buttons and Clear Cache (Cancel beside them while a task runs).
 draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	running := sync.atomic_load(&task.running)
 	gs := get_game()
-
-	// the buttons: the bottom right corner (Build the larger; Run, green, at its right once the game is built)
-	bottom, top := ui.cut_bottom(r, px(g, 44))
-	_, top = ui.cut_bottom(top, px(g, 16))
-	ai_row: ui.Rect // (Linux launchers: As AppImage, above Build)
-	when ODIN_OS == .Linux {
-		ai_row, top = ui.cut_bottom(top, px(g, 32))
-		_, top = ui.cut_bottom(top, px(g, 10))
-	}
 	exe := built_game()
 	playing := sync.atomic_load(&game_running)
 	if played_last && !playing {cfg_import()} // (the game ended: what its in-game menu changed -- options.odin)
@@ -427,45 +496,17 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		sync.atomic_store(&run_after_build, false)
 		if exe != "" && !opts_stale() && !playing && !start_game(exe, game_out_dir()) {task_start("Run", proc(t: ^Task) {logf(t, "Could not start %s.", built_game()); t.failed = true})}
 	}
-	if exe != "" && opts_stale() { 	// (built with other Build Options, or DLSS picked since: Build, then Run -- opts_stale)
-		run_r: ui.Rect
-		run_r, bottom = ui.cut_right(bottom, px(g, 150), px(g, 8))
-		run_r = ui.Rect{run_r.x, run_r.y, run_r.w, px(g, 44)}
-		if button(g, run_r, "Build to Run", !running && !playing && gs.ok && dep_get(.Compiler).path != "", f = g.bold, green = true) {
-			task_start("Build", proc(t: ^Task) {build_task(t); if !t.failed {sync.atomic_store(&run_after_build, true)}})
-		}
-		tooltip_zone(g, "run", run_r, "A Build Option changed since the game was built (or DLSS was picked, which is compiled in): the game is built again with it, then started.")
-	} else if exe != "" {
-		run_r: ui.Rect
-		run_r, bottom = ui.cut_right(bottom, px(g, 120), px(g, 8))
-		run_r = ui.Rect{run_r.x, run_r.y, run_r.w, px(g, 44)}
-		if button(g, run_r, playing ? "Running…" : "Run", !running && !playing, f = g.bold, green = true) {
-			if !start_game(exe, game_out_dir()) {
-				task_start("Run", proc(t: ^Task) {logf(t, "Could not start %s.", built_game()); t.failed = true})
-			}
-		}
-		tooltip_zone(g, "run", run_r, playing ? "The game is running." : running ? "Wait for the current task to finish." : fmt.tprintf("Starts %s.", exe))
-	} else if built_game_file() != "" { 	// (built by another launcher: Build again first -- build_stale)
-		run_r: ui.Rect
-		run_r, bottom = ui.cut_right(bottom, px(g, 150), px(g, 8))
-		run_r = ui.Rect{run_r.x, run_r.y, run_r.w, px(g, 44)}
-		if button(g, run_r, "Rebuild to Run", !running && !playing, f = g.bold, green = true) {update_dialog = 1}
-		tooltip_zone(g, "run", run_r, "The game here was built by another version of this launcher: its cache is cleared and the game built again, so this version's fixes are in it.")
-	}
-	build_r, rest := ui.cut_right(bottom, px(g, 150), px(g, 8))
-	build_r = ui.Rect{build_r.x, build_r.y, build_r.w, px(g, 44)}
-	clear_r, restc := ui.cut_right(rest, px(g, 130), px(g, 8))
+	cc_ok := dep_get(.Compiler).path != ""
+	can_build := !running && gs.ok && cc_ok && !playing
+	busy := running ? "Wait for the current task to finish." : ""
+
+	// ---- the bottom row
+	bottom, top := ui.cut_bottom(r, px(g, 36))
+	_, top = ui.cut_bottom(top, px(g, 12))
+	clear_r, restc := ui.cut_right(bottom, px(g, 130), px(g, 8))
 	conv_r, rest2 := ui.cut_right(restc, px(g, 140), px(g, 8))
 	disc_r, rest3 := ui.cut_right(rest2, px(g, 140), px(g, 8))
-	cancel_r, _ := ui.cut_right(rest3, px(g, 150), px(g, 8))
-	clear_r = ui.Rect{clear_r.x, clear_r.y + px(g, 6), clear_r.w, px(g, 32)}
-	conv_r = ui.Rect{conv_r.x, conv_r.y + px(g, 6), conv_r.w, px(g, 32)}
-	disc_r = ui.Rect{disc_r.x, disc_r.y + px(g, 6), disc_r.w, px(g, 32)}
-	cancel_r = ui.Rect{cancel_r.x, cancel_r.y + px(g, 6), cancel_r.w, px(g, 32)}
-
-	cc_ok := dep_get(.Compiler).path != ""
-	ff := dep_get(.FFmpeg)
-	can_build := !running && gs.ok && cc_ok && !playing
+	cancel_r, _ := ui.cut_right(rest3, px(g, 120), px(g, 8))
 	conv_ok, conv_why := convert_possible() // (wine.odin: on Linux and macOS through Wine)
 	can_convert := !running && gs.ok && conv_ok && gs.to_convert > 0
 	can_discard := !running && gs.ok && gs.discardable > 0
@@ -473,31 +514,77 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	if button(g, conv_r, "Convert Movies", can_convert) {
 		task_start("Convert Movies", proc(t: ^Task) {convert_task(t); refresh_game(t)})
 	}
-	if button(g, build_r, "Build", can_build, primary = true, f = g.bold) {
-		if built_game_file() != "" && build_stale() {update_dialog = 1} else {task_start("Build", proc(t: ^Task) {build_task(t)})} // (an older launcher's build: Clear Cache first -- draw_update)
-	}
 	// Clear Cache: all stored state cleared (wipe_data_dir: all but the saves, the Android key and settings this version
 	// writes itself), so the next Build unpacks and compiles everything again
 	if button(g, clear_r, "Clear Cache", !running && !playing) {
 		task_start("Clear Cache", proc(t: ^Task) {if !wipe_data_dir(t) {t.failed = true}})
 	}
-	when ODIN_OS == .Linux {
-		if appimage_switch(g, "appimage", build_r, ai_row, &settings.appimage, !running && !playing) {save_settings()}
+	if running {
+		if button(g, cancel_r, "Cancel") {task_cancel()}
 	}
-	// why a button cannot be pressed (or what it would do)
-	busy := running ? "Wait for the current task to finish." : ""
-	tooltip_zone(g, "build", build_r, busy != "" ? busy : playing ? "Close the game first: it cannot be rebuilt while it runs." : !gs.ok ? "Needs the game: choose its folder." : !cc_ok ? "Needs a C compiler." : "Builds the game with the Build Options (the Game Options need no Build).")
 	conv_tip := busy != "" ? busy : !gs.ok ? "Needs the game." : !conv_ok ? conv_why : gs.to_convert == 0 ? "Every movie is converted." : fmt.tprintf("Converts the %d cutscenes that have no MP4 yet (it can be cancelled and continued later).", gs.to_convert)
 	tooltip_zone(g, "clear", clear_r, busy != "" ? busy : playing ? "Close the game first." : "Deletes what earlier Builds left in the data folder (unpacked sources, compiled objects, tools), so the next Build starts over and compiles everything. Saves and settings stay.")
 	tooltip_zone(g, "convert", conv_r, conv_tip)
 	disc_tip := busy != "" ? busy : !gs.ok ? "Needs the game." : gs.discardable == 0 ? "Nothing to discard: no Bink movie has its MP4 yet." : fmt.tprintf("Frees %.1f GB: the Bink movies that have their MP4.", f64(gs.free_bytes) / 1e9)
 	tooltip_zone(g, "discard", disc_r, disc_tip)
-	if running {
-		if button(g, cancel_r, "Cancel") {task_cancel()}
-	}
 
-	// the game
-	gc, after := ui.cut_top(top, px(g, 68))
+	// ---- the game's card
+	hero, after := ui.cut_top(top, px(g, 150))
+	card(g, hero)
+	hin := ui.inset_xy(hero, px(g, 20), px(g, 16))
+	lsz := px(g, 72)
+	draw_logo(g, {hin.x, hin.y + (hin.h - lsz) / 2, lsz, lsz})
+	tx := hin.x + lsz + px(g, 20)
+	label(g, g.big, GAME_TITLE, {tx, hin.y, hin.x + hin.w - tx, g.big.line_height}, TEXT, raw = true)
+	st_y := hin.y + g.big.line_height + px(g, 4)
+	st_text, st_c := "Not built yet", FAINT
+	if playing {st_text, st_c = "Running", GOOD} else if exe != "" && opts_stale() {st_text, st_c = "Built; a Build Option changed since: Build to Run builds it again", WARN} else if exe != "" {st_text, st_c = "Built", GOOD} else if built_game_file() != "" {st_text, st_c = "Built by another version of this launcher: Build it again", WARN}
+	dot(g, tx + px(g, 5), st_y + px(g, 10), st_c)
+	label(g, g.small, st_text, {tx + px(g, 16), st_y, hin.x + hin.w - tx - px(g, 16), px(g, 20)}, st_c == FAINT ? DIM : st_c)
+	bw := px(g, 190)
+	run_r := ui.Rect{tx, hin.y + hin.h - px(g, 44), bw, px(g, 44)}
+	build_r := ui.Rect{run_r.x + bw + px(g, 10), run_r.y, bw, px(g, 44)}
+	// Run (green): Run / Running…; Build to Run (a Build Option changed); Rebuild to Run (another launcher's build); not
+	// built: Run, grayed out
+	run_on := false
+	if exe != "" && opts_stale() { 	// (built with other Build Options, or DLSS picked since: Build, then Run -- opts_stale)
+		run_on = !running && !playing && gs.ok && cc_ok
+		if button(g, run_r, "Build to Run", run_on, f = g.bold, green = true) {
+			task_start("Build", proc(t: ^Task) {build_task(t); if !t.failed {sync.atomic_store(&run_after_build, true)}})
+		}
+		tooltip_zone(g, "run", run_r, "A Build Option changed since the game was built (or DLSS was picked, which is compiled in): the game is built again with it, then started.")
+	} else if exe != "" {
+		run_on = !running && !playing
+		if button(g, run_r, playing ? "Running…" : "Run", run_on, f = g.bold, green = true) {
+			if !start_game(exe, game_out_dir()) {
+				task_start("Run", proc(t: ^Task) {logf(t, "Could not start %s.", built_game()); t.failed = true})
+			}
+		}
+		tooltip_zone(g, "run", run_r, playing ? "The game is running." : running ? "Wait for the current task to finish." : fmt.tprintf("Starts %s.", exe))
+	} else if built_game_file() != "" { 	// (built by another launcher: Build again first -- build_stale)
+		run_on = !running && !playing
+		if button(g, run_r, "Rebuild to Run", run_on, f = g.bold, green = true) {update_dialog = 1}
+		tooltip_zone(g, "run", run_r, "The game here was built by another version of this launcher: its cache is cleared and the game built again, so this version's fixes are in it.")
+	} else {
+		button(g, run_r, "Run", false, f = g.bold, green = true)
+		tooltip_zone(g, "run", run_r, "Build the game first.")
+	}
+	isz := px(g, 18)
+	draw_icon(g, "play", {run_r.x + px(g, 16), run_r.y + (run_r.h - isz) / 2, isz, isz}, run_on ? ren.WHITE : WIN_BG)
+	if button(g, build_r, "Build", can_build, primary = true, f = g.bold) {
+		if built_game_file() != "" && build_stale() {update_dialog = 1} else {task_start("Build", proc(t: ^Task) {build_task(t)})} // (an older launcher's build: Clear Cache first -- draw_update)
+	}
+	draw_icon(g, "code", {build_r.x + px(g, 16), build_r.y + (build_r.h - isz) / 2, isz, isz}, can_build ? ren.WHITE : WIN_BG)
+	tooltip_zone(g, "build", build_r, busy != "" ? busy : playing ? "Close the game first: it cannot be rebuilt while it runs." : !gs.ok ? "Needs the game: choose its folder." : !cc_ok ? "Needs a C compiler." : "Builds the game with the Build Options (the Game Options need no Build).")
+	when ODIN_OS == .Linux { 	// (As AppImage: beside Build)
+		lw := text_w(g.font, tr("As AppImage:")) + px(g, 12)
+		sw := ui.Rect{build_r.x + build_r.w + px(g, 20) + lw, build_r.y, px(g, 90), build_r.h}
+		if appimage_switch(g, "appimage", sw, {sw.x, build_r.y + (build_r.h - px(g, 32)) / 2, sw.w, px(g, 32)}, &settings.appimage, !running && !playing) {save_settings()}
+	}
+	_, after = ui.cut_top(after, px(g, 10))
+
+	// ---- the game folder
+	gc, after1 := ui.cut_top(after, px(g, 68))
 	card(g, gc)
 	gi := ui.inset_xy(gc, px(g, 16), px(g, 12))
 	browse, info := ui.cut_right(gi, px(g, 110), px(g, 12))
@@ -508,9 +595,9 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	label(g, g.bold, "Game folder", l1, TEXT)
 	// the edition, as a small tag after the heading
 	if gs.ok && gs.edition != "" {
-		tx := l1.x + text_w(g.bold, tr("Game folder")) + px(g, 10)
+		etx := l1.x + text_w(g.bold, tr("Game folder")) + px(g, 10)
 		tw := text_w(g.small, gs.edition) + px(g, 12)
-		tag := ui.Rect{tx, l1.y + (l1.h - px(g, 20)) / 2, tw, px(g, 20)}
+		tag := ui.Rect{etx, l1.y + (l1.h - px(g, 20)) / 2, tw, px(g, 20)}
 		fill_round(g, tag, px(g, 4), ACCENT)
 		label(g, g.small, gs.edition, tag, ren.WHITE, center = true)
 		tooltip_zone(g, "edition", tag, gs.edition == "EN" ? "The North America / Europe edition of the game." : "The Asian edition of the game: Space confirms in menus (Enter does not), and it has Japanese voices only.")
@@ -518,17 +605,19 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	loc := settings.game_dir != "" ? settings.game_dir : "not found"
 	if gs.checked && !gs.ok {loc = fmt.tprintf("%s — %s", loc, gs.why)}
 	label(g, g.font, loc, l2, gs.ok || !gs.checked ? DIM : BAD)
-	_, after = ui.cut_top(after, px(g, 10))
+	_, after1 = ui.cut_top(after1, px(g, 10))
 
-	// what the computer needs
+	// ---- what the computer needs
 	// (Wine: only Linux and macOS need it)
 	kinds := ODIN_OS == .Windows ? []Dep_Kind{.Compiler, .FFmpeg} : []Dep_Kind{.Compiler, .FFmpeg, .Wine}
 	rows := len(kinds)
-	dc, after2 := ui.cut_top(after, px(g, 40) + rows * px(g, 48))
+	dc, after2 := ui.cut_top(after1, px(g, 40) + rows * px(g, 48))
 	card(g, dc)
 	di := ui.inset_xy(dc, px(g, 16), px(g, 10))
 	dh, drows := ui.cut_top(di, px(g, 28))
-	label(g, g.bold, "Requirements", dh, TEXT)
+	risz := px(g, 18)
+	draw_icon(g, "list", {dh.x, dh.y + (dh.h - risz) / 2, risz, risz}, ACCENT)
+	label(g, g.bold, "Requirements", {dh.x + risz + px(g, 10), dh.y, dh.w - risz - px(g, 130), dh.h}, TEXT)
 	if button(g, {dh.x + dh.w - px(g, 110), dh.y, px(g, 110), px(g, 28)}, "Check again", !running, f = g.small) {
 		task_start("Checking", check_all_task)
 	}
@@ -556,7 +645,7 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	}
 	_, after2 = ui.cut_top(after2, px(g, 10))
 
-	// what is running: name, progress, status, the log
+	// ---- what is running: name, progress, status, the log
 	draw_task(g, after2, running)
 }
 
@@ -574,7 +663,10 @@ draw_task :: proc(g: ^Gui, r: ui.Rect, running: bool) {
 	head, rest := ui.cut_top(inner, px(g, 22))
 	state := running ? "" : task.failed ? " — failed" : task.name != "" ? " — done" : ""
 	name := task.name != "" ? task.name : "Activity"
-	label(g, g.bold, fmt.tprintf("%s%s", name, state), head, running || task.name == "" ? TEXT : task.failed ? BAD : GOOD)
+	tc := running || task.name == "" ? TEXT : task.failed ? BAD : GOOD
+	hisz := px(g, 18)
+	draw_icon(g, "activity", {head.x, head.y + (head.h - hisz) / 2, hisz, hisz}, running || task.name == "" ? ACCENT : tc)
+	label(g, g.bold, fmt.tprintf("%s%s", name, state), {head.x + hisz + px(g, 10), head.y, head.w - hisz - px(g, 10), head.h}, tc)
 	pb, rest2 := ui.cut_top(rest, px(g, 14))
 	prog := task.progress
 	if !running && prog < 0 {prog = 0}
@@ -671,8 +763,7 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 	section :: proc(g: ^Gui, oi: ui.Rect, row: ^int, name: string) {
 		top := row^ > 0 ? px(g, 18) : px(g, 4)
 		y := oi.y + row^ + top
-		label(g, g.bold, name, {oi.x, y, oi.w, px(g, 26)}, ACCENT)
-		separator(g, {oi.x, y + px(g, 30), oi.w, 2})
+		section_head(g, oi.x, y, oi.w, name)
 		row^ += top + px(g, 34)
 		opt_after_head = true
 	}
@@ -924,6 +1015,14 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 			if on, ch := toggle(g, c2, settings.vibration, active); ch {settings.vibration = on; changed = true; game_changed = true}
 			note_text(g, settings.vibration ? "The controller vibrates when the party is hit and when its attacks land" : "No controller vibration", note, DIM)
 		}
+		// Better Camera: the field camera centred on the leader -- the game keeps them a little left of centre (each area's
+		// camera record has an angle offset: 0 while On, in memory; the game's files untouched). XRC_BETTER_CAMERA=1 in the
+		// .cfg (no Build; ovr_game.c bc_select). Also in the game's F1 menu, where it changes at once
+		{
+			_, c2, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Better Camera:")
+			if on, ch := toggle(g, c2, settings.better_camera, active); ch {settings.better_camera = on; changed = true; game_changed = true}
+			note_text(g, settings.better_camera ? "The camera is centred on the party leader when exploring" : "The game's own camera: the leader a little left of centre", note, DIM)
+		}
 		// Gamepad Scanning
 		{
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Gamepad Scanning:")
@@ -1008,8 +1107,8 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 		}
 	}
 	if build {
-		// ---- Build
-		section(g, oi, &row, "Build")
+		// ---- Compiler (the compiler, its optimization level), Optimization, Debugging, Graphics Driver
+		section(g, oi, &row, "Compiler")
 		// Compiler
 		{
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Compiler:")
@@ -1035,6 +1134,7 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 			if n, ch := dropdown(g, "opt", ctrl, levels[:], settings.opt_level, active = active); ch {settings.opt_level = n; changed = true}
 			note_text(g, "Higher: a slower build, a faster game", note, DIM)
 		}
+		section(g, oi, &row, "Optimization")
 		// Profile-Guided Optimization
 		{
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Profile-Guided Optimization:")
@@ -1056,12 +1156,14 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 			if on, ch := toggle(g, ctrl, settings.experimental, active); ch {settings.experimental = on; changed = true}
 			note_text(g, settings.experimental ? "On: less-tested speed-ups that may break things" : "Off: only the tested ones", note, settings.experimental ? WARN : DIM)
 		}
+		section(g, oi, &row, "Debugging")
 		// Debug & Profile Tools
 		{
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Debug & Profile Tools:")
 			if on, ch := toggle(g, ctrl, settings.tools, active); ch {settings.tools = on; changed = true; game_changed = true}
 			note_text(g, settings.tools ? "Logs, tracing, the profiler and an FPS counter (console window)" : "Off: no console window, nothing printed", note, DIM)
 		}
+		section(g, oi, &row, "Graphics Driver")
 		// Graphics Driver
 		{
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Graphics Driver:")
@@ -1098,7 +1200,7 @@ note_text :: proc(g: ^Gui, s: string, r: ui.Rect, c: ren.Color) {
 		if i == 2 {break}
 		t := l
 		if i == 1 && len(lines) > 2 {t = fit(g.small, strings.concatenate({l, " ", lines[2]}, context.temp_allocator), r.w)}
-		ren.draw_text(g.dl, g.small, t, {r.x, y0 + i * g.small.line_height}, c)
+		ren.draw_text(g.dl, g.small, t, {r.x, y0 + i * g.small.line_height}, ink(g, c))
 	}
 }
 
@@ -1216,6 +1318,67 @@ draw_no_compiler :: proc(g: ^Gui, w: ^platform.Window) {
 		i += 1
 	}
 	if button(g, ui.columns(btns, i + 1, cols, px(g, 8)), "Close") {no_compiler_dialog = 2}
+}
+
+// An "Install it for me" that failed (install_dep_task, deps.odin): what went wrong, and how to install it by hand --
+// the download page one click away -- instead of trying the automatic install again.
+draw_install_failed :: proc(g: ^Gui, w: ^platform.Window) {
+	g.in_modal = true
+	defer g.in_modal = false
+	f := install_failed_get()
+	url, steps: string
+	name := f.kind == .Compiler ? "Clang" : f.kind == .FFmpeg ? "FFmpeg" : "Wine"
+	switch f.kind {
+	case .Compiler:
+		when ODIN_OS == .Windows {
+			url = "https://github.com/mstorsjo/llvm-mingw/releases/latest"
+			steps = "1. Open the download page (below) and, under Assets, download llvm-mingw-<date>-ucrt-x86_64.zip.\n2. Unzip it to a folder of your own, for example C:\\llvm-mingw.\n3. Press Choose clang.exe… and pick bin\\clang.exe in that folder (clang.exe, not clang++.exe)."
+		} else when ODIN_OS == .Darwin {
+			url = "https://developer.apple.com/download/all/?q=command%20line%20tools"
+			steps = "Open Terminal and run:  xcode-select --install  and follow Apple's installer. Or download \"Command Line Tools for Xcode\" from Apple's page (below; it needs an Apple account) and install it. Then press Check again."
+		} else {
+			url = strings.concatenate({"https://github.com/", LAUNCHER_GH_REPO, "#requirements"}, context.temp_allocator)
+			steps = "Install it in a terminal, then press Check again:\n  Ubuntu, Debian, Mint:  sudo apt install clang libc6-dev\n  Fedora:  sudo dnf install clang glibc-devel\n  Arch, SteamOS (Konsole):  sudo pacman -S clang glibc linux-api-headers\n  openSUSE:  sudo zypper install clang glibc-devel"
+		}
+	case .FFmpeg:
+		url = "https://ffmpeg.org/download.html"
+		when ODIN_OS == .Darwin {steps = "Install Homebrew (brew.sh), then in Terminal:  brew install ffmpeg  -- then press Check again."} else when ODIN_OS == .Windows {steps = "Download a Windows build from the page below, unzip it, and put its bin folder on your PATH. Then press Check again."} else {steps = "Install it in a terminal (e.g.  sudo apt install ffmpeg  or  sudo dnf install ffmpeg-free ), then press Check again."}
+	case .Wine:
+		url = "https://gitlab.winehq.org/wine/wine/-/wikis/Download"
+		when ODIN_OS == .Darwin {steps = "Install Wine from the page below (the macOS builds), or with Homebrew:  brew install --cask wine-stable  -- then press Check again."} else {steps = "Install Wine from your system's package manager or the page below, then press Check again. (Only Convert Movies needs it.)"}
+	}
+	box := dialog_box(g, px(g, 660), px(g, 420))
+	in_ := ui.inset_xy(box, px(g, 24), px(g, 22))
+	ren.draw_text(g.dl, g.big, fmt.tprintf(tr("%s could not be installed automatically"), name), {in_.x, in_.y}, TEXT)
+	y := in_.y + g.big.line_height + px(g, 12)
+	y += paragraph(g, g.font, f.why, {in_.x, y, in_.w, 0}, BAD, px(g, 2)) + px(g, 14)
+	ren.draw_text(g.dl, g.bold, tr("Install it yourself instead"), {in_.x, y}, TEXT); y += g.bold.line_height + px(g, 6)
+	for line in strings.split_lines(steps, context.temp_allocator) {
+		y += paragraph(g, g.font, line, {in_.x + px(g, 8), y, in_.w - px(g, 8), 0}, TEXT, px(g, 2)) + px(g, 4)
+	}
+	y += px(g, 6)
+	link(g, in_.x + px(g, 8), y, url, url, g.small)
+	btns := dialog_buttons(g, box)
+	running := sync.atomic_load(&task.running)
+	cols := f.kind == .Compiler && ODIN_OS != .Linux ? 4 : 3
+	i := 0
+	if button(g, ui.columns(btns, i, cols, px(g, 8)), "Download Page", primary = true) {open_url(url)}
+	i += 1
+	when ODIN_OS != .Linux {
+		if f.kind == .Compiler {
+			if button(g, ui.columns(btns, i, cols, px(g, 8)), ODIN_OS == .Windows ? "Choose clang.exe…" : "Choose clang…", !running) {
+				sync.atomic_store(&install_failed_dialog, 0)
+				pick_compiler(w)
+			}
+			i += 1
+		}
+	}
+	if button(g, ui.columns(btns, i, cols, px(g, 8)), "Check again", !running) {
+		sync.atomic_store(&install_failed_dialog, 0)
+		task_start("Checking", check_all_task)
+	}
+	i += 1
+	if button(g, ui.columns(btns, i, cols, px(g, 8)), "Close") {sync.atomic_store(&install_failed_dialog, 0)}
 }
 
 // Cutscene Files: which cutscene files the game plays -- the choice of the Options tab if the game has those files,

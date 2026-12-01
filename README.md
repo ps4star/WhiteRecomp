@@ -81,9 +81,9 @@ The options are saved between sessions, on two tabs:
 
 ### In-game options menu
 
-Press **F1** in the game to open a menu of the game options and change them while you play. **Up** and **Down** choose a row, **Left** and **Right** (or **Enter** and **Space**) change it, and **Escape** or **Backspace** close the menu. While it is open the game gets no keys. Changes apply at once, except the few marked with **\***, which apply the next time you start the game: turning **HDR** on or off, and switching **Anti-Aliasing** to or from FSR 3.1, FSR 4, DLSS or MSAA. Each change is saved to the game's settings, and the launcher picks it up the next time it starts or when the game exits.
+Press **F1** in the game to open a menu of the game options and change them while you play. (For the first 5 seconds the game is on screen, a note at the top left reminds you: **F1** opens the menu and **F11** switches fullscreen. On Android it names the **OPTIONS** button and **LB + RB**.) **Up** and **Down** choose a row, **Left** and **Right** (or **Enter** and **Space**) change it, and **Escape** or **Backspace** close the menu. While it is open the game gets no keys. Changes apply at once, except the few marked with **\***, which apply the next time you start the game: turning **HDR** on or off, and switching **Anti-Aliasing** to or from FSR 3.1, FSR 4, DLSS or MSAA. Each change is saved to the game's settings, and the launcher picks it up the next time it starts or when the game exits.
 
-The menu has Display (fullscreen, stretch, minimap shape, HDR brightness), Graphics (frame rate, anti-aliasing, anisotropic filtering, effects resolution, shadows, GUI scale), Audio (sound on or off, music, sound effect and voice volumes), Controls (mouse sensitivity, vibration, gamepad scanning) and Cutscenes (skipping, blur, colours, brightness, contrast, saturation). With **Boosters** on, their rows are in it too, and **F1** to **F4** and **F8** to **F10** still press them while the menu is open.
+The menu has Display (fullscreen, stretch, minimap shape, HDR brightness), Graphics (frame rate, anti-aliasing, anisotropic filtering, effects resolution, shadows, GUI scale), Audio (sound on or off, music, sound effect and voice volumes), Controls (mouse sensitivity, vibration, better camera, gamepad scanning) and Cutscenes (skipping, blur, colours, brightness, contrast, saturation). With **Boosters** on, their rows are in it too, and **F1** to **F4** and **F8** to **F10** still press them while the menu is open.
 
 On Android, tap the **OPTIONS** button at the bottom centre of the screen (shown with the touch controls), or press **LB and RB together** on a controller. Tap a row to change it (tap its left third to step back), drag to scroll, and tap outside the menu to close it. On a controller, the d-pad or left stick moves and changes, **A** changes, and **B**, Back, Start or LB and RB again close it.
 
@@ -190,6 +190,10 @@ How fast the camera turns with the mouse, from **20%** to **400%** (**100%**, th
 #### Vibration
 
 The PC version never vibrates a controller. With **On** (default) the game does, as the console versions did: a pulse when a party member is hit (stronger and longer the more of their HP it takes) and a light tick when the party's attacks land. It works with any controller that has motors and that SDL2 knows (Xbox, PlayStation, Switch and most others); on Android, with each connected controller's own vibration (the phone itself does not vibrate). **Off:** no vibration. No Build needed; also in the in-game menu (Controls).
+
+#### Better Camera
+
+While exploring, the game keeps its camera turned a little to the side, so the party leader stands left of centre. **On** centres the camera on the leader. It works in every area with no mod needed, and the game's files are not changed. **Off** (default) keeps the game's own camera. No Build needed; also in the in-game menu (Controls), where the camera moves to the new angle at once.
 
 #### Gamepad Scanning
 

@@ -93,6 +93,7 @@ Settings :: struct {
 	opt_level:       int, // -O0 .. -O3
 	audio:           bool,
 	vibration:       bool, // Options > Audio & Controls > Vibration: On (default; Off: XRC_VIBRATION=0 in the .cfg -- hle_dinput.c xrc_vibrate)
+	better_camera:   bool, // Options > Audio & Controls > Better Camera: Off (default; On: XRC_BETTER_CAMERA=1 in the .cfg -- ovr_game.c bc_select: the field camera centred on the leader)
 	tools:           bool, // the debugging and profiling switches (XRC_PROFILE, XRC_TRACE_*, ...)
 	profiler:        bool, // Profiler (with the tools only): XRC_PROF=1 in the .cfg -- F12 in the game starts / stops a capture (src/runtime/xrc_prof.c)
 	fps:             int, // 30 or 60 (the build's limit); 120 / 144 / 165 / 240, or FPS_VSYNC (-1): a 60 build with XRC_FPS in the .cfg
@@ -202,7 +203,7 @@ load_settings :: proc() {
 		case "game_dir":
 			settings.game_dir = strings.clone(v)
 		case "compiler":
-			settings.compiler = strings.clone(v)
+			settings.compiler = c_driver(v) // (a clang++ saved by an earlier launcher: the clang beside it -- deps.odin)
 		case "opt_level":
 			if n_ok && n >= 0 && n <= 3 {settings.opt_level = n}
 		case "audio":
@@ -211,6 +212,8 @@ load_settings :: proc() {
 			settings.cutscene_blur = v != "0"
 		case "vibration":
 			settings.vibration = v != "0"
+		case "better_camera":
+			settings.better_camera = v == "1"
 		case "tools":
 			settings.tools = v == "1"
 		case "profiler":
@@ -343,6 +346,7 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "opt_level %d\n", settings.opt_level)
 	fmt.sbprintf(&b, "audio %d\n", settings.audio ? 1 : 0)
 	fmt.sbprintf(&b, "vibration %d\n", settings.vibration ? 1 : 0)
+	fmt.sbprintf(&b, "better_camera %d\n", settings.better_camera ? 1 : 0)
 	fmt.sbprintf(&b, "tools %d\n", settings.tools ? 1 : 0)
 	fmt.sbprintf(&b, "profiler %d\n", settings.profiler ? 1 : 0)
 	fmt.sbprintf(&b, "fps %d\n", settings.fps)

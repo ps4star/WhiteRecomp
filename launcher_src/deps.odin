@@ -19,6 +19,7 @@ import "core:path/filepath"
 import "core:slice"
 import "core:strings"
 import "core:sync"
+import "core:time"
 import "shared:iv_system/platform"
 
 Dep_Kind :: enum {
@@ -70,6 +71,36 @@ choose_compiler :: proc() {
 	}
 	deps[.Compiler].path = pick.path
 	deps[.Compiler].note = pick.path
+}
+
+// A C++ driver given as the compiler (clang++, x86_64-w64-mingw32-clang++, c++) -- e.g. picked by hand in LLVM-MinGW's
+// bin, where clang++.exe sits beside clang.exe -- compiles the game's C as C++, which rejects valid C (2026-12-01, a
+// player's v0.0.25 Build: "default initialization of an object of const type", tentative definitions "redefined",
+// assignments between unnamed structs). Its C driver beside it instead (clang++ -> clang, c++ -> cc), when there is
+// one; else the compile adds -x c (is_cxx_driver, build_game.odin).
+c_driver :: proc(path: string, allocator := context.allocator) -> string {
+	if path == "" {return strings.clone(path, allocator)}
+	cut := strings.last_index_any(path, "/\\") + 1
+	dir, file := path[:cut], path[cut:]
+	ext := ""
+	if strings.has_suffix(strings.to_lower(file, context.temp_allocator), ".exe") {ext = file[len(file) - 4:]}
+	stem := file[:len(file) - len(ext)]
+	repl := ""
+	if strings.has_suffix(strings.to_lower(stem, context.temp_allocator), "clang++") {repl = strings.concatenate({stem[:len(stem) - 2], ext}, context.temp_allocator)}
+	if strings.to_lower(stem, context.temp_allocator) == "c++" {repl = strings.concatenate({"cc", ext}, context.temp_allocator)}
+	if repl != "" {
+		p := strings.concatenate({dir, repl}, context.temp_allocator)
+		if file_exists(p) {return strings.clone(p, allocator)}
+	}
+	return strings.clone(path, allocator)
+}
+
+// a C++ driver (its name ends in ++): its C sources are compiled with -x c
+is_cxx_driver :: proc(path: string) -> bool {
+	cut := strings.last_index_any(path, "/\\") + 1
+	f := strings.to_lower(path[cut:], context.temp_allocator)
+	f = strings.trim_suffix(f, ".exe")
+	return strings.has_suffix(f, "++")
 }
 
 // The Options tab picked another compiler.
@@ -156,15 +187,20 @@ link_libs :: proc() -> []string {return LINK_LIBS}
 @(private = "file")
 compiler_candidates :: proc() -> [dynamic]string {
 	c := make([dynamic]string, context.temp_allocator)
+	when INSTALL_TEST_NO_CC {return c}
 	add :: proc(c: ^[dynamic]string, p: string) {if p != "" {append(c, p)}}
 	// the one the settings name -- also one chosen with "Choose clang" (draw_no_compiler) -- is tried first
-	if filepath.is_abs(settings.compiler) && file_exists(settings.compiler) {append(&c, settings.compiler)}
+	if filepath.is_abs(settings.compiler) && file_exists(settings.compiler) {append(&c, c_driver(settings.compiler, context.temp_allocator))} // (a saved clang++: the clang beside it)
 	when ODIN_OS == .Windows {
 		for n in ([]string{"x86_64-w64-mingw32-clang", "clang"}) {add(&c, find_program(n))}
 		// winget's llvm-mingw (not on this process's PATH right after it was installed)
+		// (and a machine-wide one: an install with --scope machine, or one an administrator made)
 		la := os.get_env("LOCALAPPDATA", context.temp_allocator)
-		pk := pjoin({la, "Microsoft", "WinGet", "Packages"}, context.temp_allocator)
-		if list, err := os.read_all_directory_by_path(pk, context.temp_allocator); err == nil {
+		pf := os.get_env("ProgramFiles", context.temp_allocator)
+		for pk in ([]string{pjoin({la, "Microsoft", "WinGet", "Packages"}, context.temp_allocator), pf != "" ? pjoin({pf, "WinGet", "Packages"}, context.temp_allocator) : ""}) {
+			if pk == "" {continue}
+			list, err := os.read_all_directory_by_path(pk, context.temp_allocator)
+			if err != nil {continue}
 			for e in list {
 				if !strings.has_prefix(e.name, "MartinStorsjo.LLVM-MinGW") {continue}
 				if sub, serr := os.read_all_directory_by_path(e.fullpath, context.temp_allocator); serr == nil {
@@ -201,6 +237,7 @@ probe_compiler :: proc(t: ^Task, cc: string) -> (ok: bool, why: string) {
 	args := make([dynamic]string, context.temp_allocator)
 	append(&args, cc)
 	append(&args, ..arch_flags())
+	if is_cxx_driver(cc) {append(&args, "-x", "c")} // (as build_game's compiles)
 	append(&args, "-O0", src, "-o", exe)
 	append(&args, ..link_libs())
 	out := strings.builder_make(context.temp_allocator)
@@ -286,7 +323,7 @@ check_compiler :: proc(t: ^Task) -> Dep {
 	}
 	when ODIN_OS == .Windows {
 		if wg := find_program("winget"); wg != "" {
-			d.install = clone_cmd({wg, "install", "--id", "MartinStorsjo.LLVM-MinGW.UCRT", "-e", "--scope", "user", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"})
+			d.install = clone_cmd({wg, "install", "--id", "MartinStorsjo.LLVM-MinGW.UCRT", "-e", "--source", "winget", "--scope", "user", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"})
 			d.install_how = "Install LLVM-MinGW (winget)"
 		}
 	} else when ODIN_OS == .Darwin {
@@ -411,12 +448,17 @@ clone_cmd :: proc(cmd: []string) -> []string {
 // launcher's own window: nowindow_posix.odin).
 linux_install_cmd :: proc(what: string) -> (pm: string, cmd: []string) {
 	if p := find_program("apt-get"); p != "" {
-		if what == "sdl2" {return "apt", clone_cmd({p, "install", "-y", "libsdl2-2.0-0"})}
-		if what == "compiler" {return "apt", clone_cmd({p, "install", "-y", "clang", "libc6-dev"})}
-		if what == "wine" { // (its 32-bit half, wine32, is an i386 package: that architecture added first)
-			return "apt", clone_cmd({"/bin/sh", "-c", fmt.tprintf("dpkg --add-architecture i386 && '%s' update && '%s' install -y wine wine32:i386", p, p)})
+		// (one shell line: no question can wait for an answer nobody sees (DEBIAN_FRONTEND), another installer's lock
+		// is waited for 5 minutes instead of failing at once, and the package lists are refreshed first -- a system
+		// whose lists are old says "Unable to locate package"; a broken extra source does not stop the install)
+		apt :: proc(p, pre, pkgs: string) -> []string {
+			lk := "-o DPkg::Lock::Timeout=300"
+			return clone_cmd({"/bin/sh", "-c", fmt.tprintf("export DEBIAN_FRONTEND=noninteractive; %s('%s' %s update || true) && '%s' %s install -y %s", pre, p, lk, p, lk, pkgs)})
 		}
-		return "apt", clone_cmd({p, "install", "-y", "ffmpeg"})
+		if what == "sdl2" {return "apt", apt(p, "", "libsdl2-2.0-0")}
+		if what == "compiler" {return "apt", apt(p, "", "clang libc6-dev")}
+		if what == "wine" {return "apt", apt(p, "dpkg --add-architecture i386 && ", "wine wine32:i386")} // (its 32-bit half, wine32, is an i386 package: that architecture added first)
+		return "apt", apt(p, "", "ffmpeg")
 	}
 	if p := find_program("dnf"); p != "" {
 		if what == "sdl2" {return "dnf", clone_cmd({p, "install", "-y", "SDL2"})}
@@ -456,26 +498,164 @@ check_deps_task :: proc(t: ^Task) {
 }
 
 // Installs one dependency (task user = the Dep_Kind), then checks again.
+// An install can neither hang nor freeze the launcher: it runs on the task's thread with a time limit
+// (INSTALL_TIMEOUT; INSTALL_IDLE without a line of output: a download that stalled, a question waiting for an answer),
+// Cancel stops it, and a program that cannot be stopped is no longer waited for (run(): KILL_GRACE). What went wrong is
+// told in words (install_failure), and when the compiler still is not there after it, a dialog says why and links to
+// the manual install (draw_install_failed in main.odin) instead of leaving a red line in the log.
+INSTALL_TIMEOUT :: time.Duration(#config(INSTALL_TIMEOUT_S, 1800)) * time.Second
+INSTALL_IDLE :: time.Duration(#config(INSTALL_IDLE_S, 600)) * time.Second
+// (test builds only, never a release: -define:INSTALL_TEST=program,arg,... runs that instead of the real install (=env: the
+// environment's INSTALL_TEST_CMD, the same form), and
+// INSTALL_TEST_NO_CC=true has no compiler found, so the failure dialog shows)
+INSTALL_TEST :: #config(INSTALL_TEST, "")
+INSTALL_TEST_NO_CC :: #config(INSTALL_TEST_NO_CC, false)
+INSTALL_TEST_AUTO :: #config(INSTALL_TEST_AUTO, false) // (the window: the install started by itself -- main.odin)
+
+Install_Failed :: struct {
+	kind: Dep_Kind,
+	why:  string,
+}
+install_failed: Install_Failed
+install_failed_dialog: int // 1: shown (draw_install_failed)
+
+@(private = "file")
+install_failed_set :: proc(k: Dep_Kind, why: string) {
+	sync.mutex_lock(&deps_mutex)
+	delete(install_failed.why)
+	install_failed = {k, strings.clone(why)}
+	sync.mutex_unlock(&deps_mutex)
+	sync.atomic_store(&install_failed_dialog, 1)
+	wake_window()
+}
+
+install_failed_get :: proc() -> Install_Failed {
+	sync.mutex_lock(&deps_mutex)
+	defer sync.mutex_unlock(&deps_mutex)
+	return {install_failed.kind, strings.clone(install_failed.why, context.temp_allocator)}
+}
+
 install_dep_task :: proc(t: ^Task) {
 	k := Dep_Kind(uintptr(t.user))
 	d := dep_get(k)
-	if d.install == nil {return}
+	cmd := d.install
+	when INSTALL_TEST != "" {cmd = strings.split(INSTALL_TEST == "env" ? os.get_env("INSTALL_TEST_CMD", context.temp_allocator) : INSTALL_TEST, ",", context.temp_allocator)}
+	if cmd == nil {return}
 	set_status(t, -1, "%s", d.install_how)
+	logf(t, "Running: %s", strings.join(cmd, " ", context.temp_allocator))
+	if d.needs_admin {log_line(t, "(it asks for administrator permission first: answer that prompt -- it may be behind this window)")}
+	log_line(t, "(this can take several minutes: the download is large. Cancel stops it.)")
 	code: int
-	started: bool
-	if d.needs_admin {
-		code, started = run_elevated(t, d.install)
-	} else {
-		code, started = run(t, d.install)
+	started, timed_out: bool
+	out := strings.builder_make(context.temp_allocator)
+	for attempt := 0;; attempt += 1 {
+		timed_out = false
+		strings.builder_reset(&out)
+		if d.needs_admin {
+			code, started = run_elevated(t, cmd, timeout = INSTALL_TIMEOUT, timed_out = &timed_out)
+		} else {
+			code, started = run(t, cmd, capture = &out, timeout = INSTALL_TIMEOUT, idle = INSTALL_IDLE, note = time.Minute, timed_out = &timed_out)
+		}
+		// (a winget older than 1.4 does not know --disable-interactivity: "invalid command line arguments" -- again
+		// without it)
+		when ODIN_OS == .Windows {
+			if attempt == 0 && started && u32(code) == 0x8A150002 && slice.contains(cmd, "--disable-interactivity") {
+				log_line(t, "(this winget is older: trying again without --disable-interactivity)")
+				c2 := make([dynamic]string, context.temp_allocator)
+				for a in cmd {if a != "--disable-interactivity" {append(&c2, a)}}
+				cmd = c2[:]
+				continue
+			}
+		}
+		break
 	}
-	if !started || code != 0 {
-		if started {logf(t, "The install ended with code %d.", code)}
+	if cancelled(t) {return} // ("Cancelled." -- the task's own line)
+	why := ""
+	if !started {
+		why = d.needs_admin ? "Administrator permission was not given, so nothing was installed." : fmt.tprintf("%s could not be started.", run_name(cmd))
+	} else if code != 0 {
+		why = install_failure(cmd, code, timed_out, strings.to_string(out))
+	}
+	already := started && code != 0 && install_already(code, strings.to_string(out))
+	if why != "" && !already {
+		log_line(t, "")
+		logf(t, "The install failed: %s", why)
 		t.failed = true
+	} else if already {
+		log_line(t, "It is already installed: looking for it again.")
 	}
 	when ODIN_OS == .Darwin {
-		if k == .Compiler {log_line(t, "Finish the installer Apple opened, then press Check again.")}
+		if k == .Compiler && why == "" {log_line(t, "Finish the installer Apple opened, then press Check again.")}
 	}
 	check_deps_task(t)
+	if cancelled(t) {return}
+	after := dep_get(k)
+	have := after.path != "" && (k != .FFmpeg || after.can_encode)
+	if have {
+		if why != "" && !already {t.failed = false; log_line(t, "It is there anyway: found it.")}
+		return
+	}
+	when ODIN_OS == .Darwin {if k == .Compiler && why == "" {return}} // (Apple's installer is still running: not a failure yet)
+	if why == "" || already {
+		why = fmt.tprintf("The install finished, but the launcher still cannot find a working %s.", k == .Compiler ? "Clang" : after.name)
+		if after.note != "" && after.note != "none found" {why = fmt.tprintf("%s It found: %s", why, after.note)}
+		t.failed = true
+	}
+	install_failed_set(k, why)
+}
+
+// a non-zero end that means it was installed before (winget's "already installed" / "no newer version")
+@(private = "file")
+install_already :: proc(code: int, out: string) -> bool {
+	when ODIN_OS == .Windows {
+		switch u32(code) {
+		case 0x8A150061, 0x8A15002B: return true // (APPINSTALLER_CLI_ERROR_PACKAGE_ALREADY_INSTALLED, _UPDATE_NOT_APPLICABLE)
+		}
+	}
+	lo := strings.to_lower(out, context.temp_allocator)
+	return strings.contains(lo, "already installed") && !strings.contains(lo, "error")
+}
+
+// What went wrong with an install, in words: from the end code and what it printed. Each says what to do about it.
+@(private = "file")
+install_failure :: proc(cmd: []string, code: int, timed_out: bool, out: string) -> string {
+	lo := strings.to_lower(out, context.temp_allocator)
+	has :: proc(lo: string, words: ..string) -> bool {for w in words {if strings.contains(lo, w) {return true}}; return false}
+	if timed_out {
+		return fmt.tprintf("%s did not finish in time and was stopped (no internet connection, a very slow download, or it waited for something). Try again, or install it yourself.", run_name(cmd))
+	}
+	if has(lo, "no space left on device", "not enough space", "disk is full", "0x80070070") {
+		return "The disk is full: free some space (the compiler needs about 1 GB), then try again."
+	}
+	if has(lo, "could not resolve", "temporary failure resolving", "temporary failure in name resolution", "name or service not known", "network is unreachable", "failed to connect", "unable to connect", "could not connect", "connection timed out", "connection refused", "curl error", "cannot download", "failed to download", "0x80072ee7", "0x80072efd", "0x80072ee2", "0x80072f8f") {
+		return "The download failed: no internet connection, or a firewall, proxy or antivirus blocked it. Check the connection, then try again."
+	}
+	when ODIN_OS == .Windows {
+		switch u32(code) {
+		case 0x8A150008: return "winget could not download LLVM-MinGW (no internet connection, or a firewall, proxy or antivirus blocked it). Try again, or install it yourself."
+		case 0x8A150011: return "The downloaded file was damaged or changed on the way (its checksum is wrong) -- often an antivirus or proxy. Try again, or install it yourself."
+		case 0x8A150014, 0x8A150017: return "winget could not find the LLVM-MinGW package. Its package list may be out of date: in a terminal run  winget source update  then try again, or install it yourself."
+		case 0x8A15000F, 0x8A15000B, 0x8A150015: return "winget's package sources are missing or broken. In a terminal run  winget source reset --force  (as administrator), then try again, or install it yourself."
+		case 0x8A150010: return "winget found no LLVM-MinGW download for this computer. Install it yourself."
+		case 0x8A150005: return "The install was interrupted."
+		case 0x8A150001, 0x8A150003: return fmt.tprintf("winget failed (code 0x%08X). Updating App Installer from the Microsoft Store often fixes winget; or install LLVM-MinGW yourself.", u32(code))
+		case 0x80070005: return "Access was denied while installing (an antivirus, or a folder the account cannot write). Install it yourself."
+		}
+		if u32(code) & 0xFFFF0000 == 0x8A150000 {return fmt.tprintf("winget failed (code 0x%08X: see the log above for what it said). Install it yourself.", u32(code))}
+		if why := child_failure(code); why != "" {return fmt.tprintf("%s could not run (%s).", run_name(cmd), why)}
+	} else {
+		if code == 126 || code == 127 {return "Administrator permission was not given (the password prompt was cancelled or the password was wrong), so nothing was installed."}
+		if has(lo, "could not get lock", "unable to acquire the dpkg frontend lock", "unable to lock the administration directory") {
+			return "Another program is installing software right now (Software Updater, Discover, or automatic updates) and holds the package manager's lock. Wait for it to finish (or restart the computer), then try again."
+		}
+		if has(lo, "dpkg was interrupted") {return "An earlier install was interrupted. In a terminal run  sudo dpkg --configure -a  then try again."}
+		if has(lo, "unable to locate package", "has no installation candidate") {return "The package manager does not know the package (its package lists are old, or a needed repository -- e.g. universe on Ubuntu -- is off). Enable it, run  sudo apt update , then try again."}
+		if has(lo, "unable to lock database") {return "pacman's database is locked: another pacman is running, or an earlier one left /var/lib/pacman/db.lck behind. Wait for it (or remove that file if nothing is installing), then try again."}
+		if has(lo, "invalid or corrupted package", "signature from", "unknown trust", "keyring") {return "The packages' signatures could not be checked (pacman's keyring is out of date). In a terminal run  sudo pacman -Sy archlinux-keyring  then try again."}
+		if has(lo, "read-only file system") {return "The system's files are read-only (SteamOS: steamos-readonly). Install it yourself in Desktop Mode's Konsole."}
+		if has(lo, "already installed", "is up to date") {return ""}
+	}
+	return fmt.tprintf("%s ended with code %d. What it printed is in the log above.", run_name(cmd), code)
 }
 
 // "Choose clang…" (the no-compiler dialog): the user points at the compiler, which is then probed as the others are
@@ -486,7 +666,7 @@ pick_compiler :: proc(w: ^platform.Window) {
 	if filepath.is_abs(settings.compiler) {dir, _ = filepath.split(settings.compiler)}
 	when ODIN_OS == .Windows {title := "Choose clang.exe (e.g. LLVM-MinGW's bin\\clang.exe)"} else {title := "Choose clang"}
 	if p, ok := platform.pick_program(w, title, dir); ok {
-		settings.compiler = strings.clone(p)
+		settings.compiler = c_driver(p) // (clang++ picked: the clang beside it)
 		save_settings()
 		no_compiler_dialog = 0
 		task_start("Checking", check_all_task)

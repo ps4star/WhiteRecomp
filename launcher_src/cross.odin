@@ -223,9 +223,11 @@ draw_cross :: proc(g: ^Gui, r: ui.Rect) {
 
 	row_h := px(g, 46)
 	nrows := x.android ? 6 : 5
-	oc, after := ui.cut_top(rest, nrows * row_h + px(g, 16))
+	oc, after := ui.cut_top(rest, nrows * row_h + px(g, 16) + px(g, 38))
 	card(g, oc)
 	oi := ui.inset_xy(oc, px(g, 20), px(g, 8))
+	section_head(g, oi.x, oi.y + px(g, 4), oi.w, "Cross-Compile Settings")
+	_, oi = ui.cut_top(oi, px(g, 38))
 	label_w, ctrl_w := px(g, 230), px(g, 270)
 	row := 0
 	changed := false

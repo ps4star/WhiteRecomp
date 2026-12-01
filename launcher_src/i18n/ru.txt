@@ -1021,3 +1021,9 @@ Some files could not be deleted (see above): close the game and Uninstall again.
 	Некоторые файлы не удалось удалить (см. выше): закройте игру и удалите снова.
 There is nothing of the HD Project to uninstall.
 	От HD Project нечего удалять.
+Better Camera:
+	Улучшенная камера:
+The camera is centred on the party leader when exploring
+	При исследовании камера держит лидера отряда в центре экрана
+The game's own camera: the leader a little left of centre
+	Камера самой игры: лидер немного левее центра

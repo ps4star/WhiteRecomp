@@ -20,3 +20,6 @@ launcher_title :: proc(app: string) -> string {
 
 // the GitHub repository whose releases the launcher is published on (release_check.odin)
 LAUNCHER_GH_REPO :: "ps4star/WhiteRecomp"
+
+// the game, as the Home tab's card names it
+GAME_TITLE :: "FINAL FANTASY XIII"

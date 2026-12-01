@@ -999,3 +999,33 @@ GUI Scale:
 	Échelle de l'interface :
 The battle HUD and menus, and the field's centred menus and button prompts
 	L'interface et les menus de combat, ainsi que les menus centrés et les invites de touches sur le terrain
+Uninstall
+	Désinstaller
+A stopped import's files are kept: Import ZIP… goes on from them, Uninstall deletes them
+	Les fichiers d'une importation interrompue sont conservés : « Importer le ZIP… » reprend à partir d'eux, « Désinstaller » les supprime
+Uninstall the HD Project?
+	Désinstaller le HD Project ?
+Everything the HD Project's import made is deleted (%.1f GB): its archives, the files it unpacked from the ZIP and its log. An import after this starts from nothing, as the first one did. The mod's ZIP itself is not touched.
+	Tout ce que l'importation du HD Project a créé est supprimé (%.1f Go) : ses archives, les fichiers extraits du ZIP et son journal. Une importation ultérieure repart de zéro, comme la première. Le ZIP du mod lui-même n'est pas modifié.
+The HD Fonts & GUI textures stay.
+	Les textures de HD Fonts & GUI sont conservées.
+The game's original archives were discarded: until you verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files), the game cannot start.
+	Les archives d'origine du jeu ont été supprimées : tant que vous ne vérifiez pas les fichiers du jeu dans Steam (Propriétés > Fichiers installés > Vérifier l'intégrité des fichiers du jeu), le jeu ne peut pas démarrer.
+Keep it
+	Le conserver
+Uninstall HD Project
+	Désinstaller le HD Project
+Uninstalled
+	Désinstallé
+The HD Project is uninstalled: as if it had never been imported.
+	Le HD Project est désinstallé : comme s'il n'avait jamais été importé.
+The HD Fonts & GUI textures were kept.
+	Les textures de HD Fonts & GUI ont été conservées.
+HD Textures is Off.
+	Textures HD est désactivé.
+The game's original archives were discarded before: verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files) to get them back -- the game needs them, and so does an Import.
+	Les archives d'origine du jeu avaient été supprimées : vérifiez les fichiers du jeu dans Steam (Propriétés > Fichiers installés > Vérifier l'intégrité des fichiers du jeu) pour les récupérer — le jeu en a besoin, tout comme une importation.
+Some files could not be deleted (see above): close the game and Uninstall again.
+	Certains fichiers n'ont pas pu être supprimés (voir ci-dessus) : fermez le jeu et désinstallez à nouveau.
+There is nothing of the HD Project to uninstall.
+	Il n'y a rien du HD Project à désinstaller.

@@ -1009,3 +1009,33 @@ GUI Scale:
 	界面缩放:
 The battle HUD and menus, and the field's centred menus and button prompts
 	战斗界面与菜单，以及场景中居中的菜单和按键提示
+Uninstall
+	卸载
+A stopped import's files are kept: Import ZIP… goes on from them, Uninstall deletes them
+	已保留中断的导入的文件：“导入 ZIP…”会从它们继续，“卸载”会删除它们
+Uninstall the HD Project?
+	卸载 HD Project？
+Everything the HD Project's import made is deleted (%.1f GB): its archives, the files it unpacked from the ZIP and its log. An import after this starts from nothing, as the first one did. The mod's ZIP itself is not touched.
+	将删除 HD Project 导入所生成的一切（%.1f GB）：它的压缩包、从 ZIP 解压的文件和日志。之后的导入将像第一次一样从头开始。Mod 的 ZIP 本身不受影响。
+The HD Fonts & GUI textures stay.
+	HD Fonts & GUI 的纹理会保留。
+The game's original archives were discarded: until you verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files), the game cannot start.
+	游戏的原始压缩包已被丢弃：在 Steam 中验证游戏文件之前（属性 > 已安装文件 > 验证游戏文件的完整性），游戏无法启动。
+Keep it
+	保留
+Uninstall HD Project
+	卸载 HD Project
+Uninstalled
+	已卸载
+The HD Project is uninstalled: as if it had never been imported.
+	HD Project 已卸载：如同从未导入过。
+The HD Fonts & GUI textures were kept.
+	已保留 HD Fonts & GUI 的纹理。
+HD Textures is Off.
+	高清纹理已关闭。
+The game's original archives were discarded before: verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files) to get them back -- the game needs them, and so does an Import.
+	游戏的原始压缩包之前已被丢弃：请在 Steam 中验证游戏文件（属性 > 已安装文件 > 验证游戏文件的完整性）以恢复它们——游戏需要它们，导入也需要。
+Some files could not be deleted (see above): close the game and Uninstall again.
+	部分文件无法删除（见上文）：请关闭游戏后再次卸载。
+There is nothing of the HD Project to uninstall.
+	没有可卸载的 HD Project 文件。

@@ -975,3 +975,33 @@ GUI Scale:
 	Scala dell'interfaccia:
 The battle HUD and menus, and the field's centred menus and button prompts
 	L'HUD e i menu di battaglia, e i menu centrati e i suggerimenti dei tasti sul campo
+Uninstall
+	Disinstalla
+A stopped import's files are kept: Import ZIP… goes on from them, Uninstall deletes them
+	I file di un'importazione interrotta sono conservati: «Importa ZIP…» riprende da essi, «Disinstalla» li elimina
+Uninstall the HD Project?
+	Disinstallare l'HD Project?
+Everything the HD Project's import made is deleted (%.1f GB): its archives, the files it unpacked from the ZIP and its log. An import after this starts from nothing, as the first one did. The mod's ZIP itself is not touched.
+	Tutto ciò che l'importazione dell'HD Project ha creato viene eliminato (%.1f GB): i suoi archivi, i file estratti dallo ZIP e il suo registro. Un'importazione successiva riparte da zero, come la prima. Lo ZIP della mod non viene toccato.
+The HD Fonts & GUI textures stay.
+	Le texture di HD Fonts & GUI restano.
+The game's original archives were discarded: until you verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files), the game cannot start.
+	Gli archivi originali del gioco sono stati scartati: finché non verifichi i file del gioco su Steam (Proprietà > File installati > Verifica integrità dei file di gioco), il gioco non può avviarsi.
+Keep it
+	Conservalo
+Uninstall HD Project
+	Disinstalla HD Project
+Uninstalled
+	Disinstallato
+The HD Project is uninstalled: as if it had never been imported.
+	L'HD Project è disinstallato: come se non fosse mai stato importato.
+The HD Fonts & GUI textures were kept.
+	Le texture di HD Fonts & GUI sono state conservate.
+HD Textures is Off.
+	Texture HD è disattivato.
+The game's original archives were discarded before: verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files) to get them back -- the game needs them, and so does an Import.
+	Gli archivi originali del gioco erano stati scartati: verifica i file del gioco su Steam (Proprietà > File installati > Verifica integrità dei file di gioco) per riaverli; servono al gioco e anche a un'importazione.
+Some files could not be deleted (see above): close the game and Uninstall again.
+	Alcuni file non sono stati eliminati (vedi sopra): chiudi il gioco e disinstalla di nuovo.
+There is nothing of the HD Project to uninstall.
+	Non c'è nulla dell'HD Project da disinstallare.

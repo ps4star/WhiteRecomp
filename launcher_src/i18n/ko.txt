@@ -993,3 +993,33 @@ GUI Scale:
 	UI 크기:
 The battle HUD and menus, and the field's centred menus and button prompts
 	전투 HUD와 메뉴, 필드 가운데의 메뉴와 버튼 안내
+Uninstall
+	제거
+A stopped import's files are kept: Import ZIP… goes on from them, Uninstall deletes them
+	중단된 가져오기의 파일이 남아 있습니다: [ZIP 가져오기…]는 이어서 진행하고, [제거]는 삭제합니다
+Uninstall the HD Project?
+	HD Project를 제거하시겠습니까?
+Everything the HD Project's import made is deleted (%.1f GB): its archives, the files it unpacked from the ZIP and its log. An import after this starts from nothing, as the first one did. The mod's ZIP itself is not touched.
+	HD Project 가져오기로 만든 모든 것이 삭제됩니다(%.1f GB): 아카이브, ZIP에서 푼 파일과 로그. 이후의 가져오기는 처음과 같이 처음부터 시작합니다. 모드의 ZIP 자체는 그대로 둡니다.
+The HD Fonts & GUI textures stay.
+	HD Fonts & GUI 텍스처는 남습니다.
+The game's original archives were discarded: until you verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files), the game cannot start.
+	게임의 원본 아카이브가 삭제되었습니다: Steam에서 게임 파일을 확인하기 전까지는(속성 > 설치된 파일 > 게임 파일 무결성 확인) 게임을 시작할 수 없습니다.
+Keep it
+	유지
+Uninstall HD Project
+	HD Project 제거
+Uninstalled
+	제거됨
+The HD Project is uninstalled: as if it had never been imported.
+	HD Project가 제거되었습니다: 가져온 적이 없는 상태입니다.
+The HD Fonts & GUI textures were kept.
+	HD Fonts & GUI 텍스처는 유지했습니다.
+HD Textures is Off.
+	HD 텍스처가 꺼져 있습니다.
+The game's original archives were discarded before: verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files) to get them back -- the game needs them, and so does an Import.
+	게임의 원본 아카이브가 이전에 삭제되었습니다: Steam에서 게임 파일을 확인하여(속성 > 설치된 파일 > 게임 파일 무결성 확인) 되돌리세요. 게임에도, 가져오기에도 필요합니다.
+Some files could not be deleted (see above): close the game and Uninstall again.
+	일부 파일을 삭제하지 못했습니다(위 참조): 게임을 닫고 다시 제거하세요.
+There is nothing of the HD Project to uninstall.
+	제거할 HD Project 파일이 없습니다.

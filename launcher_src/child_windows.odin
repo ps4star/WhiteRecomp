@@ -133,6 +133,30 @@ child_read :: proc(r: Child_Pipe, buf: []u8) -> int {
 	return int(n)
 }
 
+// 1: the child's output has something to read (or has ended: the read then says so); 0: nothing within ms; -1: error
+child_poll :: proc(r: Child_Pipe, ms: int) -> int {
+	for waited := 0;; waited += 20 {
+		avail: win.DWORD
+		if !win.PeekNamedPipe(win.HANDLE(r), nil, 0, nil, &avail, nil) {return 1} // (ended: ReadFile says so)
+		if avail > 0 {return 1}
+		if waited >= ms {return 0}
+		win.Sleep(20)
+	}
+}
+
+// has the child ended (without waiting)? Its exit code then; child_close after this
+child_exited :: proc(c: Child) -> (code: int, done: bool) {
+	if win.WaitForSingleObject(win.HANDLE(c), 0) != win.WAIT_OBJECT_0 {return 0, false}
+	ec: win.DWORD
+	win.GetExitCodeProcess(win.HANDLE(c), &ec)
+	return int(ec), true
+}
+
+child_close :: proc(c: Child, r: Child_Pipe) {
+	win.CloseHandle(win.HANDLE(r))
+	win.CloseHandle(win.HANDLE(c))
+}
+
 child_wait :: proc(c: Child, r: Child_Pipe) -> int {
 	win.CloseHandle(win.HANDLE(r))
 	win.WaitForSingleObject(win.HANDLE(c), win.INFINITE)

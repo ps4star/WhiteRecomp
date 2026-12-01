@@ -174,7 +174,7 @@ hdm_import :: proc(t: ^Task, path: string, f: ^os.File, entries: []Zip_Entry) {
 		if strings.contains(rel, "..") {continue}
 		n += 1
 		set_status(t, 0.05 + 0.9 * f32(n) / 150, "Unpacking %s", rel)
-		if !zip_extract(f, e, pjoin({dest, rel}, context.temp_allocator)) {logf(t, "Cannot unpack %s from the ZIP.", e.name); t.failed = true; return}
+		if !zip_extract(f, e, pjoin({dest, rel}, context.temp_allocator)) {logf(t, "Cannot unpack %s from the ZIP: %s.", e.name, zip_why()); t.failed = true; return}
 		if cancelled(t) {t.failed = true; return}
 	}
 	for ch in HDM_CHARS {
@@ -274,7 +274,7 @@ hdm_apply_task :: proc(t: ^Task) {
 		if !file_exists(pjoin({wine_prefix(), "system.reg"}, context.temp_allocator)) {
 			set_status(t, -1, "Setting up Wine (the first time: about a minute)")
 			_ = os.make_directory_all(wine_prefix())
-			if code, started := run(t, wine_cmd(h.wine, {"wineboot", "--init"}), mode = .Quiet); !started || code != 0 {logf(t, "Wine could not set up its folder (%s).", wine_prefix()); t.failed = true; return}
+			if code, started := run(t, wine_cmd(h.wine, {"wineboot", "--init"}), mode = .Quiet, timeout = WINE_SETUP_TIMEOUT); !started || code != 0 {logf(t, "Wine could not set up its folder (%s).", wine_prefix()); t.failed = true; return}
 		}
 	}
 

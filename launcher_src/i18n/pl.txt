@@ -985,3 +985,33 @@ GUI Scale:
 	Skala interfejsu:
 The battle HUD and menus, and the field's centred menus and button prompts
 	Interfejs i menu walki oraz wyśrodkowane menu i podpowiedzi przycisków w terenie
+Uninstall
+	Odinstaluj
+A stopped import's files are kept: Import ZIP… goes on from them, Uninstall deletes them
+	Pliki przerwanego importu zostały zachowane: „Importuj ZIP…” wznawia od nich, „Odinstaluj” je usuwa
+Uninstall the HD Project?
+	Odinstalować HD Project?
+Everything the HD Project's import made is deleted (%.1f GB): its archives, the files it unpacked from the ZIP and its log. An import after this starts from nothing, as the first one did. The mod's ZIP itself is not touched.
+	Wszystko, co utworzył import HD Project, zostanie usunięte (%.1f GB): jego archiwa, pliki rozpakowane z ZIP i jego dziennik. Kolejny import zacznie od zera, jak pierwszy. Sam plik ZIP moda pozostaje nietknięty.
+The HD Fonts & GUI textures stay.
+	Tekstury HD Fonts & GUI zostają.
+The game's original archives were discarded: until you verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files), the game cannot start.
+	Oryginalne archiwa gry zostały usunięte: dopóki nie zweryfikujesz plików gry w Steam (Właściwości > Zainstalowane pliki > Zweryfikuj spójność plików gry), gra nie uruchomi się.
+Keep it
+	Zachowaj
+Uninstall HD Project
+	Odinstaluj HD Project
+Uninstalled
+	Odinstalowano
+The HD Project is uninstalled: as if it had never been imported.
+	HD Project został odinstalowany: tak, jakby nigdy nie był zaimportowany.
+The HD Fonts & GUI textures were kept.
+	Tekstury HD Fonts & GUI zostały zachowane.
+HD Textures is Off.
+	Tekstury HD są wyłączone.
+The game's original archives were discarded before: verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files) to get them back -- the game needs them, and so does an Import.
+	Oryginalne archiwa gry zostały wcześniej usunięte: zweryfikuj pliki gry w Steam (Właściwości > Zainstalowane pliki > Zweryfikuj spójność plików gry), aby je odzyskać — potrzebuje ich gra, a także import.
+Some files could not be deleted (see above): close the game and Uninstall again.
+	Nie udało się usunąć niektórych plików (patrz wyżej): zamknij grę i odinstaluj ponownie.
+There is nothing of the HD Project to uninstall.
+	Nie ma nic z HD Project do odinstalowania.

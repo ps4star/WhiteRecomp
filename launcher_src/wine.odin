@@ -14,6 +14,7 @@ import "core:fmt"
 import "core:os"
 import "core:path/filepath"
 import "core:strings"
+import "core:time"
 
 wine_prefix :: proc() -> string {return data_path("wine")}
 
@@ -26,9 +27,13 @@ win_path :: proc(p: string) -> string {
 
 // args run through Wine (args[0] the program: a Windows .exe as a Unix path, or one of Wine's own: wineboot ...),
 // in the launcher's own Wine folder
+// (Wine's crash debugger off: a program that crashes ends with an error code instead of waiting, unseen, on Wine's crash
+// dialog. Time limits: Wine's first set-up, and the server's own start / end, which hang only when Wine is broken)
+WINE_SETUP_TIMEOUT :: 10 * time.Minute
+WINE_SERVER_TIMEOUT :: time.Minute
 wine_cmd :: proc(wine: string, args: []string) -> []string {
 	cmd := make([dynamic]string, context.temp_allocator)
-	append(&cmd, "/usr/bin/env", fmt.tprintf("WINEPREFIX=%s", wine_prefix()), "WINEDEBUG=-all", "WINEDLLOVERRIDES=mscoree,mshtml=")
+	append(&cmd, "/usr/bin/env", fmt.tprintf("WINEPREFIX=%s", wine_prefix()), "WINEDEBUG=-all", "WINEDLLOVERRIDES=mscoree,mshtml=;winedbg.exe=d")
 	when ODIN_OS == .Linux {
 		if files := proton_dir(wine); files != "" { // (a Proton's Wine: its own libraries first, as Steam would set them)
 			lp := make([dynamic]string, context.temp_allocator)
@@ -51,7 +56,7 @@ wine_ready :: proc(t: ^Task, wine, tool: string) -> bool {
 		set_status(t, -1, "Setting up Wine (the first time: about a minute)")
 		log_line(t, "Setting up Wine's folder for the converter (only the first time)")
 		_ = os.make_directory_all(wine_prefix())
-		code, started := run(t, wine_cmd(wine, {"wineboot", "--init"}), mode = .Quiet)
+		code, started := run(t, wine_cmd(wine, {"wineboot", "--init"}), mode = .Quiet, timeout = WINE_SETUP_TIMEOUT)
 		if !started || code != 0 {
 			logf(t, "Wine could not set up its folder (%s; code %d).", wine_prefix(), code)
 			return false
@@ -124,13 +129,13 @@ wine_server_keep :: proc(t: ^Task, wine, scratch: string) {
 		server := wine_server(wine)
 		if server == "" {return}
 		// (it puts itself in the background: its output to a file, not a pipe it would keep open -- run_to_file)
-		_, _ = run_to_file(t, wine_cmd(server, {"-p"}), "", scratch)
+		_, _ = run_to_file(t, wine_cmd(server, {"-p"}), "", scratch, timeout = WINE_SERVER_TIMEOUT)
 	}
 }
 wine_server_end :: proc(t: ^Task, wine, scratch: string) {
 	when ODIN_OS != .Windows {
 		server := wine_server(wine)
 		if server == "" {return}
-		_, _ = run_to_file(t, wine_cmd(server, {"-k"}), "", scratch)
+		_, _ = run_to_file(t, wine_cmd(server, {"-k"}), "", scratch, timeout = WINE_SERVER_TIMEOUT)
 	}
 }

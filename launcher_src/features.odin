@@ -200,7 +200,10 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		importing := running && task.name == "HD Textures"
 		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "FF XIII HD Project:")
 		gw := px(g, 80)
-		if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - px(g, 8), ctrl.h}, proj ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
+		uw := px(g, 110)
+		left := hd_project_installed() // (an import's files: finished, or a stopped one's kept to go on from)
+		if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - uw - px(g, 16), ctrl.h}, proj ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
+		if button(g, {ctrl.x + ctrl.w - gw - uw - px(g, 8), ctrl.y, uw, ctrl.h}, "Uninstall", active && left) {hd_uninstall_open()}
 		if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {hd_open_page()}
 		msg := "Get downloads the mod's ZIP (Nexus Mods); Import ZIP… puts its textures beside the game's (about 25 GB free needed while it runs)"
 		if importing {
@@ -209,6 +212,8 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			sync.mutex_unlock(&task.mutex)
 		} else if proj {
 			msg = fmt.tprintf("Imported from %s (%s voices); the game's own files are unchanged", hd_info("zip"), hd_info("region") == "c" ? "Japanese" : "English")
+		} else if left {
+			msg = "A stopped import's files are kept: Import ZIP… goes on from them, Uninstall deletes them"
 		}
 		note_text(g, msg, note, importing ? ACCENT : DIM)
 

@@ -225,6 +225,13 @@ main :: proc() {
 			for l in task.log {fmt.println(l)}
 			os.exit(task.failed ? 1 : 0)
 		}
+		if a == "--hd-uninstall" { 	// (Features & Mods > HD Project's Uninstall, without a window -- the game folder from the settings alone: no
+			// Check, which may find another install)
+			task_start("Uninstall HD Project", hd_uninstall_task)
+			thread_join_task()
+			for l in task.log {fmt.println(l)}
+			os.exit(task.failed ? 1 : 0)
+		}
 		if a == "--hd-import" { 	// (--hd-import ZIP: Features & Mods > HD Textures' Import, without a window)
 			zip := ""
 			for b, i in os.args {if b == "--hd-import" && i + 1 < len(os.args) {zip = os.args[i + 1]}}
@@ -303,7 +310,7 @@ main :: proc() {
 	for !app.window.close_requested {
 		frame_start := time.tick_now()
 		win_events := iv.pump(app, &ctx)
-		if len(app.window.input) > 0 || win_events != {} || sync.atomic_load(&task.running) || confirm_discard || confirm_hd_discard || update_dialog == 1 || browser_is_open() {
+		if len(app.window.input) > 0 || win_events != {} || sync.atomic_load(&task.running) || confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || browser_is_open() {
 			last_active = frame_start
 		}
 		mx, my := input.mouse_position(&ctx)
@@ -314,7 +321,7 @@ main :: proc() {
 			no_compiler_dialog = len(compilers_get()) == 0 ? 1 : 2
 		}
 		pick_poll()
-		g.modal = confirm_discard || confirm_hd_discard || update_dialog == 1 || no_compiler_dialog == 1 || browser_is_open()
+		g.modal = confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || no_compiler_dialog == 1 || browser_is_open()
 		_, wy := input.wheel(&ctx)
 		frame_wheel = int(wy * 3)
 		if !g.modal {log_scroll = max(0, log_scroll + frame_wheel)}
@@ -365,6 +372,7 @@ draw_window :: proc(g: ^Gui, w: ^platform.Window) {
 	if update_dialog == 1 && !confirm_discard {draw_update(g)}
 	if confirm_discard {draw_confirm(g, get_game())}
 	if confirm_hd_discard && !confirm_discard {draw_hd_discard_confirm(g)}
+	if confirm_hd_uninstall && !confirm_discard && !confirm_hd_discard {draw_hd_uninstall_confirm(g)}
 	if no_compiler_dialog == 1 {draw_no_compiler(g, w)}
 	if browser_is_open() {draw_browser(g, frame_wheel)}
 }
@@ -544,7 +552,15 @@ draw_task :: proc(g: ^Gui, r: ui.Rect, running: bool) {
 	if !running && prog < 0 {prog = 0}
 	progress_bar(g, ui.Rect{pb.x, pb.y + px(g, 5), pb.w, px(g, 3)}, prog, running)
 	st, logr := ui.cut_top(rest2, px(g, 20))
-	label(g, g.small, task.status, st, DIM)
+	status := task.status
+	// (a step that has shown the same line for a while says how long: a slow step does not look like a hang, and a
+	// hang is plain to see)
+	if running && status != "" {
+		if el := time.tick_since(task.status_at); el >= 30 * time.Second {
+			status = fmt.tprintf("%s   (%d:%02d on this step)", status, int(el / time.Minute), int(el / time.Second) % 60)
+		}
+	}
+	label(g, g.small, status, st, DIM)
 	_, logr = ui.cut_top(logr, px(g, 6))
 
 	// the log, newest at the bottom (the wheel scrolls back)

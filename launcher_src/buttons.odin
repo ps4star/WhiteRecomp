@@ -93,7 +93,7 @@ bb_import :: proc(t: ^Task, path: string, f: ^os.File, entries: []Zip_Entry) {
 			return
 		}
 		out := pjoin({tmp, kind}, context.temp_allocator)
-		if !zip_extract(f, ent, out) {logf(t, "Cannot unpack %s from the ZIP.", ent.name); t.failed = true; return}
+		if !zip_extract(f, ent, out) {logf(t, "Cannot unpack %s from the ZIP: %s.", ent.name, zip_why()); t.failed = true; return}
 		data, err := os.read_entire_file(out, context.temp_allocator)
 		if err != nil || len(data) != BB_IMGB_SIZE {logf(t, "Cannot read %s.", out); t.failed = true; return}
 		px := data[BB_OFFSET:BB_OFFSET + BB_BYTES]

@@ -5,6 +5,8 @@ package launcher
 
 import "core:os"
 import "core:strings"
+import "core:sys/posix"
+import "core:time"
 
 Child :: struct {
 	p: os.Process,
@@ -29,6 +31,30 @@ child_read :: proc(r: Child_Pipe, buf: []u8) -> int {
 	return n
 }
 
+// 1: the child's output has something to read (or has ended: the read then says so); 0: nothing within ms; -1: error
+child_poll :: proc(r: Child_Pipe, ms: int) -> int {
+	pfd := posix.pollfd {
+		fd     = posix.FD(os.fd(r)),
+		events = {.IN},
+	}
+	k := posix.poll(&pfd, 1, i32(ms))
+	if k > 0 {return 1}
+	if k == 0 || posix.errno() == .EINTR {return 0}
+	return -1
+}
+
+// has the child ended (without waiting)? Its exit code then -- it is reaped: child_close, not child_wait, after this
+child_exited :: proc(c: Child) -> (code: int, done: bool) {
+	st, err := os.process_wait(c.p, 0)
+	if err == .Timeout {return 0, false}
+	if err != nil {return -1, true}
+	return st.exit_code, true
+}
+
+child_close :: proc(c: Child, r: Child_Pipe) {
+	os.close(r)
+}
+
 child_wait :: proc(c: Child, r: Child_Pipe) -> int {
 	os.close(r)
 	st, err := os.process_wait(c.p)
@@ -42,7 +68,8 @@ child_wait :: proc(c: Child, r: Child_Pipe) -> int {
 // long for every program, and Wine then started all over again for the next one. The HD Project's zones run the mod's
 // tools three times per block, hundreds of blocks per zone: half an hour and more per zone, issue #25.) The output,
 // when wanted, is read from the file afterwards; the file is removed.
-run_to_file :: proc(t: ^Task, cmd: []string, dir, out_path: string, capture: ^strings.Builder = nil) -> (code: int, started: bool) {
+RUN_NOTE :: 3 * time.Minute
+run_to_file :: proc(t: ^Task, cmd: []string, dir, out_path: string, capture: ^strings.Builder = nil, timeout: time.Duration = 0) -> (code: int, started: bool) {
 	_ = os.remove(out_path) // (a new file: one still held by an earlier program's leftovers is left to them)
 	f, ferr := os.open(out_path, {.Write, .Create, .Trunc})
 	if ferr != nil {return -1, false}
@@ -51,9 +78,31 @@ run_to_file :: proc(t: ^Task, cmd: []string, dir, out_path: string, capture: ^st
 	if perr != nil {_ = os.remove(out_path); return -1, false}
 	c := Child{p}
 	task_add_child(t, c)
-	st, werr := os.process_wait(p)
+	// (in steps: a program that runs long says so in the log every RUN_NOTE, so a slow step does not look like a hang;
+	// with a timeout, one that runs longer is stopped)
+	start := time.tick_now()
+	noted := time.Duration(0)
+	st: os.Process_State
+	werr: os.Error
+	killed := false
+	nap := 5 * time.Millisecond
+	for {
+		// (a check that does not wait -- waitid WNOHANG -- then a nap: a timed wait is a kqueue on macOS, which fails
+		// for a program that ended before it was set up; quick tools are the common case, so the naps start short)
+		st, werr = os.process_wait(p, 0)
+		if werr != .Timeout {break}
+		time.sleep(nap)
+		nap = min(nap * 2, 200 * time.Millisecond)
+		el := time.tick_since(start)
+		if el - noted >= RUN_NOTE {noted = el; logf(t, "(%s is still running: %d min so far)", run_name(cmd), int(el / time.Minute))}
+		if timeout > 0 && el > timeout && !killed {
+			logf(t, "%s did not finish within %d seconds: stopped.", run_name(cmd), int(timeout / time.Second))
+			_ = os.process_kill(p)
+			killed = true
+		}
+	}
 	task_remove_child(t, c)
-	code = werr != nil ? -1 : st.exit_code
+	code = werr != nil || killed ? -1 : st.exit_code
 	if capture != nil {
 		if data, rerr := os.read_entire_file(out_path, context.temp_allocator); rerr == nil {
 			s, _ := strings.replace_all(string(data), "\r", "", context.temp_allocator)

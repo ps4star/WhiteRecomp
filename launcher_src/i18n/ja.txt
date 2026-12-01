@@ -999,3 +999,33 @@ GUI Scale:
 	UIの大きさ:
 The battle HUD and menus, and the field's centred menus and button prompts
 	バトルのHUDとメニュー、フィールド中央のメニューとボタン表示
+Uninstall
+	アンインストール
+A stopped import's files are kept: Import ZIP… goes on from them, Uninstall deletes them
+	中断したインポートのファイルが残っています：「ZIP をインポート…」はその続きから進め、「アンインストール」は削除します
+Uninstall the HD Project?
+	HD Project をアンインストールしますか？
+Everything the HD Project's import made is deleted (%.1f GB): its archives, the files it unpacked from the ZIP and its log. An import after this starts from nothing, as the first one did. The mod's ZIP itself is not touched.
+	HD Project のインポートで作成されたものをすべて削除します（%.1f GB）：アーカイブ、ZIP から展開したファイル、ログ。今後のインポートは初回と同じく最初から行われます。Mod の ZIP 自体には触れません。
+The HD Fonts & GUI textures stay.
+	HD Fonts & GUI のテクスチャは残ります。
+The game's original archives were discarded: until you verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files), the game cannot start.
+	ゲームの元のアーカイブは破棄されています：Steam でゲームファイルを確認するまで（プロパティ > インストール済みファイル > ゲームファイルの整合性を確認）、ゲームは起動できません。
+Keep it
+	残す
+Uninstall HD Project
+	HD Project をアンインストール
+Uninstalled
+	アンインストール完了
+The HD Project is uninstalled: as if it had never been imported.
+	HD Project をアンインストールしました：一度もインポートしていない状態です。
+The HD Fonts & GUI textures were kept.
+	HD Fonts & GUI のテクスチャは残しました。
+HD Textures is Off.
+	HD テクスチャはオフです。
+The game's original archives were discarded before: verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files) to get them back -- the game needs them, and so does an Import.
+	ゲームの元のアーカイブは以前に破棄されています：Steam でゲームファイルを確認して（プロパティ > インストール済みファイル > ゲームファイルの整合性を確認）元に戻してください。ゲームにもインポートにも必要です。
+Some files could not be deleted (see above): close the game and Uninstall again.
+	一部のファイルを削除できませんでした（上記参照）：ゲームを終了して、もう一度アンインストールしてください。
+There is nothing of the HD Project to uninstall.
+	アンインストールする HD Project のファイルはありません。

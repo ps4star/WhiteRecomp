@@ -987,3 +987,33 @@ GUI Scale:
 	Escala da interface:
 The battle HUD and menus, and the field's centred menus and button prompts
 	O HUD e os menus de batalha, e os menus centralizados e avisos de botões no campo
+Uninstall
+	Desinstalar
+A stopped import's files are kept: Import ZIP… goes on from them, Uninstall deletes them
+	Os arquivos de uma importação interrompida foram mantidos: "Importar ZIP…" continua a partir deles, "Desinstalar" os apaga
+Uninstall the HD Project?
+	Desinstalar o HD Project?
+Everything the HD Project's import made is deleted (%.1f GB): its archives, the files it unpacked from the ZIP and its log. An import after this starts from nothing, as the first one did. The mod's ZIP itself is not touched.
+	Tudo o que a importação do HD Project criou será apagado (%.1f GB): seus arquivos compactados, os arquivos extraídos do ZIP e seu log. Uma importação depois disso começa do zero, como a primeira. O ZIP do mod em si não é alterado.
+The HD Fonts & GUI textures stay.
+	As texturas do HD Fonts & GUI são mantidas.
+The game's original archives were discarded: until you verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files), the game cannot start.
+	Os arquivos originais do jogo foram descartados: até você verificar os arquivos do jogo no Steam (Propriedades > Arquivos instalados > Verificar integridade dos arquivos do jogo), o jogo não pode iniciar.
+Keep it
+	Manter
+Uninstall HD Project
+	Desinstalar o HD Project
+Uninstalled
+	Desinstalado
+The HD Project is uninstalled: as if it had never been imported.
+	O HD Project foi desinstalado: como se nunca tivesse sido importado.
+The HD Fonts & GUI textures were kept.
+	As texturas do HD Fonts & GUI foram mantidas.
+HD Textures is Off.
+	Texturas HD está desligado.
+The game's original archives were discarded before: verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files) to get them back -- the game needs them, and so does an Import.
+	Os arquivos originais do jogo foram descartados antes: verifique os arquivos do jogo no Steam (Propriedades > Arquivos instalados > Verificar integridade dos arquivos do jogo) para recuperá-los; o jogo precisa deles, e a importação também.
+Some files could not be deleted (see above): close the game and Uninstall again.
+	Alguns arquivos não puderam ser apagados (veja acima): feche o jogo e desinstale de novo.
+There is nothing of the HD Project to uninstall.
+	Não há nada do HD Project para desinstalar.

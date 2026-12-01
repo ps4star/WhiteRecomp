@@ -72,7 +72,7 @@ hard_import :: proc(t: ^Task, path: string, f: ^os.File, entries: []Zip_Entry) {
 		base := filepath.base(e.name)
 		l := strings.to_lower(base, context.temp_allocator)
 		if !strings.has_suffix(l, ".txt") || strings.has_suffix(e.name, "/") {continue}
-		if !zip_extract(f, e, pjoin({dest, base}, context.temp_allocator)) {logf(t, "Cannot unpack %s from the ZIP.", e.name); t.failed = true; return}
+		if !zip_extract(f, e, pjoin({dest, base}, context.temp_allocator)) {logf(t, "Cannot unpack %s from the ZIP: %s.", e.name, zip_why()); t.failed = true; return}
 		n += 1
 	}
 	for m in HARD_MODS {

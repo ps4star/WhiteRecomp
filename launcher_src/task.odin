@@ -7,6 +7,7 @@ import "core:fmt"
 import "core:strings"
 import "core:sync"
 import "core:thread"
+import "core:time"
 
 LOG_MAX :: 2000 // lines kept
 
@@ -16,6 +17,7 @@ Task :: struct {
 	log:       [dynamic]string,
 	progress:  f32, // 0..1; < 0: no progress to show
 	status:    string, // one line under the progress bar
+	status_at: time.Tick, // when it last changed (the window says how long a step has gone on without a change)
 	running:   bool,
 	cancel:    bool,
 	failed:    bool,
@@ -51,6 +53,7 @@ set_status :: proc(t: ^Task, progress: f32, f: string, args: ..any) {
 	s := fmt.aprintf(f, ..args)
 	sync.mutex_lock(&t.mutex)
 	defer sync.mutex_unlock(&t.mutex)
+	if s != t.status {t.status_at = time.tick_now()}
 	delete(t.status)
 	t.status = s
 	t.progress = progress
@@ -131,7 +134,14 @@ Output_Mode :: enum {
 
 // Runs a program (cmd[0] is its path) and waits. Its stdout and stderr are logged (mode) and, with `capture`, also
 // collected. on_line sees every line (e.g. to read progress from it). Returns the exit code; started is false if it
-// could not be run at all.
+// could not be run at all. timeout > 0: a program still running after that long is stopped (logged; code -1).
+//
+// The wait is for the PROGRAM, not for the end of its output: a program's output pipe is inherited by whatever it
+// starts in the background, and that can hold it open long after the program is gone -- Wine's services do, for as
+// long as Wine's server runs, and the HD import keeps that server up for the whole import (wine_server_keep): waiting
+// for the pipe to close hung the XIII HD import for good right after its unzip (2026-11-30, macOS). So the pipe is
+// read while it has something, and once the program has ended, for RUN_DRAIN at most.
+RUN_DRAIN :: 2 * time.Second
 run :: proc(
 	t: ^Task,
 	cmd: []string,
@@ -139,6 +149,7 @@ run :: proc(
 	mode := Output_Mode.Log,
 	capture: ^strings.Builder = nil,
 	on_line: proc(t: ^Task, line: string) = nil,
+	timeout: time.Duration = 0,
 ) -> (
 	code: int,
 	started: bool,
@@ -150,6 +161,9 @@ run :: proc(
 	}
 	task_add_child(t, c)
 	defer task_remove_child(t, c)
+	start := time.tick_now()
+	ended: time.Tick
+	exited, killed := false, false
 
 	line := make([dynamic]u8, context.temp_allocator)
 	buf: [4096]u8
@@ -164,6 +178,20 @@ run :: proc(
 		last_cr^ = cr
 	}
 	for {
+		p := child_poll(r, 200)
+		if p == 0 { // (nothing to read: has the program ended? has it run too long?)
+			if !exited {
+				if ec, done := child_exited(c); done {exited = true; code = ec; ended = time.tick_now()}
+			}
+			if exited && time.tick_since(ended) > RUN_DRAIN {break} // (something it left running holds the pipe)
+			if !exited && !killed && timeout > 0 && time.tick_since(start) > timeout {
+				logf(t, "%s did not finish within %d seconds: stopped.", run_name(cmd), int(timeout / time.Second))
+				child_kill(c)
+				killed = true
+			}
+			continue
+		}
+		if p < 0 {break}
 		n := child_read(r, buf[:])
 		if n <= 0 {break}
 		for b in buf[:n] {
@@ -177,5 +205,16 @@ run :: proc(
 		}
 	}
 	if len(line) > 0 {emit(t, string(line[:]), false, &last_cr, mode, capture, on_line)}
-	return child_wait(c, r), true
+	if exited {child_close(c, r)} else {code = child_wait(c, r)}
+	if killed {code = -1}
+	return code, true
+}
+
+// the program a command runs, for messages: the Windows program Wine is given, else the command itself
+run_name :: proc(cmd: []string) -> string {
+	base :: proc(a: string) -> string {i := strings.last_index_any(a, `/\`); return a[i + 1:]}
+	for a in cmd {
+		if strings.has_suffix(strings.to_lower(a, context.temp_allocator), ".exe") {return base(a)}
+	}
+	return len(cmd) > 0 ? base(cmd[0]) : "?"
 }

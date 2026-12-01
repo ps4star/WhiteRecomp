@@ -100,7 +100,7 @@ list :: proc(f: ^os.File, allocator := context.allocator) -> (entries: [dynamic]
 				q := int(hsize - extra)
 				for q < len(h) {
 					rs, rok := vint(h, &q)
-					if !rok {break}
+					if !rok || rs == 0 || rs > u64(len(h)) {break} // (a damaged size: it would not move on)
 					r0 := q
 					rt, _ := vint(h, &q)
 					if rt == 1 {e.crypt = true}

@@ -23,6 +23,7 @@ import "core:path/filepath"
 import "core:slice"
 import "core:strings"
 import "core:sync"
+import "core:time"
 import "rar5"
 import "shared:iv_system/ren"
 import ui "shared:iv_ui"
@@ -31,6 +32,8 @@ HD_URL :: "https://www.nexusmods.com/finalfantasy13/mods/17"
 HD_DIR_NAME :: "white_data_hd"
 HD_MARKER :: "whiterecomp_hd.txt"
 HD_NEEDS_BYTES :: u64(25e9) // (free space an import needs while it runs: the ZIP's textures, the game's archives unpacked and the new ones)
+HD_PROBE_TIMEOUT :: 3 * time.Minute // (ff13tool run once to see that it runs: seconds; Wine's first start on a slow Mac, a minute)
+HD_TOOL_TIMEOUT :: 30 * time.Minute // (any one run of the mod's tools: the longest take a few minutes -- one that runs this long is stuck)
 // the "HD Fonts and GUI" mod (Dendonflo's, Nexus Mods 67): its hd_textures/ folder (hash_database.txt and the .dds files)
 // unpacked into the same HD folder; the runtime swaps textures by their contents as the mod's version.dll does
 // (hle_d3d9.c hdt_*). One switch: HD Textures On uses every HD pack installed.
@@ -175,21 +178,55 @@ zip_entries :: proc(f: ^os.File, allocator := context.allocator) -> (entries: [d
 // pages in RAM until the kernel stalls every writer -- the launcher and the rest of the desktop with it.
 ZIP_CHUNK :: 4 << 20
 
-// buf filled from offset off of f (short reads continued, errors retried a few times)
+// why the last zip_extract / write_checked failed, for the log (zip_why). (2026-11-30: every failure says what went
+// wrong -- unreadable ZIP, damaged entry, full disk -- not only "cannot unpack".)
+@(thread_local)
+zip_error: string
+zip_fail :: proc(f: string, args: ..any) -> bool {zip_error = fmt.tprintf(f, ..args); return false}
+zip_why :: proc() -> string {return zip_error != "" ? zip_error : "unknown error"}
+
+// The progress of an unpack, shown while it runs: also inside a big file (the status changes at least every second or
+// so, so a slow disk does not look like a hang) and Cancel works there too.
+Zip_Progress :: struct {
+	t:           ^Task,
+	what:        string, // "Unpacking the ZIP"
+	n, files:    int, // this file is the n-th of files
+	done, total: u64, // bytes of the files before this one, of all
+	lo, hi:      f32, // the progress bar's part for it
+	last:        time.Tick,
+	name:        string, // this file's name (shown while a big one is unpacked)
+	checking:    bool, // an earlier import's file being checked, not unpacked
+}
+// cur bytes of this file done: the status updated (not more often than every 250 ms, unless force); false: cancelled
+zip_progress :: proc(p: ^Zip_Progress, cur: u64, force := false) -> bool {
+	if p == nil || p.t == nil {return true}
+	if cancelled(p.t) {return false}
+	if !force && p.last != {} && time.tick_since(p.last) < 250 * time.Millisecond {return true}
+	p.last = time.tick_now()
+	d := p.done + cur
+	frac := f32(f64(d) / f64(max(p.total, 1)))
+	s := fmt.tprintf("%s: %d of %d files (%.1f of %.1f GB)", p.what, p.n, p.files, f64(d) / 1e9, f64(p.total) / 1e9)
+	if cur > 0 && p.name != "" {s = fmt.tprintf("%s, %s %s", s, p.checking ? "checking" : "now", filepath.base(p.name))}
+	set_status(p.t, p.lo + (p.hi - p.lo) * min(frac, 1), "%s", s)
+	return true
+}
+
+// buf filled from offset off of f (short reads continued, errors retried a few times, with a short pause between)
 read_full_at :: proc(f: ^os.File, buf: []u8, off: i64) -> bool {
 	got, tries := 0, 0
 	for got < len(buf) {
 		n, err := os.read_at(f, buf[got:], off + i64(got))
 		if n > 0 {got += n; tries = 0; continue}
+		if err == nil || err == .EOF {return zip_fail("the ZIP ends early (at %d of the %d bytes needed): it is not whole -- download it again", off + i64(got), off + i64(len(buf)))}
 		tries += 1
-		if tries > 5 || (err == nil && n == 0) {return false} // (the end of the file before the end of buf: truncated)
-		_ = err
+		if tries > 5 {return zip_fail("the ZIP cannot be read at byte %d (%v): is the disk or drive it is on still there?", off + i64(got), err)}
+		time.sleep(time.Duration(tries) * 200 * time.Millisecond)
 	}
 	return true
 }
 
 // the CRC32 of a file (0, false: unreadable)
-file_crc32 :: proc(path: string) -> (crc: u32, size: i64, ok: bool) {
+file_crc32 :: proc(path: string, prog: ^Zip_Progress = nil) -> (crc: u32, size: i64, ok: bool) {
 	f, err := os.open(path)
 	if err != nil {return}
 	defer os.close(f)
@@ -197,7 +234,12 @@ file_crc32 :: proc(path: string) -> (crc: u32, size: i64, ok: bool) {
 	defer delete(buf)
 	for {
 		n, rerr := os.read_at(f, buf, size)
-		if n > 0 {crc = hash.crc32(buf[:n], crc); size += i64(n); continue}
+		if n > 0 {
+			crc = hash.crc32(buf[:n], crc)
+			size += i64(n)
+			if !zip_progress(prog, u64(size)) {return 0, 0, false}
+			continue
+		}
 		if rerr != nil && rerr != .EOF {return 0, 0, false}
 		break
 	}
@@ -205,53 +247,57 @@ file_crc32 :: proc(path: string) -> (crc: u32, size: i64, ok: bool) {
 }
 
 // dest already holds this entry's whole contents (a file left by an earlier, stopped import)
-zip_have :: proc(e: Zip_Entry, dest: string) -> bool {
+zip_have :: proc(e: Zip_Entry, dest: string, prog: ^Zip_Progress = nil) -> bool {
 	fi, err := os.stat(dest, context.temp_allocator)
 	if err != nil || fi.type == .Directory || fi.size != i64(e.usize) {return false}
-	crc, size, ok := file_crc32(dest)
+	if prog != nil {prog.checking = true}
+	defer if prog != nil {prog.checking = false}
+	crc, size, ok := file_crc32(dest, prog)
 	return ok && size == i64(e.usize) && crc == e.crc
 }
 
 // data written as dest: through dest.part, checked (crc) before the rename. For an archive entry already in memory
 // (the RAR reader's, a deflated ZIP entry)
 write_checked :: proc(dest: string, data: []u8, crc: u32, check_crc: bool) -> bool {
-	_ = os.make_directory_all(filepath.dir(dest))
+	if !make_dirs(filepath.dir(dest)) {return zip_fail("cannot make the folder %s", filepath.dir(dest))}
 	part := strings.concatenate({dest, ".part"}, context.temp_allocator)
 	out, err := os.open(part, {.Write, .Create, .Trunc})
-	if err != nil {return false}
+	if err != nil {return zip_fail("cannot write %s (%v)", part, err)}
 	ok := true
 	for o := 0; o < len(data) && ok; o += ZIP_CHUNK {
-		if _, werr := os.write(out, data[o:min(o + ZIP_CHUNK, len(data))]); werr != nil {ok = false}
+		if _, werr := os.write(out, data[o:min(o + ZIP_CHUNK, len(data))]); werr != nil {ok = zip_fail("cannot write %s (%v): is the disk full?", part, werr)}
 	}
 	if ok {flush_to_disk(out)}
 	os.close(out)
-	if ok && check_crc && hash.crc32(data) != crc {ok = false}
-	if ok {_ = os.remove(dest); ok = os.rename(part, dest) == nil}
+	if ok && check_crc && hash.crc32(data) != crc {ok = zip_fail("its contents do not match the ZIP's checksum: the ZIP is damaged -- download it again")}
+	if ok {_ = os.remove(dest); if rerr := os.rename(part, dest); rerr != nil {ok = zip_fail("cannot rename %s (%v)", part, rerr)}}
 	if !ok {_ = os.remove(part)}
 	return ok
 }
 
-// one entry written to dest (stored or deflated): see above
-zip_extract :: proc(f: ^os.File, e: Zip_Entry, dest: string) -> bool {
-	if e.method != 0 && e.method != 8 {return false}
+// one entry written to dest (stored or deflated): see above. prog: the unpack's progress (status, Cancel)
+zip_extract :: proc(f: ^os.File, e: Zip_Entry, dest: string, prog: ^Zip_Progress = nil) -> bool {
+	zip_error = ""
+	if e.method != 0 && e.method != 8 {return zip_fail("it is compressed in a way this launcher does not read (method %d): make the ZIP again with plain ZIP compression", e.method)}
 	lh: [30]u8
-	if !read_full_at(f, lh[:], i64(e.lho)) || le32(lh[:], 0) != 0x04034b50 {return false}
+	if !read_full_at(f, lh[:], i64(e.lho)) {return false}
+	if le32(lh[:], 0) != 0x04034b50 {return zip_fail("the ZIP is damaged where this file starts -- download it again")}
 	start := i64(e.lho) + 30 + i64(le16(lh[:], 26)) + i64(le16(lh[:], 28))
 	if e.method == 8 { // (deflated: only the mod's small files -- its lists and tools -- so in memory)
-		if e.csize > 1 << 30 || e.usize > 1 << 30 {return false}
+		if e.csize > 1 << 30 || e.usize > 1 << 30 {return zip_fail("it is too big to unpack compressed (%d MB): make the ZIP again storing the big files uncompressed", e.usize >> 20)}
 		data := make([]u8, int(e.csize))
 		defer delete(data)
 		if !read_full_at(f, data, start) {return false}
 		out := make([dynamic]u8)
 		defer delete(out)
-		if deflate.inflate_raw_from_bytes(&out, data, int(e.usize)) != nil || u64(len(out)) != e.usize {return false}
+		if deflate.inflate_raw_from_bytes(&out, data, int(e.usize)) != nil || u64(len(out)) != e.usize {return zip_fail("it cannot be decompressed: the ZIP is damaged -- download it again")}
 		return write_checked(dest, out[:], e.crc, true)
 	}
-	if e.csize != e.usize {return false}
-	_ = os.make_directory_all(filepath.dir(dest))
+	if e.csize != e.usize {return zip_fail("the ZIP's sizes for it do not agree: the ZIP is damaged -- download it again")}
+	if !make_dirs(filepath.dir(dest)) {return zip_fail("cannot make the folder %s", filepath.dir(dest))}
 	part := strings.concatenate({dest, ".part"}, context.temp_allocator)
 	out, err := os.open(part, {.Write, .Create, .Trunc})
-	if err != nil {return false}
+	if err != nil {return zip_fail("cannot write %s (%v)", part, err)}
 	buf := make([]u8, ZIP_CHUNK)
 	defer delete(buf)
 	crc: u32 = 0
@@ -261,15 +307,16 @@ zip_extract :: proc(f: ^os.File, e: Zip_Entry, dest: string) -> bool {
 		n := int(min(u64(ZIP_CHUNK), e.csize - done))
 		if !read_full_at(f, buf[:n], start + i64(done)) {ok = false; break}
 		crc = hash.crc32(buf[:n], crc)
-		if _, werr := os.write(out, buf[:n]); werr != nil {ok = false; break}
+		if _, werr := os.write(out, buf[:n]); werr != nil {ok = zip_fail("cannot write %s (%v): is the disk full?", part, werr); break}
 		done += u64(n)
 		unsynced += u64(n)
 		if unsynced >= 64 << 20 {flush_to_disk(out); unsynced = 0}
+		if !zip_progress(prog, done) {ok = zip_fail("cancelled"); break}
 	}
 	if ok {flush_to_disk(out)}
 	os.close(out)
-	ok = ok && crc == e.crc
-	if ok {_ = os.remove(dest); ok = os.rename(part, dest) == nil}
+	if ok && crc != e.crc {ok = zip_fail("its contents do not match the ZIP's checksum: the ZIP is damaged -- download it again")}
+	if ok {_ = os.remove(dest); if rerr := os.rename(part, dest); rerr != nil {ok = zip_fail("cannot rename %s (%v)", part, rerr)}}
 	if !ok {_ = os.remove(part)}
 	return ok
 }
@@ -373,9 +420,9 @@ hd_tool :: proc(h: ^Hd, exe: string, args: []string, dir: string = "") -> (code:
 	c: int
 	started: bool
 	when ODIN_OS == .Windows {
-		c, started = run(h.t, cmd[:], dir = dir != "" ? dir : h.work, mode = .Quiet, capture = &out)
+		c, started = run(h.t, cmd[:], dir = dir != "" ? dir : h.work, mode = .Quiet, capture = &out, timeout = HD_TOOL_TIMEOUT)
 	} else { 	// (through a file, not a pipe: Wine's background processes would hold a pipe open -- run_to_file)
-		c, started = run_to_file(h.t, cmd[:], dir != "" ? dir : h.work, pjoin({h.work, ".tool_output.txt"}, context.temp_allocator), &out)
+		c, started = run_to_file(h.t, cmd[:], dir != "" ? dir : h.work, pjoin({h.work, ".tool_output.txt"}, context.temp_allocator), &out, timeout = HD_TOOL_TIMEOUT)
 	}
 	code = int(i32(u32(c & 0xffffffff)))
 	hlog(h, "> %s %s  [%s]\n%s(exit %d)", exe, strings.join(args, " ", context.temp_allocator), dir != "" ? dir : h.work, strings.to_string(out), code)
@@ -503,7 +550,7 @@ hd_import_task :: proc(t: ^Task, zip_path: string) {
 		if !file_exists(pjoin({wine_prefix(), "system.reg"}, context.temp_allocator)) {
 			set_status(t, -1, "Setting up Wine (the first time: about a minute)")
 			_ = os.make_directory_all(wine_prefix())
-			if code, started := run(t, wine_cmd(h.wine, {"wineboot", "--init"}), mode = .Quiet); !started || code != 0 {
+			if code, started := run(t, wine_cmd(h.wine, {"wineboot", "--init"}), mode = .Quiet, timeout = WINE_SETUP_TIMEOUT); !started || code != 0 {
 				logf(t, "Wine could not set up its folder (%s).", wine_prefix())
 				t.failed = true
 				return
@@ -565,37 +612,53 @@ hd_import_task :: proc(t: ^Task, zip_path: string) {
 			l := strings.to_lower(e.name, context.temp_allocator)
 			if !strings.has_suffix(l, "/") && hd_zip_wanted(l) {total += e.usize; nfiles += 1}
 		}
+		prog := Zip_Progress{t = t, what = "Unpacking the ZIP", files = nfiles, total = total, lo = 0, hi = 0.15}
 		for e in entries {
 			l := strings.to_lower(e.name, context.temp_allocator)
 			if strings.has_suffix(l, "/") || !hd_zip_wanted(l) {continue}
 			if strings.contains(e.name, "..") {logf(t, "The ZIP has a file outside its folder (%s): not the mod's ZIP.", e.name); t.failed = true; return}
 			if cancelled(t) {return}
 			n += 1
-			if n % 10 == 0 {set_status(t, 0.15 * f32(f64(done) / f64(max(total, 1))), "Unpacking the ZIP: %d of %d files (%.1f of %.1f GB)", n, nfiles, f64(done) / 1e9, f64(total) / 1e9)}
+			prog.n, prog.done, prog.name = n, done, e.name
+			zip_progress(&prog, 0, force = n == 1 || n == nfiles)
 			dest := pjoin({h.work, e.name}, context.temp_allocator)
-			if zip_have(e, dest) {skipped += 1} else if !zip_extract(f, e, dest) {
-				logf(t, "Cannot unpack %s from the ZIP (is there room? is the ZIP whole?).", e.name)
+			if zip_have(e, dest, &prog) {skipped += 1} else if !zip_extract(f, e, dest, &prog) {
+				if cancelled(t) {return}
+				logf(t, "Cannot unpack %s from the ZIP: %s.", e.name, zip_why())
 				t.failed = true
 				return
 			}
 			done += e.usize
 		}
+		set_status(t, 0.15, "Unpacked the ZIP: %d files (%.1f GB)", nfiles, f64(total) / 1e9)
+		logf(t, "Unpacked the ZIP: %d files.", nfiles)
 		if skipped > 0 {logf(t, "%d of the ZIP's %d files were already unpacked (an earlier import's): kept.", skipped, nfiles)}
 		hlog(&h, "ZIP: %d files, %d unpacked before", nfiles, skipped)
 		// (the PCs' list: the mod's "install all" uses LoadHDPCs.tx1)
 		pcs := pjoin({h.work, "Data", "LoadHDPCs.txt"}, context.temp_allocator)
 		_ = os.copy_file(pcs, pjoin({h.work, "Data", "LoadHDPCs.tx1"}, context.temp_allocator))
 	}
-	// (the tools run at all? -- Wine's 32-bit support)
+	// (the tools run at all? -- Wine's 32-bit support. Its output into a file, as every tool's (hd_tool): through a pipe,
+	// the Wine services this first Wine program starts hold the pipe open as long as Wine's server runs -- kept up for
+	// the whole import by wine_server_keep -- and this waited for good, right after the unzip: v0.0.22 on macOS)
 	{
+		set_status(t, 0.15, "Checking that the mod's tools run%s", ODIN_OS == .Windows ? "" : " (Wine)")
 		out := strings.builder_make(context.temp_allocator)
 		cmd := make([dynamic]string, context.temp_allocator)
 		prog := pjoin({h.work, "SupportFiles", "ff13tool.exe"}, context.temp_allocator)
-		when ODIN_OS == .Windows {append(&cmd, prog)} else {append(&cmd, ..wine_cmd(h.wine, {prog}))}
-		_, started := run(t, cmd[:], dir = h.work, mode = .Quiet, capture = &out)
+		started: bool
+		when ODIN_OS == .Windows {
+			append(&cmd, prog)
+			_, started = run(t, cmd[:], dir = h.work, mode = .Quiet, capture = &out, timeout = HD_PROBE_TIMEOUT)
+		} else {
+			append(&cmd, ..wine_cmd(h.wine, {prog}))
+			_, started = run_to_file(t, cmd[:], h.work, pjoin({h.work, ".tool_output.txt"}, context.temp_allocator), &out, timeout = HD_PROBE_TIMEOUT)
+		}
+		if cancelled(t) {return}
 		if !started || !strings.contains(strings.to_string(out), "FF13 extract/repack tool") {
 			log_line(t, "The mod's ff13tool.exe does not run here.")
 			when ODIN_OS != .Windows {log_line(t, "Wine needs its 32-bit support for it (see the Home tab's Wine line).")}
+			if o := strings.trim_space(strings.to_string(out)); o != "" {logf(t, "What it said: %s", o[:min(len(o), 600)])}
 			t.failed = true
 			return
 		}
@@ -1004,12 +1067,14 @@ hd_gui_import :: proc(t: ^Task, path: string, f: ^os.File, files: []Gui_File, is
 	logf(t, "Importing %s (%d files, %.1f GB) into %s", filepath.base(path), len(todo), f64(total) / 1e9, pjoin({dest, "hd_textures"}, context.temp_allocator))
 	done: u64 = 0
 	skipped := 0
+	prog := Zip_Progress{t = t, what = "Unpacking", files = len(todo), total = total, lo = 0, hi = 1}
 	for e, i in todo {
 		if cancelled(t) {return}
 		rel := e.name[len(prefix):]
 		if rel == "" || strings.contains(rel, "..") {continue}
 		out := pjoin({tmp, rel}, context.temp_allocator)
-		if i % 10 == 0 {set_status(t, f32(f64(done) / f64(max(total, 1))), "Unpacking: %d of %d files", i, len(todo))}
+		prog.n, prog.done, prog.name = i + 1, done, e.name
+		zip_progress(&prog, 0, force = i == 0)
 		done += e.size
 		if is_rar {
 			if e.rar.has_crc {
@@ -1021,15 +1086,17 @@ hd_gui_import :: proc(t: ^Task, path: string, f: ^os.File, files: []Gui_File, is
 			if !xok {logf(t, "Cannot unpack %s (%s).", e.name, rar5.last_error); t.failed = true; return}
 			wok := write_checked(out, data, 0, false) // (rar5.extract checked its CRC32 already)
 			delete(data)
-			if !wok {logf(t, "Cannot write %s (is there room?).", out); t.failed = true; return}
-		} else if zip_have(e.zip, out) {
+			if !wok {logf(t, "Cannot write %s: %s.", out, zip_why()); t.failed = true; return}
+		} else if zip_have(e.zip, out, &prog) {
 			skipped += 1
-		} else if !zip_extract(f, e.zip, out) {
-			logf(t, "Cannot unpack %s from the ZIP (is there room? is the ZIP whole?).", e.name)
+		} else if !zip_extract(f, e.zip, out, &prog) {
+			if cancelled(t) {return}
+			logf(t, "Cannot unpack %s from the ZIP: %s.", e.name, zip_why())
 			t.failed = true
 			return
 		}
 	}
+	set_status(t, 1, "Unpacked %d files (%.1f GB)", len(todo), f64(total) / 1e9)
 	if skipped > 0 {logf(t, "%d of the %d files were already unpacked (an earlier import's): kept.", skipped, len(todo))}
 	// (in place of an earlier import's)
 	final := pjoin({dest, "hd_textures"}, context.temp_allocator)
@@ -1060,4 +1127,127 @@ hd_work_clean :: proc(work: string, keep: map[string]bool) {
 		l := strings.to_lower(e.name, context.temp_allocator)
 		if e.type == .Directory && (l == "textures" || l == "data" || l == "supportfiles") {prune_tree(work, e.name, keep)} else {_ = os.remove_all(e.fullpath)}
 	}
+}
+
+// ---------------------------------------------------------------------------------------------- Uninstall
+// The HD Project's import undone (2026-11-30, the user: "completely reverses everything that Import ZIP does, such that
+// the user can cleanly re-unzip the mod in a state identical to the state of never having imported the ZIP"): its HD
+// folder's archives and marker (wherever an import put them: beside the game's data or in the launcher's data folder),
+// the working folders an import keeps to go on from (with what it unpacked from the ZIP), its log and its write test --
+// and the switch Off when no HD pack is left. The HD Fonts & GUI textures, a separate import, stay. The game's own files
+// were never changed; after Discard Old Assets they are gone, and Steam's Verify integrity of game files brings them back.
+// (Wine's folder stays: Convert Movies uses it too, and an import makes it again if it is missing.)
+confirm_hd_uninstall: bool
+hd_uninstall_size: i64 // (what it deletes: counted when the dialog opens)
+hd_uninstall_open :: proc() {
+	hd_uninstall_size = 0
+	for l in hd_project_left() {hd_uninstall_size += tree_size(l.path)}
+	confirm_hd_uninstall = true
+}
+
+@(private = "file")
+Hd_Left :: struct {
+	path: string,
+	keep_gui: bool, // an HD folder that has the GUI mod's textures too: all of it but those
+}
+// what an HD Project import left
+hd_project_left :: proc(allocator := context.temp_allocator) -> [dynamic]Hd_Left {
+	list := make([dynamic]Hd_Left, allocator)
+	work := strings.concatenate({HD_DIR_NAME, "_work"}, context.temp_allocator)
+	dirs := make([dynamic]string, context.temp_allocator)
+	if settings.game_dir != "" {
+		append(&dirs, pjoin({settings.game_dir, HD_DIR_NAME}, allocator), pjoin({settings.game_dir, work}, allocator))
+		if p := pjoin({settings.game_dir, strings.concatenate({HD_MARKER[:len(HD_MARKER) - 4], "_probe.tmp"}, context.temp_allocator)}, allocator); file_exists(p) {append(&list, Hd_Left{p, false})}
+	}
+	append(&dirs, data_path("hd"), data_path("hd_work"))
+	for d, i in dirs {
+		if !dir_exists(d) {continue}
+		if i % 2 == 0 { 	// (an HD folder: the HD Project's only when its marker or its archives are there)
+			has_proj := file_exists(pjoin({d, HD_MARKER}, context.temp_allocator)) || dir_exists(pjoin({d, "sys"}, context.temp_allocator)) || dir_exists(pjoin({d, "zone"}, context.temp_allocator))
+			if !has_proj {continue}
+			append(&list, Hd_Left{d, file_exists(pjoin({d, HD_GUI_MARKER}, context.temp_allocator)) && dir_exists(pjoin({d, "hd_textures"}, context.temp_allocator))})
+		} else {
+			append(&list, Hd_Left{d, false})
+		}
+	}
+	if l := data_path("hd_import.log"); file_exists(l) {append(&list, Hd_Left{l, false})}
+	return list
+}
+// anything to uninstall (more than the log)
+hd_project_installed :: proc() -> bool {
+	for l in hd_project_left() {if !strings.has_suffix(l.path, "hd_import.log") {return true}}
+	return false
+}
+
+hd_uninstall_task :: proc(t: ^Task) {
+	left := hd_project_left()
+	if len(left) == 0 {log_line(t, "There is nothing of the HD Project to uninstall."); return}
+	discarded := hd_discarded() // (known before its marker goes)
+	n_ok := 0
+	for l, i in left {
+		if cancelled(t) {break}
+		set_status(t, f32(i) / f32(len(left)), "Deleting %s", l.path)
+		if l.keep_gui { 	// (all of the folder but the GUI mod's textures and their marker)
+			entries, err := os.read_all_directory_by_path(l.path, context.temp_allocator)
+			if err != nil {logf(t, "Cannot read %s: %v", l.path, err); t.failed = true; continue}
+			for e in entries {
+				if e.name == "hd_textures" || e.name == HD_GUI_MARKER {continue}
+				_ = os.remove_all(e.fullpath)
+				if os.exists(e.fullpath) {logf(t, "Could not delete %s (is the game running?).", e.fullpath); t.failed = true}
+			}
+			n_ok += 1
+			continue
+		}
+		if dir_exists(l.path) {_ = os.remove_all(l.path)} else {_ = os.remove(l.path)}
+		if os.exists(l.path) {logf(t, "Could not delete %s (is the game running?).", l.path); t.failed = true} else {n_ok += 1}
+	}
+	if cancelled(t) {log_line(t, "Uninstall stopped: Uninstall again to delete the rest.")}
+	if !hd_ready() {settings.hd_on = false}
+	save_settings()
+	gdir := game_out_dir()
+	if file_exists(pjoin({gdir, GAME_NAME + ".cfg"}, context.temp_allocator)) {_ = write_cfg(gdir)}
+	for l in left {
+		if l.keep_gui {logf(t, "Deleted the HD Project's files in %s (its HD Fonts & GUI textures kept)", l.path)} else {logf(t, "%s %s", os.exists(l.path) ? "Left:" : "Deleted:", l.path)}
+	}
+	if t.failed {
+		log_line(t, "Some files could not be deleted (see above): close the game and Uninstall again.")
+		return
+	}
+	log_line(t, "The HD Project is uninstalled: as if it had never been imported.")
+	if hd_gui_ready() {log_line(t, "The HD Fonts & GUI textures were kept.")}
+	if !hd_ready() {log_line(t, "HD Textures is Off.")}
+	if discarded {log_line(t, "The game's original archives were discarded before: verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files) to get them back -- the game needs them, and so does an Import.")}
+	set_status(t, 1, "Uninstalled")
+}
+
+draw_hd_uninstall_confirm :: proc(g: ^Gui) {
+	g.in_modal = true
+	defer g.in_modal = false
+	box := dialog_box(g, px(g, 560), px(g, 300))
+	in_ := ui.inset_xy(box, px(g, 24), px(g, 22))
+	ren.draw_text(g.dl, g.big, tr("Uninstall the HD Project?"), {in_.x, in_.y}, TEXT)
+	y := in_.y + g.big.line_height + px(g, 12)
+	text := fmt.tprintf(tr("Everything the HD Project's import made is deleted (%.1f GB): its archives, the files it unpacked from the ZIP and its log. An import after this starts from nothing, as the first one did. The mod's ZIP itself is not touched."), f64(hd_uninstall_size) / 1e9)
+	if hd_gui_ready() {text = strings.concatenate({text, " ", tr("The HD Fonts & GUI textures stay.")}, context.temp_allocator)}
+	if hd_discarded() {text = strings.concatenate({text, " ", tr("The game's original archives were discarded: until you verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files), the game cannot start.")}, context.temp_allocator)}
+	paragraph(g, g.font, text, {in_.x, y, in_.w, 0}, TEXT, px(g, 2))
+	btns := dialog_buttons(g, box)
+	yes, no := ui.columns(btns, 0, 2, px(g, 8)), ui.columns(btns, 1, 2, px(g, 8))
+	if button(g, yes, "Uninstall", sync.atomic_load(&task.running) == false, primary = true) {
+		confirm_hd_uninstall = false
+		task_start("Uninstall HD Project", hd_uninstall_task)
+	}
+	if button(g, no, "Keep it") {confirm_hd_uninstall = false}
+}
+
+// the size of a file, or of a folder's files (recursively)
+tree_size :: proc(p: string) -> i64 {
+	fi, err := os.stat(p, context.temp_allocator)
+	if err != nil {return 0}
+	if fi.type != .Directory {return fi.size}
+	total: i64 = 0
+	entries, rerr := os.read_all_directory_by_path(p, context.temp_allocator)
+	if rerr != nil {return 0}
+	for e in entries {total += tree_size(e.fullpath)}
+	return total
 }

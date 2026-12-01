@@ -264,13 +264,16 @@ runtime_option_flags :: proc(spec: Build_Spec = {}) -> []string {
 // 1280x800 (the game falls back to 1280x720 for a size 1280 wide): 1200x750 instead, fewer pixels than 720p (900,000). The Aspect Ratio dropdown (Display) shows one
 // group: res_aspect.
 Resolution :: struct {w, h: int}
-RESOLUTIONS :: [28]Resolution{{854, 480}, {960, 540}, {1280, 720}, {1600, 900}, {1920, 1080}, {2560, 1440}, {3200, 1800}, {3840, 2160},
-	{1280, 540}, {2560, 1080}, {3440, 1440}, {3840, 1600}, {5120, 2160}, {3840, 1080}, {5120, 1440},
-	{1200, 750}, {1440, 900}, {1680, 1050}, {1920, 1200}, {2560, 1600}, {2880, 1800}, {3840, 2400},
-	{960, 720}, {1024, 768}, {1440, 1080}, {1600, 1200}, {1920, 1440}, {2880, 2160}}
-RES_ULTRAWIDE :: 8 // (the first ultrawide one)
-RES_16_10 :: 15 // (the first 16:10 one)
-RES_4_3 :: 22 // (the first 4:3 one: as 16:10, the runtime's "narrower than 16:9" -- 3D Vert+, the HUD 16:9 centred, movies letterboxed)
+// 6K and 8K (2026-12-01): 16:9 5760x3240 / 7680x4320; ultrawide, 16:10 at the same widths (21:9 5760x2400 / 7680x3200,
+// 32:9 5760x1620 / 7680x2160, 16:10 5760x3600 / 7680x4800); 4:3 at the same heights (4320x3240 / 5760x4320) -- none
+// wider than 8192, the most the game is told a texture can be (hle_d3d9.c's caps)
+RESOLUTIONS :: [38]Resolution{{854, 480}, {960, 540}, {1280, 720}, {1600, 900}, {1920, 1080}, {2560, 1440}, {3200, 1800}, {3840, 2160}, {5760, 3240}, {7680, 4320},
+	{1280, 540}, {2560, 1080}, {3440, 1440}, {3840, 1600}, {5120, 2160}, {5760, 2400}, {7680, 3200}, {3840, 1080}, {5120, 1440}, {5760, 1620}, {7680, 2160},
+	{1200, 750}, {1440, 900}, {1680, 1050}, {1920, 1200}, {2560, 1600}, {2880, 1800}, {3840, 2400}, {5760, 3600}, {7680, 4800},
+	{960, 720}, {1024, 768}, {1440, 1080}, {1600, 1200}, {1920, 1440}, {2880, 2160}, {4320, 3240}, {5760, 4320}}
+RES_ULTRAWIDE :: 10 // (the first ultrawide one)
+RES_16_10 :: 21 // (the first 16:10 one)
+RES_4_3 :: 30 // (the first 4:3 one: as 16:10, the runtime's "narrower than 16:9" -- 3D Vert+, the HUD 16:9 centred, movies letterboxed)
 RES_DEFAULT :: 2 // (1280x720)
 
 // Aspect Ratio: the groups of RESOLUTIONS (not saved: the resolution decides it)

@@ -142,8 +142,15 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Subtitles & UI:")
 		subs := SUBTITLE_NAMES
 		sel := settings.subs if settings.subs < subtitle_count() else 0 // (Korean / Chinese chosen with the Asian edition, now another: English)
-		if n, ch := dropdown(g, "subtitles", ctrl, subs[:subtitle_count()], sel, active = active); ch {settings.subs = n; changed = true}
-		note_text(g, "The language of subtitles, menus and all other text", note, DIM)
+		if n, ch := dropdown(g, "subtitles", ctrl, subs[:subtitle_count()], sel, active = active && settings.translation == ""); ch {settings.subs = n; changed = true}
+		note_text(g, settings.translation != "" ? "The Translation's below" : "The language of subtitles, menus and all other text", note, DIM)
+	}
+	// Translation: an imported pack (translation.odin; its ZIP through HD Textures' Import ZIP…, which tells the mods
+	// apart), or None; Import ZIP… also here, and Export Text…: the text of the Subtitles & UI language into a folder, as
+	// a pack to start from
+	{
+		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Translation:")
+		if tl_draw_row(g, w, ctrl, note, active) {changed = true}
 	}
 	section(g, oi, &row, &first, "Cutscenes")
 	{ // (the movies' YUV -> RGB: hle_d3d9.c movie_shader_colors -- the retail port reads FF13's full-range Bink videos as limited range)

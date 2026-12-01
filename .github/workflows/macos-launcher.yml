@@ -33,6 +33,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: repo
+          ref: ${{ inputs.tag }} # (the release's own commit: its sources, and the commit in the window title)
       - uses: actions/checkout@v4
         with:
           repository: odin-lang/Odin
@@ -98,6 +99,7 @@ jobs:
           mkdir -p work && cp -R repo/launcher_src work/launcher && mv work/launcher/shared work/shared
           cp repo/README.md work/launcher/release/README.md # (publish.sh keeps it at the repo's root only)
           cd work
+          LAUNCHER_VERSION="$TAG" LAUNCHER_COMMIT="$(git -C "$GITHUB_WORKSPACE/repo" rev-parse --short=7 HEAD)" \
           ODIN="$GITHUB_WORKSPACE/odin/odin" BUNDLE="$GITHUB_WORKSPACE/deps/bundle_macos.bin" \
           MOLTENVK="$GITHUB_WORKSPACE/deps/libMoltenVK.dylib" MOLTENVK_LICENSE="$GITHUB_WORKSPACE/deps/MoltenVK_LICENSE" \
           SDL2="$GITHUB_WORKSPACE/deps/libSDL2-2.0.0.dylib" SDL2_LICENSE="$GITHUB_WORKSPACE/deps/SDL2_LICENSE.txt" \

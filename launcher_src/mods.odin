@@ -396,14 +396,20 @@ mods_make :: proc(log: ^strings.Builder) -> bool {
 	}
 	files := sculpt_files(settings)
 	for k, v in hdm_files(settings) {if k not_in files {files[k] = v}} // (HD Models+: hdmodels.odin; Body Sculpting's model of a character first)
-	if len(edits) == 0 && len(files) == 0 {return false}
+	tl, has_tl := tl_load(log) // (Features & Mods > Language > Translation: translation.odin)
+	if len(edits) == 0 && len(files) == 0 && !has_tl {return false}
 	m := strings.builder_make(context.temp_allocator)
 	for r in ([2]string{"u", "c"}) {
+		// the translation: the zones' archives first (their filelists then go into the region's archive), and the
+		// region's archive's own text
+		img_files := make(map[string]string, allocator = context.temp_allocator)
+		raw := make(map[string]bool, allocator = context.temp_allocator)
+		if has_tl && !tl_region(log, &m, &tl, dir, r, &img_files, &raw) {return false}
 		for scr in ([2]bool{false, true}) {
-			if (scr && len(files) == 0) || (!scr && len(edits) == 0) {continue}
+			if (scr && len(files) == 0) || (!scr && len(edits) == 0 && len(img_files) == 0) {continue}
 			list_rel := fmt.tprintf(scr ? "sys/filelist_scr%s.win32.bin" : "sys/filelist%s.win32.bin", r)
 			arc_rel := fmt.tprintf(scr ? "sys/white_scr%s.win32.bin" : "sys/white_img%s.win32.bin", r)
-			if !mods_archive(log, &m, dir, list_rel, arc_rel, edits, files) {return false}
+			if !mods_archive(log, &m, dir, list_rel, arc_rel, edits, scr ? files : img_files, scr ? nil : raw) {return false}
 		}
 	}
 	if strings.builder_len(m) == 0 {return false}
@@ -411,40 +417,58 @@ mods_make :: proc(log: ^strings.Builder) -> bool {
 }
 
 // one archive's filelist and .xrcext: the entries edits changes (its tables) and files replaces (path in the archive ->
-// a file of the launcher's)
+// a file of the launcher's; raw: kept unpacked)
 @(private = "file")
-mods_archive :: proc(log, m: ^strings.Builder, dir, list_rel, arc_rel: string, edits: map[string][dynamic]Wdb_Edit, files: map[string]string) -> bool {
-	lp, ap := game_data_file(list_rel), game_data_file(arc_rel)
-	if !file_exists(lp) || !file_exists(ap) {return true} // (a region the game does not have)
+mods_archive :: proc(log, m: ^strings.Builder, dir, list_rel, arc_rel: string, edits: map[string][dynamic]Wdb_Edit, files: map[string]string, raw: map[string]bool) -> bool {
+	lp := game_data_file(list_rel)
+	if !file_exists(lp) || !file_exists(game_data_file(arc_rel)) {return true} // (a region the game does not have)
 	ld, lerr := os.read_entire_file(lp, context.temp_allocator)
 	if lerr != nil {fmt.sbprintf(log, "mods: cannot read %s\n", lp); return false}
+	new_list, changed, ok := mods_apply(log, m, dir, list_rel, arc_rel, ld, edits, files, raw)
+	if !ok {return false}
+	if changed == 0 {return true}
+	if sd := pjoin({dir, filepath.dir(list_rel)}, context.temp_allocator); !make_dirs(sd) {fmt.sbprintf(log, "mods: cannot make %s\n", sd); return false}
+	if os.write_entire_file(pjoin({dir, list_rel}, context.temp_allocator), new_list) != nil {fmt.sbprintf(log, "mods: cannot write in %s\n", dir); return false}
+	return true
+}
+
+// an archive's filelist (ld) with the changes: the new list, and <dir>/<arc_rel>.xrcext with the changed entries; the
+// manifest line "<list_rel> <arc_rel> <size>" into m (list_rel "-": a list the runtime is not to swap in -- a zone's,
+// inside the region's archive: translation.odin). changed 0: nothing to do (nothing written)
+mods_apply :: proc(log, m: ^strings.Builder, dir, list_rel, arc_rel: string, ld: []u8, edits: map[string][dynamic]Wdb_Edit, files: map[string]string, raw: map[string]bool) -> (new_list: []u8, changed: int, ok: bool) {
+	ap := game_data_file(arc_rel)
 	fl, flok := filelist_read(ld)
-	if !flok {fmt.sbprintf(log, "mods: %s is not a filelist this launcher reads\n", lp); return false}
+	if !flok {fmt.sbprintf(log, "mods: the filelist of %s is not one this launcher reads\n", ap); return}
 	af, aerr := os.open(ap)
-	if aerr != nil {fmt.sbprintf(log, "mods: cannot open %s\n", ap); return false}
+	if aerr != nil {fmt.sbprintf(log, "mods: cannot open %s\n", ap); return}
 	defer os.close(af)
 	base, serr := os.file_size(af)
-	if serr != nil {return false}
+	if serr != nil {return}
 	ext := make([dynamic]u8, context.temp_allocator)
 	append(&ext, ..transmute([]u8)string("XRCEXT01"))
 	for k in 0 ..< 8 {append(&ext, u8(u64(base) >> uint(8 * k)))}
-	changed := 0
 	for &e in fl.entries {
 		parts := strings.split_n(e.text, ":", 4, context.temp_allocator)
 		if len(parts) != 4 {continue}
 		usize: int
 		body: []u8
 		if list, has := edits[parts[3]]; has {
-			table, ok := archive_entry(af, parts)
-			if !ok {fmt.sbprintf(log, "Hard Mode: cannot read %s from %s\n", parts[3], ap); return false}
-			if !wdb_apply(table, list[:], log) {fmt.sbprintf(log, "Hard Mode: %s is not a table this launcher reads\n", parts[3]); return false}
+			table, eok := archive_entry(af, parts)
+			if !eok {fmt.sbprintf(log, "Hard Mode: cannot read %s from %s\n", parts[3], ap); return}
+			if !wdb_apply(table, list[:], log) {fmt.sbprintf(log, "Hard Mode: %s is not a table this launcher reads\n", parts[3]); return}
 			comp := make([dynamic]u8, context.temp_allocator)
 			zlib_compress(&comp, table)
 			usize, body = len(table), len(comp) < len(table) ? comp[:] : table // (compressed, as the game's own; as is only if no smaller)
 		} else if src, has2 := files[parts[3]]; has2 {
-			ok: bool
-			body, usize, ok = zlib_cached(src)
-			if !ok {fmt.sbprintf(log, "Body Sculpting: cannot read %s\n", src); return false}
+			if raw[parts[3]] {
+				d, rerr := os.read_entire_file(src, context.temp_allocator)
+				if rerr != nil {fmt.sbprintf(log, "mods: cannot read %s\n", src); return}
+				body, usize = d, len(d)
+			} else {
+				zok: bool
+				body, usize, zok = zlib_cached(src)
+				if !zok {fmt.sbprintf(log, "mods: cannot read %s\n", src); return}
+			}
 		} else {continue}
 		for (i64(len(ext) - 16) + base) % 0x800 != 0 {append(&ext, 0)} // (0x800-aligned in the archive, as its own entries)
 		at := i64(len(ext) - 16) + base // (the archive offset the entry is read from)
@@ -453,18 +477,15 @@ mods_archive :: proc(log, m: ^strings.Builder, dir, list_rel, arc_rel: string, e
 		e.dirty = true
 		changed += 1
 	}
-	if changed == 0 {return true}
-	if sd := pjoin({dir, "sys"}, context.temp_allocator); !make_dirs(sd) {fmt.sbprintf(log, "mods: cannot make %s\n", sd); return false}
-	new_list, wok := filelist_write(fl)
-	if !wok {fmt.sbprintf(log, "mods: %s cannot hold the changes\n", lp); return false}
-	if os.write_entire_file(pjoin({dir, list_rel}, context.temp_allocator), new_list) != nil ||
-	   os.write_entire_file(pjoin({dir, fmt.tprintf("%s.xrcext", arc_rel)}, context.temp_allocator), ext[:]) != nil {
-		fmt.sbprintf(log, "mods: cannot write in %s\n", dir)
-		return false
-	}
+	if changed == 0 {return nil, 0, true}
+	wok: bool
+	new_list, wok = filelist_write(fl)
+	if !wok {fmt.sbprintf(log, "mods: the filelist of %s cannot hold the changes\n", ap); return}
+	xp := pjoin({dir, fmt.tprintf("%s.xrcext", arc_rel)}, context.temp_allocator)
+	if !make_dirs(filepath.dir(xp)) || os.write_entire_file(xp, ext[:]) != nil {fmt.sbprintf(log, "mods: cannot write %s\n", xp); return}
 	fmt.sbprintf(m, "%s %s %d\n", list_rel, arc_rel, base)
 	fmt.sbprintf(log, "mods: %d entries changed in %s\n", changed, filepath.base(arc_rel))
-	return true
+	return new_list, changed, true
 }
 
 // a file's zlib form, kept beside it as <file>.z (made once: the models are megabytes, the .cfg is written often)

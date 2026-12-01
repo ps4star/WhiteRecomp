@@ -120,6 +120,7 @@ log_scroll: int // lines up from the end
 frame_wheel: int // this frame's wheel steps
 game_running: bool // the game started by Run is running (game_windows.odin / game_posix.odin: start_game)
 played_last: bool // (game_running when last drawn: cfg_import as it ends)
+tl_cli_a, tl_cli_b: string // (--export-text / --import-translation / --translation's arguments)
 run_after_build: bool // (Build to Run: its Build succeeded -- draw_home starts the game)
 
 // the built game beside the launcher (build_game.odin), "" if there is none yet
@@ -248,6 +249,29 @@ main :: proc() {
 			for l in task.log {fmt.println(l)}
 			os.exit(task.failed ? 1 : 0)
 		}
+		if a == "--export-text" || a == "--import-translation" || a == "--translation" { 	// (translation packs without a window --
+			// translation.odin: --export-text LANG DIR, --import-translation ZIP-or-folder, --translation FOLDER ("" none: the
+			// game's own text); the built game's .cfg then written again)
+			for b, i in os.args {if b == a {tl_cli_a = i + 1 < len(os.args) ? os.args[i + 1] : ""; tl_cli_b = i + 2 < len(os.args) ? os.args[i + 2] : ""}}
+			task_start("Checking", check_all_task)
+			thread_join_task()
+			switch a {
+			case "--export-text":
+				task_start("Export Text", proc(t: ^Task) {tl_export(t, tl_cli_a, tl_cli_b)})
+			case "--import-translation":
+				task_start("Translation", proc(t: ^Task) {if dir_exists(tl_cli_a) {tl_import_folder(t, tl_cli_a)} else {hd_import_any(t, tl_cli_a)}})
+			case:
+				settings.translation = strings.clone(tl_cli_a)
+				save_settings()
+				task_start("Translation", proc(t: ^Task) {
+					gdir := game_out_dir()
+					if file_exists(pjoin({gdir, GAME_NAME + ".cfg"}, context.temp_allocator)) {_ = write_cfg(gdir); logf(t, "%s written", pjoin({gdir, GAME_NAME + ".cfg"}, context.temp_allocator))}
+				})
+			}
+			thread_join_task()
+			for l in task.log {fmt.println(l)}
+			os.exit(task.failed ? 1 : 0)
+		}
 		if a == "--check" {
 			task_start("Checking", check_all_task)
 			thread_join_task()
@@ -260,7 +284,7 @@ main :: proc() {
 		}
 	}
 
-	win_desc := platform.Window_Desc{title = "WhiteRecomp", width = 1080, height = 760, min_width = 940, min_height = 640, background = [3]u8{WIN_BG.r, WIN_BG.g, WIN_BG.b}}
+	win_desc := platform.Window_Desc{title = launcher_title("WhiteRecomp"), width = 1080, height = 760, min_width = 940, min_height = 640, background = [3]u8{WIN_BG.r, WIN_BG.g, WIN_BG.b}}
 	app, ok := iv.open(win_desc)
 	when ODIN_OS != .Windows {
 		// (the reason in a dialog, a launcher started from a file manager has no terminal; SDL2 offered for installing
@@ -299,6 +323,7 @@ main :: proc() {
 	defer shaders_destroy(&app.renderer)
 
 	task_start("Checking", check_all_task)
+	release_check_start() // (a newer release on GitHub: release_check.odin)
 
 	ctx: input.Context(Signal)
 	input_ctx = &ctx // (the Input Map tab's Remap a Key…)
@@ -310,7 +335,7 @@ main :: proc() {
 	for !app.window.close_requested {
 		frame_start := time.tick_now()
 		win_events := iv.pump(app, &ctx)
-		if len(app.window.input) > 0 || win_events != {} || sync.atomic_load(&task.running) || confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || browser_is_open() {
+		if len(app.window.input) > 0 || win_events != {} || sync.atomic_load(&task.running) || confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || release_dialog == 1 || browser_is_open() {
 			last_active = frame_start
 		}
 		mx, my := input.mouse_position(&ctx)
@@ -321,7 +346,7 @@ main :: proc() {
 			no_compiler_dialog = len(compilers_get()) == 0 ? 1 : 2
 		}
 		pick_poll()
-		g.modal = confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || no_compiler_dialog == 1 || browser_is_open()
+		g.modal = confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || no_compiler_dialog == 1 || release_dialog == 1 || browser_is_open()
 		_, wy := input.wheel(&ctx)
 		frame_wheel = int(wy * 3)
 		if !g.modal {log_scroll = max(0, log_scroll + frame_wheel)}
@@ -374,6 +399,9 @@ draw_window :: proc(g: ^Gui, w: ^platform.Window) {
 	if confirm_hd_discard && !confirm_discard {draw_hd_discard_confirm(g)}
 	if confirm_hd_uninstall && !confirm_discard && !confirm_hd_discard {draw_hd_uninstall_confirm(g)}
 	if no_compiler_dialog == 1 {draw_no_compiler(g, w)}
+	// (a newer release on GitHub: once nothing else is asked)
+	if release_dialog != 1 && !g.modal && update_dialog != 1 && no_compiler_dialog != 1 && !confirm_discard && !confirm_hd_discard && !confirm_hd_uninstall {_ = release_dialog_wanted()}
+	if release_dialog == 1 {draw_release_dialog(g)}
 	if browser_is_open() {draw_browser(g, frame_wheel)}
 }
 

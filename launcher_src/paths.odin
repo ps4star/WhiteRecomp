@@ -126,6 +126,7 @@ Settings :: struct {
 	steam_off:       bool, // Steam Integration: Off (XRC_NO_STEAM=1 in the .cfg); else On, the default (host_steam.c; every desktop system)
 	voice_jp:        bool, // Features & Mods > Voice: Japanese (the game's -VoiceJPMode); else English
 	subs:            int,  // Features & Mods > Subtitles & UI: an index of SUBTITLE_IDS (features.odin; XRC_LANGUAGE), 0 = English
+	translation:     string, // Features & Mods > Language > Translation: an imported pack's folder (translation.odin), "" none
 	save_dirs:       [dynamic]string, // Features & Mods > Save Folders: more folders whose .dat saves the game takes in (XRC_SAVE_DIRS; host_steam.c)
 	hd_on:           bool, // Features & Mods > HD Textures: On (XRC_HD_DIR in the .cfg: hd.odin), once a ZIP has been imported
 	button_icons:    bool, // Features & Mods > Better Button Icons: On (XRC_BUTTON_ICONS in the .cfg: buttons.odin), once the mod is imported
@@ -285,6 +286,8 @@ load_settings :: proc() {
 		case "subtitles":
 			settings.subs = 0
 			for id, k in SUBTITLE_IDS {if v == id {settings.subs = k}}
+		case "translation":
+			settings.translation = strings.clone(v)
 		case "hd":
 			settings.hd_on = n_ok && n == 1
 		case "hard":
@@ -379,6 +382,7 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "steam_off %d\n", settings.steam_off ? 1 : 0)
 	fmt.sbprintf(&b, "voice %s\n", settings.voice_jp ? "japanese" : "english")
 	fmt.sbprintf(&b, "subtitles %s\n", subtitle_id(settings.subs))
+	if settings.translation != "" {fmt.sbprintf(&b, "translation %s\n", settings.translation)}
 	for d in settings.save_dirs {fmt.sbprintf(&b, "save_dir %s\n", d)}
 	fmt.sbprintf(&b, "hd %d\n", settings.hd_on ? 1 : 0)
 	fmt.sbprintf(&b, "hard %s\n", hard_text(settings))

@@ -102,9 +102,10 @@ The picture's shape, which chooses the resolutions **Resolution** offers: **16:9
 
 The resolution the game renders at, passed to the game as `-Width=W -Height=H`, from the list for the chosen **Aspect Ratio**:
 
-- **16:9:** 854 x 480, 960 x 540, **1280 x 720** (default), 1600 x 900, 1920 x 1080, 2560 x 1440, 3200 x 1800 or 3840 x 2160. 480 and 540 are for slow GPUs.
-- **16:10:** 1200 x 750 (about as many pixels as 1280 x 720), 1440 x 900, 1680 x 1050, 1920 x 1200, 2560 x 1600, 2880 x 1800 or 3840 x 2400.
-- **Ultrawide:** 1280 x 540, 2560 x 1080, 3440 x 1440, 3840 x 1600 or 5120 x 2160 (21:9); 3840 x 1080 or 5120 x 1440 (32:9).
+- **16:9:** 854 x 480, 960 x 540, **1280 x 720** (default), 1600 x 900, 1920 x 1080, 2560 x 1440, 3200 x 1800, 3840 x 2160 (4K), 5760 x 3240 (6K) or 7680 x 4320 (8K). 480 and 540 are for slow GPUs.
+- **16:10:** 1200 x 750 (about as many pixels as 1280 x 720), 1440 x 900, 1680 x 1050, 1920 x 1200, 2560 x 1600, 2880 x 1800, 3840 x 2400, 5760 x 3600 (6K) or 7680 x 4800 (8K).
+- **Ultrawide:** 1280 x 540, 2560 x 1080, 3440 x 1440, 3840 x 1600, 5120 x 2160, 5760 x 2400 (6K) or 7680 x 3200 (8K) (21:9); 3840 x 1080, 5120 x 1440, 5760 x 1620 (6K) or 7680 x 2160 (8K) (32:9).
+- **4:3:** 960 x 720, 1024 x 768, 1440 x 1080, 1600 x 1200, 1920 x 1440, 2880 x 2160, 4320 x 3240 (6K) or 5760 x 4320 (8K).
 
 Higher is sharper and costs more GPU time. Takes effect the next time the game starts, with no Build needed.
 

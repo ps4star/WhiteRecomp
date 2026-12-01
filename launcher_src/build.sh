@@ -44,6 +44,23 @@ GEN=${LAUNCHER_GEN:-build/xrc_gen} # (the translated code packed: tools/xrc_buil
 sh tools/xrc_bink_gen.sh "$GEN/src" || { echo "build.sh: could not translate bink2w32.dll into $GEN/src" >&2; exit 1; }
 ODIN=${ODIN:-/mnt/c/Users/psivstar/Documents/git/odin/odin.exe}
 ODIN_ROOT=$(dirname "$ODIN")
+# The version in the window title (launcher/version.odin): the GitHub release these launchers are published as and
+# its commit. LAUNCHER_VERSION (the release's tag) and LAUNCHER_COMMIT (its short commit); unset, both from the
+# release repo (LAUNCHER_REPO) as pushed (origin/main): the tag that is exactly there, else <the newest tag>-dev, and
+# that commit. A release's launchers are built after its sources are pushed, with LAUNCHER_VERSION=<tag>
+# (launcher/publish.sh checks each launcher's tag and commit)
+WINGIT="/mnt/c/Program Files/Git/cmd/git.exe"
+RREPO=${LAUNCHER_REPO:-/mnt/c/Users/psivstar/Documents/proj/WhiteRecomp}
+rgit() { (cd "$RREPO" 2>/dev/null && "$WINGIT" "$@" 2>/dev/null | tr -d '\r'); }
+LV=${LAUNCHER_VERSION:-}
+[ -n "$LV" ] || LV=$(rgit describe --tags --exact-match origin/main)
+[ -n "$LV" ] || { LV=$(rgit describe --tags --abbrev=0 origin/main); LV=${LV:+$LV-dev}; }
+LV=${LV:-dev}
+LC=${LAUNCHER_COMMIT:-$(rgit rev-parse --short=7 origin/main)}
+case "$LV" in *[!A-Za-z0-9._+-]*) echo "launcher: LAUNCHER_VERSION '$LV': letters, digits and . _ + - only" >&2; exit 1 ;; esac
+VDEF="-define:LAUNCHER_VERSION=$LV"
+[ -z "$LC" ] || VDEF="$VDEF -define:LAUNCHER_COMMIT=g$LC"
+echo "launcher: version $LV${LC:+ ($LC)}"
 TARGETS=windows
 case "${1:-}" in
 windows | linux | linux_arm64 | macos) TARGETS=$1; shift ;;
@@ -112,7 +129,7 @@ for T in $TARGETS; do
 	fi
 	case $T in
 	windows)
-		(cd "$STAGE" && "$ODIN" build launcher -out:WhiteRecompLauncher_windows.exe -collection:shared=shared -subsystem:windows -o:speed "$@") || exit 1
+		(cd "$STAGE" && "$ODIN" build launcher -out:WhiteRecompLauncher_windows.exe -collection:shared=shared -subsystem:windows -o:speed $VDEF "$@") || exit 1
 		cp "$STAGE/WhiteRecompLauncher_windows.exe" build/WhiteRecompLauncher_windows.exe
 		ls -la build/WhiteRecompLauncher_windows.exe
 		;;
@@ -128,7 +145,7 @@ for T in $TARGETS; do
 			done
 		fi
 		rm -f "$STAGE/whiterecomp_linux.o"
-		(cd "$STAGE" && "$ODIN" build launcher -out:whiterecomp_linux.o -collection:shared=shared -target:linux_amd64 -build-mode:obj -o:speed "$@") || exit 1
+		(cd "$STAGE" && "$ODIN" build launcher -out:whiterecomp_linux.o -collection:shared=shared -target:linux_amd64 -build-mode:obj -o:speed $VDEF "$@") || exit 1
 		$XCC -o build/WhiteRecompLauncher_linux "$STAGE/whiterecomp_linux.o" "$STB/stb_truetype.a" "$STB/stb_rect_pack.a" "$STB/stb_image.a" \
 			-lm -ldl -lpthread || exit 1
 		glibc_check build/WhiteRecompLauncher_linux
@@ -157,7 +174,7 @@ for T in $TARGETS; do
 			done
 		fi
 		rm -f "$STAGE/whiterecomp_linux_arm64.o"
-		(cd "$STAGE" && "$ODIN" build launcher -out:whiterecomp_linux_arm64.o -collection:shared=shared -target:linux_arm64 -build-mode:obj -o:speed "$@") || exit 1
+		(cd "$STAGE" && "$ODIN" build launcher -out:whiterecomp_linux_arm64.o -collection:shared=shared -target:linux_arm64 -build-mode:obj -o:speed $VDEF "$@") || exit 1
 		$XLD -o build/WhiteRecompLauncher_linux_arm64 "$STAGE/whiterecomp_linux_arm64.o" "$STB/stb_truetype.a" "$STB/stb_rect_pack.a" "$STB/stb_image.a" \
 			-lm -ldl -lpthread || exit 1
 		glibc_check build/WhiteRecompLauncher_linux_arm64

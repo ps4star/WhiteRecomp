@@ -405,7 +405,7 @@ game_out_dir :: proc() -> string {
 cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	s := build_settings(spec)
 	fmt.sbprintf(b, "XRC_GAME_ARGS=%s\n", game_args(s))
-	fmt.sbprintf(b, "XRC_LANGUAGE=%s\n", subtitle_for_game(s.subs)) // (the text language: Features & Mods > Subtitles & UI)
+	fmt.sbprintf(b, "XRC_LANGUAGE=%s\n", tl_language(s, subtitle_for_game(s.subs))) // (the text language: Features & Mods > Subtitles & UI, or the Translation's -- translation.odin)
 	if len(s.save_dirs) > 0 {fmt.sbprintf(b, "XRC_SAVE_DIRS=%s\n", strings.join(s.save_dirs[:], "|", context.temp_allocator))} // (Features & Mods > Save Folders; "|": in no Windows path)
 	if spec.cross == nil {hd_cfg_line(b)} // (Features & Mods > HD Textures: this computer's folder)
 	if spec.cross == nil {mods_cfg_line(b)} // (Features & Mods > Hard Mode: the changed tables, this computer's -- mods.odin)

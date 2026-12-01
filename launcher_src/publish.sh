@@ -55,6 +55,15 @@ asset_url() {
 	curl -s -H "Authorization: Bearer $TOKEN" "https://api.github.com/repos/$GH_REPO/releases/$1/assets?per_page=100" |
 		tr -d '\n ' | grep -o '"url":"[^"]*/assets/[0-9]*","id":[0-9]*,"node_id":"[^"]*","name":"'"$2"'"' | sed 's/^"url":"\([^"]*\)".*/\1/' | head -1
 }
+# stamped SHA FILE...: stops unless each launcher was built for release TAG at commit SHA (its window title says so:
+# launcher/version.odin; launcher/build.sh with LAUNCHER_VERSION=TAG, after the sources were pushed)
+stamped() {
+	S7=$(printf %s "$1" | cut -c1-7); shift
+	for f in "$@"; do
+		grep -a -q -F "launcher-release $TAG g$S7" "$f" || {
+			echo "publish: $f was not built as $TAG at $S7 (origin/main): push the sources, then LAUNCHER_VERSION=$TAG sh launcher/build.sh ..."; exit 1; }
+	done
+}
 if [ "${1:-}" = update ]; then
 	TAG=${2:?usage: launcher/publish.sh update TAG [REPO]}
 	REPO=${3:-/mnt/c/Users/psivstar/Documents/proj/WhiteRecomp}
@@ -67,6 +76,7 @@ if [ "${1:-}" = update ]; then
 	[ -n "$ID" ] || { echo "publish: no release $TAG"; exit 1; }
 	# the tag to the sources these launchers were built from
 	SHA=$(cd "$REPO" && "$WINGIT" rev-parse origin/main | tr -d '\r')
+	stamped "$SHA" build/WhiteRecompLauncher_windows.exe build/WhiteRecompLauncher_linux build/WhiteRecompLauncher_linux_arm64
 	CODE=$(curl -s -o /dev/null -w '%{http_code}' -X PATCH -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
 		"https://api.github.com/repos/$GH_REPO/git/refs/tags/$TAG" -d "{\"sha\":\"$SHA\",\"force\":true}")
 	[ "$CODE" = 200 ] || { echo "publish: moving tag $TAG to $SHA failed ($CODE)"; exit 1; }
@@ -108,6 +118,7 @@ if [ "${1:-}" = release ]; then
 	no_sources "$REPO"
 	gh_token
 	SHA=$(cd "$REPO" && "$WINGIT" rev-parse origin/main | tr -d '\r')
+	stamped "$SHA" build/WhiteRecompLauncher_windows.exe build/WhiteRecompLauncher_linux build/WhiteRecompLauncher_linux_arm64
 	if [ "${REPLACE:-0}" = 1 ]; then # REPLACE=1: every earlier release and its tag deleted first
 		curl -s -H "Authorization: Bearer $TOKEN" "https://api.github.com/repos/$GH_REPO/releases?per_page=100" |
 			sed -n 's/^    "id": \([0-9]*\),$/\1/p; s/^    "tag_name": "\(.*\)",$/T \1/p' | while read -r x y; do
@@ -163,10 +174,12 @@ It is built inside the ff13decomp2 project (it lives there as `launcher/`), beca
 carries -- its `bundle.bin`: the translated game code, the runtime, FFmpeg's libraries and the movie
 converter -- comes from that project's build:
 
-    sh launcher/build.sh all      # build/WhiteRecompLauncher_windows.exe and build/WhiteRecompLauncher_linux
-    sh launcher/build.sh linux_arm64   # build/WhiteRecompLauncher_linux_arm64
-    sh launcher/publish.sh        # copies these sources into this repo
-    sh launcher/publish.sh release vX.Y.Z   # (after committing and pushing) uploads the launchers to a GitHub release
+    sh launcher/publish.sh        # copies these sources into this repo; then commit and push
+    LAUNCHER_VERSION=vX.Y.Z sh launcher/build.sh all   # after the push: build/WhiteRecompLauncher_windows.exe and _linux,
+                                  # the release's version and commit (origin/main) in their window title
+    LAUNCHER_VERSION=vX.Y.Z sh launcher/build.sh linux_arm64   # build/WhiteRecompLauncher_linux_arm64
+    LAUNCHER_VERSION=vX.Y.Z sh launcher/build.sh macos         # build/bundle_macos.bin (GitHub's Mac runner builds that one)
+    sh launcher/publish.sh release vX.Y.Z   # uploads the launchers to a GitHub release (it checks each one's version and commit)
 
 `bundle.bin` is not in this repo (it is made per target by `tools/bundle`, and is embedded in the launchers).
 The launchers are on the repo's GitHub Releases, not in the repo.

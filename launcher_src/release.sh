@@ -20,6 +20,11 @@ set -eu
 cd "$(dirname "$0")/.."
 ROOT=$PWD
 REL=launcher/release
+# the window title's version (launcher/version.odin): LAUNCHER_VERSION (the release's tag) and LAUNCHER_COMMIT (its
+# short commit), as the macOS workflow passes them; unset: "dev"
+VDEF=""
+[ -z "${LAUNCHER_VERSION:-}" ] || VDEF="-define:LAUNCHER_VERSION=$LAUNCHER_VERSION"
+[ -z "${LAUNCHER_COMMIT:-}" ] || VDEF="$VDEF -define:LAUNCHER_COMMIT=g$LAUNCHER_COMMIT"
 mkdir -p dist
 
 case "$(uname -s)" in
@@ -43,7 +48,7 @@ Linux)
 	D=dist/ff13-launcher-linux-x64
 	rm -rf "$D"
 	mkdir -p "$D"
-	"$ODIN" build launcher -collection:shared=shared -o:speed -out:"$D/ff13-launcher"
+	"$ODIN" build launcher -collection:shared=shared -o:speed $VDEF -out:"$D/ff13-launcher"
 	cp $REL/README.md $REL/THIRD_PARTY_LICENSES.txt "$D/"
 	tar -C dist -czf "$D.tar.gz" ff13-launcher-linux-x64
 	ls -la "$D.tar.gz"
@@ -71,8 +76,8 @@ Darwin)
 	rm -rf "$APP" dist/ff13-launcher-macos.zip
 	mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks" "$APP/Contents/Resources"
 	# one program for both kinds of Mac (each builds its own kind of game: ARM64 on Apple silicon, x86-64 on Intel)
-	"$ODIN" build launcher -collection:shared=shared -o:speed -target:darwin_arm64 -out:dist/ff13-launcher-arm64
-	"$ODIN" build launcher -collection:shared=shared -o:speed -target:darwin_amd64 -out:dist/ff13-launcher-amd64
+	"$ODIN" build launcher -collection:shared=shared -o:speed $VDEF -target:darwin_arm64 -out:dist/ff13-launcher-arm64
+	"$ODIN" build launcher -collection:shared=shared -o:speed $VDEF -target:darwin_amd64 -out:dist/ff13-launcher-amd64
 	lipo -create -output "$APP/Contents/MacOS/ff13-launcher" dist/ff13-launcher-arm64 dist/ff13-launcher-amd64
 	rm -f dist/ff13-launcher-arm64 dist/ff13-launcher-amd64
 	cp "$MVK" "$APP/Contents/Frameworks/libMoltenVK.dylib"

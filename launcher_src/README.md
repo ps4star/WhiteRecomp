@@ -11,10 +11,12 @@ It is built inside the ff13decomp2 project (it lives there as `launcher/`), beca
 carries -- its `bundle.bin`: the translated game code, the runtime, FFmpeg's libraries and the movie
 converter -- comes from that project's build:
 
-    sh launcher/build.sh all      # build/WhiteRecompLauncher_windows.exe and build/WhiteRecompLauncher_linux
-    sh launcher/build.sh linux_arm64   # build/WhiteRecompLauncher_linux_arm64
-    sh launcher/publish.sh        # copies these sources into this repo
-    sh launcher/publish.sh release vX.Y.Z   # (after committing and pushing) uploads the launchers to a GitHub release
+    sh launcher/publish.sh        # copies these sources into this repo; then commit and push
+    LAUNCHER_VERSION=vX.Y.Z sh launcher/build.sh all   # after the push: build/WhiteRecompLauncher_windows.exe and _linux,
+                                  # the release's version and commit (origin/main) in their window title
+    LAUNCHER_VERSION=vX.Y.Z sh launcher/build.sh linux_arm64   # build/WhiteRecompLauncher_linux_arm64
+    LAUNCHER_VERSION=vX.Y.Z sh launcher/build.sh macos         # build/bundle_macos.bin (GitHub's Mac runner builds that one)
+    sh launcher/publish.sh release vX.Y.Z   # uploads the launchers to a GitHub release (it checks each one's version and commit)
 
 `bundle.bin` is not in this repo (it is made per target by `tools/bundle`, and is embedded in the launchers).
 The launchers are on the repo's GitHub Releases, not in the repo.

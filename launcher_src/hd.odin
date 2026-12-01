@@ -1002,6 +1002,7 @@ hd_import_any :: proc(t: ^Task, path: string) {
 		if sculpt_is_mod(entries[:]) {defer os.close(f); sculpt_import(t, path, f, entries[:]); return} // (Body Sculpting: sculpt.odin)
 		if hdm_is_mod(entries[:]) {defer os.close(f); hdm_import(t, path, f, entries[:]); return} // (HD Models+: hdmodels.odin)
 		if bb_is_mod(entries[:]) {defer os.close(f); bb_import(t, path, f, entries[:]); return} // (Better Button Icons: buttons.odin)
+		if tl_is_pack(entries[:]) {defer os.close(f); tl_import(t, path, f, entries[:]); return} // (a translation pack: translation.odin)
 		for e in entries {
 			if strings.has_suffix(strings.to_lower(e.name, context.temp_allocator), "hd_textures/hash_database.txt") {
 				defer os.close(f)

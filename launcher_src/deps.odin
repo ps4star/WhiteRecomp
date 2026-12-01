@@ -138,8 +138,12 @@ when ODIN_OS == .Windows {
 	@(rodata) FFMPEG_SYS_LIBS := []string{"-l:libssl.so.3", "-l:libcrypto.so.3"}
 }
 when ODIN_OS == .Windows {
-	// (--image-base: the exe above guest memory, which is at a fixed address from 0x7fff0000 to 0x17fff0000: src/include/xrc.h)
-	@(rodata) LINK_LIBS := []string{"-static", "-Wl,--image-base,0x200000000", "-pthread", "-ldxguid", "-lole32", "-loleaut32", "-luuid", "-luser32", "-lgdi32", "-lwinmm", "-limm32", "-lshell32", "-lsetupapi", "-lversion", "-lm"} // (imm32 .. version: SDL2, linked in)
+	// (--image-base: the exe above guest memory, which is at a fixed address from 0x7fff0000 to 0x17fff0000: src/include/xrc.h.
+	// --disable-dynamicbase: no ASLR for the game -- with it (and high-entropy VA) Windows moves the whole bottom-up
+	// layout, the loader's heap and every thread stack, by a random offset that now and then lands in that range, and
+	// the game cannot start ("the host address 7fff0000 is taken", 2026-12-01). Without it the exe is at its base and
+	// the heaps and stacks fill up from the bottom of the address space, below the guest range)
+	@(rodata) LINK_LIBS := []string{"-static", "-Wl,--image-base,0x200000000", "-Wl,--disable-dynamicbase", "-Wl,--disable-high-entropy-va", "-pthread", "-ldxguid", "-lole32", "-loleaut32", "-luuid", "-luser32", "-lgdi32", "-lwinmm", "-limm32", "-lshell32", "-lsetupapi", "-lversion", "-lm"} // (imm32 .. version: SDL2, linked in)
 } else {
 	@(rodata) LINK_LIBS := []string{"-pthread", "-lm", "-ldl"} // (-ldl: Vulkan and SDL2 are loaded at run time)
 }

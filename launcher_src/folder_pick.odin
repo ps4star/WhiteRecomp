@@ -46,6 +46,7 @@ Pick_Kind :: enum {
 	Game,
 	Saves,
 	Zip,
+	Export,
 }
 @(private = "file")
 pick_kind: Pick_Kind
@@ -57,7 +58,9 @@ pick_title :: proc() -> string {
 	case .Saves:
 		return "Choose a folder with save files (.dat)"
 	case .Zip:
-		return "Choose a mod's archive (the HD Project's .zip, HD Fonts and GUI's .rar, Console Button Prompts' .zip)"
+		return "Choose a mod's archive (the HD Project's .zip, HD Fonts and GUI's .rar, Console Button Prompts' .zip, a translation's .zip)"
+	case .Export:
+		return "Choose a folder for the game's text (Export Text: a translation pack to start from)"
 	case .Game:
 	}
 	return "Choose the FINAL FANTASY XIII folder"
@@ -66,6 +69,7 @@ pick_title :: proc() -> string {
 browse_for_game :: proc(w: ^platform.Window) {pick_kind = .Game; pick_saves = false; browse(w)}
 browse_for_saves :: proc(w: ^platform.Window) {pick_kind = .Saves; pick_saves = true; browse(w)}
 browse_for_hd_zip :: proc(w: ^platform.Window) {pick_kind = .Zip; pick_saves = false; browse(w)}
+browse_for_export :: proc(w: ^platform.Window) {pick_kind = .Export; pick_saves = false; browse(w)}
 
 // where a ZIP is looked for first: Downloads, else home
 zip_start_dir :: proc() -> string {
@@ -103,6 +107,8 @@ use_picked :: proc(p: string) {
 		add_save_dir(p)
 	case .Zip:
 		hd_import_start(p) // (hd.odin)
+	case .Export:
+		tl_export_start(p) // (translation.odin)
 	case .Game:
 		use_game_folder(p)
 	}

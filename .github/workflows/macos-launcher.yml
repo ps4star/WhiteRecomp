@@ -21,7 +21,7 @@ env:
   SDL2_VERSION: 2.32.8
   # Wine carried in the app (Contents/Resources/wine): Gcenx's Wine Stable, a WoW64 build (32-bit Windows programs on
   # Catalina and later; Rosetta 2 on Apple silicon), its SHA-256 pinned
-  WINE_URL: https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.0_1/wine-stable-11.0_1-osx64.tar.xz
+  WINE_URL: https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.0_1/wine-stable-11.0_1-macos-x64.tar.xz
   WINE_SHA256: b50dc50ec7f41d58b115a6b685d4d1315ba3c797bd3aa0f49213f2703cb82388
   WINE_LICENSE_URL: https://gitlab.winehq.org/wine/wine/-/raw/wine-11.0/COPYING.LIB
   GH_TOKEN: ${{ github.token }}
@@ -71,7 +71,14 @@ jobs:
         run: |
           set -x
           mkdir -p deps && cd deps
-          curl -fsSL -o wine.tar.xz "$WINE_URL"
+          # (the asset renamed on its release since -- it was -osx64 until 2026-11-30: the one with the pinned sha256)
+          curl -fsSL -o wine.tar.xz "$WINE_URL" || {
+            T=${WINE_URL%/*}; T=${T##*/}
+            U=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/Gcenx/macOS_Wine_builds/releases/tags/$T" |
+              jq -r --arg d "sha256:$WINE_SHA256" '.assets[] | select(.digest == $d) | .browser_download_url' | head -1)
+            [ -n "$U" ] || { echo "no Wine archive with sha256 $WINE_SHA256 on Gcenx/macOS_Wine_builds $T"; exit 1; }
+            curl -fsSL -o wine.tar.xz "$U"
+          }
           echo "$WINE_SHA256  wine.tar.xz" | shasum -a 256 -c -
           tar xf wine.tar.xz
           W="Wine Stable.app/Contents/Resources/wine"

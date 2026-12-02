@@ -119,6 +119,7 @@ Sdl :: struct {
 	PollEvent:                 proc "c" (e: ^Sdl_Event) -> c.int,
 	WaitEventTimeout:          proc "c" (e: ^Sdl_Event, ms: c.int) -> c.int,
 	StartTextInput:            proc "c" (),
+	StopTextInput:             proc "c" (),
 	CreateSystemCursor:        proc "c" (id: c.int) -> ^Sdl_Cursor,
 	SetCursor:                 proc "c" (cur: ^Sdl_Cursor),
 	ShowCursor:                proc "c" (toggle: c.int) -> c.int,
@@ -230,6 +231,7 @@ sdl_load :: proc(app_id := "") -> bool {
 	sym(&sdl.PollEvent, "SDL_PollEvent", &missing)
 	sym(&sdl.WaitEventTimeout, "SDL_WaitEventTimeout", &missing)
 	sym(&sdl.StartTextInput, "SDL_StartTextInput", &missing)
+	sym(&sdl.StopTextInput, "SDL_StopTextInput", &missing)
 	sym(&sdl.CreateSystemCursor, "SDL_CreateSystemCursor", &missing)
 	sym(&sdl.SetCursor, "SDL_SetCursor", &missing)
 	sym(&sdl.ShowCursor, "SDL_ShowCursor", &missing)

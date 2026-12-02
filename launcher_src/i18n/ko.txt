@@ -1035,3 +1035,33 @@ The camera eases into place and zooms in when the leader stops
 	카메라가 부드럽게 따라가며 리더가 멈추면 확대됩니다
 The camera follows at once: no drift after turning, no zoom in
 	카메라가 즉시 따라갑니다: 회전 후 미끄러짐도 확대도 없음
+PS3 Cutscenes
+	PS3 컷신
+PS3 Cutscenes:
+	PS3 컷신:
+Import from PS3 Disc…
+	PS3 디스크에서 가져오기…
+Import Again…
+	다시 가져오기…
+%d cutscenes from the PS3 in use (English voice)
+	PS3 컷신 %d개 사용 중 (영어 음성)
+The PS3 release's sharper cutscenes, from your decrypted FINAL FANTASY XIII PS3 disc image (.iso)
+	PS3판의 더 선명한 컷신, 복호화된 FINAL FANTASY XIII PS3 디스크 이미지(.iso)에서
+PC Cutscenes:
+	PC 컷신:
+Restore
+	복원
+Click to confirm
+	클릭하여 확인
+The PC's own, kept as .bak files (%.1f GB): Restore puts them back; Discard deletes them
+	PC판 원본은 .bak 파일로 보관됨 (%.1f GB): 복원은 되돌리고, 삭제는 지웁니다
+The PC's own cutscenes are in use
+	PC판 컷신 사용 중
+Discard deletes the PC cutscenes for good (Steam's file check brings them back): click again
+	삭제하면 PC 컷신이 완전히 지워집니다 (Steam 파일 무결성 검사로 복구 가능): 다시 클릭
+Choose your FINAL FANTASY XIII PS3 disc image (a decrypted .iso)
+	FINAL FANTASY XIII PS3 디스크 이미지 선택 (복호화된 .iso)
+(no folders or disc images here)
+	(여기에 폴더나 디스크 이미지가 없음)
+Click the PS3 disc image to import its cutscenes.
+	PS3 디스크 이미지를 클릭해 컷신을 가져옵니다.

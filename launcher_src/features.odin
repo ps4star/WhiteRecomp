@@ -24,6 +24,7 @@ import "core:fmt"
 import "core:os"
 import "core:strings"
 import "core:sync"
+import "core:time"
 import "shared:iv_system/platform"
 import "shared:iv_system/ren"
 import ui "shared:iv_ui"
@@ -178,6 +179,34 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			}
 			note_text(g, a.tip, {bx, n2.y, n2.x + n2.w - bx, n2.h}, DIM)
 		}
+	}
+	section(g, oi, &row, &first, "PS3 Cutscenes")
+	{ // (ps3movies.odin: the PS3 release's cutscenes from the player's disc image; the PC's kept as .bak files)
+		@(static) cache_t: time.Tick
+		@(static) mp4s, baks: int
+		@(static) bak_bytes: i64
+		@(static) armed: bool // (Discard: a second click does it)
+		if cache_t == {} || time.tick_since(cache_t) > 2 * time.Second {mp4s, baks, bak_bytes = ps3_state(settings.game_dir); cache_t = time.tick_now()}
+		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "PS3 Cutscenes:")
+		if button(g, ctrl, mp4s > 0 ? "Import Again…" : "Import from PS3 Disc…", active && get_game().ok) {armed = false; browse_for_iso(w)}
+		note_text(g, mp4s > 0 ? fmt.tprintf("%d cutscenes from the PS3 in use (English voice)", mp4s) : "The PS3 release's sharper cutscenes, from your decrypted FINAL FANTASY XIII PS3 disc image (.iso)", note, mp4s > 0 ? GOOD : DIM)
+		c2, n2 := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "PC Cutscenes:")
+		half := (c2.w - px(g, 8)) / 2
+		if button(g, {c2.x, c2.y, half, c2.h}, "Restore", active && (mp4s > 0 || baks > 0)) {
+			armed = false
+			if task_start("Restore PC Cutscenes", ps3_restore_task) {tab = .Home}
+			cache_t = {}
+		}
+		if button(g, {c2.x + half + px(g, 8), c2.y, half, c2.h}, armed ? "Click to confirm" : "Discard", active && baks > 0) {
+			if armed {
+				armed = false
+				if task_start("Discard PC Cutscenes", ps3_discard_task) {tab = .Home}
+				cache_t = {}
+			} else {armed = true}
+		}
+		n2t := baks > 0 ? fmt.tprintf("The PC's own, kept as .bak files (%.1f GB): Restore puts them back; Discard deletes them", f64(bak_bytes) / 1e9) : "The PC's own cutscenes are in use"
+		if armed {n2t = "Discard deletes the PC cutscenes for good (Steam's file check brings them back): click again"}
+		note_text(g, n2t, n2, armed ? WARN : DIM)
 	}
 	section(g, oi, &row, &first, "Save Folders")
 	{ // (each: its own .dat files, not its subfolders' -- taken in when newer than the game's, as Steam's cloud copies are)

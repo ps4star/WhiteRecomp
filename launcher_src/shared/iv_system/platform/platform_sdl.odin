@@ -127,7 +127,11 @@ make_sdl_window :: proc(w: ^Window, flags: Window_Flags) -> bool {
 	if w.desc.min_width > 0 || w.desc.min_height > 0 {
 		sdl.SetWindowMinimumSize(win, c.int(max(w.desc.min_width, 1)), c.int(max(w.desc.min_height, 1)))
 	}
-	sdl.StartTextInput()
+	// Text input OFF (SDL2 turns it on by itself at start): with it on, an input method (fcitx5, IBus: Wayland's
+	// text-input protocol, a Windows IME) takes every key that types something -- only Enter, Escape, Backspace and
+	// the like came through as keys (2026-12-01, CachyOS on Wayland: letters could not be mapped in the Input Map).
+	// Nothing here reads typed text (.Char); a text box would turn it on while it has the focus.
+	sdl.StopTextInput()
 	w.scale = 0
 	w.focused = .No_Activate not_in flags && .Hidden not_in flags
 	if .No_Decorations in flags {

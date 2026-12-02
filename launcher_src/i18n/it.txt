@@ -1017,3 +1017,33 @@ The camera eases into place and zooms in when the leader stops
 	La telecamera si posiziona dolcemente e si avvicina quando il capogruppo si ferma
 The camera follows at once: no drift after turning, no zoom in
 	La telecamera segue subito: niente scivolamento dopo la rotazione, niente avvicinamento
+PS3 Cutscenes
+	Filmati PS3
+PS3 Cutscenes:
+	Filmati PS3:
+Import from PS3 Disc…
+	Importa dal disco PS3…
+Import Again…
+	Importa di nuovo…
+%d cutscenes from the PS3 in use (English voice)
+	%d filmati PS3 in uso (voci in inglese)
+The PS3 release's sharper cutscenes, from your decrypted FINAL FANTASY XIII PS3 disc image (.iso)
+	I filmati più nitidi della versione PS3, dalla tua immagine disco PS3 decrittata di FINAL FANTASY XIII (.iso)
+PC Cutscenes:
+	Filmati PC:
+Restore
+	Ripristina
+Click to confirm
+	Clicca per confermare
+The PC's own, kept as .bak files (%.1f GB): Restore puts them back; Discard deletes them
+	Quelli del PC, conservati come file .bak (%.1f GB): Ripristina li rimette; Scarta li elimina
+The PC's own cutscenes are in use
+	Sono in uso i filmati del PC
+Discard deletes the PC cutscenes for good (Steam's file check brings them back): click again
+	Scarta elimina per sempre i filmati PC (la verifica dei file di Steam li ripristina): clicca di nuovo
+Choose your FINAL FANTASY XIII PS3 disc image (a decrypted .iso)
+	Scegli la tua immagine disco PS3 di FINAL FANTASY XIII (un .iso decrittato)
+(no folders or disc images here)
+	(nessuna cartella o immagine disco qui)
+Click the PS3 disc image to import its cutscenes.
+	Clicca sull'immagine disco PS3 per importarne i filmati.

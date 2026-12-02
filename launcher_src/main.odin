@@ -220,6 +220,29 @@ main :: proc() {
 			if sync.atomic_load(&install_failed_dialog) == 1 {fmt.printfln("[failure dialog] %s", install_failed_get().why)}
 			os.exit(task.failed ? 1 : 0)
 		}
+		if a == "--ps3-import" { 	// (--ps3-import ISO|restore|discard [GAME_FOLDER]: Features & Mods > PS3 Cutscenes' buttons, without a window; the folder only for this run)
+			iso, gdir := "", ""
+			for b, i in os.args {if b == "--ps3-import" {if i + 1 < len(os.args) {iso = os.args[i + 1]}; if i + 2 < len(os.args) {gdir = os.args[i + 2]}}}
+			task_start("Checking", check_all_task) // (FFmpeg; the folder set after it: never saved)
+			thread_join_task()
+			if gdir != "" {settings.game_dir = gdir}
+			@(static) iso_s: string
+			iso_s = iso
+			switch iso {
+			case "restore": task_start("Restore PC Cutscenes", ps3_restore_task) // (--ps3-import restore GAME_FOLDER)
+			case "discard": task_start("Discard PC Cutscenes", ps3_discard_task)
+			case: task_start("PS3 Cutscenes", proc(t: ^Task) {ps3_import_task(t, iso_s)})
+			}
+			last := ""
+			for sync.atomic_load(&task.running) {
+				sync.mutex_lock(&task.mutex)
+				if task.status != last {last = strings.clone(task.status); fmt.println(last)}
+				sync.mutex_unlock(&task.mutex)
+				time.sleep(2 * time.Second)
+			}
+			for l in task.log {fmt.println(l)}
+			os.exit(task.failed ? 1 : 0)
+		}
 		if a == "--clear-cache" { 	// (the Home tab's Clear Cache, without a window: wipe_data_dir)
 			task_start("Clear Cache", proc(t: ^Task) {if !wipe_data_dir(t) {t.failed = true}})
 			thread_join_task()
@@ -981,7 +1004,7 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 			for a in vols {
 				_, c2, n2 := next_row(g, oi, &row, row_h, label_w, ctrl_w, a.name)
 				on := active && settings.audio
-				v, _, done := slider(g, a.id, c2, a.v^, 0, 100, on)
+				v, _, done := slider(g, a.id, c2, a.v^, 0, 200, on) // (above 100: louder than the game's mix -- limited, hle_xaudio2.c)
 				a.v^ = v
 				if done {changed = true; game_changed = true}
 				label(g, g.font, fmt.tprintf("%d%%", v), {n2.x, n2.y, px(g, 56), n2.h}, on ? TEXT : FAINT)

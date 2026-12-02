@@ -1027,3 +1027,33 @@ The camera eases into place and zooms in when the leader stops
 	Kamera płynnie dochodzi na miejsce i przybliża się, gdy przywódca się zatrzyma
 The camera follows at once: no drift after turning, no zoom in
 	Kamera podąża natychmiast: bez dryfu po obrocie i bez przybliżania
+PS3 Cutscenes
+	Przerywniki z PS3
+PS3 Cutscenes:
+	Przerywniki z PS3:
+Import from PS3 Disc…
+	Importuj z płyty PS3…
+Import Again…
+	Importuj ponownie…
+%d cutscenes from the PS3 in use (English voice)
+	Używane przerywniki z PS3: %d (angielskie głosy)
+The PS3 release's sharper cutscenes, from your decrypted FINAL FANTASY XIII PS3 disc image (.iso)
+	Ostrzejsze przerywniki z wersji na PS3, z odszyfrowanego obrazu płyty FINAL FANTASY XIII na PS3 (.iso)
+PC Cutscenes:
+	Przerywniki PC:
+Restore
+	Przywróć
+Click to confirm
+	Kliknij, aby potwierdzić
+The PC's own, kept as .bak files (%.1f GB): Restore puts them back; Discard deletes them
+	Oryginalne z PC, zachowane jako pliki .bak (%.1f GB): Przywróć je przywraca; Usuń je kasuje
+The PC's own cutscenes are in use
+	Używane są przerywniki z wersji PC
+Discard deletes the PC cutscenes for good (Steam's file check brings them back): click again
+	Usuń kasuje przerywniki PC na zawsze (sprawdzanie plików w Steam je przywraca): kliknij ponownie
+Choose your FINAL FANTASY XIII PS3 disc image (a decrypted .iso)
+	Wybierz obraz płyty FINAL FANTASY XIII na PS3 (odszyfrowany .iso)
+(no folders or disc images here)
+	(brak folderów i obrazów płyt)
+Click the PS3 disc image to import its cutscenes.
+	Kliknij obraz płyty PS3, aby zaimportować przerywniki.

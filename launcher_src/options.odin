@@ -414,9 +414,9 @@ cfg_import :: proc() {
 	if v, ok := kv["XRC_SKIP_MOVIES"]; ok && movie_files() != .None {settings.skip_movies = flag(v)} // (no cutscene files: always written 1)
 	if v, ok := kv["XRC_MOVIE_COLORS"]; ok {s := strings.trim_space(v); settings.movie_colors_orig = s == "original" || s == "0"}
 	pct :: proc(kv: map[string]string, k: string, lo, hi: int, dst: ^int) {if v, ok := kv[k]; ok {if n, nok := strconv.parse_int(strings.trim_space(v)); nok && n >= lo && n <= hi {dst^ = n}}}
-	pct(kv, "XRC_VOL_MUSIC", 0, 100, &settings.vol_music)
-	pct(kv, "XRC_VOL_SFX", 0, 100, &settings.vol_sfx)
-	pct(kv, "XRC_VOL_VOICE", 0, 100, &settings.vol_voice)
+	pct(kv, "XRC_VOL_MUSIC", 0, 200, &settings.vol_music)
+	pct(kv, "XRC_VOL_SFX", 0, 200, &settings.vol_sfx)
+	pct(kv, "XRC_VOL_VOICE", 0, 200, &settings.vol_voice)
 	pct(kv, "XRC_MOUSE_SENS", 20, 400, &settings.mouse_sens)
 	pct(kv, "XRC_GUI_SCALE", 50, 200, &settings.gui_scale)
 	pct(kv, "XRC_MOVIE_BRIGHTNESS", 0, 200, &settings.movie_brightness)

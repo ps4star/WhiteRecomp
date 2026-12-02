@@ -1051,3 +1051,33 @@ The camera eases into place and zooms in when the leader stops
 	鏡頭平滑就位，隊長停下時會拉近
 The camera follows at once: no drift after turning, no zoom in
 	鏡頭即時跟隨：轉動後不漂移，也不拉近
+PS3 Cutscenes
+	PS3 過場動畫
+PS3 Cutscenes:
+	PS3 過場動畫：
+Import from PS3 Disc…
+	從 PS3 光碟匯入…
+Import Again…
+	重新匯入…
+%d cutscenes from the PS3 in use (English voice)
+	正在使用 %d 段 PS3 過場動畫（英語語音）
+The PS3 release's sharper cutscenes, from your decrypted FINAL FANTASY XIII PS3 disc image (.iso)
+	PS3 版更清晰的過場動畫，來自你已解密的 FINAL FANTASY XIII PS3 光碟映像檔（.iso）
+PC Cutscenes:
+	PC 過場動畫：
+Restore
+	還原
+Click to confirm
+	點擊確認
+The PC's own, kept as .bak files (%.1f GB): Restore puts them back; Discard deletes them
+	PC 版原檔已保留為 .bak 檔案（%.1f GB）：還原可將其放回；捨棄則刪除
+The PC's own cutscenes are in use
+	正在使用 PC 版內建的過場動畫
+Discard deletes the PC cutscenes for good (Steam's file check brings them back): click again
+	捨棄將永久刪除 PC 過場動畫（Steam 的檔案完整性驗證可還原）：再次點擊
+Choose your FINAL FANTASY XIII PS3 disc image (a decrypted .iso)
+	選擇你的 FINAL FANTASY XIII PS3 光碟映像檔（已解密的 .iso）
+(no folders or disc images here)
+	（此處沒有資料夾或光碟映像檔）
+Click the PS3 disc image to import its cutscenes.
+	點擊 PS3 光碟映像檔以匯入其過場動畫。

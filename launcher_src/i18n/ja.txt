@@ -1041,3 +1041,33 @@ The camera eases into place and zooms in when the leader stops
 	カメラはなめらかに追従し、リーダーが止まるとズームインします
 The camera follows at once: no drift after turning, no zoom in
 	カメラは即座に追従：回転後の流れもズームインもなし
+PS3 Cutscenes
+	PS3 版カットシーン
+PS3 Cutscenes:
+	PS3 版カットシーン：
+Import from PS3 Disc…
+	PS3 ディスクからインポート…
+Import Again…
+	再インポート…
+%d cutscenes from the PS3 in use (English voice)
+	PS3 版カットシーンを %d 本使用中（英語音声）
+The PS3 release's sharper cutscenes, from your decrypted FINAL FANTASY XIII PS3 disc image (.iso)
+	PS3 版のより鮮明なカットシーン。復号済みの FINAL FANTASY XIII PS3 ディスクイメージ（.iso）から
+PC Cutscenes:
+	PC 版カットシーン：
+Restore
+	復元
+Click to confirm
+	クリックして確定
+The PC's own, kept as .bak files (%.1f GB): Restore puts them back; Discard deletes them
+	PC 版のものは .bak ファイルとして保持（%.1f GB）：復元で元に戻し、破棄で削除します
+The PC's own cutscenes are in use
+	PC 版のカットシーンを使用中
+Discard deletes the PC cutscenes for good (Steam's file check brings them back): click again
+	破棄すると PC 版カットシーンは完全に削除されます（Steam のファイル整合性チェックで戻せます）：もう一度クリック
+Choose your FINAL FANTASY XIII PS3 disc image (a decrypted .iso)
+	FINAL FANTASY XIII の PS3 ディスクイメージ（復号済みの .iso）を選択
+(no folders or disc images here)
+	（ここにはフォルダーもディスクイメージもありません）
+Click the PS3 disc image to import its cutscenes.
+	PS3 ディスクイメージをクリックしてカットシーンをインポートします。

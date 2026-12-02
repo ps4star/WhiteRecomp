@@ -160,6 +160,8 @@ cross_write_extras :: proc(t: ^Task, x: ^Cross_Target, dir, lib: string, appimag
 	fmt.sbprintf(&r, "     or link it there:   ln -s \"/path/to/FINAL FANTASY XIII\" \"FINAL FANTASY XIII\"\n")
 	fmt.sbprintf(&r, "     (or change XRC_GAME_DIR and XRC_EXE in %s.cfg to where it is).\n", GAME_NAME)
 	fmt.sbprintf(&r, "     Converted cutscenes (white_data/movie/*.mp4) come with it: convert them on a Windows PC first.\n")
+	fmt.sbprintf(&r, "     PS3 cutscenes imported (Features & Mods) come with it too; white_data/movie/*.bak (the PC's, kept for\n")
+	fmt.sbprintf(&r, "     Restore PC Cutscenes, about 25 GB) can be left out.\n")
 	fmt.sbprintf(&r, "  3. Run ./%s  (it needs Vulkan graphics drivers and SDL2: e.g. sudo apt install libsdl2-2.0-0 mesa-vulkan-drivers,\n", GAME_NAME)
 	fmt.sbprintf(&r, "     and OpenSSL 3, which every current distribution has).\n\n")
 	if x.key == "linux_arm64" {
@@ -194,6 +196,8 @@ cross_write_appimage :: proc(t: ^Task, x: ^Cross_Target, dir, exe: string) -> bo
 	fmt.sbprintf(&r, "     or link it there:   ln -s \"/path/to/FINAL FANTASY XIII\" \"FINAL FANTASY XIII\"\n")
 	fmt.sbprintf(&r, "     (or start it with XRC_GAME_DIR set to where it is).\n")
 	fmt.sbprintf(&r, "     Converted cutscenes (white_data/movie/*.mp4) come with it: convert them on a Windows PC first.\n")
+	fmt.sbprintf(&r, "     PS3 cutscenes imported (Features & Mods) come with it too; white_data/movie/*.bak (the PC's, kept for\n")
+	fmt.sbprintf(&r, "     Restore PC Cutscenes, about 25 GB) can be left out.\n")
 	fmt.sbprintf(&r, "  3. chmod +x %s, then run ./%s\n", name, name)
 	fmt.sbprintf(&r, "     It needs Vulkan graphics drivers and SDL2 (e.g. sudo apt install libsdl2-2.0-0 mesa-vulkan-drivers),\n")
 	fmt.sbprintf(&r, "     OpenSSL 3, and FUSE 2 to open AppImages (sudo apt install libfuse2, or libfuse2t64). Without FUSE:\n")

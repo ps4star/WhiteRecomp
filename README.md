@@ -137,6 +137,10 @@ The frame rate cap: **30**, **60** (default), **120**, **144**, **165**, **240**
 
 ### Graphics
 
+#### GPU
+
+**GPU** picks the graphics card the game draws with. **Auto** (the default) takes the best one, and shows its name: a dedicated graphics card always comes before a GPU built into the processor, and among GPUs of the same kind the one with the newest Vulkan version, the most features and extensions and the most video memory wins. So on a laptop with both, the game uses the dedicated card. Every GPU the computer has is listed by name; choose one to make the game use it whatever the others are. If the chosen GPU is gone later (an external GPU unplugged, a new card), the game takes the best one instead, and the row says so. The game's log lists every GPU with its score and says which one it took. No Build needed.
+
 #### Graphics
 
 A preset for shadows and anti-aliasing. Takes effect the next time the game starts.
@@ -206,7 +210,9 @@ How the game finds controllers. FINAL FANTASY XIII only reads DirectInput contro
 Controllers SDL2 has no layout for of its own are taken too: the game knows about 2000 more from the community's SDL_GameControllerDB (among them PlayStation 3 controllers connected through DsHidMini, ScpToolkit or MotioninJoy, third-party pads, arcade sticks and adapters), and any other controller with at least 4 buttons and 2 sticks gets a standard layout, which the **Input Map** tab can change. The game's log names every controller it sees and how it took it.
 
 - **Every 2 seconds (Default):** a controller plugged in while you play is found within 2 seconds.
-- **Once:** only the controllers connected when the game starts are used. Plug one in later and you need to restart the game.
+- **Once:** only the controllers connected when the game starts are used. Plug a new one in later and you need to restart the game.
+
+With either setting, a controller that drops out (unplugged, Bluetooth asleep) works again as soon as it's back. While it's gone, another connected controller takes over. When the game starts, controllers SDL2 or the database know are picked before generically mapped ones, so a wheel or a stick doesn't take the place of your gamepad.
 
 ### Cutscenes
 
@@ -429,6 +435,40 @@ The [Gameplay Tweaks](https://www.nexusmods.com/finalfantasy13/mods/5) mod's **H
   - **Fewer Character HP:** about 20% less HP from Crystarium levels 1 to 8 (about 10% less by the end of the game).
 - Changes take effect the next time the game starts; no Build needed. All Off is the game as it ships, and saves work either way.
 - Your game files are not changed. The launcher reads the battle tables from the game's archives (from the HD copies when HD Textures is on), applies the mod's changes, and keeps the changed tables in its data folder (`mods`, under a megabyte). The game reads them from there. Turning HD Textures on or off, or an update of the game, is handled by itself the next time the launcher writes the game's settings (open the launcher and change any option, or Build).
+
+### Randomizer
+
+Shuffles the game's progression, battles and economy from a **seed**, for a new playthrough every time. Nothing from outside the game is needed, and the game's files are never changed: like Hard Mode, the launcher writes changed copies of the game's tables next to its other mods each time the game's settings are saved, and the game reads those instead. Turning the Randomizer off (or every feature off) removes those copies, so the game is exactly as it ships again. On the Features & Mods tab, under **Randomizer**:
+
+- **Randomizer** turns it on (it's off by default). Its options appear below it while it's on. Start a **New Game** with it: a save made earlier still loads, but what it already has (nodes bought, treasures opened) came from the original game.
+- **Seed:** the same seed with the same options always makes the same game, so you can share both (or race). **New** makes a new seed, **Copy** puts it on the clipboard, **Paste** takes one from it (1 to 8 hexadecimal digits).
+- **Preset** sets every feature at once: **Light** (small changes), **Standard** (most things) or **Chaos** (everything at its widest). Change any feature afterwards and the preset shows **Custom**.
+- Every feature has its own switch, and some a choice beside it:
+  - **Crystarium Stats:** the HP, Strength and Magic nodes trade places within each Crystarium stage.
+  - **Crystarium Abilities:** each role's abilities move to other nodes of that role, so they can come earlier or later.
+  - **ATB & Accessory Nodes:** the ATB segment and accessory slot nodes move to a stat node of the same role, at most a stage earlier or later.
+  - **CP Costs:** each node's CP cost changes by up to ±25% or ±50%.
+  - **Enemy Stats:** each enemy's HP, Strength and Magic change by up to ±10%, ±25% or ±50%.
+  - **Stagger & Chain:** how far each enemy's chain gauge must go to stagger, and how much its chain resists, change by up to ±10%, ±25% or ±50%.
+  - **Elemental Resistances:** **Shuffle** moves an enemy's own weaknesses and resistances (fire, ice, lightning, water, wind, earth) to other elements; **Random** draws them anew, with at least one element that still hurts. Enemies immune to every element (scripted ones) stay as they are.
+  - **Physical & Magic Resistance:** **Shuffle** swaps an enemy's physical and magic resistance; **Random** draws them anew. An enemy is never made immune to both.
+  - **Debuff Resistances:** each enemy's resistances to Deprotect, Deshell, Poison, Slow, Imperil, Curse, Pain, Daze, Defaith, Debrave, Dispel and Death, shuffled among them or drawn anew. No enemy is made immune to Death, and an enemy that was immune (bosses) stays immune.
+  - **Enemy Drops:** the common and rare items enemies drop, traded among the enemies. Key items (such as the one that ends a Cie'th Stone mission) stay.
+  - **Battle Shrouds:** the shroud a battle can leave behind, traded among the battles. Story rewards (Eidoliths, key items, weapons) stay.
+  - **Encounters:** a battle may come with another formation of its area, made of the same kinds of enemies. Bosses, scripted battles, Cie'th Stone missions and chapters 1 and 2 stay as they are.
+  - **Treasures:** what the treasure spheres and Cie'th Stone missions give (items, gear, gil), traded among them; **Contents & Amounts** changes how many too. Key items and shop passes stay.
+  - **Shop Items:** every item a shop sells becomes another shop item (each shop still gets more items as the story goes on).
+  - **Shop Passes:** which pass opens which shop.
+  - **Prices:** buying and selling prices change by up to ±25% or ±50%.
+  - **Equipment Stats:** weapons' Strength and Magic, accessories' bonuses, and how much each grows per level, change by up to ±10%, ±25% or ±50%.
+  - **Upgrade EXP:** the experience weapons and accessories need to level up changes by up to ±25% or ±50%.
+  - **Weapon Passives:** the weapons' special abilities, traded among each character's weapons.
+  - **Accessory Effects:** what each accessory does, traded between accessory families. Each upgrade of an accessory keeps the same new effect.
+  - **Synthesis Groups:** which synthesis group each accessory belongs to (which synthesized abilities it adds to).
+  - **Music:** the game's music tracks traded among the scenes. The victory fanfare, the results jingle and the Game Over music stay.
+- **Spoiler Log: Open Folder** opens the launcher's `mods` folder, where `randomizer_spoiler.txt` lists the seed, the features on and what moved where, by the game's internal names.
+
+The options can't change while the game runs: the game reads the changed tables, so they wait until it closes. With Hard Mode on as well, Hard Mode's changes apply first and the Randomizer works on the result. Not randomized: the order of roles and Crystarium stages (the story's scripts unlock them) and how long a stagger lasts.
 
 ### HD Models+
 

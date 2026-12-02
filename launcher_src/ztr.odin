@@ -143,6 +143,7 @@ ztr_encode :: proc(z: Ztr, allocator := context.temp_allocator) -> []u8 {
 		append(&text, ..l)
 		append(&text, 0, 0)
 	}
+	if len(text) > 256 * 4096 {return nil} // (a line's chunk is a byte: past 1 MiB of text it would point into the wrong one -- the file left as the game's)
 	put :: proc(o: ^[dynamic]u8, v: u32) {append(o, u8(v >> 24), u8(v >> 16), u8(v >> 8), u8(v))}
 	chunks :: proc(o: ^[dynamic]u8, d: []u8, offs: ^[dynamic]u32) {
 		base := len(o)

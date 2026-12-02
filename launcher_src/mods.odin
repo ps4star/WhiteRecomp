@@ -21,7 +21,10 @@ import "core:hash"
 import "core:os"
 import "core:path/filepath"
 import "core:strconv"
+import "core:slice"
 import "core:strings"
+import "core:sync"
+import "core:time"
 
 HARD_URL :: "https://www.nexusmods.com/finalfantasy13/mods/5?tab=files"
 
@@ -175,10 +178,12 @@ wdb_apply :: proc(d: []u8, edits: []Wdb_Edit, log: ^strings.Builder) -> bool {
 		return
 	}
 	str_off, str_size, has_str := rec_at(d, n, "!!string")
+	if has_str && (str_off < 0 || str_size < 0 || str_off > len(d) || str_size > len(d) - str_off) {has_str = false}
 	for e in edits {
 		off, size, found := rec_at(d, n, e.rec)
 		if !found || e.word < 0 || 4 * e.word + 4 > size || off + size > len(d) {fmt.sbprintf(log, "%s: %s word %d: not in the table, skipped\n", e.src, e.rec, e.word); continue}
 		at := off + 4 * e.word
+		if len(e.type) == 0 {fmt.sbprintf(log, "%s: %s: no type, skipped\n", e.src, e.rec); continue}
 		switch e.type[0] {
 		case 'w':
 			v, ok := strconv.parse_i64(e.value)
@@ -382,49 +387,115 @@ game_data_file :: proc(rel: string) -> string {
 }
 
 // <data>/mods made for the options now (removed with none): true when the .cfg is to name it. log: what happened.
-// Each region's two archives: white_img (Hard Mode's tables) and white_scr (Body Sculpting's and HD Models+'s models: sculpt.odin, hdmodels.odin)
+// Each region's two archives: white_img (Hard Mode's and the Randomizer's tables, the translation's text) and
+// white_scr (Body Sculpting's and HD Models+'s models: sculpt.odin, hdmodels.odin). Made again only when what it is
+// made from changed (xrc_mods.key), and never while the game runs: it reads these files (mods_pending: made when it ends)
+mods_pending: bool
 mods_make :: proc(log: ^strings.Builder) -> bool {
 	dir := mods_dir()
 	manifest := pjoin({dir, "xrc_mods.txt"}, context.temp_allocator)
-	_ = os.remove(manifest)
-	if settings.game_dir == "" {return false}
+	if sync.atomic_load(&game_running) {mods_pending = true; return file_exists(manifest)} // (in use: as it is)
+	key_path := pjoin({dir, "xrc_mods.key"}, context.temp_allocator)
+	if settings.game_dir == "" {mods_clear(dir); return false}
 	edits := make(map[string][dynamic]Wdb_Edit, context.temp_allocator)
 	if hard_ready() && hard_any_on(settings) {
 		ok: bool
 		edits, ok = hard_edits(settings)
-		if !ok {fmt.sbprintf(log, "Hard Mode: its files cannot be read: import the ZIP again\n"); return false}
+		if !ok {fmt.sbprintf(log, "Hard Mode: its files cannot be read: import the ZIP again\n"); edits = make(map[string][dynamic]Wdb_Edit, context.temp_allocator)}
 	}
 	files := sculpt_files(settings)
 	for k, v in hdm_files(settings) {if k not_in files {files[k] = v}} // (HD Models+: hdmodels.odin; Body Sculpting's model of a character first)
 	tl, has_tl := tl_load(log) // (Features & Mods > Language > Translation: translation.odin)
-	if len(edits) == 0 && len(files) == 0 && !has_tl {return false}
+	rando := rando_any(settings) // (the Randomizer: its tables changed in mods_apply, rando.odin)
+	if len(edits) == 0 && len(files) == 0 && !has_tl && !rando {mods_clear(dir); return false}
+	// (what the mods are made from: the same as last time -- and its files still there -- is done)
+	key := mods_key(edits, files)
+	if old, e := os.read_entire_file(key_path, context.temp_allocator); e == nil && string(old) == key && mods_files_there(dir, manifest) {return true}
+	mods_clear(dir)
 	m := strings.builder_make(context.temp_allocator)
+	rando_spoil = strings.builder_make(context.temp_allocator)
+	rando_spoiled = make(map[string]bool, allocator = context.temp_allocator)
 	for r in ([2]string{"u", "c"}) {
 		// the translation: the zones' archives first (their filelists then go into the region's archive), and the
 		// region's archive's own text
 		img_files := make(map[string]string, allocator = context.temp_allocator)
 		raw := make(map[string]bool, allocator = context.temp_allocator)
-		if has_tl && !tl_region(log, &m, &tl, dir, r, &img_files, &raw) {return false}
+		if has_tl && !tl_region(log, &m, &tl, dir, r, &img_files, &raw) {mods_clear(dir); return false}
 		for scr in ([2]bool{false, true}) {
-			if (scr && len(files) == 0) || (!scr && len(edits) == 0 && len(img_files) == 0) {continue}
+			if (scr && len(files) == 0) || (!scr && len(edits) == 0 && len(img_files) == 0 && !rando) {continue}
 			list_rel := fmt.tprintf(scr ? "sys/filelist_scr%s.win32.bin" : "sys/filelist%s.win32.bin", r)
 			arc_rel := fmt.tprintf(scr ? "sys/white_scr%s.win32.bin" : "sys/white_img%s.win32.bin", r)
-			if !mods_archive(log, &m, dir, list_rel, arc_rel, edits, scr ? files : img_files, scr ? nil : raw) {return false}
+			if !mods_archive(log, &m, dir, list_rel, arc_rel, edits, scr ? files : img_files, scr ? nil : raw, r == "u") {mods_clear(dir); return false}
 		}
 	}
+	rando_spoiler_write(dir, strings.to_string(rando_spoil))
 	if strings.builder_len(m) == 0 {return false}
-	return os.write_entire_file(manifest, transmute([]u8)strings.to_string(m)) == nil
+	if os.write_entire_file(manifest, transmute([]u8)strings.to_string(m)) != nil {fmt.sbprintf(log, "mods: cannot write %s\n", manifest); return false}
+	_ = os.write_entire_file(key_path, transmute([]u8)key)
+	return true
+}
+
+// the mods folder emptied of what mods_make writes (the game then reads its own files: no manifest, no XRC_MOD_DIR;
+// files of a feature since switched off never linger)
+mods_clear :: proc(dir: string) {
+	_ = os.remove(pjoin({dir, "xrc_mods.key"}, context.temp_allocator))
+	_ = os.remove(pjoin({dir, "xrc_mods.txt"}, context.temp_allocator))
+	for sub in ([3]string{"sys", "zone", "tl"}) {_ = os.remove_all(pjoin({dir, sub}, context.temp_allocator))}
+	if !rando_any(settings) {rando_spoiler_write(dir, "")}
+}
+
+// the manifest and every file it names still there
+@(private = "file")
+mods_files_there :: proc(dir, manifest: string) -> bool {
+	d, err := os.read_entire_file(manifest, context.temp_allocator)
+	if err != nil {return false}
+	for line in strings.split_lines(string(d), context.temp_allocator) {
+		f := strings.fields(line, context.temp_allocator)
+		if len(f) != 3 {continue}
+		if f[0] != "-" && !file_exists(pjoin({dir, f[0]}, context.temp_allocator)) {return false}
+		if !file_exists(pjoin({dir, fmt.tprintf("%s.xrcext", f[1])}, context.temp_allocator)) {return false}
+	}
+	return true
+}
+
+// what the mods are made from, as text: the options, the launcher (its algorithms), and the sizes and times of the
+// files read -- the game's archives and filelists, the models, Hard Mode's files, the translation pack
+@(private = "file")
+mods_key :: proc(edits: map[string][dynamic]Wdb_Edit, files: map[string]string) -> string {
+	b := strings.builder_make(context.temp_allocator)
+	stat :: proc(b: ^strings.Builder, p: string) {
+		if fi, e := os.stat(p, context.temp_allocator); e == nil {
+			fmt.sbprintf(b, "%s %d %d\n", p, fi.size, time.to_unix_nanoseconds(fi.modification_time))
+		} else {fmt.sbprintf(b, "%s -\n", p)}
+	}
+	fmt.sbprintf(&b, "%s rando %d\n%s\nhard %s\nrando %s\nhd %v %v %s\n", LAUNCHER_ID, RANDO_VERSION, settings.game_dir, hard_text(settings), rando_text(settings), settings.hd_on, hd_discarded(), hd_dir())
+	if self, e := os.get_executable_path(context.temp_allocator); e == nil {stat(&b, self)} // (another launcher: its algorithms may differ)
+	for r in ([2]string{"u", "c"}) {
+		for f in ([4]string{"sys/filelist%s.win32.bin", "sys/white_img%s.win32.bin", "sys/filelist_scr%s.win32.bin", "sys/white_scr%s.win32.bin"}) {stat(&b, game_data_file(fmt.tprintf(f, r)))}
+	}
+	if len(edits) > 0 {
+		if list, e := os.read_all_directory_by_path(hard_src_dir(), context.temp_allocator); e == nil {
+			slice.sort_by(list, proc(a, b: os.File_Info) -> bool {return a.name < b.name})
+			for x in list {stat(&b, x.fullpath)}
+		}
+	}
+	keys := make([dynamic]string, context.temp_allocator)
+	for k in files {append(&keys, k)}
+	slice.sort(keys[:])
+	for k in keys {fmt.sbprintf(&b, "%s <- ", k); stat(&b, files[k])}
+	tl_cache_key(&b)
+	return strings.to_string(b)
 }
 
 // one archive's filelist and .xrcext: the entries edits changes (its tables) and files replaces (path in the archive ->
 // a file of the launcher's; raw: kept unpacked)
 @(private = "file")
-mods_archive :: proc(log, m: ^strings.Builder, dir, list_rel, arc_rel: string, edits: map[string][dynamic]Wdb_Edit, files: map[string]string, raw: map[string]bool) -> bool {
+mods_archive :: proc(log, m: ^strings.Builder, dir, list_rel, arc_rel: string, edits: map[string][dynamic]Wdb_Edit, files: map[string]string, raw: map[string]bool, first_region: bool) -> bool {
 	lp := game_data_file(list_rel)
 	if !file_exists(lp) || !file_exists(game_data_file(arc_rel)) {return true} // (a region the game does not have)
 	ld, lerr := os.read_entire_file(lp, context.temp_allocator)
 	if lerr != nil {fmt.sbprintf(log, "mods: cannot read %s\n", lp); return false}
-	new_list, changed, ok := mods_apply(log, m, dir, list_rel, arc_rel, ld, edits, files, raw)
+	new_list, changed, ok := mods_apply(log, m, dir, list_rel, arc_rel, ld, edits, files, raw, first_region)
 	if !ok {return false}
 	if changed == 0 {return true}
 	if sd := pjoin({dir, filepath.dir(list_rel)}, context.temp_allocator); !make_dirs(sd) {fmt.sbprintf(log, "mods: cannot make %s\n", sd); return false}
@@ -435,7 +506,10 @@ mods_archive :: proc(log, m: ^strings.Builder, dir, list_rel, arc_rel: string, e
 // an archive's filelist (ld) with the changes: the new list, and <dir>/<arc_rel>.xrcext with the changed entries; the
 // manifest line "<list_rel> <arc_rel> <size>" into m (list_rel "-": a list the runtime is not to swap in -- a zone's,
 // inside the region's archive: translation.odin). changed 0: nothing to do (nothing written)
-mods_apply :: proc(log, m: ^strings.Builder, dir, list_rel, arc_rel: string, ld: []u8, edits: map[string][dynamic]Wdb_Edit, files: map[string]string, raw: map[string]bool) -> (new_list: []u8, changed: int, ok: bool) {
+// The Randomizer (rando.odin), for the region's own white_img only: its tables changed (a table it cannot change: left
+// as it is, logged), and its remaps -- entries pointed at another entry's data in the archive (nothing appended);
+// first_region: its log and spoiler log written (the other region has the same tables and gets the same results)
+mods_apply :: proc(log, m: ^strings.Builder, dir, list_rel, arc_rel: string, ld: []u8, edits: map[string][dynamic]Wdb_Edit, files: map[string]string, raw: map[string]bool, first_region := true) -> (new_list: []u8, changed: int, ok: bool) {
 	ap := game_data_file(arc_rel)
 	fl, flok := filelist_read(ld)
 	if !flok {fmt.sbprintf(log, "mods: the filelist of %s is not one this launcher reads\n", ap); return}
@@ -447,15 +521,49 @@ mods_apply :: proc(log, m: ^strings.Builder, dir, list_rel, arc_rel: string, ld:
 	ext := make([dynamic]u8, context.temp_allocator)
 	append(&ext, ..transmute([]u8)string("XRCEXT01"))
 	for k in 0 ..< 8 {append(&ext, u8(u64(base) >> uint(8 * k)))}
+	img := strings.has_prefix(filepath.base(arc_rel), "white_img")
+	junk := strings.builder_make(context.temp_allocator)
+	rlog, rspoil := first_region ? log : &junk, first_region ? &rando_spoil : &junk
+	remaps: map[string]string
+	orig: map[string]string // (the entries as the archive has them: remaps point at those)
+	if img && rando_wants_remaps(settings) {
+		remaps = rando_remaps(settings, &fl, af, rlog, rspoil)
+		orig = make(map[string]string, allocator = context.temp_allocator)
+		for e in fl.entries {
+			parts := strings.split_n(e.text, ":", 4, context.temp_allocator)
+			if len(parts) == 4 {orig[parts[3]] = e.text}
+		}
+	}
 	for &e in fl.entries {
 		parts := strings.split_n(e.text, ":", 4, context.temp_allocator)
 		if len(parts) != 4 {continue}
 		usize: int
 		body: []u8
-		if list, has := edits[parts[3]]; has {
+		list, has := edits[parts[3]]
+		// (the Randomizer: the region's own archive's tables -- white_img, not a zone's; its spoiler log from the first region only)
+		rnd := img && rando_wants(settings, parts[3])
+		if to, remap := remaps[parts[3]]; remap && !has && !rnd && parts[3] not_in files {
+			src, sok := orig[to]
+			sp := strings.split_n(src, ":", 4, context.temp_allocator)
+			if !sok || len(sp) != 4 {continue}
+			e.text = fmt.tprintf("%s:%s:%s:%s", sp[0], sp[1], sp[2], parts[3])
+			e.dirty = true
+			changed += 1
+			continue
+		}
+		if has || rnd {
 			table, eok := archive_entry(af, parts)
-			if !eok {fmt.sbprintf(log, "Hard Mode: cannot read %s from %s\n", parts[3], ap); return}
-			if !wdb_apply(table, list[:], log) {fmt.sbprintf(log, "Hard Mode: %s is not a table this launcher reads\n", parts[3]); return}
+			if !eok {fmt.sbprintf(log, "mods: cannot read %s from %s: left as it is\n", parts[3], ap); continue}
+			// (Hard Mode's values first -- its own, absolute --, the Randomizer's changes of them after)
+			if has && !wdb_apply(table, list[:], log) {fmt.sbprintf(log, "Hard Mode: %s is not a table this launcher reads: left as it is\n", parts[3]); if !rnd {continue}}
+			if rnd {
+				first := first_region && !rando_spoiled[parts[3]]
+				rando_spoiled[parts[3]] = true
+				if !rando_table(settings, parts[3], table, first ? log : &junk, first ? &rando_spoil : &junk) {
+					fmt.sbprintf(log, "Randomizer: %s is not a table this launcher reads: left as it is\n", parts[3])
+					if !has {continue}
+				}
+			}
 			comp := make([dynamic]u8, context.temp_allocator)
 			zlib_compress(&comp, table)
 			usize, body = len(table), len(comp) < len(table) ? comp[:] : table // (compressed, as the game's own; as is only if no smaller)
@@ -507,7 +615,10 @@ zlib_cached :: proc(src: string) -> (body: []u8, usize: int, ok: bool) {
 mods_cfg_line :: proc(b: ^strings.Builder) {
 	log := strings.builder_make(context.temp_allocator)
 	ok := mods_make(&log)
-	if strings.builder_len(log) > 0 {fmt.eprint(strings.to_string(log))}
+	if strings.builder_len(log) > 0 { 	// (and in the mods folder: a GUI launcher has no console)
+		fmt.eprint(strings.to_string(log))
+		if make_dirs(mods_dir()) {_ = os.write_entire_file(pjoin({mods_dir(), "xrc_mods.log"}, context.temp_allocator), transmute([]u8)strings.to_string(log))}
+	}
 	if ok {fmt.sbprintf(b, "XRC_MOD_DIR=%s\n", mods_dir())}
 }
 

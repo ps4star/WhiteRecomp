@@ -32,5 +32,9 @@ registry_steam_path :: proc() -> string {return ""}
 // a web page in the player's browser
 open_url :: proc(url: string) {
 	when ODIN_OS == .Darwin {cmd := []string{"/usr/bin/open", url}} else {cmd := []string{"xdg-open", url}}
-	if c, r, ok := child_start(cmd, ""); ok {_ = c; _ = r} // (not waited for)
+	// (no pipe -- a browser xdg-open starts would get it, and stop once its output filled it -- and reaped on a thread of
+	// its own, not left a zombie)
+	if p, err := os.process_start({command = cmd}); err == nil {
+		thread.create_and_start_with_poly_data(p, proc(p: os.Process) {_, _ = os.process_wait(p)}, self_cleanup = true)
+	}
 }

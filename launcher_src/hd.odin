@@ -842,24 +842,42 @@ hd_import_task :: proc(t: ^Task, zip_path: string) {
 	set_status(t, 0.97, "Finishing")
 	marker := fmt.tprintf("# FF XIII HD Project, imported by WhiteRecomp's launcher (Features & Mods > HD Textures)\nzip=%s\nzip_path=%s\nregion=%s\nzones=%d\nmodels=%d\n", filepath.base(zip_path), zip_path, r, zones_done, models_done)
 	if os.write_entire_file(pjoin({h.out, HD_MARKER}, context.temp_allocator), transmute([]u8)marker) != nil {logf(t, "Cannot write %s.", h.out); t.failed = true; return}
-	if old := hd_dir(); old != "" {
-		// (the GUI mod's hd_textures/, if installed: carried into the new folder)
-		if dir_exists(pjoin({old, "hd_textures"}, context.temp_allocator)) {
-			if os.rename(pjoin({old, "hd_textures"}, context.temp_allocator), pjoin({h.out, "hd_textures"}, context.temp_allocator)) == nil {
-				_ = os.rename(pjoin({old, HD_GUI_MARKER}, context.temp_allocator), pjoin({h.out, HD_GUI_MARKER}, context.temp_allocator))
-			} else {
-				log_line(t, "Could not keep the HD Fonts and GUI textures: import that mod's archive again.")
-			}
-		}
-		_ = os.remove_all(old)
+	// (the earlier import moved aside first, and deleted only once the new one is in place: a failure keeps it)
+	old := hd_dir()
+	bak := strings.concatenate({final, ".old"}, context.temp_allocator)
+	_ = os.remove_all(bak)
+	if dir_exists(final) && os.rename(final, bak) != nil {
+		logf(t, "Cannot replace %s (is the game running? Close it and Import again).", final)
+		t.failed = true
+		return
 	}
-	_ = os.remove_all(final)
+	if old != "" {
+		co, _ := filepath.clean(old, context.temp_allocator)
+		cf, _ := filepath.clean(final, context.temp_allocator)
+		if strings.equal_fold(co, cf) {old = bak}
+	}
+	kept_gui := false
+	if old != "" && dir_exists(pjoin({old, "hd_textures"}, context.temp_allocator)) { 	// (the GUI mod's hd_textures/, if installed: carried into the new folder)
+		if os.rename(pjoin({old, "hd_textures"}, context.temp_allocator), pjoin({h.out, "hd_textures"}, context.temp_allocator)) == nil {
+			_ = os.rename(pjoin({old, HD_GUI_MARKER}, context.temp_allocator), pjoin({h.out, HD_GUI_MARKER}, context.temp_allocator))
+			kept_gui = true
+		} else {
+			log_line(t, "Could not keep the HD Fonts and GUI textures: import that mod's archive again.")
+		}
+	}
 	if os.rename(h.out, final) != nil {
 		logf(t, "Cannot move the new archives to %s.", final)
+		if kept_gui { 	// (back where they were)
+			_ = os.rename(pjoin({h.out, "hd_textures"}, context.temp_allocator), pjoin({old, "hd_textures"}, context.temp_allocator))
+			_ = os.rename(pjoin({h.out, HD_GUI_MARKER}, context.temp_allocator), pjoin({old, HD_GUI_MARKER}, context.temp_allocator))
+		}
+		if dir_exists(bak) {_ = os.rename(bak, final)}
 		t.failed = true
 		return
 	}
 	finished = true
+	_ = os.remove_all(bak)
+	if old != "" && old != bak {_ = os.remove_all(old)}
 	settings.hd_on = true
 	save_settings()
 	gdir := game_out_dir()
@@ -1101,8 +1119,16 @@ hd_gui_import :: proc(t: ^Task, path: string, f: ^os.File, files: []Gui_File, is
 	if skipped > 0 {logf(t, "%d of the %d files were already unpacked (an earlier import's): kept.", skipped, len(todo))}
 	// (in place of an earlier import's)
 	final := pjoin({dest, "hd_textures"}, context.temp_allocator)
-	_ = os.remove_all(final)
-	if os.rename(tmp, final) != nil {logf(t, "Cannot move the textures to %s.", final); t.failed = true; return}
+	bak := pjoin({dest, "hd_textures.old"}, context.temp_allocator) // (the earlier ones aside until the new ones are in place)
+	_ = os.remove_all(bak)
+	if dir_exists(final) && os.rename(final, bak) != nil {logf(t, "Cannot replace %s (is the game running? Close it and Import again).", final); t.failed = true; return}
+	if os.rename(tmp, final) != nil {
+		logf(t, "Cannot move the textures to %s.", final)
+		if dir_exists(bak) {_ = os.rename(bak, final)}
+		t.failed = true
+		return
+	}
+	_ = os.remove_all(bak)
 	ok = true
 	marker := fmt.tprintf("# HD Fonts and GUI (%s), imported by WhiteRecomp's launcher (Features & Mods > HD Textures)\narchive=%s\narchive_path=%s\nfiles=%d\n", HD_GUI_URL, filepath.base(path), path, len(todo))
 	if os.write_entire_file(pjoin({dest, HD_GUI_MARKER}, context.temp_allocator), transmute([]u8)marker) != nil {logf(t, "Cannot write in %s.", dest); t.failed = true; return}

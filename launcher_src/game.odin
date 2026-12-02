@@ -132,9 +132,11 @@ check_game_exe :: proc(exe: string) -> (ok: bool, why: string, edition: string) 
 	u32le :: proc(d: []u8, o: int) -> u32 {return u32(d[o]) | u32(d[o + 1]) << 8 | u32(d[o + 2]) << 16 | u32(d[o + 3]) << 24}
 	if len(d) < 0x400 || d[0] != 'M' || d[1] != 'Z' {return false, "it is not a Windows program", ""}
 	pe := int(u32le(d, 0x3c))
+	if pe < 0 || pe + 248 > len(d) {return false, "it is damaged (no PE header): in Steam, Verify integrity of game files", ""}
 	nsec := int(u32le(d, pe + 6) & 0xffff)
 	base := u32le(d, pe + 24 + 28)
 	sh := pe + 24 + int(u32le(d, pe + 20) & 0xffff)
+	if sh + 40 * nsec > len(d) {return false, "it is damaged (its section table is cut short): in Steam, Verify integrity of game files", ""}
 	h: u64 = 0xcbf29ce484222325
 	for r in ranges {
 		// the file offset of the range's address (a range is the start of a section)

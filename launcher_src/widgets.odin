@@ -4,6 +4,7 @@
 // drawn last (gui_end), above everything; while a list is open it takes the clicks (gui_begin).
 package launcher
 
+import "base:runtime"
 import "core:math"
 import "core:strings"
 import "core:time"
@@ -79,6 +80,15 @@ inside :: proc(r: ui.Rect, p: [2]int) -> bool {return p.x >= r.x && p.y >= r.y &
 // can the controls being drawn take the mouse? (not under a dialog or an open list)
 live :: proc(g: ^Gui) -> bool {return (!g.modal || g.in_modal) && g.dd_open == ""}
 
+// a widget id kept from one frame to the next (the open list's, the dragged slider's, the tooltip's): a copy of its own --
+// ids are often made each frame in the temporary memory (fmt.tprintf), freed at the frame's end
+set_id :: proc(dst: ^string, id: string) {
+	if dst^ == id {return}
+	old := dst^
+	dst^ = id == "" ? "" : strings.clone(id, runtime.heap_allocator())
+	if len(old) > 0 {delete(old, runtime.heap_allocator())}
+}
+
 gui_begin :: proc(g: ^Gui) {
 	g.cursor = .Default
 	g.tip_seen = false
@@ -87,18 +97,18 @@ gui_begin :: proc(g: ^Gui) {
 	box, item_h := dd_box(g)
 	for _, i in g.dd_items {
 		if inside(dd_item_rect(g, box, item_h, i), g.mouse) && g.dd_enabled[i] {
-			g.dd_result_id = g.dd_open
+			set_id(&g.dd_result_id, g.dd_open)
 			g.dd_result = i
 		}
 	}
 	if inside(box, g.mouse) && g.dd_result_id == "" {return} // (a disabled item or the padding: stays open)
-	g.dd_open = ""
+	set_id(&g.dd_open, "")
 	g.clicked = false
 }
 
 gui_end :: proc(g: ^Gui) {
 	if g.dd_open != "" {draw_dd_list(g)}
-	if !g.tip_seen {g.tip_id = ""}
+	if !g.tip_seen {set_id(&g.tip_id, "")}
 	if g.tip_id != "" && g.tip_text != "" && time.duration_milliseconds(time.since(g.tip_since)) > 450 {draw_tooltip(g)}
 	if g.win != nil && g.win.cursor_shape != g.cursor {platform.set_cursor_shape(g.win, g.cursor)}
 }
@@ -291,7 +301,7 @@ dropdown :: proc(g: ^Gui, id: string, r: ui.Rect, items: []string, sel: int, ena
 	if g.dd_result_id == id {
 		res = g.dd_result
 		changed = res != sel
-		g.dd_result_id = ""
+		set_id(&g.dd_result_id, "")
 	}
 	ok := active && live(g)
 	hot := ok && inside(r, g.mouse)
@@ -316,7 +326,7 @@ dropdown :: proc(g: ^Gui, id: string, r: ui.Rect, items: []string, sel: int, ena
 			append(&g.dd_items, strings.clone(s))
 			append(&g.dd_enabled, enabled == nil || (i < len(enabled) && enabled[i]))
 		}
-		g.dd_open = id
+		set_id(&g.dd_open, id)
 		g.dd_raw = raw
 		g.dd_anchor = r
 		g.dd_sel = res
@@ -383,13 +393,13 @@ slider :: proc(g: ^Gui, id: string, r: ui.Rect, v, lo, hi: int, active := true) 
 	track := ui.Rect{r.x + kd / 2, r.y + (r.h - th) / 2, r.w - kd, th}
 	ok := active && live(g)
 	hot := ok && inside(r, g.mouse)
-	if hot && g.clicked {g.drag_id = id}
+	if hot && g.clicked {set_id(&g.drag_id, id)}
 	nv, done := v, false
 	if g.drag_id == id {
 		if ok && g.down {
 			t := clamp(f32(g.mouse.x - track.x) / f32(max(track.w, 1)), 0, 1)
 			nv = lo + int(t * f32(hi - lo) + 0.5)
-		} else {g.drag_id = ""; done = true}
+		} else {set_id(&g.drag_id, ""); done = true}
 	}
 	f := clamp(f32(nv - lo) / f32(max(hi - lo, 1)), 0, 1)
 	kx := track.x + int(f * f32(track.w))
@@ -405,7 +415,7 @@ tooltip_zone :: proc(g: ^Gui, id: string, r: ui.Rect, text: string) {
 	if !live(g) || !inside(r, g.mouse) {return}
 	g.tip_seen = true
 	if g.tip_id != id {
-		g.tip_id = id
+		set_id(&g.tip_id, id)
 		g.tip_since = time.now()
 	}
 	g.tip_text = text

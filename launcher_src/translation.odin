@@ -66,7 +66,7 @@ tl_packs :: proc(allocator := context.temp_allocator) -> [dynamic]Tl_Pack {
 	list, err := os.read_all_directory_by_path(tl_dir(), context.temp_allocator)
 	if err != nil {return out}
 	for e in list {
-		if e.type != .Directory {continue}
+		if e.type != .Directory || strings.has_suffix(e.name, ".new") || strings.has_suffix(e.name, ".old") {continue} // (an import's, unfinished)
 		data, rerr := os.read_entire_file(pjoin({e.fullpath, "translation.txt"}, context.temp_allocator), context.temp_allocator)
 		if rerr != nil {continue}
 		if p, ok := tl_manifest(string(data), e.name); ok {append(&out, p)}
@@ -174,9 +174,11 @@ tl_import :: proc(t: ^Task, path: string, f: ^os.File, entries: []Zip_Entry) {
 	p, ok := tl_manifest(string(data), "")
 	if !ok {logf(t, "%s: its translation.txt names no language it replaces (base = english, french, german, italian, spanish, japanese, koreana or tchinese).", filepath.base(path)); t.failed = true; return}
 	p.folder = tl_folder_name(p.name)
-	dest := pjoin({tl_dir(), p.folder}, context.temp_allocator)
+	final := pjoin({tl_dir(), p.folder}, context.temp_allocator)
+	dest := strings.concatenate({final, ".new"}, context.temp_allocator) // (unpacked beside, put in place whole: a failure keeps the pack there was)
 	_ = os.remove_all(dest)
 	if !make_dirs(dest) {logf(t, "Cannot make %s.", dest); t.failed = true; return}
+	defer if t.failed {_ = os.remove_all(dest)}
 	n := 0
 	for e in entries {
 		if !strings.has_prefix(e.name, root) || strings.has_suffix(e.name, "/") {continue}
@@ -187,6 +189,7 @@ tl_import :: proc(t: ^Task, path: string, f: ^os.File, entries: []Zip_Entry) {
 		n += 1
 		set_status(t, f32(n) / f32(max(len(entries), 1)), "Importing %s (%d files)", filepath.base(path), n)
 	}
+	if !tl_swap_in(t, dest, final) {return}
 	tl_after_import(t, p)
 	set_status(t, 1, "Translation imported")
 }
@@ -198,10 +201,28 @@ tl_import_folder :: proc(t: ^Task, src: string) {
 	p, ok := tl_manifest(string(data), "")
 	if !ok {logf(t, "%s: its translation.txt names no language it replaces.", src); t.failed = true; return}
 	p.folder = tl_folder_name(p.name)
-	dest := pjoin({tl_dir(), p.folder}, context.temp_allocator)
+	final := pjoin({tl_dir(), p.folder}, context.temp_allocator)
+	dest := strings.concatenate({final, ".new"}, context.temp_allocator)
 	_ = os.remove_all(dest)
-	if !copy_tree(src, dest) {logf(t, "Cannot copy %s to %s.", src, dest); t.failed = true; return}
+	if !copy_tree(src, dest) {logf(t, "Cannot copy %s to %s.", src, dest); _ = os.remove_all(dest); t.failed = true; return}
+	if !tl_swap_in(t, dest, final) {return}
 	tl_after_import(t, p)
+}
+// a pack unpacked beside (new) put in place of final (an earlier one of that name: replaced only now)
+@(private = "file")
+tl_swap_in :: proc(t: ^Task, new, final: string) -> bool {
+	old := strings.concatenate({final, ".old"}, context.temp_allocator)
+	_ = os.remove_all(old)
+	if dir_exists(final) && os.rename(final, old) != nil {logf(t, "Cannot replace %s.", final); _ = os.remove_all(new); t.failed = true; return false}
+	if os.rename(new, final) != nil {
+		logf(t, "Cannot move the pack to %s.", final)
+		if dir_exists(old) {_ = os.rename(old, final)}
+		_ = os.remove_all(new)
+		t.failed = true
+		return false
+	}
+	_ = os.remove_all(old)
+	return true
 }
 @(private = "file")
 copy_tree :: proc(src, dst: string) -> bool {

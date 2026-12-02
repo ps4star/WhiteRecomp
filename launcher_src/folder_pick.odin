@@ -205,6 +205,7 @@ desktop_folder_dialog :: proc() -> (path: string, has_tool: bool) {
 // each frame: a dialog that answered, or the launcher's browser to open
 pick_poll :: proc() {
 	if !sync.atomic_load(&pick.done) {return}
+	if sync.atomic_load(&task.running) {return} // (a task started while the dialog was open: the answer waits until it ends)
 	sync.atomic_store(&pick.done, false)
 	if pick.no_tool {
 		start := settings.game_dir != "" && pick_kind == .Game ? settings.game_dir : os.get_env("HOME", context.temp_allocator)

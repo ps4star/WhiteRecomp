@@ -59,15 +59,18 @@ subtitle_for_game :: proc(k: int) -> string {return subtitle_id(k) if k < subtit
 feat_scroll: int
 feat_h: int // (the rows' height as drawn last frame: the card's height and its scroll range -- 0: not drawn yet)
 feat_drag: bool
+feat_scroll_req: int // (--scroll PX: to scroll to once the rows' height is known)
+feat_scroll_n: int
 feat_grab: int
 
 sculpt_char: int // (Body Sculpting: the character whose shapes show)
 
 draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	running := sync.atomic_load(&task.running)
-	active := !running
+	playing := sync.atomic_load(&game_running) // (the game reads the mods' files: imports and mods wait until it closes)
+	active := !running && !playing
 	head, rest := ui.cut_top(r, px(g, 24))
-	label(g, g.font, running ? "These can be changed once the current task has finished." : "These apply the next time the game starts; no Build needed.", head, DIM)
+	label(g, g.font, running ? "These can be changed once the current task has finished." : playing ? "These can be changed once the game has closed." : "These apply the next time the game starts; no Build needed.", head, DIM)
 	_, rest = ui.cut_top(rest, px(g, 8))
 	row_h := px(g, 50)
 	label_w, ctrl_w := px(g, 230), px(g, 270)
@@ -83,6 +86,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	view := ui.inset_xy(oc, px(g, 20), px(g, 8))
 	max_scroll := max(0, total - oc.h)
 	oi := view
+	if feat_scroll_req > 0 && max_scroll > 0 && feat_scroll_n < 60 {feat_scroll = feat_scroll_req; feat_scroll_n += 1} // (main.odin --scroll: its first frames, while the rows are measured)
 	if max_scroll > 0 {
 		sb_w := px(g, 8)
 		track := ui.Rect{view.x + view.w - sb_w + px(g, 12), view.y, sb_w, view.h}
@@ -325,6 +329,54 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 				if n, ch := dropdown(g, fmt.tprintf("hard_%d", i), ctrl, m.choices, sel, active = active); ch {settings.hard[i] = u8(n); changed = true}
 				note_text(g, m.tip, note, DIM)
 			}
+		}
+	}
+	section(g, oi, &row, &first, "Randomizer")
+	{ // (the game's tables shuffled from a seed at each write of the .cfg, never the install -- rando.odin)
+		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Randomizer:")
+		if on, ch := toggle(g, ctrl, settings.rando_on, active); ch {
+			settings.rando_on = on
+			if on && settings.rando_seed == 0 {settings.rando_seed = rando_new_seed()}
+			if on && settings.rando_feat == {} {rando_apply_preset(2)} // (the first time: Standard)
+			changed = true
+		}
+		note_text(g, settings.rando_on ? "Start a New Game with it on: the changes apply the next time the game starts" : "Shuffles the Crystarium, enemies, battles, treasures, shops, equipment and music from a seed; off: the game as it ships", note, DIM)
+		if settings.rando_on {
+			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Seed:")
+			gap := px(g, 6)
+			seed := fmt.tprintf("%08X", settings.rando_seed)
+			lw := text_w(g.font, seed) + px(g, 16)
+			bw := (ctrl.w - lw - 3 * gap) / 3
+			label(g, g.font, seed, {ctrl.x, ctrl.y, lw, ctrl.h}, TEXT, raw = true)
+			bx := ctrl.x + lw + gap
+			if button(g, {bx, ctrl.y, bw, ctrl.h}, "New", active) {settings.rando_seed = rando_new_seed(); changed = true}
+			if button(g, {bx + bw + gap, ctrl.y, bw, ctrl.h}, "Copy", active) {_ = platform.set_clipboard_text(w, seed)}
+			if button(g, {bx + 2 * (bw + gap), ctrl.y, bw, ctrl.h}, "Paste", active) {
+				if t, ok := platform.clipboard_text(w, context.temp_allocator); ok {
+					if sd, sok := rando_seed_parse(t); sok {settings.rando_seed = sd; changed = true}
+				}
+			}
+			note_text(g, "The same seed and options always make the same game (share both)", note, DIM)
+			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Preset:")
+			pn := RANDO_PRESET_NAMES
+			if n, ch := dropdown(g, "rando_preset", ctrl, pn[:], rando_preset(settings), active = active); ch && n > 0 {rando_apply_preset(n); changed = true}
+			note_text(g, "Light: small changes; Standard: most things; Chaos: everything at its widest; Custom: your own choice below", note, DIM)
+			// each feature: its switch, and beside it (on) its choice -- the switch alone where there is none
+			for f, i in RANDO_FEATS {
+				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, f.name)
+				on := settings.rando_feat[i]
+				tw := len(f.modes) > 0 ? px(g, 64) : ctrl.w
+				if v, ch := toggle(g, {ctrl.x, ctrl.y, tw, ctrl.h}, on, active); ch {settings.rando_feat[i] = v; changed = true}
+				if len(f.modes) > 0 {
+					gap := px(g, 8)
+					sel := rando_mode_of(settings, i)
+					if n, ch := dropdown(g, RANDO_DD_IDS[i], {ctrl.x + tw + gap, ctrl.y, ctrl.w - tw - gap, ctrl.h}, f.modes, sel, active = active && on); ch {settings.rando_mode[i] = u8(n); changed = true}
+				}
+				note_text(g, f.tip, note, DIM)
+			}
+			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Spoiler Log:")
+			if button(g, ctrl, "Open Folder", active) {_ = make_dirs(mods_dir()); open_url(mods_dir())}
+			note_text(g, "randomizer_spoiler.txt: the seed, the features on, and what moved where (made when the game's settings are written)", note, DIM)
 		}
 	}
 	section(g, oi, &row, &first, "HD Models+")

@@ -21,6 +21,7 @@ package launcher
 import "core:fmt"
 import "core:os"
 import "core:path/filepath"
+import "core:strconv"
 import "core:strings"
 import "core:sync"
 import "core:time"
@@ -244,10 +245,40 @@ main :: proc() {
 			os.exit(task.failed ? 1 : 0)
 		}
 		if a == "--clear-cache" { 	// (the Home tab's Clear Cache, without a window: wipe_data_dir)
+			wipe_settings_ok = settings_file_exact()
 			task_start("Clear Cache", proc(t: ^Task) {if !wipe_data_dir(t) {t.failed = true}})
 			thread_join_task()
 			for l in task.log {fmt.println(l)}
 			os.exit(task.failed ? 1 : 0)
+		}
+		if a == "--gpus" { 	// (--gpus: the GPUs Options > GPU lists, their scores and Auto's pick, without a window)
+			gpu_scan_start()
+			for !sync.atomic_load(&gpu_scanned) {time.sleep(10 * time.Millisecond)}
+			for gp, k in gpus {fmt.printf("%d  %-9s %-14s score %8d  %s\n", k, gp.id, gp.kind, gp.score, gp.name)}
+			fmt.printf("Auto: %d\n", gpu_auto())
+			os.exit(0)
+		}
+		if a == "--randomize" { 	// (--randomize SEED OPTIONS: the Randomizer's tables made into the mods folder for this run's settings
+			// -- OPTIONS light, standard, chaos, off (the Randomizer off: the rest of the settings' mods) or key=mode,... as the
+			// settings file's (rando.odin rando_text; mode from 1) -- without a window; the settings file unchanged)
+			i := 0
+			for x, k in os.args {if x == "--randomize" {i = k}}
+			if i + 2 >= len(os.args) {fmt.eprintln("usage: --randomize SEED light|standard|chaos|off|key=mode,..."); os.exit(2)}
+			sd, sok := rando_seed_parse(os.args[i + 1])
+			if !sok {fmt.eprintln("--randomize: the seed is 1 to 8 hex digits"); os.exit(2)}
+			settings.rando_on, settings.rando_seed = true, sd
+			switch os.args[i + 2] {
+			case "light": rando_apply_preset(1)
+			case "standard": rando_apply_preset(2)
+			case "chaos": rando_apply_preset(3)
+			case "off": settings.rando_on = false
+			case: rando_parse(fmt.tprintf("1 %08X %s", sd, os.args[i + 2]))
+			}
+			log := strings.builder_make(context.temp_allocator)
+			ok := mods_make(&log)
+			fmt.print(strings.to_string(log))
+			fmt.printfln("mods %s: %s", ok ? "made" : "not made", mods_dir())
+			os.exit(ok ? 0 : 1)
 		}
 		if a == "--cross-build" { 	// (--cross-build [target]: the Cross-Compile tab's Build)
 			for b, i in os.args {if b == "--cross-build" && i + 1 < len(os.args) {settings.cross_target = os.args[i + 1]}}
@@ -364,8 +395,11 @@ main :: proc() {
 
 	task_start("Checking", check_all_task)
 	release_check_start() // (a newer release on GitHub: release_check.odin)
-	// (--tab NAME: the window opens on that tab -- home, cross, game, build, features, input -- for scripts and screenshots)
+	gpu_scan_start() // (Options > GPU: this computer's GPUs -- gpu.odin)
+	// (--tab NAME: the window opens on that tab -- home, cross, game, build, features, input -- for scripts and screenshots;
+	// --scroll PX: the Features & Mods tab scrolled that far down)
 	for b, i in os.args {
+		if b == "--scroll" && i + 1 < len(os.args) {if n, ok := strconv.parse_int(os.args[i + 1]); ok {feat_scroll_req = max(0, n)}}
 		if b == "--tab" && i + 1 < len(os.args) {
 			switch os.args[i + 1] {
 			case "cross": tab = .Cross
@@ -410,6 +444,14 @@ main :: proc() {
 		frame_wheel = int(wy * 3)
 		if !g.modal {log_scroll = max(0, log_scroll + frame_wheel)}
 
+		{ // (the game ended: what its in-game menu changed -- options.odin --, then what the launcher changed meanwhile)
+			playing := sync.atomic_load(&game_running)
+			if played_last && !playing {
+				cfg_import()
+				if cfg_pending || mods_pending {mods_pending = false; if d := game_out_dir(); d != "" {_ = write_cfg(d)}}
+			}
+			played_last = playing
+		}
 		lang_apply(&g) // (a language chosen last frame: its fonts, made before this frame draws)
 		g.dl = ren.begin_frame(&app.renderer, WIN_BG)
 		g.screen = {0, 0, app.window.size.x, app.window.size.y}
@@ -512,8 +554,6 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	gs := get_game()
 	exe := built_game()
 	playing := sync.atomic_load(&game_running)
-	if played_last && !playing {cfg_import()} // (the game ended: what its in-game menu changed -- options.odin)
-	played_last = playing
 	// (Build to Run done: the game started once its Build succeeded)
 	if sync.atomic_load(&run_after_build) && !running {
 		sync.atomic_store(&run_after_build, false)
@@ -540,6 +580,7 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	// Clear Cache: all stored state cleared (wipe_data_dir: all but the saves, the Android key and settings this version
 	// writes itself), so the next Build unpacks and compiles everything again
 	if button(g, clear_r, "Clear Cache", !running && !playing) {
+		wipe_settings_ok = settings_file_exact() // (here, on the window's thread: it swaps the settings for a moment)
 		task_start("Clear Cache", proc(t: ^Task) {if !wipe_data_dir(t) {t.failed = true}})
 	}
 	if running {
@@ -887,6 +928,39 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 		}
 		// ---- Graphics
 		section(g, oi, &row, "Graphics")
+		// GPU: Auto (the default) -- the game takes the GPU with the best score (a discrete one first; gpu.odin), else the
+		// one chosen, whatever the scores (XRC_VK_GPU in its .cfg: no Build needed)
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "GPU:")
+			auto := gpu_auto()
+			names := make([dynamic]string, context.temp_allocator)
+			append(&names, auto >= 0 ? fmt.tprintf("%s (%s)", tr("Auto"), gpus[auto].name) : tr("Auto"))
+			sel := 0
+			missing := false
+			if auto >= 0 || sync.atomic_load(&gpu_scanned) {
+				for gp, i in gpus {
+					append(&names, gp.name)
+					if gp.id == settings.gpu {sel = i + 1}
+				}
+			}
+			if settings.gpu != "" && sel == 0 { // (chosen, but not (yet) listed: kept, shown by its id)
+				append(&names, fmt.tprintf("%s (%s)", settings.gpu, sync.atomic_load(&gpu_scanned) ? tr("not found") : "..."))
+				sel = len(names) - 1
+				missing = sync.atomic_load(&gpu_scanned)
+			}
+			if n, ch := dropdown(g, "gpu", ctrl, names[:], sel, active = active, raw = true); ch {
+				if n == 0 {settings.gpu = ""} else if n - 1 < len(gpus) {settings.gpu = strings.clone(gpus[n - 1].id)}
+				changed = true; game_changed = true
+			}
+			if sel > 0 && !missing {
+				gp := gpus[sel - 1]
+				note_text(g, fmt.tprintf("This %s GPU, whatever the scores; no Build needed", gp.kind), note, DIM)
+			} else if missing {
+				note_text(g, "That GPU is not in this computer now: the game takes the best one", note, DIM)
+			} else {
+				note_text(g, "The best GPU: a dedicated one first, then the one with the most features; no Build needed", note, DIM)
+			}
+		}
 		// Graphics: a preset of Shadow Resolution and Anti-aliasing, or Custom -- those, indented below it. The game's
 		// arguments (in its .cfg: no Build needed)
 		{
@@ -1290,6 +1364,7 @@ draw_update :: proc(g: ^Gui) {
 	busy := sync.atomic_load(&task.running) || sync.atomic_load(&game_running)
 	if button(g, yes, "Clear Cache and Build", !busy, primary = true) {
 		update_dialog = 0
+		wipe_settings_ok = settings_file_exact()
 		task_start("Clear Cache and Build", proc(t: ^Task) {
 			if !wipe_data_dir(t) {t.failed = true; return}
 			build_task(t)

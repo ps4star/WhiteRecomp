@@ -369,7 +369,7 @@ cfg_import :: proc() {
 	when ODIN_OS == .Linux {
 		ai := pjoin({gdir, appimage_file(appimage_arch())}, context.temp_allocator)
 		aic := strings.concatenate({strings.trim_suffix(ai, ".AppImage"), ".cfg"}, context.temp_allocator)
-		if file_exists(aic) {path = aic}
+		if appimage_on() && file_exists(aic) {path = aic} // (an AppImage made once and since turned off: its .cfg stale)
 	}
 	d, err := os.read_entire_file(path, context.temp_allocator)
 	if err != nil {return}
@@ -435,6 +435,8 @@ cfg_import :: proc() {
 			}
 		}
 	}
+	// (a preset only while the values still are one: the menu's shadows / anti-aliasing kept, not the preset's again)
+	if settings.graphics != GRAPHICS_CUSTOM {settings.graphics = graphics_matching()}
 	if settings_text() != before {save_settings()}
 	_ = write_cfg(gdir) // (without XRC_MENU_KEYS: taken)
 }

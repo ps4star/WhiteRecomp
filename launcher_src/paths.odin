@@ -128,6 +128,7 @@ Settings :: struct {
 	steam_off:       bool, // Steam Integration: Off (XRC_NO_STEAM=1 in the .cfg); else On, the default (host_steam.c; every desktop system)
 	voice_jp:        bool, // Features & Mods > Voice: Japanese (the game's -VoiceJPMode); else English
 	subs:            int,  // Features & Mods > Subtitles & UI: an index of SUBTITLE_IDS (features.odin; XRC_LANGUAGE), 0 = English
+	gpu:             string, // Options > Graphics > GPU: "" Auto (the best score), else a gpu.odin Gpu.id (XRC_VK_GPU in the .cfg)
 	translation:     string, // Features & Mods > Language > Translation: an imported pack's folder (translation.odin), "" none
 	save_dirs:       [dynamic]string, // Features & Mods > Save Folders: more folders whose .dat saves the game takes in (XRC_SAVE_DIRS; host_steam.c)
 	hd_on:           bool, // Features & Mods > HD Textures: On (XRC_HD_DIR in the .cfg: hd.odin), once a ZIP has been imported
@@ -146,6 +147,10 @@ Settings :: struct {
 	pad_map:          [16]u8, // Input Map > Controller: the game's input k from the controller's button pad_map[k] - 1 (0: its own; inputmap.odin)
 	key_map:          [256]u8, // Input Map > Keyboard: the key p (SDL scancode) acts as the game's key key_map[p] (0: itself)
 	hard:             [8]u8, // Features & Mods > Hard Mode: each option's choice (mods.odin HARD_MODS; 0 Off)
+	rando_feat:       [RF_N]bool, // Features & Mods > Randomizer: each feature on (rando.odin RANDO_FEATS)
+	rando_mode:       [RF_N]u8, // and its choice (kept while it is off)
+	rando_on:         bool, // its switch
+	rando_seed:       u32, // its seed (shown in hex; 0: none yet -- one is made when it is switched on)
 	sculpt:           [3][8]u8, // Features & Mods > Body Sculpting: each character's parts 1..9 (sculpt.odin SCULPT_CHARS; 0: 5, as is)
 	sculpt_on:        bool, // its switch (the models Apply Sculpting made: XRC_MOD_DIR, mods.odin)
 	hdm:              [6]u8, // Features & Mods > HD Models+: each character's model (hdmodels.odin HDM_CHARS[c].opts; 0 Original)
@@ -293,12 +298,16 @@ load_settings :: proc() {
 		case "subtitles":
 			settings.subs = 0
 			for id, k in SUBTITLE_IDS {if v == id {settings.subs = k}}
+		case "gpu":
+			settings.gpu = strings.clone(v)
 		case "translation":
 			settings.translation = strings.clone(v)
 		case "hd":
 			settings.hd_on = n_ok && n == 1
 		case "hard":
 			hard_parse(v)
+		case "rando":
+			rando_parse(v)
 		case "sculpt":
 			sculpt_parse(v)
 		case "sculpt_on":
@@ -339,7 +348,15 @@ load_settings :: proc() {
 	graphics_apply()
 }
 
-save_settings :: proc() {_ = os.write_entire_file(data_path("settings.txt"), transmute([]u8)settings_text())}
+// (written beside, then put in place: a crash meanwhile leaves the old file whole, not half of the new one)
+save_settings :: proc() {
+	p := data_path("settings.txt")
+	tmp := strings.concatenate({p, ".tmp"}, context.temp_allocator)
+	if os.write_entire_file(tmp, transmute([]u8)settings_text()) != nil || os.rename(tmp, p) != nil {
+		_ = os.remove(tmp)
+		_ = os.write_entire_file(p, transmute([]u8)settings_text())
+	}
+}
 
 // the settings as settings.txt holds them (in the temp allocator)
 settings_text :: proc() -> string {
@@ -391,10 +408,12 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "steam_off %d\n", settings.steam_off ? 1 : 0)
 	fmt.sbprintf(&b, "voice %s\n", settings.voice_jp ? "japanese" : "english")
 	fmt.sbprintf(&b, "subtitles %s\n", subtitle_id(settings.subs))
+	if settings.gpu != "" {fmt.sbprintf(&b, "gpu %s\n", settings.gpu)}
 	if settings.translation != "" {fmt.sbprintf(&b, "translation %s\n", settings.translation)}
 	for d in settings.save_dirs {fmt.sbprintf(&b, "save_dir %s\n", d)}
 	fmt.sbprintf(&b, "hd %d\n", settings.hd_on ? 1 : 0)
 	fmt.sbprintf(&b, "hard %s\n", hard_text(settings))
+	fmt.sbprintf(&b, "rando %s\n", rando_text(settings))
 	fmt.sbprintf(&b, "sculpt %s\n", sculpt_text(settings))
 	fmt.sbprintf(&b, "sculpt_on %d\n", settings.sculpt_on ? 1 : 0)
 	fmt.sbprintf(&b, "hd_models %s\n", hdm_text(settings))

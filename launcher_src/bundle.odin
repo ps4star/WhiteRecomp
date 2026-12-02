@@ -183,7 +183,6 @@ bundle_extract :: proc(t: ^Task, dir: string, prefixes: []string) -> int {
 	for _ in 0 ..< max(1, min(len(blocks), os.get_processor_core_count())) {
 		th := thread.create(worker)
 		th.data = &job
-		th.init_context = context
 		thread.start(th)
 		append(&threads, th)
 	}

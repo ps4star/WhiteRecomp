@@ -199,7 +199,7 @@ run :: proc(
 		p := child_poll(r, 200)
 		if p == 0 { // (nothing to read: has the program ended? has it run too long?)
 			if !exited {
-				if ec, done := child_exited(c); done {exited = true; code = ec; ended = time.tick_now()}
+				if ec, done := child_exited(c); done {task_remove_child(t, c); exited = true; code = ec; ended = time.tick_now()}
 			}
 			if exited && time.tick_since(ended) > RUN_DRAIN {break} // (something it left running holds the pipe)
 			if !exited {
@@ -229,6 +229,7 @@ run :: proc(
 				}
 				if killed && time.tick_since(killed_at) > KILL_GRACE { 	// (it will not die: not waited for any longer)
 					logf(t, "%s could not be stopped (it may run as administrator): the launcher no longer waits for it.", run_name(cmd))
+					task_remove_child(t, c) // (out of Cancel's list before its handle is closed: never a recycled one killed)
 					child_close(c, r)
 					return -1, true
 				}
@@ -254,7 +255,7 @@ run :: proc(
 	// (its output has ended but it may still run -- one that closes its output and goes on: waited for as above, with
 	// Cancel, the timeout and KILL_GRACE, not blindly)
 	for !exited {
-		if ec, done := child_exited(c); done {exited = true; code = ec; break}
+		if ec, done := child_exited(c); done {task_remove_child(t, c); exited = true; code = ec; break}
 		if !killed && (cancelled(t) || (timeout > 0 && time.tick_since(start) > timeout)) {
 			if !cancelled(t) {
 				logf(t, "%s did not finish in time: stopped.", run_name(cmd))
@@ -268,6 +269,7 @@ run :: proc(
 		}
 		time.sleep(100 * time.Millisecond)
 	}
+	task_remove_child(t, c) // (out of Cancel's list before its handle is closed: never a recycled one killed)
 	child_close(c, r)
 	if killed || !exited {code = -1}
 	return code, true

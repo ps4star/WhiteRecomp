@@ -18,10 +18,12 @@
 // --cross-build <target> on the command line does the same without a window.
 package launcher
 
+import "base:runtime"
 import "core:fmt"
 import "core:os"
 import "core:strings"
 import "core:sync"
+import "core:time"
 import "shared:iv_system/ren"
 import ui "shared:iv_ui"
 
@@ -104,6 +106,25 @@ cross_toolchain :: proc() -> (cc, lld, why: string) {
 		when ODIN_OS == .Windows {why = "Needs LLVM's linker (ld.lld.exe) beside Clang: LLVM-MinGW and MSYS2's Clang have it."} else {why = "Needs LLVM's linker, lld (e.g. sudo apt install lld)."}
 	}
 	return
+}
+
+// cross_toolchain for the tab, drawn every frame: looked for again each 2 s (a search of PATH and, on Windows, the
+// registry -- up to 22 names when lld is not beside Clang)
+@(private = "file")
+ct_cache: struct {
+	cc, lld, why: string,
+	at:           time.Tick,
+	ok:           bool,
+}
+cross_toolchain_cached :: proc() -> (cc, lld, why: string) {
+	if !ct_cache.ok || time.tick_since(ct_cache.at) > 2 * time.Second {
+		a, b, c := cross_toolchain()
+		h := runtime.heap_allocator()
+		delete(ct_cache.cc, h); delete(ct_cache.lld, h); delete(ct_cache.why, h)
+		ct_cache.cc, ct_cache.lld, ct_cache.why = strings.clone(a, h), strings.clone(b, h), strings.clone(c, h)
+		ct_cache.at, ct_cache.ok = time.tick_now(), true
+	}
+	return ct_cache.cc, ct_cache.lld, ct_cache.why
 }
 
 cross_build_task :: proc(t: ^Task) {
@@ -212,7 +233,7 @@ draw_cross :: proc(g: ^Gui, r: ui.Rect) {
 	active := !running
 	gs := get_game()
 	x := cross_target()
-	cc, lld, why := cross_toolchain()
+	cc, lld, why := cross_toolchain_cached()
 
 	bottom, top := ui.cut_bottom(r, px(g, 44))
 	_, top = ui.cut_bottom(top, px(g, 16))

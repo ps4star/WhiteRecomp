@@ -82,7 +82,7 @@ refresh_game :: proc(t: ^Task) {
 			if !file_exists(pjoin({filepath.dir(game_exe(settings.game_dir)), "bink2w32.dll"}, context.temp_allocator)) {g.has_bink = false}
 			g.discardable, g.free_bytes, g.kept = discard_plan(settings.game_dir)
 		}
-		logf(t, "Game: %s (%s)", settings.game_dir, ok ? "ready" : why)
+		if ok {logf(t, "Game: %s (ready)", settings.game_dir)} else {logf(t, "Game: %s (%s)", settings.game_dir, tr(why))}
 	}
 	sync.mutex_lock(&game_mutex)
 	game_state = g
@@ -586,10 +586,10 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	if running {
 		if button(g, cancel_r, "Cancel") {task_cancel()}
 	}
-	conv_tip := busy != "" ? busy : !gs.ok ? "Needs the game." : !conv_ok ? conv_why : gs.to_convert == 0 ? "Every movie is converted." : fmt.tprintf("Converts the %d cutscenes that have no MP4 yet (it can be cancelled and continued later).", gs.to_convert)
+	conv_tip := busy != "" ? busy : !gs.ok ? "Needs the game." : !conv_ok ? conv_why : gs.to_convert == 0 ? "Every movie is converted." : trf("Converts the %d cutscenes that have no MP4 yet (it can be cancelled and continued later).", gs.to_convert)
 	tooltip_zone(g, "clear", clear_r, busy != "" ? busy : playing ? "Close the game first." : "Deletes what earlier Builds left in the data folder (unpacked sources, compiled objects, tools), so the next Build starts over and compiles everything. Saves and settings stay.")
 	tooltip_zone(g, "convert", conv_r, conv_tip)
-	disc_tip := busy != "" ? busy : !gs.ok ? "Needs the game." : gs.discardable == 0 ? "Nothing to discard: no Bink movie has its MP4 yet." : fmt.tprintf("Frees %.1f GB: the Bink movies that have their MP4.", f64(gs.free_bytes) / 1e9)
+	disc_tip := busy != "" ? busy : !gs.ok ? "Needs the game." : gs.discardable == 0 ? "Nothing to discard: no Bink movie has its MP4 yet." : trf("Frees %.1f GB: the Bink movies that have their MP4.", f64(gs.free_bytes) / 1e9)
 	tooltip_zone(g, "discard", disc_r, disc_tip)
 
 	// ---- the game's card
@@ -624,7 +624,7 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 				task_start("Run", proc(t: ^Task) {logf(t, "Could not start %s.", built_game()); t.failed = true})
 			}
 		}
-		tooltip_zone(g, "run", run_r, playing ? "The game is running." : running ? "Wait for the current task to finish." : fmt.tprintf("Starts %s.", exe))
+		tooltip_zone(g, "run", run_r, playing ? "The game is running." : running ? "Wait for the current task to finish." : trf("Starts %s.", exe))
 	} else if built_game_file() != "" { 	// (built by another launcher: Build again first -- build_stale)
 		run_on = !running && !playing
 		if button(g, run_r, "Rebuild to Run", run_on, f = g.bold, green = true) {update_dialog = 1}
@@ -667,7 +667,7 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		tooltip_zone(g, "edition", tag, gs.edition == "EN" ? "The North America / Europe edition of the game." : "The Asian edition of the game: Space confirms in menus (Enter does not), and it has Japanese voices only.")
 	}
 	loc := settings.game_dir != "" ? settings.game_dir : "not found"
-	if gs.checked && !gs.ok {loc = fmt.tprintf("%s — %s", loc, gs.why)}
+	if gs.checked && !gs.ok {loc = fmt.tprintf("%s — %s", loc, tr(gs.why))} // (a formatted why is translated where it is made: trf)
 	label(g, g.font, loc, l2, gs.ok || !gs.checked ? DIM : BAD)
 	_, after1 = ui.cut_top(after1, px(g, 10))
 
@@ -691,14 +691,14 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		inst, text := ui.cut_right(row, px(g, 250), px(g, 12))
 		have := d.path != "" && (k != .FFmpeg || d.can_encode)
 		dot(g, text.x + px(g, 5), text.y + px(g, 15), !deps_checked ? FAINT : have ? GOOD : d.path != "" ? WARN : BAD)
-		name := k == .Compiler && have ? fmt.tprintf("%s — %s", d.name, compiler_label(d.path)) : fmt.tprintf("%s — %s", d.name, d.purpose)
+		name := k == .Compiler && have ? fmt.tprintf("%s — %s", tr(d.name), compiler_label(d.path)) : fmt.tprintf("%s — %s", tr(d.name), tr(d.purpose))
 		label(g, g.font, name, {text.x + px(g, 20), text.y + px(g, 4), text.w - px(g, 20), px(g, 22)}, TEXT)
 		note := !deps_checked ? "checking…" : d.note
 		label(g, g.small, note, {text.x + px(g, 20), text.y + px(g, 26), text.w - px(g, 20), px(g, 18)}, DIM)
 		if deps_checked && !have {
 			br := ui.center(inst, inst.w, px(g, 32))
 			if d.install != nil {
-				how := d.needs_admin ? fmt.tprintf("%s (asks for admin)", d.install_how) : d.install_how
+				how := d.needs_admin ? trf("%s (asks for admin)", tr(d.install_how)) : d.install_how
 				if button(g, br, how, !running, f = g.small) {
 					task_start(d.install_how, install_dep_task, rawptr(uintptr(k)))
 				}
@@ -725,12 +725,12 @@ draw_task :: proc(g: ^Gui, r: ui.Rect, running: bool) {
 	sync.mutex_lock(&task.mutex)
 	defer sync.mutex_unlock(&task.mutex)
 	head, rest := ui.cut_top(inner, px(g, 22))
-	state := running ? "" : task.failed ? " — failed" : task.name != "" ? " — done" : ""
-	name := task.name != "" ? task.name : "Activity"
+	name := tr(task.name != "" ? task.name : "Activity")
+	title := running || task.name == "" ? name : task.failed ? trf("%s — failed", name) : trf("%s — done", name)
 	tc := running || task.name == "" ? TEXT : task.failed ? BAD : GOOD
 	hisz := px(g, 18)
 	draw_icon(g, "activity", {head.x, head.y + (head.h - hisz) / 2, hisz, hisz}, running || task.name == "" ? ACCENT : tc)
-	label(g, g.bold, fmt.tprintf("%s%s", name, state), {head.x + hisz + px(g, 10), head.y, head.w - hisz - px(g, 10), head.h}, tc)
+	label(g, g.bold, title, {head.x + hisz + px(g, 10), head.y, head.w - hisz - px(g, 10), head.h}, tc, raw = true)
 	pb, rest2 := ui.cut_top(rest, px(g, 14))
 	prog := task.progress
 	if !running && prog < 0 {prog = 0}
@@ -741,7 +741,7 @@ draw_task :: proc(g: ^Gui, r: ui.Rect, running: bool) {
 	// hang is plain to see)
 	if running && status != "" {
 		if el := time.tick_since(task.status_at); el >= 30 * time.Second {
-			status = fmt.tprintf("%s   (%d:%02d on this step)", status, int(el / time.Minute), int(el / time.Second) % 60)
+			status = trf("%s   (%d:%02d on this step)", tr(status), int(el / time.Minute), int(el / time.Second) % 60)
 		}
 	}
 	label(g, g.small, status, st, DIM)
@@ -868,7 +868,7 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 				if res_aspect(i) != asp {continue}
 				if i == cur {sel = len(idx)}
 				append(&idx, i)
-				append(&names, i == RES_DEFAULT ? fmt.tprintf("%d x %d (Default)", r.w, r.h) : fmt.tprintf("%d x %d", r.w, r.h))
+				append(&names, i == RES_DEFAULT ? trf("%d x %d (Default)", r.w, r.h) : fmt.tprintf("%d x %d", r.w, r.h))
 			}
 			if n, ch := dropdown(g, "resolution", ctrl, names[:], sel, active = active); ch {settings.resolution = idx[n]; changed = true; game_changed = true}
 			note_text(g, asp == ASPECT_ULTRAWIDE ? "Ultrawide: in the game, F5 / F6 widen / narrow the field of view, F7 resets it; no Build needed" : cur == RES_DEFAULT ? "What the game renders at; the window can be resized; no Build needed" : cur < RES_DEFAULT ? "Lower is faster on the GPU, less sharp; the window can be resized; no Build needed" : "Higher costs GPU time; the window can be resized; no Build needed", note, DIM)
@@ -905,7 +905,7 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 				v, _, done := slider(g, a.id, c2, a.v^, a.lo, a.hi, active)
 				a.v^ = v
 				if done {changed = true; game_changed = true}
-				label(g, g.font, fmt.tprintf("%d nits", v), {n2.x, n2.y, px(g, 90), n2.h}, TEXT)
+				label(g, g.font, trf("%d nits", v), {n2.x, n2.y, px(g, 90), n2.h}, TEXT)
 				bx := n2.x + px(g, 94)
 				if v != a.def {
 					if button(g, {bx, n2.y + (n2.h - px(g, 28)) / 2, px(g, 80), px(g, 28)}, "Reset", active) {a.v^ = a.def; changed = true; game_changed = true}
@@ -954,7 +954,7 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 			}
 			if sel > 0 && !missing {
 				gp := gpus[sel - 1]
-				note_text(g, fmt.tprintf("This %s GPU, whatever the scores; no Build needed", gp.kind), note, DIM)
+				note_text(g, trf(GPU_KIND_NOTES[gpu_kind_index(gp.kind)]), note, DIM)
 			} else if missing {
 				note_text(g, "That GPU is not in this computer now: the game takes the best one", note, DIM)
 			} else {
@@ -972,7 +972,7 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 				changed = true; game_changed = true
 			}
 			notes := [5]string{"No shadows, no anti-aliasing: the fastest", "Low-resolution shadows, 2x FXAA", "The game's shadows, 4x FXAA", "The sharpest shadows, 8x FXAA: costly on the GPU", "Shadows and anti-aliasing as set below"}
-			note_text(g, fmt.tprintf("%s; no Build needed", notes[clamp(settings.graphics, 0, GRAPHICS_CUSTOM)]), note, DIM)
+			note_text(g, trf("%s; no Build needed", tr(notes[clamp(settings.graphics, 0, GRAPHICS_CUSTOM)])), note, DIM)
 		}
 		IND := px(g, 24)
 		if custom {
@@ -1229,7 +1229,7 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 					if c.path == settings.compiler {sel = i}
 				}
 				if n, ch := dropdown(g, "compiler", ctrl, names, sel, active = active); ch {select_compiler(cs[n].path); changed = true}
-				note_text(g, cs[sel].clang ? cs[sel].path : fmt.tprintf("%s (Clang makes a faster game; no PGO with GCC)", cs[sel].path), note, DIM)
+				note_text(g, cs[sel].clang ? cs[sel].path : trf("%s (Clang makes a faster game; no PGO with GCC)", cs[sel].path), note, DIM)
 			}
 		}
 		// Optimization Level
@@ -1336,8 +1336,8 @@ draw_confirm :: proc(g: ^Gui, gs: Game_State) {
 	in_ := ui.inset_xy(box, px(g, 24), px(g, 22))
 	ren.draw_text(g.dl, g.big, tr("Discard the old movies?"), {in_.x, in_.y}, TEXT)
 	y := in_.y + g.big.line_height + px(g, 12)
-	text := fmt.tprintf("%d Bink movies (.wmp) that have their MP4 are cut down to their header, freeing %.1f GB. The game keeps playing the MP4s; to get the originals back, verify the game's files in Steam.", gs.discardable, f64(gs.free_bytes) / 1e9)
-	if gs.kept > 0 {text = fmt.tprintf("%s %d movies without an MP4 are kept whole.", text, gs.kept)}
+	text := trf("%d Bink movies (.wmp) that have their MP4 are cut down to their header, freeing %.1f GB. The game keeps playing the MP4s; to get the originals back, verify the game's files in Steam.", gs.discardable, f64(gs.free_bytes) / 1e9)
+	if gs.kept > 0 {text = fmt.tprintf("%s %s", text, trf("%d movies without an MP4 are kept whole.", gs.kept))}
 	paragraph(g, g.font, text, {in_.x, y, in_.w, 0}, TEXT, px(g, 2))
 	btns := dialog_buttons(g, box)
 	yes, no := ui.columns(btns, 0, 2, px(g, 8)), ui.columns(btns, 1, 2, px(g, 8))
@@ -1403,7 +1403,7 @@ draw_no_compiler :: proc(g: ^Gui, w: ^platform.Window) {
 	d := dep_get(.Compiler)
 	if d.note != "" && d.note != "none found" { // (what was tried, and why each was not taken)
 		y += px(g, 6)
-		paragraph(g, g.small, fmt.tprintf("Tried: %s", d.note), {in_.x, y, in_.w, 0}, DIM, px(g, 2))
+		paragraph(g, g.small, trf("Tried: %s", tr(d.note)), {in_.x, y, in_.w, 0}, DIM, px(g, 2))
 	}
 	running := sync.atomic_load(&task.running)
 	cols := (d.install != nil ? 3 : 2) + (ODIN_OS != .Linux ? 1 : 0)

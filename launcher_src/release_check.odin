@@ -99,7 +99,7 @@ draw_release_dialog :: proc(g: ^Gui) {
 	in_ := ui.inset_xy(box, px(g, 24), px(g, 22))
 	ren.draw_text(g.dl, g.big, tr("A newer version is available"), {in_.x, in_.y}, TEXT)
 	y := in_.y + g.big.line_height + px(g, 12)
-	paragraph(g, g.font, fmt.tprintf("%s is out on GitHub (this launcher is %s). Download the new launcher from the releases page, then Build again with it.", release_newer, LAUNCHER_VERSION), {in_.x, y, in_.w, 0}, TEXT, px(g, 2))
+	paragraph(g, g.font, trf("%s is out on GitHub (this launcher is %s). Download the new launcher from the releases page, then Build again with it.", release_newer, LAUNCHER_VERSION), {in_.x, y, in_.w, 0}, TEXT, px(g, 2))
 	btns := dialog_buttons(g, box)
 	yes, no := ui.columns(btns, 0, 2, px(g, 8)), ui.columns(btns, 1, 2, px(g, 8))
 	if button(g, yes, "Open Releases Page", primary = true) {

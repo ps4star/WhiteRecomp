@@ -298,10 +298,10 @@ ztr_parse_text :: proc(data: string, allocator := context.temp_allocator) -> (li
 		l := strings.trim_right(line, "\r")
 		if len(l) == 0 || l[0] == '#' {continue}
 		tab := strings.index_byte(l, '\t')
-		if tab <= 0 {append(&errors, fmt.aprintf("line %d: no tab after the ID", n, allocator = allocator)); continue}
+		if tab <= 0 {append(&errors, fmt.aprintf(tr("line %d: no tab after the ID"), n, allocator = allocator)); continue}
 		b := make([dynamic]u8, allocator)
 		if ok, bad := ztr_text_line(l[tab + 1:], &b); !ok {
-			append(&errors, fmt.aprintf("line %d (%s): %q is not a character the game has (or a broken {..} code)", n, l[:tab], bad, allocator = allocator))
+			append(&errors, fmt.aprintf(tr("line %d (%s): %q is not a character the game has (or a broken {..} code)"), n, l[:tab], bad, allocator = allocator))
 			continue
 		}
 		lines[strings.clone(l[:tab], allocator)] = b[:]

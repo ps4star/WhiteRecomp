@@ -177,7 +177,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			v, _, done := slider(g, a.id, c2, a.v^, a.lo, a.hi, active)
 			a.v^ = v
 			if done {changed = true}
-			label(g, g.font, fmt.tprintf("%d%%", v), {n2.x, n2.y, px(g, 56), n2.h}, TEXT)
+			label(g, g.font, fmt.tprintf("%d%%", v), {n2.x, n2.y, px(g, 56), n2.h}, TEXT, raw = true)
 			bx := n2.x + px(g, 60)
 			if v != 100 {
 				if button(g, {bx, n2.y + (n2.h - px(g, 28)) / 2, px(g, 80), px(g, 28)}, "Reset", active) {a.v^ = 100; changed = true}
@@ -195,7 +195,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		if cache_t == {} || time.tick_since(cache_t) > 2 * time.Second {mp4s, baks, bak_bytes = ps3_state(settings.game_dir); cache_t = time.tick_now()}
 		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "PS3 Cutscenes:")
 		if button(g, ctrl, mp4s > 0 ? "Import Again…" : "Import from PS3 Disc…", active && get_game().ok) {armed = false; browse_for_iso(w)}
-		note_text(g, mp4s > 0 ? fmt.tprintf("%d cutscenes from the PS3 in use (English voice)", mp4s) : "The PS3 release's sharper cutscenes, from your decrypted FINAL FANTASY XIII PS3 disc image (.iso)", note, mp4s > 0 ? GOOD : DIM)
+		note_text(g, mp4s > 0 ? trf("%d cutscenes from the PS3 in use (English voice)", mp4s) : "The PS3 release's sharper cutscenes, from your decrypted FINAL FANTASY XIII PS3 disc image (.iso)", note, mp4s > 0 ? GOOD : DIM)
 		c2, n2 := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "PC Cutscenes:")
 		half := (c2.w - px(g, 8)) / 2
 		if button(g, {c2.x, c2.y, half, c2.h}, "Restore", active && (mp4s > 0 || baks > 0)) {
@@ -210,7 +210,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 				cache_t = {}
 			} else {armed = true}
 		}
-		n2t := baks > 0 ? fmt.tprintf("The PC's own, kept as .bak files (%.1f GB): Restore puts them back; Discard deletes them", f64(bak_bytes) / 1e9) : "The PC's own cutscenes are in use"
+		n2t := baks > 0 ? trf("The PC's own, kept as .bak files (%.1f GB): Restore puts them back; Discard deletes them", f64(bak_bytes) / 1e9) : "The PC's own cutscenes are in use"
 		if armed {n2t = "Discard deletes the PC cutscenes for good (Steam's file check brings them back): click again"}
 		note_text(g, n2t, n2, armed ? WARN : DIM)
 	}
@@ -224,7 +224,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			n := count_dat(d)
 			bw := px(g, 100)
 			label(g, g.font, d, {oi.x, y, oi.w - bw - px(g, 200), row_h}, TEXT)
-			note_text(g, !dir_exists(d) ? "Not found" : n == 1 ? "1 .dat file" : fmt.tprintf("%d .dat files", n), {oi.x + oi.w - bw - px(g, 190), y, px(g, 180), row_h}, !dir_exists(d) ? BAD : DIM)
+			note_text(g, !dir_exists(d) ? "Not found" : n == 1 ? "1 .dat file" : trf("%d .dat files", n), {oi.x + oi.w - bw - px(g, 190), y, px(g, 180), row_h}, !dir_exists(d) ? BAD : DIM)
 			if button(g, {oi.x + oi.w - bw, y + (row_h - px(g, 32)) / 2, bw, px(g, 32)}, "Remove", active) {remove = k}
 			row += row_h
 		}
@@ -238,7 +238,12 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		ready := hd_ready()
 		proj := hd_project_ready()
 		gui := hd_gui_ready()
-		importing := running && task.name == "HD Textures"
+		importing := false
+		if running { 	// (the import's title, under the task's lock: hd_import_any renames it once it knows the mod)
+			sync.mutex_lock(&task.mutex)
+			importing = task.name == "HD Textures" || task.name == "HD Fonts and GUI" || task.name == "Import"
+			sync.mutex_unlock(&task.mutex)
+		}
 		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "FF XIII HD Project:")
 		gw := px(g, 80)
 		uw := px(g, 110)
@@ -249,10 +254,10 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		msg := "Get downloads the mod's ZIP (Nexus Mods); Import ZIP… puts its textures beside the game's (about 25 GB free needed while it runs)"
 		if importing {
 			sync.mutex_lock(&task.mutex)
-			msg = fmt.tprintf("Importing: %s", task.status)
+			msg = trf("Importing: %s", task.status)
 			sync.mutex_unlock(&task.mutex)
 		} else if proj {
-			msg = fmt.tprintf("Imported from %s (%s voices); the game's own files are unchanged", hd_info("zip"), hd_info("region") == "c" ? "Japanese" : "English")
+			msg = hd_info("region") == "c" ? trf("Imported from %s (Japanese voices); the game's own files are unchanged", hd_info("zip")) : trf("Imported from %s (English voices); the game's own files are unchanged", hd_info("zip"))
 		} else if left {
 			msg = "A stopped import's files are kept: Import ZIP… goes on from them, Uninstall deletes them"
 		}
@@ -263,17 +268,17 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - px(g, 8), ctrl.h}, gui ? "Import Archive Again…" : "Import Archive…", active) {browse_for_hd_zip(w)}
 		if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {hd_gui_open_page()}
 		gmsg := "Get downloads the mod (Nexus Mods: the standalone version); Import Archive… unpacks its textures (about 3.5 GB) beside the game's"
-		if gui {gmsg = fmt.tprintf("Imported from %s (%s files): sharper fonts, menus and maps", hd_info("archive", gui = true), hd_info("files", gui = true))}
+		if gui {gmsg = trf("Imported from %s (%s files): sharper fonts, menus and maps", hd_info("archive", gui = true), hd_info("files", gui = true))}
 		note_text(g, gmsg, note, DIM)
 
 		ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "HD Textures:")
 		if on, ch := toggle(g, ctrl, ready && (settings.hd_on || hd_discarded()), active && ready && !hd_discarded()); ch && ready && !hd_discarded() {settings.hd_on = on; changed = true}
 		hint := "Import an HD mod first"
 		if ready {
-			packs := proj && gui ? "the HD Project's and the HD Fonts & GUI textures" : proj ? "the HD Project's textures" : "the HD Fonts & GUI textures"
-			hint = settings.hd_on ? fmt.tprintf("The game uses %s", packs) : "The game's own textures"
+			uses := proj && gui ? "The game uses the HD Project's and the HD Fonts & GUI textures" : proj ? "The game uses the HD Project's textures" : "The game uses the HD Fonts & GUI textures"
+			hint = settings.hd_on ? uses : "The game's own textures"
 			if hd_discarded() {hint = "The game's original archives were discarded: the HD textures are always used"}
-			if proj && settings.hd_on && hd_info("region") != (settings.voice_jp ? "c" : "u") {hint = fmt.tprintf("Imported for %s voices: with these voices the game's own textures are used (Import again)", hd_info("region") == "c" ? "Japanese" : "English")}
+			if proj && settings.hd_on && hd_info("region") != (settings.voice_jp ? "c" : "u") {hint = hd_info("region") == "c" ? "Imported for Japanese voices: with these voices the game's own textures are used (Import again)" : "Imported for English voices: with these voices the game's own textures are used (Import again)"}
 		}
 		note_text(g, hint, note, DIM)
 
@@ -283,7 +288,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		dnote := "After an import: deletes the mod's ZIP and the game's archives the HD copies replace"
 		if hd_discarded() {dnote = "Discarded (Steam's Verify integrity of game files restores them)"} else if proj {
 			_, total := hd_old_assets()
-			dnote = fmt.tprintf("Frees about %.1f GB (the mod's ZIP and the game's replaced archives)", f64(total) / 1e9)
+			dnote = trf("Frees about %.1f GB (the mod's ZIP and the game's replaced archives)", f64(total) / 1e9)
 		}
 		note_text(g, dnote, note, DIM)
 	}
@@ -317,7 +322,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		gw := px(g, 80)
 		if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - px(g, 8), ctrl.h}, ready ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
 		if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {open_url(HARD_URL)}
-		note_text(g, ready ? "Imported: the options apply the next time the game starts (saves stay compatible)" : "Get opens the mod's page (Nexus Mods: Gameplay Tweaks, its Hard Mode file); Import ZIP… takes its files", note, DIM)
+		note_text(g, ready ? "Imported: the options apply the next time the game starts (saves stay compatible)" : "Get opens the mod's page (Nexus Mods: Gameplay Tweaks): download its \"Hard Mode\" file, not the main one; Import ZIP… takes it", note, DIM)
 		if ready {
 			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Preset:")
 			pn := HARD_PRESET_NAMES
@@ -393,7 +398,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			if on, ch := toggle(g, ctrl, settings.hdm_on, active && applied); ch {settings.hdm_on = on; changed = true}
 			note_text(g, !applied ? "Apply HD Models below first" : settings.hdm_on ? "The game uses the models made below" : "The game's own models", note, DIM)
 			for chr, c in HDM_CHARS {
-				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, fmt.tprintf("%s:", chr.name))
+				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, fmt.tprintf("%s:", tr(chr.name)))
 				names := make([]string, len(chr.opts), context.temp_allocator)
 				for o, k in chr.opts {names[k] = o.name}
 				if n, ch := dropdown(g, fmt.tprintf("hdm_%d", c), ctrl, names, hdm_choice(settings, c), active = active); ch {settings.hdm[c] = u8(n); changed = true}
@@ -433,10 +438,10 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			for ch, c in SCULPT_CHARS {cn[c] = ch.name}
 			if n, ch := dropdown(g, "sculpt_char", ctrl, cn[:], sculpt_char, active = active); ch {sculpt_char = n}
 			sw := sculpt_want(settings, sculpt_char)
-			note_text(g, sw == "" ? "All as is: this character keeps its HD Models+ choice" : sculpt_applied(sculpt_char) == sw ? (sculpt_char == 0 ? fmt.tprintf("Its sculpted Ultimate model (%s hair) matches these choices", sculpt_hair(settings) == "N" ? "normal" : "HQ") : "Its sculpted Ultimate model matches these choices") : "Changed: Apply Sculpting below makes its model", note, DIM)
+			note_text(g, sw == "" ? "All as is: this character keeps its HD Models+ choice" : sculpt_applied(sculpt_char) == sw ? (sculpt_char == 0 ? (sculpt_hair(settings) == "N" ? "Its sculpted Ultimate model (normal hair) matches these choices" : "Its sculpted Ultimate model (HQ hair) matches these choices") : "Its sculpted Ultimate model matches these choices") : "Changed: Apply Sculpting below makes its model", note, DIM)
 			chr := SCULPT_CHARS[sculpt_char]
 			for o, p in chr.opts {
-				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, fmt.tprintf("%s:", o.name))
+				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, fmt.tprintf("%s:", tr(o.name)))
 				if n, ch := dropdown(g, fmt.tprintf("sculpt_%d_%d", sculpt_char, p), ctrl, o.vals, sculpt_value(settings, sculpt_char, p) - 1, active = active); ch {settings.sculpt[sculpt_char][p] = u8(n + 1); changed = true}
 			}
 			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "")

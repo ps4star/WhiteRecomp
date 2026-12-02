@@ -1067,3 +1067,1221 @@ Cleared the cache (%d items deleted; the saves, settings, imported HD Textures /
 	Кэш очищен (удалено элементов: %d; остаются сохранения, настройки, импортированные HD-текстуры / значки кнопок / файлы режима Hard Mode и ключ Android).
 Cleared the cache (%d items deleted; the saves, imported HD Textures / Button Icons / Hard Mode files and the Android key stay).
 	Кэш очищен (удалено элементов: %d; остаются сохранения, импортированные HD-текстуры / значки кнопок / файлы режима Hard Mode и ключ Android).
+FSR 4: AMD FidelityFX SDK %s DLLs in %s (AMD's license: license.md there)
+	FSR 4: DLL AMD FidelityFX SDK %s в %s (лицензия AMD: license.md там же)
+FSR 4: AMD's files could not be fetched: FSR 3.1 instead -- Build again to retry.
+	FSR 4: не удалось получить файлы AMD: вместо него FSR 3.1 -- соберите снова, чтобы повторить попытку.
+DLSS: not in this build: %s (TAA instead).
+	DLSS: не входит в эту сборку: %s (вместо него TAA).
+DLSS: not in this build (TAA instead): NVIDIA's files could not be fetched -- Build again to retry.
+	DLSS: не входит в эту сборку (вместо него TAA): не удалось получить файлы NVIDIA -- соберите снова, чтобы повторить попытку.
+DLSS: NVIDIA DLSS %s in this build (NVIDIA's license: %s)
+	DLSS: NVIDIA DLSS %s в этой сборке (лицензия NVIDIA: %s)
+Cannot unpack %s from the ZIP: %s.
+	Не удалось распаковать %s из ZIP: %s.
+system.win32.%s does not hold button icons where the launcher expects them.
+	system.win32.%s не содержит значков кнопок там, где их ожидает лаунчер.
+Better Button Icons imported into %s. It is On: with no controller the game shows the keyboard's keys, with a PlayStation controller its buttons, with any other the Xbox 360 ones.
+	Улучшенные значки кнопок импортированы в %s. Они включены: без контроллера игра показывает клавиши клавиатуры, с контроллером PlayStation — его кнопки, с любым другим — кнопки Xbox 360.
+Cross-Compile Settings
+	Настройки кросс-компиляции
+Running: %s
+	Выполняется: %s
+(it asks for administrator permission first: answer that prompt -- it may be behind this window)
+	(сначала будет запрошено разрешение администратора: ответьте на этот запрос -- он может оказаться за этим окном)
+(this can take several minutes: the download is large. Cancel stops it.)
+	(это может занять несколько минут: загрузка большая. «Отмена» её остановит.)
+(this winget is older: trying again without --disable-interactivity)
+	(эта версия winget устарела: повторная попытка без --disable-interactivity)
+Administrator permission was not given, so nothing was installed.
+	Разрешение администратора не получено, поэтому ничего не установлено.
+The install failed: %s
+	Ошибка установки: %s
+It is already installed: looking for it again.
+	Уже установлено: повторный поиск.
+It is there anyway: found it.
+	Оно всё-таки есть: найдено.
+The install finished, but the launcher still cannot find a working %s.
+	Установка завершена, но лаунчер всё ещё не может найти рабочий %s.
+The disk is full: free some space (the compiler needs about 1 GB), then try again.
+	Диск заполнен: освободите место (компилятору нужно около 1 ГБ), затем повторите попытку.
+The download failed: no internet connection, or a firewall, proxy or antivirus blocked it. Check the connection, then try again.
+	Ошибка загрузки: нет подключения к интернету, или загрузку заблокировали брандмауэр, прокси или антивирус. Проверьте подключение и повторите попытку.
+winget could not download LLVM-MinGW (no internet connection, or a firewall, proxy or antivirus blocked it). Try again, or install it yourself.
+	winget не смог загрузить LLVM-MinGW (нет подключения к интернету, или загрузку заблокировали брандмауэр, прокси или антивирус). Повторите попытку или установите его самостоятельно.
+The downloaded file was damaged or changed on the way (its checksum is wrong) -- often an antivirus or proxy. Try again, or install it yourself.
+	Загруженный файл повреждён или изменён по пути (неверная контрольная сумма) -- часто из-за антивируса или прокси. Повторите попытку или установите самостоятельно.
+winget could not find the LLVM-MinGW package. Its package list may be out of date: in a terminal run  winget source update  then try again, or install it yourself.
+	winget не нашёл пакет LLVM-MinGW. Возможно, его список пакетов устарел: выполните в терминале  winget source update  и повторите попытку или установите самостоятельно.
+winget's package sources are missing or broken. In a terminal run  winget source reset --force  (as administrator), then try again, or install it yourself.
+	Источники пакетов winget отсутствуют или повреждены. Выполните в терминале  winget source reset --force  (от имени администратора), затем повторите попытку или установите самостоятельно.
+winget found no LLVM-MinGW download for this computer. Install it yourself.
+	winget не нашёл загрузку LLVM-MinGW для этого компьютера. Установите его самостоятельно.
+The install was interrupted.
+	Установка была прервана.
+winget failed (code 0x%08X). Updating App Installer from the Microsoft Store often fixes winget; or install LLVM-MinGW yourself.
+	Ошибка winget (код 0x%08X). Обновление «Установщика приложений» (App Installer) из Microsoft Store часто исправляет winget; или установите LLVM-MinGW самостоятельно.
+Access was denied while installing (an antivirus, or a folder the account cannot write). Install it yourself.
+	Отказано в доступе при установке (антивирус или папка, в которую учётная запись не может записывать). Установите самостоятельно.
+winget failed (code 0x%08X: see the log above for what it said). Install it yourself.
+	Ошибка winget (код 0x%08X: его ответ см. в журнале выше). Установите самостоятельно.
+Administrator permission was not given (the password prompt was cancelled or the password was wrong), so nothing was installed.
+	Разрешение администратора не получено (запрос пароля отменён или пароль неверный), поэтому ничего не установлено.
+Another program is installing software right now (Software Updater, Discover, or automatic updates) and holds the package manager's lock. Wait for it to finish (or restart the computer), then try again.
+	Другая программа сейчас устанавливает ПО (Software Updater, Discover или автоматические обновления) и удерживает блокировку менеджера пакетов. Дождитесь её завершения (или перезагрузите компьютер), затем повторите попытку.
+An earlier install was interrupted. In a terminal run  sudo dpkg --configure -a  then try again.
+	Предыдущая установка была прервана. Выполните в терминале  sudo dpkg --configure -a  и повторите попытку.
+The package manager does not know the package (its package lists are old, or a needed repository -- e.g. universe on Ubuntu -- is off). Enable it, run  sudo apt update , then try again.
+	Менеджер пакетов не знает этот пакет (списки пакетов устарели или нужный репозиторий -- например, universe в Ubuntu -- отключён). Включите его, выполните  sudo apt update , затем повторите попытку.
+pacman's database is locked: another pacman is running, or an earlier one left /var/lib/pacman/db.lck behind. Wait for it (or remove that file if nothing is installing), then try again.
+	База данных pacman заблокирована: запущен другой pacman, или предыдущий оставил /var/lib/pacman/db.lck. Дождитесь его завершения (или удалите этот файл, если ничего не устанавливается), затем повторите попытку.
+The packages' signatures could not be checked (pacman's keyring is out of date). In a terminal run  sudo pacman -Sy archlinux-keyring  then try again.
+	Не удалось проверить подписи пакетов (связка ключей pacman устарела). Выполните в терминале  sudo pacman -Sy archlinux-keyring  и повторите попытку.
+The system's files are read-only (SteamOS: steamos-readonly). Install it yourself in Desktop Mode's Konsole.
+	Системные файлы доступны только для чтения (SteamOS: steamos-readonly). Установите самостоятельно в Konsole в режиме рабочего стола (Desktop Mode).
+the launcher's Wine needs Rosetta 2 (Apple's, for Intel programs), which is not installed
+	для Wine из лаунчера нужен Rosetta 2 (от Apple, для программ Intel), а он не установлен
+Install Rosetta 2
+	Установить Rosetta 2
+DLSS is for Windows and Linux on x86-64
+	DLSS — только для Windows и Linux на x86-64
+DLSS is for the game built for this computer only
+	DLSS — только для игры, собранной для этого компьютера
+it needs LLVM's linker (lld) beside Clang, and there is none
+	нужен компоновщик LLVM (lld) рядом с Clang, а его нет
+DLSS: no curl on this computer to download NVIDIA's files with%s.
+	DLSS: на этом компьютере нет curl для загрузки файлов NVIDIA%s.
+Downloading NVIDIA DLSS
+	Загрузка NVIDIA DLSS
+DLSS: downloading NVIDIA's DLSS %s files (about %d MB, once) from github.com/NVIDIA/DLSS -- NVIDIA's license: %s
+	DLSS: загрузка файлов NVIDIA DLSS %s (около %d МБ, один раз) с github.com/NVIDIA/DLSS -- лицензия NVIDIA: %s
+DLSS: downloading %s failed.
+	DLSS: не удалось загрузить %s.
+DLSS: %s is not the file expected (its size or SHA-256 differs): not used.
+	DLSS: %s — не тот файл, который ожидался (отличается размер или SHA-256): не используется.
+DLSS: cannot write %s.
+	DLSS: не удалось записать %s.
+DLSS: cannot read %s.
+	DLSS: не удалось прочитать %s.
+Game speed: 1x to 8x in steps of 0.25x (F1 opens the menu, F1 again picks the slider, Left / Right change it)
+	Скорость игры: от 1x до 8x с шагом 0,25x (F1 открывает меню, повторное F1 выбирает ползунок, Влево / Вправо меняют значение)
+Max stats on / off: in battle 99,999 HP and 9,999 Strength and Magic
+	Макс. характеристики вкл. / выкл.: в бою 99 999 HP и 9 999 силы и магии
+Max gil on / off: 999,999,999 gil; your own gil comes back when off
+	Макс. гил вкл. / выкл.: 999 999 999 гил; после выключения ваши собственные гил возвращаются
+One-hit kills on / off
+	Убийство с одного удара вкл. / выкл.
+Max CP on / off: every character at 999,999 CP; your own CP (still earned) comes back when off
+	Макс. CP вкл. / выкл.: у каждого персонажа 999 999 CP; после выключения ваши собственные CP (которые продолжают начисляться) возвращаются
+CP multiplier: the CP battles give 1x, 2x, 4x, 8x, then back to 1x
+	Множитель CP: CP за бои 1x, 2x, 4x, 8x, затем снова 1x
+Item drops: default, 100% common, 100% rare (an enemy with no rare item gives its common one)
+	Добыча предметов: по умолчанию, 100% обычный, 100% редкий (враг без редкого предмета даёт обычный)
+These can be changed once the game has closed.
+	Их можно изменить после закрытия игры.
+The Translation's below
+	Используется перевод (см. ниже)
+Translation:
+	Перевод:
+Restore PC Cutscenes
+	Восстановить ролики PC
+Discard PC Cutscenes
+	Удалить ролики PC
+Import
+	Импортировать
+Imported from %s (Japanese voices); the game's own files are unchanged
+	Импортировано из %s (японская озвучка); собственные файлы игры не изменены
+Imported from %s (English voices); the game's own files are unchanged
+	Импортировано из %s (английская озвучка); собственные файлы игры не изменены
+The game uses the HD Project's and the HD Fonts & GUI textures
+	Игра использует текстуры HD Project и HD Fonts & GUI
+The game uses the HD Project's textures
+	Игра использует текстуры HD Project
+The game uses the HD Fonts & GUI textures
+	Игра использует текстуры HD Fonts & GUI
+Imported for Japanese voices: with these voices the game's own textures are used (Import again)
+	Импортировано для японской озвучки: с этой озвучкой используются собственные текстуры игры (импортируйте снова)
+Imported for English voices: with these voices the game's own textures are used (Import again)
+	Импортировано для английской озвучки: с этой озвучкой используются собственные текстуры игры (импортируйте снова)
+Button Icons
+	Значки кнопок
+Better Button Icons:
+	Улучшенные значки кнопок:
+Imported: PlayStation and Xbox 360 icons
+	Импортировано: значки PlayStation и Xbox 360
+Get downloads the mod's ZIP (Nexus Mods: Console Button Prompts); Import ZIP… takes its button icons
+	«Скачать» загружает ZIP мода (Nexus Mods: Console Button Prompts); «Импортировать ZIP…» берёт из него значки кнопок
+Button Icons:
+	Значки кнопок:
+Import the mod first
+	Сначала импортируйте мод
+No controller: keyboard keys; a PlayStation controller: its buttons; any other: Xbox 360 buttons
+	Без контроллера: клавиши клавиатуры; контроллер PlayStation: его кнопки; любой другой: кнопки Xbox 360
+The game's own prompts (as its settings say)
+	Собственные подсказки игры (согласно её настройкам)
+Hard Mode Files:
+	Файлы Hard Mode:
+Imported: the options apply the next time the game starts (saves stay compatible)
+	Импортировано: параметры применяются при следующем запуске игры (сохранения остаются совместимыми)
+Get opens the mod's page (Nexus Mods: Gameplay Tweaks): download its "Hard Mode" file, not the main one; Import ZIP… takes it
+	«Скачать» открывает страницу мода (Nexus Mods: Gameplay Tweaks): скачайте его файл "Hard Mode", а не основной; «Импортировать ZIP…» его возьмёт
+Preset:
+	Пресет:
+The mod's ReadMe's suggestions; Everything: all at their hardest. Off everywhere: the game as it ships
+	Рекомендации из ReadMe мода; «Всё»: всё на максимальной сложности. «Выкл.» везде: игра в исходном виде
+Randomizer
+	Рандомизатор
+Randomizer:
+	Рандомизатор:
+Start a New Game with it on: the changes apply the next time the game starts
+	Начните новую игру с ним: изменения применяются при следующем запуске игры
+Shuffles the Crystarium, enemies, battles, treasures, shops, equipment and music from a seed; off: the game as it ships
+	Перемешивает Кристариум, врагов, бои, сокровища, магазины, снаряжение и музыку по сиду; выкл.: игра в исходном виде
+Seed:
+	Сид:
+New
+	Новый
+Copy
+	Копировать
+Paste
+	Вставить
+The same seed and options always make the same game (share both)
+	Одинаковые сид и параметры всегда дают одну и ту же игру (делитесь и тем, и другим)
+Light: small changes; Standard: most things; Chaos: everything at its widest; Custom: your own choice below
+	Лёгкий: небольшие изменения; Стандартный: почти всё; Хаос: всё по максимуму; Свой: ваш собственный выбор ниже
+Spoiler Log:
+	Журнал спойлеров:
+Open Folder
+	Открыть папку
+randomizer_spoiler.txt: the seed, the features on, and what moved where (made when the game's settings are written)
+	randomizer_spoiler.txt: сид, включённые функции и что куда перемещено (создаётся при записи настроек игры)
+HD Models+ Files:
+	Файлы HD Models+:
+Get opens the mod's page (Nexus Mods: FF XIII HD Models Plus); Import ZIP… takes its files
+	«Скачать» открывает страницу мода (Nexus Mods: FF XIII HD Models Plus); «Импортировать ZIP…» берёт его файлы
+Imported: the characters' models in the game's cutscene quality, or costumes
+	Импортировано: модели персонажей в качестве роликов игры или костюмы
+Apply HD Models below first
+	Сначала нажмите «Применить HD-модели» ниже
+The game uses the models made below
+	Игра использует модели, созданные ниже
+The game's own models
+	Собственные модели игры
+The game's own model
+	Собственная модель игры
+Made: the game uses it
+	Создана: игра её использует
+Changed: Apply HD Models below makes it
+	Изменено: «Применить HD-модели» ниже создаст её
+Costume Weapons:
+	Оружие в костюмах:
+Hidden: Lightning's and Fang's costumes without the gunblade / spear
+	Скрыто: костюмы Лайтнинг и Фанг без ганблейда / копья
+Shown: Lightning's and Fang's costumes keep the gunblade / spear
+	Показано: костюмы Лайтнинг и Фанг с ганблейдом / копьём
+Apply HD Models
+	Применить HD-модели
+Changed: Apply runs the mod's models tool for the chosen characters (a minute or two)
+	Изменено: «Применить» запустит инструмент моделей из мода для выбранных персонажей (минута-другая)
+Applied: the models match these choices
+	Применено: модели соответствуют этому выбору
+With Body Sculpting on, its sculpted characters use the sculpted Ultimate models (below)
+	При включённом Body Sculpting изменённые им персонажи используют изменённые модели Ultimate (ниже)
+Body Sculpting Files:
+	Файлы Body Sculpting:
+Get opens the mod's page (Nexus Mods: FF XIII Body Sculpting); Import ZIP… takes its files
+	«Скачать» открывает страницу мода (Nexus Mods: FF XIII Body Sculpting); «Импортировать ZIP…» берёт его файлы
+An add-on of HD Models+ (above: import it too). Get opens the mod's page; Import ZIP… takes its files
+	Дополнение к HD Models+ (выше: импортируйте и его). «Скачать» открывает страницу мода; «Импортировать ZIP…» берёт его файлы
+Imported. It reshapes HD Models+'s Ultimate models
+	Импортировано. Изменяет формы моделей Ultimate из HD Models+
+Imported. It reshapes HD Models+'s Ultimate models: import HD Models+ (above) first
+	Импортировано. Изменяет формы моделей Ultimate из HD Models+: сначала импортируйте HD Models+ (выше)
+Apply Sculpting below first
+	Сначала нажмите «Применить скульптинг» ниже
+The game uses the sculpted models
+	Игра использует изменённые модели
+The game's models (or HD Models+'s)
+	Модели игры (или HD Models+)
+Character:
+	Персонаж:
+All as is: this character keeps its HD Models+ choice
+	Всё как есть: этот персонаж сохраняет свой выбор в HD Models+
+Its sculpted Ultimate model (normal hair) matches these choices
+	Его изменённая модель Ultimate (обычные волосы) соответствует этому выбору
+Its sculpted Ultimate model (HQ hair) matches these choices
+	Его изменённая модель Ultimate (волосы HQ) соответствует этому выбору
+Its sculpted Ultimate model matches these choices
+	Его изменённая модель Ultimate соответствует этому выбору
+Changed: Apply Sculpting below makes its model
+	Изменено: «Применить скульптинг» ниже создаст его модель
+Apply Sculpting
+	Применить скульптинг
+Needs HD Models+ imported (above)
+	Нужен импортированный HD Models+ (выше)
+Changed: Apply runs HD Models+'s models tool for the changed characters (a minute or two; Lightning's hair as her HD Models+ choice)
+	Изменено: «Применить» запустит инструмент моделей HD Models+ для изменённых персонажей (минута-другая; волосы Лайтнинг — по её выбору в HD Models+)
+Applied: the models match these shapes
+	Применено: модели соответствуют этим формам
+Boosters
+	Бустеры
+Boosters:
+	Бустеры:
+In the game these keys turn each one on and off (all start off; the state shows at the top left):
+	В игре эти клавиши включают и выключают каждый из них (изначально все выключены; состояние видно слева вверху):
+Off: F1-F4 and F8-F10 do what the game makes them do
+	Выкл.: F1-F4 и F8-F10 делают то, что задано в игре
+Choose a mod's archive (.zip or .rar)
+	Выберите архив мода (.zip или .rar)
+Choose a folder for the game's text (Export Text: a translation pack to start from)
+	Выберите папку для текста игры («Экспорт текста»: пакет перевода, с которого можно начать)
+Disc images (.iso)
+	Образы дисков (.iso)
+*.iso *.ISO *.bin *.BIN *.img *.IMG|Disc images
+	*.iso *.ISO *.bin *.BIN *.img *.IMG|Образы дисков
+1 .dat file in this folder.
+	В этой папке 1 файл .dat.
+Download FSR 4
+	Скачать FSR 4
+FSR 4: AMD's files could not be fetched: FSR 3.1 instead -- pick FSR 4 again to retry.
+	FSR 4: не удалось получить файлы AMD: вместо него FSR 3.1 -- выберите FSR 4 снова, чтобы повторить попытку.
+FSR 4 ready
+	FSR 4 готов
+FSR 4: no curl on this computer to download AMD's files with.
+	FSR 4: на этом компьютере нет curl для загрузки файлов AMD.
+Downloading AMD FSR 4
+	Загрузка AMD FSR 4
+FSR 4: downloading AMD's FidelityFX SDK %s Vulkan DLLs (about 36 MB, once) from github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK -- AMD's license: %s
+	FSR 4: загрузка Vulkan DLL AMD FidelityFX SDK %s (около 36 МБ, один раз) с github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK -- лицензия AMD: %s
+FSR 4: downloading %s failed.
+	FSR 4: не удалось загрузить %s.
+FSR 4: %s is not the file expected (its size or SHA-256 differs): not used.
+	FSR 4: %s — не тот файл, который ожидался (отличается размер или SHA-256): не используется.
+FSR 4: cannot write %s.
+	FSR 4: не удалось записать %s.
+it is damaged (no PE header): in Steam, Verify integrity of game files
+	он повреждён (нет заголовка PE): в Steam выполните «Проверить целостность файлов игры»
+it is damaged (its section table is cut short): in Steam, Verify integrity of game files
+	он повреждён (его таблица секций обрезана): в Steam выполните «Проверить целостность файлов игры»
+This discrete GPU, whatever the scores; no Build needed
+	Этот дискретный GPU, независимо от оценок; сборка не нужна
+This integrated GPU, whatever the scores; no Build needed
+	Этот встроенный GPU, независимо от оценок; сборка не нужна
+This virtual GPU, whatever the scores; no Build needed
+	Этот виртуальный GPU, независимо от оценок; сборка не нужна
+This CPU renderer, whatever the scores; no Build needed
+	Этот программный рендерер (на CPU), независимо от оценок; сборка не нужна
+This GPU, whatever the scores; no Build needed
+	Этот GPU, независимо от оценок; сборка не нужна
+unknown error
+	неизвестная ошибка
+Unpacking the ZIP
+	Распаковка ZIP
+the ZIP ends early (at %d of the %d bytes needed): it is not whole -- download it again
+	ZIP обрывается раньше времени (на %d из %d нужных байт): он неполный -- скачайте его снова
+the ZIP cannot be read at byte %d (%v): is the disk or drive it is on still there?
+	ZIP не читается на байте %d (%v): диск или накопитель, на котором он лежит, всё ещё подключён?
+cannot make the folder %s
+	не удалось создать папку %s
+cannot write %s (%v)
+	не удалось записать %s (%v)
+cannot write %s (%v): is the disk full?
+	не удалось записать %s (%v): диск заполнен?
+its contents do not match the ZIP's checksum: the ZIP is damaged -- download it again
+	его содержимое не совпадает с контрольной суммой ZIP: ZIP повреждён -- скачайте его снова
+cannot rename %s (%v)
+	не удалось переименовать %s (%v)
+it is compressed in a way this launcher does not read (method %d): make the ZIP again with plain ZIP compression
+	он сжат способом, который этот лаунчер не читает (метод %d): пересоздайте ZIP с обычным сжатием ZIP
+the ZIP is damaged where this file starts -- download it again
+	ZIP повреждён в месте, где начинается этот файл -- скачайте его снова
+it is too big to unpack compressed (%d MB): make the ZIP again storing the big files uncompressed
+	он слишком велик, чтобы распаковать его сжатым (%d МБ): пересоздайте ZIP, сохранив большие файлы без сжатия
+it cannot be decompressed: the ZIP is damaged -- download it again
+	его не удаётся распаковать: ZIP повреждён -- скачайте его снова
+the ZIP's sizes for it do not agree: the ZIP is damaged -- download it again
+	размеры этого файла в ZIP не согласуются: ZIP повреждён -- скачайте его снова
+Not enough room: the import needs about %.0f GB free on the disk of %s while it runs, and there are %.1f GB. Free some space and Import again.
+	Недостаточно места: на время импорта нужно около %.0f ГБ свободного места на диске %s, а свободно %.1f ГБ. Освободите место и импортируйте снова.
+The files unpacked from the ZIP were kept in %s: the next Import goes on from them (delete that folder to free the space).
+	Файлы, распакованные из ZIP, сохранены в %s: следующий импорт продолжит с них (удалите эту папку, чтобы освободить место).
+The ZIP has a file outside its folder (%s): not the mod's ZIP.
+	В ZIP есть файл вне его папки (%s): это не ZIP мода.
+Unpacked the ZIP: %d files (%.1f GB)
+	ZIP распакован: файлов — %d (%.1f ГБ)
+Unpacked the ZIP: %d files.
+	ZIP распакован: файлов — %d.
+ZIP: %d files, %d unpacked before
+	ZIP: файлов — %d, распаковано ранее — %d
+Checking that the mod's tools run%s
+	Проверка, запускаются ли инструменты мода%s
+What it said: %s
+	Вывод: %s
+Cannot replace %s (is the game running? Close it and Import again).
+	Не удалось заменить %s (игра запущена? Закройте её и импортируйте снова).
+Better Button Icons
+	Улучшенные значки кнопок
+Translation
+	Перевод
+Not enough room: the textures need about %.1f GB free on the disk of %s, and there are %.1f GB.
+	Недостаточно места: текстурам нужно около %.1f ГБ свободного места на диске %s, а свободно %.1f ГБ.
+The files unpacked so far were kept in %s: the next Import goes on from them.
+	Файлы, распакованные на данный момент, сохранены в %s: следующий импорт продолжит с них.
+Unpacking
+	Распаковка
+Cannot write %s: %s.
+	Не удалось записать %s: %s.
+Unpacked %d files (%.1f GB)
+	Распаковано файлов: %d (%.1f ГБ)
+Cannot read %s: %v
+	Не удалось прочитать %s: %v
+Could not delete %s (is the game running?).
+	Не удалось удалить %s (игра запущена?).
+Uninstall stopped: Uninstall again to delete the rest.
+	Удаление прервано: нажмите «Удалить» снова, чтобы удалить остальное.
+Deleted the HD Project's files in %s (its HD Fonts & GUI textures kept)
+	Файлы HD Project в %s удалены (его текстуры HD Fonts & GUI сохранены)
+Left:
+	Осталось:
+Deleted:
+	Удалено:
+High Quality
+	Высокое качество
+Costume Weapons
+	Оружие в костюмах
+Lightning
+	Лайтнинг
+High Quality, Normal Hair
+	Высокое качество, обычные волосы
+Ultimate, Normal Hair
+	Ultimate, обычные волосы
+Serah Farron
+	Сера Фэррон
+Lebreau
+	Лебро
+Rygdea
+	Ригдеа
+Jihl Nabaat
+	Джил Набаат
+Snow
+	Сноу
+Bandaged (Estheim Residence)
+	В бинтах (дом Эстхаймов)
+Bare Chest
+	С голым торсом
+Fang's Ragnarok
+	Рагнарёк Фанг
+Cid Raines
+	Сид Рейнс
+Yaag Rosch
+	Яаг Рош
+Sazh
+	Саж
+Gadot
+	Гадо
+Hope
+	Хоуп
+Deportee Robe
+	Роба ссыльного
+Maqui
+	Маки
+Vanille
+	Ванилла
+Nora Estheim
+	Нора Эстхайм
+Fang
+	Фанг
+Amodar
+	Амодар
+Bartholomew Estheim
+	Бартоломью Эстхайм
+Yuj
+	Юдж
+, weapon hidden
+	, оружие скрыто
+, weapon shown
+	, оружие показано
+Importing %s
+	Импорт %s
+Unpacking %s
+	Распаковка %s
+HD Models+ imported. Pick each character's model on Features & Mods, then Apply HD Models.
+	HD Models+ импортирован. Выберите модель каждого персонажа на вкладке «Функции и моды», затем нажмите «Применить HD-модели».
+HD Models+ imported
+	HD Models+ импортирован
+Import HD Models+'s ZIP first.
+	Сначала импортируйте ZIP HD Models+.
+Copying the mod's files
+	Копирование файлов мода
+Reading the game's models
+	Чтение моделей игры
+Cannot read the game's white_data/sys/filelist_scr%s.win32.bin.
+	Не удалось прочитать white_data/sys/filelist_scr%s.win32.bin игры.
+Cannot open the game's white_scr%s.win32.bin.
+	Не удалось открыть white_scr%s.win32.bin игры.
+Cannot read %s from the game's white_scr%s.
+	Не удалось прочитать %s из white_scr%s игры.
+Reading the game's models (%d)
+	Чтение моделей игры (%d)
+The game's %s is not the original one (another mod's model, put into the game's files?). HD Models+ starts from the original models: restore the game's files (Steam: Verify integrity of game files) and Apply again.
+	%s игры — не оригинальный (модель другого мода, внесённая в файлы игры?). HD Models+ начинает с оригинальных моделей: восстановите файлы игры (Steam: Проверить целостность файлов игры) и примените снова.
+The models tool is a Windows program: install Wine (Home tab: Check) and Apply again.
+	Инструмент моделей — программа для Windows: установите Wine (вкладка «Главная»: «Проверить») и примените снова.
+The mod's Data/%s is missing: import its ZIP again.
+	В моде нет Data/%s: импортируйте его ZIP снова.
+The models tool could not make %s's %s model (Data\%s: exit %d). Log: %s
+	Инструмент моделей не смог создать для %s модель %s (Data\%s: код выхода %d). Журнал: %s
+The models tool made no %s for %s. Log: %s
+	Инструмент моделей не создал %s для %s. Журнал: %s
+Every character is Original: the game's own models are used.
+	Для всех персонажей выбрано «Оригинальные»: используются собственные модели игры.
+HD Models+ applied to %d characters. The game uses them the next time it starts.
+	HD Models+ применён к персонажам: %d. Игра будет использовать их при следующем запуске.
+HD Models+ applied
+	HD Models+ применён
+Cannot copy %s (is there room?).
+	Не удалось скопировать %s (достаточно ли места?).
+Compiler
+	Компилятор
+Optimization
+	Оптимизация
+Debugging
+	Отладка
+Graphics Driver
+	Графический драйвер
+Controller
+	Контроллер
+Console DLC
+	Консольные DLC
+A (Cross)
+	A (Крест)
+B (Circle)
+	B (Круг)
+X (Square)
+	X (Квадрат)
+Y (Triangle)
+	Y (Треугольник)
+Left Stick Click (L3)
+	Нажатие левого стика (L3)
+Right Stick Click (R3)
+	Нажатие правого стика (R3)
+D-Pad Up
+	Крестовина вверх
+D-Pad Down
+	Крестовина вниз
+D-Pad Left
+	Крестовина влево
+D-Pad Right
+	Крестовина вправо
+Key %d
+	Клавиша %d
+Each of the game's buttons, and the button on your controller that presses it
+	Каждая кнопка игры и кнопка вашего контроллера, которая её нажимает
+Each of the game's buttons, and the button on your controller that presses it (no controller connected now)
+	Каждая кнопка игры и кнопка вашего контроллера, которая её нажимает (сейчас контроллер не подключён)
+Reset Controller
+	Сбросить контроллер
+The game's prompts keep showing its own buttons. Two inputs never share a button: picking one that's taken swaps them.
+	Подсказки игры по-прежнему показывают её собственные кнопки. Два действия никогда не делят одну кнопку: при выборе занятой кнопки они меняются местами.
+Keys that act as other keys of the game
+	Клавиши, которые работают как другие клавиши игры
+acts as
+	работает как
+Undo
+	Отменить
+Remap a Key…
+	Переназначить клавишу…
+No keys remapped: every key is the game's own
+	Клавиши не переназначены: каждая клавиша — собственная клавиша игры
+Press a key, then the key of the game it is to act as
+	Нажмите клавишу, а затем клавишу игры, роль которой она будет выполнять
+Press the key to change…
+	Нажмите клавишу, которую нужно изменить…
+Now press the key of the game that %s is to act as…
+	Теперь нажмите клавишу игры, роль которой будет выполнять %s…
+Reset Keyboard
+	Сбросить клавиатуру
+The game's prompts keep showing its own keys. The Boosters' F-keys, F11 (fullscreen) and F12 stay where they are.
+	Подсказки игры по-прежнему показывают её собственные клавиши. F-клавиши бустеров, F11 (полноэкранный режим) и F12 остаются на своих местах.
+Install
+	Установка
+Export Text
+	Экспорт текста
+Input Map
+	Назначение кнопок
+Show the menu as icons only
+	Показывать меню только значками
+Show the menu with its names
+	Показывать меню с названиями
+Game Recompilation & Modernization Suite
+	Набор для рекомпиляции и модернизации игр
+Running
+	Запущено
+Built; a Build Option changed since: Build to Run builds it again
+	Собрано; с тех пор изменился параметр сборки: «Собрать и запустить» соберёт её заново
+Built by another version of this launcher: Build it again
+	Собрано другой версией этого лаунчера: соберите её заново
+Build the game first.
+	Сначала соберите игру.
+Play: each cutscene plays from the files Cutscene Files chooses. With MP4, a cutscene that has no MP4 yet is skipped (Convert Movies on the Home tab makes them all).
+	Показывать: каждый ролик воспроизводится из файлов, выбранных в «Файлы роликов». При MP4 ролик, у которого ещё нет MP4, пропускается («Конвертировать видео» на вкладке «Главная» создаст их все).
+Auto-skip: every cutscene is skipped (for replays and speedruns). They play again if you switch back (with a new Build).
+	Пропускать: все ролики пропускаются (для повторных прохождений и спидранов). Они снова воспроизводятся, если переключиться обратно (с новой сборкой).
+FINAL FANTASY XIII's cutscenes are Bink 2 videos (the .wmp files in white_data/movie). Only the kinds your game folder has are offered.
+	Ролики FINAL FANTASY XIII — это видео Bink 2 (файлы .wmp в white_data/movie). Предлагаются только те виды, которые есть в папке вашей игры.
+Bink2: the game's own videos, played by its own Bink library (bink2w32.dll, translated like the game). Nothing to convert.
+	Bink2: собственные видео игры, воспроизводимые её собственной библиотекой Bink (bink2w32.dll, транслированной, как и игра). Конвертировать нечего.
+MP4: the MP4s Convert Movies made from them, played by FFmpeg (Windows, Linux, macOS) or the system's decoder (Android). Discard Movies removes the .wmp files afterwards, leaving MP4 the only choice.
+	MP4: файлы MP4, созданные из них «Конвертировать видео», воспроизводятся через FFmpeg (Windows, Linux, macOS) или системный декодер (Android). «Удалить видео» затем удаляет файлы .wmp, и MP4 остаётся единственным вариантом.
+Neither there (the .wmp files discarded or missing, and no MP4s): every cutscene is skipped. Have Steam re-install the game (or verify its files) to get them back.
+	Нет ни того, ни другого (файлы .wmp удалены или отсутствуют, MP4 нет): все ролики пропускаются. Переустановите игру через Steam (или проверьте её файлы), чтобы вернуть их.
+4:3: the whole screen, the view taller than at 16:9 (the HUD keeps its 16:9 shape; movies letterboxed)
+	4:3: весь экран, обзор выше, чем при 16:9 (HUD сохраняет пропорции 16:9; у видео полосы сверху и снизу)
+Start Fullscreen:
+	Запуск в полноэкранном режиме:
+Borderless fullscreen from the start; F11 in the game switches to a window; no Build needed
+	Полноэкранный режим без рамки с самого начала; F11 в игре переключает в окно; сборка не нужна
+A window to begin with; F11 in the game switches to fullscreen
+	Сначала в окне; F11 в игре переключает в полноэкранный режим
+HDR10 when the display is in HDR (Windows: Settings > Display > Use HDR); else SDR as always; no Build needed
+	HDR10, когда экран в режиме HDR (Windows: Параметры > Дисплей > Использовать HDR); иначе SDR, как всегда; сборка не нужна
+The game's own SDR picture
+	Собственное SDR-изображение игры
+Peak Brightness:
+	Пиковая яркость:
+Your display's brightest (nits): highlights reach it
+	Максимальная яркость вашего экрана (в нитах): её достигают блики
+Paper White:
+	Яркость белого (Paper White):
+How bright the game's white and the HUD are (nits)
+	Насколько ярки белый цвет игры и HUD (в нитах)
+That GPU is not in this computer now: the game takes the best one
+	Этого GPU сейчас нет в компьютере: игра выберет лучший
+The best GPU: a dedicated one first, then the one with the most features; no Build needed
+	Лучший GPU: сначала дискретный, затем тот, у которого больше всего возможностей; сборка не нужна
+AMD FSR 3.1 at native resolution (temporal; AMD's DLL)
+	AMD FSR 3.1 в родном разрешении (временное; DLL от AMD)
+AMD FSR 3.1 at native resolution (temporal)
+	AMD FSR 3.1 в родном разрешении (временное)
+Temporal: smooth edges and less shimmer, a little softer
+	Временное: гладкие края и меньше мерцания, чуть мягче
+Minimap Shape:
+	Форма миникарты:
+Default
+	По умолчанию
+Circle
+	Круг
+The field minimap narrowed to a near circle; no Build needed
+	Миникарта на локациях сужена почти до круга; сборка не нужна
+The game's own tilted oval minimap, as released
+	Собственная наклонная овальная миникарта игры, как при выпуске
+Music:
+	Музыка:
+The soundtrack (and a cutscene's music and effects)
+	Саундтрек (а также музыка и эффекты роликов)
+Sound Effects:
+	Звуковые эффекты:
+Effects, menus, footsteps and surroundings
+	Эффекты, меню, шаги и окружение
+Voices:
+	Голоса:
+Speech: battle calls, field talk and cutscene dialogue
+	Речь: боевые реплики, разговоры на локациях и диалоги в роликах
+1. Open the download page (below) and, under Assets, download llvm-mingw-<date>-ucrt-x86_64.zip.
+	1. Откройте страницу загрузки (ниже) и в разделе Assets скачайте llvm-mingw-<date>-ucrt-x86_64.zip.
+2. Unzip it to a folder of your own, for example C:\llvm-mingw.
+	2. Распакуйте его в свою папку, например C:\llvm-mingw.
+3. Press Choose clang.exe… and pick bin\clang.exe in that folder (clang.exe, not clang++.exe).
+	3. Нажмите «Выбрать clang.exe…» и укажите bin\clang.exe в этой папке (clang.exe, а не clang++.exe).
+Open Terminal and run:  xcode-select --install  and follow Apple's installer. Or download "Command Line Tools for Xcode" from Apple's page (below; it needs an Apple account) and install it. Then press Check again.
+	Откройте Terminal и выполните:  xcode-select --install  и следуйте указаниям установщика Apple. Или скачайте "Command Line Tools for Xcode" со страницы Apple (ниже; нужна учётная запись Apple) и установите. Затем нажмите «Проверить снова».
+Install it in a terminal, then press Check again:
+	Установите его в терминале, затем нажмите «Проверить снова»:
+Install Homebrew (brew.sh), then in Terminal:  brew install ffmpeg  -- then press Check again.
+	Установите Homebrew (brew.sh), затем в Terminal:  brew install ffmpeg  -- затем нажмите «Проверить снова».
+Download a Windows build from the page below, unzip it, and put its bin folder on your PATH. Then press Check again.
+	Скачайте сборку для Windows со страницы ниже, распакуйте её и добавьте её папку bin в PATH. Затем нажмите «Проверить снова».
+Install it in a terminal (e.g.  sudo apt install ffmpeg  or  sudo dnf install ffmpeg-free ), then press Check again.
+	Установите его в терминале (например,  sudo apt install ffmpeg  или  sudo dnf install ffmpeg-free ), затем нажмите «Проверить снова».
+Install Wine from the page below (the macOS builds), or with Homebrew:  brew install --cask wine-stable  -- then press Check again.
+	Установите Wine со страницы ниже (сборки для macOS) или через Homebrew:  brew install --cask wine-stable  -- затем нажмите «Проверить снова».
+Install Wine from your system's package manager or the page below, then press Check again. (Only Convert Movies needs it.)
+	Установите Wine через менеджер пакетов вашей системы или со страницы ниже, затем нажмите «Проверить снова». (Он нужен только для «Конвертировать видео».)
+Install it yourself instead
+	Установить самостоятельно
+Download Page
+	Страница загрузки
+Faster Enemy ATB:
+	Ускоренная ATB врагов:
+Enemies' ATB gauges fill faster: they act more often
+	Шкалы ATB врагов заполняются быстрее: они действуют чаще
+Chain Bonus Limit:
+	Предел бонуса цепи:
+The chain gauge stops at 600% (not 999.9%); a stagger adds 60% (not 100%)
+	Шкала цепи останавливается на 600% (а не на 999.9%); оглушение добавляет 60% (а не 100%)
+Enemy HP:
+	HP врагов:
++50% (Option 1)
+	+50% (вариант 1)
++75% (Option 2)
+	+75% (вариант 2)
+Mostly weak enemies (+50% / +75% under 100,000 HP); option 2 also +25% at 100,000, +10% from 1,000,000
+	В основном слабые враги (+50% / +75% при HP менее 100 000); вариант 2 также +25% при 100 000, +10% от 1 000 000
+Enemy Strength & Magic:
+	Сила и магия врагов:
++20% (Option 1)
+	+20% (вариант 1)
++35% (Option 2)
+	+35% (вариант 2)
+Each enemy's favored stat (balanced ones: both, +15% / +25%)
+	Основная характеристика каждого врага (у сбалансированных — обе, +15% / +25%)
+Enemy Stagger Gauge:
+	Шкала оглушения врагов:
+Half Gain
+	Половинный прирост
+Each attack fills an enemy's stagger gauge half as much: staggers take longer
+	Каждая атака заполняет шкалу оглушения врага вдвое меньше: оглушить его дольше
+Stagger Time:
+	Время оглушения:
+A stagger lasts at most 33.75 s (not 45)
+	Оглушение длится не более 33,75 с (а не 45)
+Vercingetorix Poison:
+	Верцингеторикс и яд:
+More Resistant
+	Выше сопротивление
+Mission 64's Vercingetorix resists Poison more (not immune)
+	Верцингеторикс из миссии 64 сильнее сопротивляется яду (Poison), но не неуязвим к нему
+Fewer Character HP:
+	Меньше HP персонажей:
+About 20% less HP from Crystarium levels 1-8 (about 10% less by the end)
+	Примерно на 20% меньше HP с уровней Кристариума 1-8 (к концу — примерно на 10% меньше)
+Harder Normal
+	Усложнённый обычный
+Easy Hard
+	Облегчённый сложный
+Hard
+	Сложный
+Everything
+	Всё
+Hard Mode: %d files imported. Pick its options on Features & Mods; they apply the next time the game starts.
+	Hard Mode: импортировано файлов: %d. Выберите его параметры на вкладке «Функции и моды»; они применяются при следующем запуске игры.
+Hard Mode imported
+	Hard Mode импортирован
+WhiteRecomp needs SDL2 for its window, and SDL2 is not installed.
+	WhiteRecomp нужен SDL2 для окна, а SDL2 не установлен.
+Install it now with %s? You will be asked for your password.
+	Установить его сейчас с помощью %s? Будет запрошен ваш пароль.
+Install SDL2
+	Установить SDL2
+Installing SDL2 failed (%s exited with %d).
+	Не удалось установить SDL2 (%s завершился с кодом %d).
+Install it yourself, then start WhiteRecomp again:
+	Установите его самостоятельно, затем снова запустите WhiteRecomp:
+SDL2 is not installed. Install it, then start WhiteRecomp again:
+	SDL2 не установлен. Установите его, затем снова запустите WhiteRecomp:
+WhiteRecomp could not open its window.
+	WhiteRecomp не смог открыть своё окно.
+Quit
+	Выйти
+narrower than 16:9
+	уже, чем 16:9
+Cannot write %s: %v
+	Не удалось записать %s: %v
+Cannot read the disc image at %d
+	Не удалось прочитать образ диска на позиции %d
+Cannot write %s: is the disk full?
+	Не удалось записать %s: диск заполнен?
+The game's movie folder (white_data/movie) is not there: choose the game's folder on the Home tab first.
+	Папки видео игры (white_data/movie) нет: сначала выберите папку игры на вкладке «Главная».
+Reading %s
+	Чтение %s
+No PS3 cutscenes (Z*_PS3.WMP) found in %s: is it the FINAL FANTASY XIII PS3 disc?
+	В %s не найдено роликов PS3 (Z*_PS3.WMP): это точно диск FINAL FANTASY XIII для PS3?
+Needs FFmpeg with the ATRAC3plus decoder: install FFmpeg (Home > Requirements) and try again.
+	Нужен FFmpeg с декодером ATRAC3plus: установите FFmpeg («Главная» > «Требования») и повторите попытку.
+FFmpeg through Wine: %s
+	FFmpeg через Wine: %s
+Cannot open %s
+	Не удалось открыть %s
+Cannot read %s
+	Не удалось прочитать %s
+No cutscene of the disc matches this install's movies.
+	Ни один ролик с диска не соответствует видео этой установки.
+Every PS3 cutscene is in already.
+	Все ролики PS3 уже добавлены.
+Not enough free space on the game's disk: the PS3 cutscenes need about %.1f GB, %.1f GB are free. Discard Movies (Home) or free some space, then try again.
+	Недостаточно свободного места на диске игры: роликам PS3 нужно около %.1f ГБ, свободно %.1f ГБ. Нажмите «Удалить видео» («Главная») или освободите место, затем повторите попытку.
+Importing %d cutscenes (%.1f GB from the disc); the PC's are kept as .bak files.
+	Импорт роликов: %d (%.1f ГБ с диска); ролики PC сохраняются как файлы .bak.
+Cutscene %d of %d (%s): reading
+	Ролик %d из %d (%s): чтение
+Cutscene %d of %d (%s): reading the sound
+	Ролик %d из %d (%s): чтение звука
+Cannot write %s
+	Не удалось записать %s
+Cutscene %d of %d (%s): writing the MP4
+	Ролик %d из %d (%s): запись MP4
+Cutscene %d of %d (%s): writing the MP4, %d s
+	Ролик %d из %d (%s): запись MP4, %d с
+Cannot rename %s to .bak (%v): left as the PC's
+	Не удалось переименовать %s в .bak (%v): оставлен ролик PC
+Cannot put %s in place (%v)
+	Не удалось поставить %s на место (%v)
+(no sound found: picture only)
+	(звук не найден: только изображение)
+(%d sound gaps)
+	(пропусков в звуке: %d)
+Cannot write %s: %s kept as it is
+	Не удалось записать %s: %s оставлен как есть
+Cannot rename %s to .bak (%v)
+	Не удалось переименовать %s в .bak (%v)
+PS3 cutscenes: %d imported%s. The PC's are kept as .bak files: Features & Mods > PS3 Cutscenes can restore or discard them.
+	Ролики PS3: импортировано %d%s. Ролики PC сохранены как файлы .bak: в «Функции и моды» > «Ролики PS3» их можно восстановить или удалить.
+, %d left as the PC's
+	, оставлено роликов PC: %d
+Cannot rename %s back: %v
+	Не удалось вернуть прежнее имя %s: %v
+The PC's cutscenes are back (%d PS3 ones removed). Cutscenes the PC copy no longer had (discarded) need Convert Movies or a Steam file check.
+	Ролики PC возвращены (удалено роликов PS3: %d). Ролики, которых в копии PC уже не было (удалены), вернут «Конвертировать видео» или проверка файлов в Steam.
+PC cutscenes restored
+	Ролики PC восстановлены
+Cannot delete %s
+	Не удалось удалить %s
+Discarded the PC cutscenes: %.1f GB freed. (Steam's Verify integrity of game files brings them back.)
+	Ролики PC удалены: освобождено %.1f ГБ. (Функция Steam «Проверить целостность файлов игры» вернёт их.)
+Crystarium Stats:
+	Характеристики Кристариума:
+The HP, Strength and Magic nodes trade places within each Crystarium stage
+	Узлы HP, силы и магии меняются местами в пределах каждого этапа Кристариума
+Crystarium Abilities:
+	Способности Кристариума:
+Each role's abilities move to other nodes of that role: earlier or later
+	Способности каждой роли переходят на другие узлы этой роли: раньше или позже
+ATB & Accessory Nodes:
+	Узлы ATB и аксессуаров:
+The ATB segment and accessory slot nodes move to a stat node of the same role, a stage earlier or later at most
+	Узлы сегмента ATB и слота аксессуара переходят на узел характеристики той же роли, не более чем на этап раньше или позже
+CP Costs:
+	Стоимость CP:
+Each Crystarium node's CP cost changed by up to this much
+	Стоимость CP каждого узла Кристариума меняется не более чем на эту величину
+Enemy Stats:
+	Характеристики врагов:
+Each enemy's HP, Strength and Magic changed by up to this much
+	HP, сила и магия каждого врага меняются не более чем на эту величину
+Stagger & Chain:
+	Оглушение и цепь:
+How far each enemy's chain gauge must go to stagger, and how much its chain resists
+	Насколько должна заполниться шкала цепи каждого врага для оглушения и насколько его цепь сопротивляется
+Elemental Resistances:
+	Сопротивление стихиям:
+Shuffle
+	Перемешать
+Random
+	Случайно
+Shuffle: an enemy's own weaknesses and resistances move to other elements; Random: drawn anew (one element always hurts)
+	Перемешать: собственные слабости и сопротивления врага переходят на другие стихии; Случайно: задаются заново (одна стихия всегда наносит урон)
+Physical & Magic Resistance:
+	Физическое и магическое сопротивление:
+Shuffle: an enemy's physical and magic resistances trade places; Random: drawn anew (never immune to both)
+	Перемешать: физическое и магическое сопротивления врага меняются местами; Случайно: задаются заново (никогда не иммунитет к обоим)
+Debuff Resistances:
+	Сопротивление ослаблениям:
+Resistances to Deprotect, Deshell, Poison, Slow, Imperil, Curse, Pain, Daze, Defaith, Debrave, Dispel and Death (an immunity to Death stays)
+	Сопротивление Deprotect, Deshell, Poison, Slow, Imperil, Curse, Pain, Daze, Defaith, Debrave, Dispel и Death (иммунитет к Death сохраняется)
+Enemy Drops:
+	Добыча с врагов:
+The common and rare items enemies drop, traded among the enemies
+	Обычные и редкие предметы, выпадающие с врагов, перераспределяются между врагами
+Battle Shrouds:
+	Покровы за бои:
+The shroud a battle can leave behind, traded among the battles
+	Покров, который может остаться после боя, перераспределяется между боями
+Encounters:
+	Встречи:
+A battle may come with another formation of its area (its own kinds of enemies only; not bosses, missions or chapters 1 and 2)
+	Бой может начаться с другим построением врагов своей области (только свои виды врагов; не боссы, не миссии и не главы 1 и 2)
+Treasures:
+	Сокровища:
+Contents & Amounts
+	Содержимое и количество
+What the treasure spheres and Cie'th Stone missions give, traded among them (key items stay); & Amounts: how many too
+	Что дают сферы с сокровищами и миссии камней Сит (Cie'th Stone), перераспределяется между ними (ключевые предметы остаются); «и количество»: также сколько
+Shop Items:
+	Товары в магазинах:
+What each shop sells: every item it sells becomes another shop item
+	Что продаёт каждый магазин: каждый его товар становится другим товаром из магазинов
+Shop Passes:
+	Пропуска в магазины:
+Which pass opens which shop
+	Какой пропуск открывает какой магазин
+Prices:
+	Цены:
+Buying and selling prices changed by up to this much
+	Цены покупки и продажи меняются не более чем на эту величину
+Equipment Stats:
+	Характеристики снаряжения:
+Weapons' Strength and Magic, accessories' bonuses, and their growth per level
+	Сила и магия оружия, бонусы аксессуаров и их рост за уровень
+Upgrade EXP:
+	Опыт улучшения:
+The experience weapons and accessories need to level up
+	Опыт, нужный оружию и аксессуарам для повышения уровня
+Weapon Passives:
+	Пассивные способности оружия:
+The weapons' special abilities, traded among each character's weapons
+	Особые способности оружия, перераспределённые между оружием каждого персонажа
+Accessory Effects:
+	Эффекты аксессуаров:
+What each accessory does, traded between accessory families (upgrades keep the effect)
+	Что делает каждый аксессуар, перераспределяется между семействами аксессуаров (улучшения сохраняют эффект)
+Synthesis Groups:
+	Группы синтеза:
+Which synthesis group each accessory belongs to (synthesized abilities)
+	К какой группе синтеза относится каждый аксессуар (синтезируемые способности)
+The game's music tracks traded among the scenes (the fanfare and jingles stay)
+	Музыкальные треки игры перераспределяются между сценами (фанфары и джинглы остаются)
+Light
+	Лёгкий
+Standard
+	Стандартный
+Chaos
+	Хаос
+A newer version is available
+	Доступна новая версия
+Open Releases Page
+	Открыть страницу релизов
+Normal Hair
+	Обычные волосы
+1 (Smaller)
+	1 (меньше)
+5 (As Is)
+	5 (как есть)
+9 (Larger)
+	9 (больше)
+1 (Shorter)
+	1 (короче)
+9 (Longer)
+	9 (длиннее)
+Red
+	Красный
+Violet
+	Фиолетовый
+Green
+	Зелёный
+Pink
+	Розовый
+Blue (As Is)
+	Синий (как есть)
+Cyan
+	Голубой
+Purple
+	Пурпурный
+Grey
+	Серый
+Silver
+	Серебристый
+White
+	Белый
+Light Natural
+	Светлый натуральный
+Lighter Natural
+	Светлее натурального
+Natural (As Is)
+	Натуральный (как есть)
+Darker Natural
+	Темнее натурального
+Dark Natural
+	Тёмный натуральный
+Black
+	Чёрный
+Hips
+	Бёдра
+Legs
+	Ноги
+Waist
+	Талия
+Butt
+	Ягодицы
+Bust
+	Грудь
+Biceps
+	Бицепсы
+Arms
+	Руки
+Neck
+	Шея
+Skirt
+	Юбка
+Sari Color
+	Цвет сари
+Fur Color
+	Цвет меха
+Body Sculpting imported. Pick the shapes on Features & Mods, then Apply Sculpting.
+	Body Sculpting импортирован. Выберите формы на вкладке «Функции и моды», затем нажмите «Применить скульптинг».
+Body Sculpting imported
+	Body Sculpting импортирован
+an if the launcher does not read: %s %s %s
+	if, который лаунчер не читает: %s %s %s
+the batch file does not end
+	пакетный файл не заканчивается
+the model file %s is not there
+	файла модели %s нет
+an echo into another file: %q
+	echo в другой файл: %q
+a goto without a label
+	goto без метки
+a call without a label
+	call без метки
+a call to a missing label :%s
+	call к отсутствующей метке :%s
+a question the launcher does not know: %q
+	вопрос, который лаунчер не знает: %q
+a set /A the launcher does not read: %q
+	set /A, который лаунчер не читает: %q
+a set the launcher does not read: %q
+	set, который лаунчер не читает: %q
+a command the launcher does not run: %q
+	команда, которую лаунчер не выполняет: %q
+a goto to a missing label :%s
+	goto к отсутствующей метке :%s
+Cannot read %s (import Body Sculpting again).
+	Не удалось прочитать %s (импортируйте Body Sculpting снова).
+Import Body Sculpting's ZIP first.
+	Сначала импортируйте ZIP Body Sculpting.
+Body Sculpting reshapes HD Models+'s Ultimate models: import HD Models+ (Features & Mods) first.
+	Body Sculpting изменяет модели Ultimate из HD Models+: сначала импортируйте HD Models+ («Функции и моды»).
+Copying HD Models+'s files
+	Копирование файлов HD Models+
+HD Models+'s SupportFiles/FF XIII HD Models.exe is missing: import HD Models+ again.
+	В HD Models+ нет SupportFiles/FF XIII HD Models.exe: импортируйте HD Models+ снова.
+Cannot copy XIII_Sculpting.bin into %s.
+	Не удалось скопировать XIII_Sculpting.bin в %s.
+The game's white_scr%s does not have the main characters' models.
+	В white_scr%s игры нет моделей главных героев.
+The game's %s is not the original one (another mod's model, put into the game's files?). Body Sculpting starts from the original models: restore the game's files (Steam: Verify integrity of game files) and Apply again.
+	%s игры — не оригинальный (модель другого мода, внесённая в файлы игры?). Body Sculpting начинает с оригинальных моделей: восстановите файлы игры (Steam: Проверить целостность файлов игры) и примените снова.
+Sculpting %s
+	Скульптинг: %s
+HD Models+'s Data/%s is missing: import HD Models+ again.
+	В HD Models+ нет Data/%s: импортируйте HD Models+ снова.
+The models tool could not make %s's model (Data\%s: exit %d). Log: %s
+	Инструмент моделей не смог создать модель для %s (Data\%s: код выхода %d). Журнал: %s
+Every choice is as is: HD Models+'s models (or the game's) are used.
+	Всё выбрано как есть: используются модели HD Models+ (или игры).
+Body Sculpting applied to %d characters (HD Models+'s Ultimate models, sculpted). The game uses them the next time it starts.
+	Body Sculpting применён к персонажам: %d (модели Ultimate из HD Models+, изменённые). Игра будет использовать их при следующем запуске.
+Body Sculpting applied
+	Body Sculpting применён
+(%s is still running: %d min so far)
+	(%s всё ещё работает: уже %d мин)
+Translation %s is for %s, not %s: its text may not fit this game.
+	Перевод %s предназначен для %s, а не для %s: его текст может не подойти этой игре.
+Translation %s%s imported (%d text files%s): it replaces the %s text. Chosen on Features & Mods > Language; it applies the next time the game starts.
+	Перевод %s%s импортирован (текстовых файлов: %d%s): он заменяет текст (%s). Выбирается в «Функции и моды» > «Язык»; применяется при следующем запуске игры.
+, %d lines that cannot be used: see above
+	, строк, которые нельзя использовать: %d (см. выше)
+Cannot read translation.txt from the ZIP: %s.
+	Не удалось прочитать translation.txt из ZIP: %s.
+Importing %s (%d files)
+	Импорт %s (файлов: %d)
+Translation imported
+	Перевод импортирован
+Cannot copy %s to %s.
+	Не удалось скопировать %s в %s.
+Cannot replace %s.
+	Не удалось заменить %s.
+Cannot move the pack to %s.
+	Не удалось переместить пакет в %s.
+No text in %s.
+	В %s нет текста.
+Cannot write in %s
+	Не удалось записать в %s
+Exported %d text files of the %s text to %s.
+	Экспортировано текстовых файлов: %d (текст: %s) в %s.
+Text exported
+	Текст экспортирован
+None
+	Нет
+Export Text…
+	Экспорт текста…
+A pack of translated text (menus, subtitles, all of it): Export Text… writes the game's to start one
+	Пакет переведённого текста (меню, субтитры, всё остальное): «Экспорт текста…» записывает текст игры, чтобы с него начать
+Replaces the %s text, by %s
+	Заменяет текст (%s), автор: %s
+Replaces the %s text
+	Заменяет текст (%s)
+Exporting the %s text (%d files)
+	Экспорт текста (%s, файлов: %d)
+line %d: no tab after the ID
+	строка %d: нет табуляции после ID
+line %d (%s): %q is not a character the game has (or a broken {..} code)
+	строка %d (%s): %q — такого символа нет в игре (или повреждён код {..})
+a DLL it needs is missing
+	отсутствует нужная ему DLL
+a DLL it needs is the wrong version
+	нужная ему DLL неверной версии
+it or a DLL it needs is not a 64-bit program
+	он или нужная ему DLL — не 64-битная программа
+it crashed
+	он аварийно завершился
+%s, packed by mksquashfs
+	%s, упаковано mksquashfs
+%s cannot be used: %s.
+	%s нельзя использовать: %s.
+%s system files: %s (%d files changed)
+	Системные файлы %s: %s (изменено файлов: %d)
+%s does not compile:
+	%s не компилируется:
+%s's system.win32.%s is %d bytes, not %d: not the version this launcher knows (v2.0). Get it with Get.
+	В %s файл system.win32.%s имеет размер %d байт, а не %d: это не та версия, которую знает этот лаунчер (v2.0). Скачайте её кнопкой «Скачать».
+%s: the %s icons
+	%s: значки %s
+%s: GCC (the game is built with Clang here)
+	%s: GCC (игра здесь собирается с Clang)
+%s (it has no H.264 encoder: it cannot convert the movies)
+	%s (в нём нет кодировщика H.264: он не может конвертировать видео)
+%s could not be started.
+	Не удалось запустить %s.
+%s It found: %s
+	%s Найдено: %s
+%s did not finish in time and was stopped (no internet connection, a very slow download, or it waited for something). Try again, or install it yourself.
+	%s не завершил работу вовремя и был остановлен (нет подключения к интернету, очень медленная загрузка или он чего-то ждал). Повторите попытку или установите самостоятельно.
+%s could not run (%s).
+	Не удалось выполнить %s (%s).
+%s ended with code %d. What it printed is in the log above.
+	%s завершился с кодом %d. Его вывод — в журнале выше.
+%d .dat files
+	Файлов .dat: %d
+%d .dat files in this folder.
+	Файлов .dat в этой папке: %d.
+%s, SHA-256 %s…. This launcher needs the Steam release's own ffxiiiimg.exe: in Steam, Properties > Installed Files > Verify integrity of game files, and do not patch it again (WhiteRecomp has its own 4GB mode)
+	%s, SHA-256 %s…. Этому лаунчеру нужен оригинальный ffxiiiimg.exe из версии Steam: в Steam выберите Свойства > Установленные файлы > Проверить целостность файлов игры и больше не патчите его (у WhiteRecomp есть собственный режим 4GB)
+%s: %d of %d files (%.1f of %.1f GB)
+	%s: %d из %d файлов (%.1f из %.1f ГБ)
+%s, checking %s
+	%s, проверка %s
+%s, now %s
+	%s, сейчас %s
+%s(exit %d)
+	%s(код выхода %d)
+%s is not a ZIP file (or it is damaged).
+	%s — не ZIP-файл (или он повреждён).
+%s is not a mod this launcher can import. Import ZIP… takes: the FF XIII HD Project's ZIP (HD Textures), the HD Fonts and GUI mod, the Gameplay Tweaks mod's Hard Mode file, HD Models+, Body Sculpting, Console Button Prompts, or a translation pack. Each section's Get button opens its mod's page.
+	%s — не мод, который этот лаунчер может импортировать. «Импортировать ZIP…» принимает: ZIP FF XIII HD Project (HD-текстуры), мод HD Fonts and GUI, файл Hard Mode мода Gameplay Tweaks, HD Models+, Body Sculpting, Console Button Prompts или пакет перевода. Кнопка «Скачать» в каждом разделе открывает страницу его мода.
+%s is not the FF XIII HD Project's ZIP (it has no %s). Get it with Get, from %s.
+	%s — не ZIP FF XIII HD Project (в нём нет %s). Скачайте его кнопкой «Скачать» с %s.
+%d of the ZIP's %d files were already unpacked (an earlier import's): kept.
+	%d из %d файлов ZIP уже были распакованы (при прошлом импорте): они сохранены.
+%.1f GB freed
+	Освобождено %.1f ГБ
+%d of the game's original archives that the HD Project's copies replace are deleted%s, freeing %.1f GB. The game then uses the HD textures only (HD Textures stays On), and the original game cannot start without them. To get them back, verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files).
+	Будут удалены оригинальные архивы игры, которые заменяют копии HD Project (%d шт.)%s; освободится %.1f ГБ. После этого игра использует только HD-текстуры (HD-текстуры остаются «Вкл.»), и оригинальная игра без них не запустится. Чтобы вернуть их, проверьте файлы игры в Steam (Свойства > Установленные файлы > Проверить целостность файлов игры).
+%s is a RAR archive this launcher cannot read (encrypted, multi-part, or damaged).
+	%s — архив RAR, который этот лаунчер не может прочитать (зашифрован, многотомный или повреждён).
+%s is an old RAR (RAR 4) archive: unpack it with 7-Zip or WinRAR and make a ZIP of it, or get the mod again.
+	%s — старый архив RAR (RAR 4): распакуйте его с помощью 7-Zip или WinRAR и упакуйте в ZIP либо скачайте мод снова.
+%s is the Gameplay Tweaks mod's main file, not its Hard Mode file. On the mod's page (Features & Mods > Hard Mode > Get), under Files, download the file named "Hard Mode" (Hard Mode-5-1-16-….zip) and Import that ZIP.
+	%s — основной файл мода Gameplay Tweaks, а не его файл Hard Mode. На странице мода («Функции и моды» > Hard Mode > «Скачать») в разделе Files скачайте файл "Hard Mode" (Hard Mode-5-1-16-….zip) и импортируйте этот ZIP.
+%s is not the HD Fonts and GUI mod (it has no hd_textures/hash_database.txt). Get it with Get, from %s.
+	%s — не мод HD Fonts and GUI (в нём нет hd_textures/hash_database.txt). Скачайте его кнопкой «Скачать» с %s.
+%d of the %d files were already unpacked (an earlier import's): kept.
+	%d из %d файлов уже были распакованы (при прошлом импорте): они сохранены.
+%s has no Data/%s: not the HD Models+ version this launcher knows (4.1.7).
+	В %s нет Data/%s: это не та версия HD Models+, которую знает этот лаунчер (4.1.7).
+%s has no SupportFiles/FF XIII HD Models.exe.
+	В %s нет SupportFiles/FF XIII HD Models.exe.
+Game: %s (ready)
+	Игра: %s (готова)
+%s written
+	Записан %s
+%s (asks for admin)
+	%s (запросит права администратора)
+%s — failed
+	%s — ошибка
+%s — done
+	%s — готово
+%s   (%d:%02d on this step)
+	%s   (%d:%02d на этом шаге)
+%d x %d (Default)
+	%d x %d (по умолчанию)
+%d nits
+	%d нит
+%s; no Build needed
+	%s; сборка не нужна
+%d (Best)
+	%d (лучший)
+%s (Clang makes a faster game; no PGO with GCC)
+	%s (с Clang игра быстрее; с GCC нет PGO)
+%d Bink movies (.wmp) that have their MP4 are cut down to their header, freeing %.1f GB. The game keeps playing the MP4s; to get the originals back, verify the game's files in Steam.
+	Видео Bink (.wmp), у которых есть MP4 (%d шт.), будут урезаны до заголовка; освободится %.1f ГБ. Игра продолжит воспроизводить MP4; чтобы вернуть оригиналы, проверьте файлы игры в Steam.
+%d movies without an MP4 are kept whole.
+	Видео без MP4 (%d шт.) сохраняются целиком.
+%s could not be installed automatically
+	Не удалось автоматически установить %s
+%s has no %s: not the Hard Mode version this launcher knows (1.16).
+	В %s нет %s: это не та версия Hard Mode, которую знает этот лаунчер (1.16).
+%d movies were discarded by an older launcher, which converted only the first of the cutscenes a movie file can hold: the others are gone from them. To get them back, have Steam verify the game's files (Properties > Installed Files > Verify integrity), then Convert Movies again.
+	Видео, урезанных более старой версией лаунчера: %d. Она конвертировала только первый из роликов, которые может содержать видеофайл, а остальные из них пропали. Чтобы вернуть их, проверьте файлы игры в Steam (Свойства > Установленные файлы > Проверить целостность файлов игры), затем снова нажмите «Конвертировать видео».
+%s is not a disc image this can read (no ISO 9660 file system in it). It needs the image of the FINAL FANTASY XIII PS3 disc, as dumped (decrypted: a .iso or .dec.iso).
+	%s — не образ диска, который можно прочитать (в нём нет файловой системы ISO 9660). Нужен образ диска FINAL FANTASY XIII для PS3 в том виде, в каком он снят (расшифрованный: .iso или .dec.iso).
+%s: %d cutscene files in %s (sectors of %d bytes)
+	%s: файлов роликов — %d в %s (секторы по %d байт)
+%s has no movie header: the disc image is still encrypted? (It needs the decrypted image.)
+	В %s нет заголовка видео: образ диска всё ещё зашифрован? (Нужен расшифрованный образ.)
+%s: the PC has no %s: left out
+	%s: на PC нет %s: пропущено
+%s: %d cutscenes, the PC's %s %d: left out (they do not match)
+	%s: роликов — %d, а в %s на PC — %d: пропущено (не совпадают)
+%s: the PS3 stream could not be read: left as the PC's
+	%s: не удалось прочитать поток PS3: оставлена версия PC
+%s: cannot copy the PS3 stream out (is the disk full?)
+	%s: не удалось скопировать поток PS3 (диск переполнен?)
+%s: FFmpeg failed: left as the PC's
+	%s: ошибка FFmpeg: оставлена версия PC
+%s: from the PS3%s
+	%s: с PS3%s
+%d PS3 cutscenes imported
+	Импортировано роликов PS3: %d
+%s is out on GitHub (this launcher is %s). Download the new launcher from the releases page, then Build again with it.
+	На GitHub вышла версия %s (у этого лаунчера — %s). Скачайте новый лаунчер со страницы релизов, затем соберите игру заново с его помощью.
+%s has no %s: not the Body Sculpting version this launcher knows (4.0.5).
+	В %s нет %s: это не та версия Body Sculpting, которую знает этот лаунчер (4.0.5).
+%s has no XIII_Sculpting.bin.
+	В %s нет XIII_Sculpting.bin.
+%q is not one of %q's keys
+	%q не входит в ключи %q
+%s has no :CONTSCULPT
+	В %s нет :CONTSCULPT
+%s: %s (is HD Models+ 4.1.7 imported?)
+	%s: %s (импортирован ли HD Models+ 4.1.7?)
+%s's HD Models+ Ultimate model could not be sculpted (its .txt has no SCULPTING line: HD Models+ older than the mod?).
+	Не удалось изменить форму модели Ultimate из HD Models+ для %s (в её .txt нет строки SCULPTING: HD Models+ старше мода?).
+%s did not finish within %d minutes: stopped.
+	%s не завершил работу за %d мин.: остановлено.
+%s did not finish within %d seconds: stopped.
+	%s не завершил работу за %d с: остановлено.
+%s printed nothing for %d minutes (stalled?): stopped.
+	%s ничего не выводил %d мин. (завис?): остановлено.
+%s printed nothing for %d seconds (stalled?): stopped.
+	%s ничего не выводил %d с (завис?): остановлено.
+%s could not be stopped (it may run as administrator): the launcher no longer waits for it.
+	Не удалось остановить %s (возможно, он запущен от имени администратора): лаунчер больше его не ждёт.
+%s did not finish in time: stopped.
+	%s не завершил работу вовремя: остановлено.
+%s: %d more
+	%s: ещё %d
+%s: its translation.txt names no language it replaces (base = english, french, german, italian, spanish, japanese, koreana or tchinese).
+	%s: в его translation.txt не указан заменяемый язык (base = english, french, german, italian, spanish, japanese, koreana или tchinese).
+%s has no translation.txt.
+	В %s нет translation.txt.
+%s: its translation.txt names no language it replaces.
+	%s: в его translation.txt не указан заменяемый язык.
+%d text files left out: not the game's text layout (placeholders such as "event test").
+	Пропущено текстовых файлов: %d — это не структура текста игры (заполнители вроде "event test").
+%s is not a filelist this launcher reads
+	%s — не filelist, который читает этот лаунчер
+%d of %d
+	%d из %d
+ and the mod's ZIP
+	 и ZIP-архив мода

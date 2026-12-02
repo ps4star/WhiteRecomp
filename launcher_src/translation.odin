@@ -367,7 +367,13 @@ tl_draw_row :: proc(g: ^Gui, w: ^platform.Window, ctrl, note: ui.Rect, active: b
 	if button(g, {note.x + bw + px(g, 8), note.y + (note.h - px(g, 28)) / 2, bw, px(g, 28)}, "Export Text…", active) {browse_for_export(w)}
 	nx := note.x + 2 * bw + px(g, 20)
 	tip := "A pack of translated text (menus, subtitles, all of it): Export Text… writes the game's to start one"
-	if sel > 0 {p := packs[sel - 1]; tip = fmt.tprintf("Replaces the %s text%s%s", p.base, p.author != "" ? ", by " : "", p.author)}
+	if sel > 0 {
+		p := packs[sel - 1]
+		lang := p.base // (the game's id, english ... koreana: shown by its name, as Subtitles lists it)
+		names, ids := SUBTITLE_NAMES, SUBTITLE_IDS
+		for id, k in ids {if id == p.base {lang = tr(names[k])}}
+		tip = p.author != "" ? trf("Replaces the %s text, by %s", lang, p.author) : trf("Replaces the %s text", lang)
+	}
 	note_text(g, tip, {nx, note.y, note.x + note.w - nx, note.h}, DIM)
 	return
 }

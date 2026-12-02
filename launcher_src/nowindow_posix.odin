@@ -18,25 +18,25 @@ no_window_help :: proc(offer_install := true) -> bool {
 		if platform.window_sdl_missing && offer_install {
 			pm, cmd := linux_install_cmd("sdl2")
 			if cmd != nil && find_program("pkexec") != "" {
-				msg := fmt.tprintf("WhiteRecomp needs SDL2 for its window, and SDL2 is not installed.\n\nInstall it now with %s? You will be asked for your password.", pm)
-				if !ask_dialog(msg, "Install SDL2") {return false}
+				msg := trf("WhiteRecomp needs SDL2 for its window, and SDL2 is not installed.\n\nInstall it now with %s? You will be asked for your password.", pm)
+				if !ask_dialog(msg, tr("Install SDL2")) {return false}
 				args := make([dynamic]string, context.temp_allocator)
 				append(&args, find_program("pkexec"))
 				append(&args, ..cmd)
 				code := run_quiet(args[:])
 				if code != 0 {
-					error_dialog(fmt.tprintf("Installing SDL2 failed (%s exited with %d).\n\nInstall it yourself, then start WhiteRecomp again:\n  sudo %s", pm, code, sh_quote(cmd)))
+					error_dialog(trf("Installing SDL2 failed (%s exited with %d).\n\nInstall it yourself, then start WhiteRecomp again:\n  sudo %s", pm, code, sh_quote(cmd)))
 					return false
 				}
 				platform.window_retry()
 				return true
 			}
 			if cmd != nil {
-				why = fmt.tprintf("SDL2 is not installed. Install it, then start WhiteRecomp again:\n  sudo %s", sh_quote(cmd))
+				why = trf("SDL2 is not installed. Install it, then start WhiteRecomp again:\n  sudo %s", sh_quote(cmd))
 			}
 		}
 	}
-	error_dialog(fmt.tprintf("WhiteRecomp could not open its window.\n\n%s", why))
+	error_dialog(trf("WhiteRecomp could not open its window.\n\n%s", why))
 	return false
 }
 

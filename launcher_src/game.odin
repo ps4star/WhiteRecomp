@@ -173,17 +173,17 @@ exe_mismatch :: proc(exe: string, d: []u8, pe, nsec, sh: int) -> string {
 			if q >= 0 {
 				r = r[q + 1:]
 				if e := strings.index(r, "\""); e > 0 && r[:e] != "292122" {
-					return fmt.tprintf("it is another regional edition of the game (Steam depot %s; this launcher's code is from the North America / Europe edition, depot 292122): it is not supported yet, and re-installing gets the same one", r[:e])
+					return trf("it is another regional edition of the game (Steam depot %s; this launcher's code is from the North America / Europe edition, depot 292122): it is not supported yet, and re-installing gets the same one", r[:e])
 				}
 			}
 		}
 	}
 	u32le :: proc(d: []u8, o: int) -> u32 {return u32(d[o]) | u32(d[o + 1]) << 8 | u32(d[o + 2]) << 16 | u32(d[o + 3]) << 24}
 	notes := make([dynamic]string, context.temp_allocator)
-	if u32le(d, pe + 22) & 0x20 != 0 {append(&notes, "4GB-patched")}
+	if u32le(d, pe + 22) & 0x20 != 0 {append(&notes, tr("4GB-patched"))}
 	bind := false
 	for i in 0 ..< nsec {if string(d[sh + 40 * i:][:5]) == ".bind" {bind = true}}
-	if !bind {append(&notes, "Steam's DRM wrapper removed")}
+	if !bind {append(&notes, tr("Steam's DRM wrapper removed"))}
 	sum: [32]u8
 	c: sha2.Context_256
 	sha2.init_256(&c)
@@ -191,8 +191,8 @@ exe_mismatch :: proc(exe: string, d: []u8, pe, nsec, sh: int) -> string {
 	sha2.final(&c, sum[:])
 	hex := strings.builder_make(context.temp_allocator)
 	for b in sum[:8] {fmt.sbprintf(&hex, "%02x", b)}
-	what := len(notes) > 0 ? fmt.tprintf("a modified copy of the game (%s)", strings.join(notes[:], ", ", context.temp_allocator)) : "a different version of the game or a modified copy"
-	return fmt.tprintf("%s, SHA-256 %s…. This launcher needs the Steam release's own ffxiiiimg.exe: in Steam, Properties > Installed Files > Verify integrity of game files, and do not patch it again (WhiteRecomp has its own 4GB mode)", what, strings.to_string(hex))
+	what := len(notes) > 0 ? trf("a modified copy of the game (%s)", strings.join(notes[:], ", ", context.temp_allocator)) : tr("a different version of the game or a modified copy")
+	return trf("%s, SHA-256 %s…. This launcher needs the Steam release's own ffxiiiimg.exe: in Steam, Properties > Installed Files > Verify integrity of game files, and do not patch it again (WhiteRecomp has its own 4GB mode)", what, strings.to_string(hex))
 }
 
 @(private = "file")

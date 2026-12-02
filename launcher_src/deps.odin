@@ -233,7 +233,7 @@ probe_compiler :: proc(t: ^Task, cc: string) -> (ok: bool, why: string) {
 	src := pjoin({dir, "probe.c"}, context.temp_allocator)
 	exe := pjoin({dir, strings.concatenate({"probe", EXE_SUFFIX}, context.temp_allocator)}, context.temp_allocator)
 	_ = os.remove(exe)
-	if os.write_entire_file(src, transmute([]u8)string(PROBE_C)) != nil {return false, "cannot write in the launcher's folder"}
+	if os.write_entire_file(src, transmute([]u8)string(PROBE_C)) != nil {return false, tr("cannot write in the launcher's folder")}
 	args := make([dynamic]string, context.temp_allocator)
 	append(&args, cc)
 	append(&args, ..arch_flags())
@@ -242,7 +242,7 @@ probe_compiler :: proc(t: ^Task, cc: string) -> (ok: bool, why: string) {
 	append(&args, ..link_libs())
 	out := strings.builder_make(context.temp_allocator)
 	code, started := run(t, args[:], mode = .Quiet, capture = &out)
-	if !started {return false, "it does not start"}
+	if !started {return false, tr("it does not start")}
 	if why := child_failure(code); why != "" {return false, why}
 	if code != 0 {
 		s := strings.to_string(out)
@@ -252,12 +252,12 @@ probe_compiler :: proc(t: ^Task, cc: string) -> (ok: bool, why: string) {
 				return false, is_steamos() ? "the C library's headers (pthread.h) are missing -- SteamOS removes them; Install it for me puts them back" : "the C library's headers (pthread.h) are missing: install glibc's development files (Install it for me)"
 			}
 		}
-		return false, fmt.tprintf("it cannot build the game (%s)", strings.trim_space(first))
+		return false, trf("it cannot build the game (%s)", strings.trim_space(first))
 	}
 	res := strings.builder_make(context.temp_allocator)
 	code, started = run(t, {exe}, mode = .Quiet, capture = &res)
-	if why := child_failure(code); started && why != "" {return false, fmt.tprintf("the programs it makes do not run here (%s)", why)}
-	if !started || code != 0 || !strings.has_prefix(strings.to_string(res), "ok 4") {return false, "the programs it makes do not run here"}
+	if why := child_failure(code); started && why != "" {return false, trf("the programs it makes do not run here (%s)", why)}
+	if !started || code != 0 || !strings.has_prefix(strings.to_string(res), "ok 4") {return false, tr("the programs it makes do not run here")}
 	return true, ""
 }
 
@@ -287,7 +287,7 @@ check_compiler :: proc(t: ^Task) -> Dep {
 		is_clang := strings.contains(v, "clang")
 		when ODIN_OS != .Linux {
 			if !is_clang {
-				append(&tried, fmt.tprintf("%s: GCC (the game is built with Clang here)", filepath.base(cc)))
+				append(&tried, trf("%s: GCC (the game is built with Clang here)", filepath.base(cc)))
 				continue
 			}
 		}
@@ -314,7 +314,7 @@ check_compiler :: proc(t: ^Task) -> Dep {
 	clear(&compilers)
 	sync.mutex_unlock(&deps_mutex)
 	when ODIN_OS == .Windows {
-		if find_program("cl") != "" {append(&tried, "Visual C++ (cl) is installed, but it cannot build the game yet (it needs clang)")}
+		if find_program("cl") != "" {append(&tried, tr("Visual C++ (cl) is installed, but it cannot build the game yet (it needs clang)"))}
 	}
 	if len(tried) == 0 {
 		d.note = "none found"
@@ -333,7 +333,7 @@ check_compiler :: proc(t: ^Task) -> Dep {
 		pm, cmd := linux_install_cmd("compiler")
 		if pm != "" {
 			d.install = cmd
-			d.install_how = c_headers_missing() ? fmt.aprintf("Install Clang and the C headers (%s)", pm) : fmt.aprintf("Install Clang (%s)", pm)
+			d.install_how = c_headers_missing() ? fmt.aprintf(tr("Install Clang and the C headers (%s)"), pm) : fmt.aprintf(tr("Install Clang (%s)"), pm)
 			d.needs_admin = true
 		}
 	}
@@ -407,7 +407,7 @@ check_ffmpeg :: proc(t: ^Task) -> Dep {
 	if fallback != "" {
 		// it plays the MP4s, but cannot make them
 		d.path = strings.clone(fallback)
-		d.note = fmt.aprintf("%s (it has no H.264 encoder: it cannot convert the movies)", fallback)
+		d.note = fmt.aprintf(tr("%s (it has no H.264 encoder: it cannot convert the movies)"), fallback)
 	} else {
 		d.note = "not found"
 	}
@@ -491,7 +491,7 @@ check_deps_task :: proc(t: ^Task) {
 	for k in Dep_Kind {
 		d := dep_get(k)
 		if k == .Wine && ODIN_OS == .Windows {continue}
-		logf(t, "%s: %s", d.name, d.note)
+		logf(t, "%s: %s", tr(d.name), tr(d.note))
 	}
 	sync.atomic_store(&deps_checked, true)
 	set_status(t, 1, "Checked what is installed")
@@ -572,7 +572,7 @@ install_dep_task :: proc(t: ^Task) {
 	if cancelled(t) {return} // ("Cancelled." -- the task's own line)
 	why := ""
 	if !started {
-		why = d.needs_admin ? "Administrator permission was not given, so nothing was installed." : fmt.tprintf("%s could not be started.", run_name(cmd))
+		why = d.needs_admin ? "Administrator permission was not given, so nothing was installed." : trf("%s could not be started.", run_name(cmd))
 	} else if code != 0 {
 		why = install_failure(cmd, code, timed_out, strings.to_string(out))
 	}
@@ -597,8 +597,8 @@ install_dep_task :: proc(t: ^Task) {
 	}
 	when ODIN_OS == .Darwin {if k == .Compiler && why == "" {return}} // (Apple's installer is still running: not a failure yet)
 	if why == "" || already {
-		why = fmt.tprintf("The install finished, but the launcher still cannot find a working %s.", k == .Compiler ? "Clang" : after.name)
-		if after.note != "" && after.note != "none found" {why = fmt.tprintf("%s It found: %s", why, after.note)}
+		why = trf("The install finished, but the launcher still cannot find a working %s.", k == .Compiler ? "Clang" : after.name)
+		if after.note != "" && after.note != "none found" {why = trf("%s It found: %s", why, tr(after.note))}
 		t.failed = true
 	}
 	install_failed_set(k, why)
@@ -622,40 +622,40 @@ install_failure :: proc(cmd: []string, code: int, timed_out: bool, out: string) 
 	lo := strings.to_lower(out, context.temp_allocator)
 	has :: proc(lo: string, words: ..string) -> bool {for w in words {if strings.contains(lo, w) {return true}}; return false}
 	if timed_out {
-		return fmt.tprintf("%s did not finish in time and was stopped (no internet connection, a very slow download, or it waited for something). Try again, or install it yourself.", run_name(cmd))
+		return trf("%s did not finish in time and was stopped (no internet connection, a very slow download, or it waited for something). Try again, or install it yourself.", run_name(cmd))
 	}
 	if has(lo, "no space left on device", "not enough space", "disk is full", "0x80070070") {
-		return "The disk is full: free some space (the compiler needs about 1 GB), then try again."
+		return tr("The disk is full: free some space (the compiler needs about 1 GB), then try again.")
 	}
 	if has(lo, "could not resolve", "temporary failure resolving", "temporary failure in name resolution", "name or service not known", "network is unreachable", "failed to connect", "unable to connect", "could not connect", "connection timed out", "connection refused", "curl error", "cannot download", "failed to download", "0x80072ee7", "0x80072efd", "0x80072ee2", "0x80072f8f") {
-		return "The download failed: no internet connection, or a firewall, proxy or antivirus blocked it. Check the connection, then try again."
+		return tr("The download failed: no internet connection, or a firewall, proxy or antivirus blocked it. Check the connection, then try again.")
 	}
 	when ODIN_OS == .Windows {
 		switch u32(code) {
-		case 0x8A150008: return "winget could not download LLVM-MinGW (no internet connection, or a firewall, proxy or antivirus blocked it). Try again, or install it yourself."
-		case 0x8A150011: return "The downloaded file was damaged or changed on the way (its checksum is wrong) -- often an antivirus or proxy. Try again, or install it yourself."
-		case 0x8A150014, 0x8A150017: return "winget could not find the LLVM-MinGW package. Its package list may be out of date: in a terminal run  winget source update  then try again, or install it yourself."
-		case 0x8A15000F, 0x8A15000B, 0x8A150015: return "winget's package sources are missing or broken. In a terminal run  winget source reset --force  (as administrator), then try again, or install it yourself."
-		case 0x8A150010: return "winget found no LLVM-MinGW download for this computer. Install it yourself."
-		case 0x8A150005: return "The install was interrupted."
-		case 0x8A150001, 0x8A150003: return fmt.tprintf("winget failed (code 0x%08X). Updating App Installer from the Microsoft Store often fixes winget; or install LLVM-MinGW yourself.", u32(code))
-		case 0x80070005: return "Access was denied while installing (an antivirus, or a folder the account cannot write). Install it yourself."
+		case 0x8A150008: return tr("winget could not download LLVM-MinGW (no internet connection, or a firewall, proxy or antivirus blocked it). Try again, or install it yourself.")
+		case 0x8A150011: return tr("The downloaded file was damaged or changed on the way (its checksum is wrong) -- often an antivirus or proxy. Try again, or install it yourself.")
+		case 0x8A150014, 0x8A150017: return tr("winget could not find the LLVM-MinGW package. Its package list may be out of date: in a terminal run  winget source update  then try again, or install it yourself.")
+		case 0x8A15000F, 0x8A15000B, 0x8A150015: return tr("winget's package sources are missing or broken. In a terminal run  winget source reset --force  (as administrator), then try again, or install it yourself.")
+		case 0x8A150010: return tr("winget found no LLVM-MinGW download for this computer. Install it yourself.")
+		case 0x8A150005: return tr("The install was interrupted.")
+		case 0x8A150001, 0x8A150003: return trf("winget failed (code 0x%08X). Updating App Installer from the Microsoft Store often fixes winget; or install LLVM-MinGW yourself.", u32(code))
+		case 0x80070005: return tr("Access was denied while installing (an antivirus, or a folder the account cannot write). Install it yourself.")
 		}
-		if u32(code) & 0xFFFF0000 == 0x8A150000 {return fmt.tprintf("winget failed (code 0x%08X: see the log above for what it said). Install it yourself.", u32(code))}
-		if why := child_failure(code); why != "" {return fmt.tprintf("%s could not run (%s).", run_name(cmd), why)}
+		if u32(code) & 0xFFFF0000 == 0x8A150000 {return trf("winget failed (code 0x%08X: see the log above for what it said). Install it yourself.", u32(code))}
+		if why := child_failure(code); why != "" {return trf("%s could not run (%s).", run_name(cmd), why)}
 	} else {
-		if code == 126 || code == 127 {return "Administrator permission was not given (the password prompt was cancelled or the password was wrong), so nothing was installed."}
+		if code == 126 || code == 127 {return tr("Administrator permission was not given (the password prompt was cancelled or the password was wrong), so nothing was installed.")}
 		if has(lo, "could not get lock", "unable to acquire the dpkg frontend lock", "unable to lock the administration directory") {
-			return "Another program is installing software right now (Software Updater, Discover, or automatic updates) and holds the package manager's lock. Wait for it to finish (or restart the computer), then try again."
+			return tr("Another program is installing software right now (Software Updater, Discover, or automatic updates) and holds the package manager's lock. Wait for it to finish (or restart the computer), then try again.")
 		}
-		if has(lo, "dpkg was interrupted") {return "An earlier install was interrupted. In a terminal run  sudo dpkg --configure -a  then try again."}
-		if has(lo, "unable to locate package", "has no installation candidate") {return "The package manager does not know the package (its package lists are old, or a needed repository -- e.g. universe on Ubuntu -- is off). Enable it, run  sudo apt update , then try again."}
-		if has(lo, "unable to lock database") {return "pacman's database is locked: another pacman is running, or an earlier one left /var/lib/pacman/db.lck behind. Wait for it (or remove that file if nothing is installing), then try again."}
-		if has(lo, "invalid or corrupted package", "signature from", "unknown trust", "keyring") {return "The packages' signatures could not be checked (pacman's keyring is out of date). In a terminal run  sudo pacman -Sy archlinux-keyring  then try again."}
-		if has(lo, "read-only file system") {return "The system's files are read-only (SteamOS: steamos-readonly). Install it yourself in Desktop Mode's Konsole."}
+		if has(lo, "dpkg was interrupted") {return tr("An earlier install was interrupted. In a terminal run  sudo dpkg --configure -a  then try again.")}
+		if has(lo, "unable to locate package", "has no installation candidate") {return tr("The package manager does not know the package (its package lists are old, or a needed repository -- e.g. universe on Ubuntu -- is off). Enable it, run  sudo apt update , then try again.")}
+		if has(lo, "unable to lock database") {return tr("pacman's database is locked: another pacman is running, or an earlier one left /var/lib/pacman/db.lck behind. Wait for it (or remove that file if nothing is installing), then try again.")}
+		if has(lo, "invalid or corrupted package", "signature from", "unknown trust", "keyring") {return tr("The packages' signatures could not be checked (pacman's keyring is out of date). In a terminal run  sudo pacman -Sy archlinux-keyring  then try again.")}
+		if has(lo, "read-only file system") {return tr("The system's files are read-only (SteamOS: steamos-readonly). Install it yourself in Desktop Mode's Konsole.")}
 		if has(lo, "already installed", "is up to date") {return ""}
 	}
-	return fmt.tprintf("%s ended with code %d. What it printed is in the log above.", run_name(cmd), code)
+	return trf("%s ended with code %d. What it printed is in the log above.", run_name(cmd), code)
 }
 
 // "Choose clang…" (the no-compiler dialog): the user points at the compiler, which is then probed as the others are

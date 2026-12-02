@@ -1085,3 +1085,1247 @@ Cleared the cache (%d items deleted; the saves, settings, imported HD Textures /
 	已清除快取（刪除了 %d 項；存檔、設定、已匯入的 高解析度材質 / 按鈕圖示 / 困難模式檔案和 Android 金鑰會保留）。
 Cleared the cache (%d items deleted; the saves, imported HD Textures / Button Icons / Hard Mode files and the Android key stay).
 	已清除快取（刪除了 %d 項；存檔、已匯入的 高解析度材質 / 按鈕圖示 / 困難模式檔案和 Android 金鑰會保留）。
+FSR 4: AMD FidelityFX SDK %s DLLs in %s (AMD's license: license.md there)
+	FSR 4：AMD FidelityFX SDK %s 的 DLL 位於 %s（AMD 的授權條款：該處的 license.md）
+FSR 4: AMD's files could not be fetched: FSR 3.1 instead -- Build again to retry.
+	FSR 4：無法取得 AMD 的檔案：改用 FSR 3.1——再次建置即可重試。
+DLSS: not in this build: %s (TAA instead).
+	DLSS：此次建置未包含：%s（改用 TAA）。
+DLSS: not in this build (TAA instead): NVIDIA's files could not be fetched -- Build again to retry.
+	DLSS：此次建置未包含（改用 TAA）：無法取得 NVIDIA 的檔案——再次建置即可重試。
+DLSS: NVIDIA DLSS %s in this build (NVIDIA's license: %s)
+	DLSS：此次建置包含 NVIDIA DLSS %s（NVIDIA 的授權條款：%s）
+Cannot unpack %s from the ZIP: %s.
+	無法從 ZIP 解壓縮 %s：%s。
+system.win32.%s does not hold button icons where the launcher expects them.
+	system.win32.%s 中沒有位於啟動器預期位置的按鍵圖示。
+Better Button Icons imported into %s. It is On: with no controller the game shows the keyboard's keys, with a PlayStation controller its buttons, with any other the Xbox 360 ones.
+	Better Button Icons 已匯入至 %s，並已開啟：沒有控制器時，遊戲顯示鍵盤按鍵；使用 PlayStation 控制器時顯示其按鍵；使用其他控制器時顯示 Xbox 360 按鍵。
+Cross-Compile Settings
+	交叉編譯設定
+Running: %s
+	正在執行：%s
+(it asks for administrator permission first: answer that prompt -- it may be behind this window)
+	（它會先要求系統管理員權限：請回應該提示——它可能在此視窗後方）
+(this can take several minutes: the download is large. Cancel stops it.)
+	（這可能需要幾分鐘：下載檔案很大。按「取消」可停止。）
+(this winget is older: trying again without --disable-interactivity)
+	（此 winget 版本較舊：不使用 --disable-interactivity 再試一次）
+Administrator permission was not given, so nothing was installed.
+	未取得系統管理員權限，因此未安裝任何項目。
+The install failed: %s
+	安裝失敗：%s
+It is already installed: looking for it again.
+	已經安裝：正在重新尋找。
+It is there anyway: found it.
+	它其實已存在：已找到。
+The install finished, but the launcher still cannot find a working %s.
+	安裝已完成，但啟動器仍找不到可用的 %s。
+The disk is full: free some space (the compiler needs about 1 GB), then try again.
+	磁碟已滿：請釋放一些空間（編譯器約需 1 GB），然後再試一次。
+The download failed: no internet connection, or a firewall, proxy or antivirus blocked it. Check the connection, then try again.
+	下載失敗：沒有網路連線，或被防火牆、Proxy 或防毒軟體封鎖。請檢查連線，然後再試一次。
+winget could not download LLVM-MinGW (no internet connection, or a firewall, proxy or antivirus blocked it). Try again, or install it yourself.
+	winget 無法下載 LLVM-MinGW（沒有網路連線，或被防火牆、Proxy 或防毒軟體封鎖）。請再試一次，或自行安裝。
+The downloaded file was damaged or changed on the way (its checksum is wrong) -- often an antivirus or proxy. Try again, or install it yourself.
+	下載的檔案在傳輸途中損毀或遭到變更（其總和檢查碼不符）——通常是防毒軟體或 Proxy 所致。請再試一次，或自行安裝。
+winget could not find the LLVM-MinGW package. Its package list may be out of date: in a terminal run  winget source update  then try again, or install it yourself.
+	winget 找不到 LLVM-MinGW 套件。它的套件清單可能已過期：請在終端機執行  winget source update  然後再試一次，或自行安裝。
+winget's package sources are missing or broken. In a terminal run  winget source reset --force  (as administrator), then try again, or install it yourself.
+	winget 的套件來源遺失或損壞。請在終端機（以系統管理員身分）執行  winget source reset --force  ，然後再試一次，或自行安裝。
+winget found no LLVM-MinGW download for this computer. Install it yourself.
+	winget 找不到適用於此電腦的 LLVM-MinGW 下載。請自行安裝。
+The install was interrupted.
+	安裝被中斷。
+winget failed (code 0x%08X). Updating App Installer from the Microsoft Store often fixes winget; or install LLVM-MinGW yourself.
+	winget 失敗（代碼 0x%08X）。從 Microsoft Store 更新「應用程式安裝程式」通常可修復 winget；或自行安裝 LLVM-MinGW。
+Access was denied while installing (an antivirus, or a folder the account cannot write). Install it yourself.
+	安裝時存取遭拒（防毒軟體，或帳戶無法寫入的資料夾）。請自行安裝。
+winget failed (code 0x%08X: see the log above for what it said). Install it yourself.
+	winget 失敗（代碼 0x%08X：它的回報內容請見上方記錄）。請自行安裝。
+Administrator permission was not given (the password prompt was cancelled or the password was wrong), so nothing was installed.
+	未取得系統管理員權限（密碼提示被取消或密碼錯誤），因此未安裝任何項目。
+Another program is installing software right now (Software Updater, Discover, or automatic updates) and holds the package manager's lock. Wait for it to finish (or restart the computer), then try again.
+	另一個程式正在安裝軟體（軟體更新程式、Discover 或自動更新），並佔用了套件管理員的鎖定。請等它完成（或重新啟動電腦），然後再試一次。
+An earlier install was interrupted. In a terminal run  sudo dpkg --configure -a  then try again.
+	先前的安裝被中斷。請在終端機執行  sudo dpkg --configure -a  然後再試一次。
+The package manager does not know the package (its package lists are old, or a needed repository -- e.g. universe on Ubuntu -- is off). Enable it, run  sudo apt update , then try again.
+	套件管理員不認得此套件（其套件清單已過舊，或所需的軟體庫——例如 Ubuntu 的 universe——未啟用）。請啟用它，執行  sudo apt update ，然後再試一次。
+pacman's database is locked: another pacman is running, or an earlier one left /var/lib/pacman/db.lck behind. Wait for it (or remove that file if nothing is installing), then try again.
+	pacman 的資料庫已鎖定：另一個 pacman 正在執行，或先前的 pacman 留下了 /var/lib/pacman/db.lck。請等它完成（若沒有任何安裝正在進行，可刪除該檔案），然後再試一次。
+The packages' signatures could not be checked (pacman's keyring is out of date). In a terminal run  sudo pacman -Sy archlinux-keyring  then try again.
+	無法檢查套件的簽章（pacman 的金鑰圈已過期）。請在終端機執行  sudo pacman -Sy archlinux-keyring  然後再試一次。
+The system's files are read-only (SteamOS: steamos-readonly). Install it yourself in Desktop Mode's Konsole.
+	系統檔案為唯讀（SteamOS：steamos-readonly）。請在桌面模式的 Konsole 中自行安裝。
+Contents
+	內容
+the launcher's Wine needs Rosetta 2 (Apple's, for Intel programs), which is not installed
+	啟動器的 Wine 需要 Rosetta 2（Apple 用來執行 Intel 程式的工具），但尚未安裝
+Install Rosetta 2
+	安裝 Rosetta 2
+DLSS is for Windows and Linux on x86-64
+	DLSS 僅適用於 x86-64 上的 Windows 與 Linux
+DLSS is for the game built for this computer only
+	DLSS 僅適用於為這台電腦建置的遊戲
+it needs LLVM's linker (lld) beside Clang, and there is none
+	它需要 Clang 旁邊有 LLVM 的連結器（lld），但找不到
+DLSS: no curl on this computer to download NVIDIA's files with%s.
+	DLSS：這台電腦上沒有可用來下載 NVIDIA 檔案的 curl%s。
+Downloading NVIDIA DLSS
+	正在下載 NVIDIA DLSS
+DLSS: downloading NVIDIA's DLSS %s files (about %d MB, once) from github.com/NVIDIA/DLSS -- NVIDIA's license: %s
+	DLSS：正在從 github.com/NVIDIA/DLSS 下載 NVIDIA 的 DLSS %s 檔案（約 %d MB，只需一次）——NVIDIA 的授權條款：%s
+DLSS: downloading %s failed.
+	DLSS：下載 %s 失敗。
+DLSS: %s is not the file expected (its size or SHA-256 differs): not used.
+	DLSS：%s 不是預期的檔案（其大小或 SHA-256 不符）：不予使用。
+DLSS: cannot write %s.
+	DLSS：無法寫入 %s。
+DLSS: cannot read %s.
+	DLSS：無法讀取 %s。
+Game speed: 1x to 8x in steps of 0.25x (F1 opens the menu, F1 again picks the slider, Left / Right change it)
+	遊戲速度：1x 至 8x，每次 0.25x（F1 開啟選單，再按 F1 選取滑桿，Left / Right 調整）
+Max stats on / off: in battle 99,999 HP and 9,999 Strength and Magic
+	最大能力值 開 / 關：戰鬥中 HP 99,999、力量與魔力 9,999
+Max gil on / off: 999,999,999 gil; your own gil comes back when off
+	最大 gil 開 / 關：999,999,999 gil；關閉時恢復你原本的 gil
+One-hit kills on / off
+	一擊必殺 開 / 關
+Max CP on / off: every character at 999,999 CP; your own CP (still earned) comes back when off
+	最大 CP 開 / 關：所有角色 999,999 CP；關閉時恢復你原本的 CP（期間仍會累積）
+CP multiplier: the CP battles give 1x, 2x, 4x, 8x, then back to 1x
+	CP 倍率：戰鬥獲得的 CP 為 1x、2x、4x、8x，然後回到 1x
+Item drops: default, 100% common, 100% rare (an enemy with no rare item gives its common one)
+	掉落物品：預設、100% 一般物品、100% 稀有物品（沒有稀有物品的敵人會掉落其一般物品）
+These can be changed once the game has closed.
+	遊戲關閉後即可變更這些設定。
+The Translation's below
+	使用下方的翻譯
+Translation:
+	翻譯：
+Restore PC Cutscenes
+	還原 PC 過場動畫
+Discard PC Cutscenes
+	捨棄 PC 過場動畫
+Import
+	匯入
+Imported from %s (Japanese voices); the game's own files are unchanged
+	已從 %s 匯入（日文語音）；遊戲本身的檔案未變更
+Imported from %s (English voices); the game's own files are unchanged
+	已從 %s 匯入（英文語音）；遊戲本身的檔案未變更
+The game uses the HD Project's and the HD Fonts & GUI textures
+	遊戲使用 HD Project 與 HD Fonts & GUI 的材質
+The game uses the HD Project's textures
+	遊戲使用 HD Project 的材質
+The game uses the HD Fonts & GUI textures
+	遊戲使用 HD Fonts & GUI 的材質
+Imported for Japanese voices: with these voices the game's own textures are used (Import again)
+	已為日文語音匯入：使用這些語音時，遊戲會使用其本身的材質（請重新匯入）
+Imported for English voices: with these voices the game's own textures are used (Import again)
+	已為英文語音匯入：使用這些語音時，遊戲會使用其本身的材質（請重新匯入）
+Button Icons
+	按鈕圖示
+Better Button Icons:
+	Better Button Icons：
+Imported: PlayStation and Xbox 360 icons
+	已匯入：PlayStation 與 Xbox 360 圖示
+Get downloads the mod's ZIP (Nexus Mods: Console Button Prompts); Import ZIP… takes its button icons
+	「取得」會下載此模組的 ZIP（Nexus Mods：Console Button Prompts）；「匯入 ZIP…」會取用其按鍵圖示
+Button Icons:
+	按鈕圖示：
+Import the mod first
+	請先匯入該模組
+No controller: keyboard keys; a PlayStation controller: its buttons; any other: Xbox 360 buttons
+	無控制器：鍵盤按鍵；PlayStation 控制器：其按鍵；其他控制器：Xbox 360 按鍵
+The game's own prompts (as its settings say)
+	遊戲本身的按鍵提示（依其設定）
+Hard Mode
+	困難模式
+Hard Mode Files:
+	困難模式檔案：
+Imported: the options apply the next time the game starts (saves stay compatible)
+	已匯入：選項會在下次啟動遊戲時套用（存檔仍可相容）
+Get opens the mod's page (Nexus Mods: Gameplay Tweaks): download its "Hard Mode" file, not the main one; Import ZIP… takes it
+	「取得」會開啟此模組的頁面（Nexus Mods：Gameplay Tweaks）：請下載其 "Hard Mode" 檔案，而非主檔案；「匯入 ZIP…」會取用它
+Preset:
+	預設組合：
+The mod's ReadMe's suggestions; Everything: all at their hardest. Off everywhere: the game as it ships
+	模組 ReadMe 的建議；全部：全部設為最難。全部關閉：遊戲原本的樣子
+Randomizer
+	隨機化
+Randomizer:
+	隨機化：
+Start a New Game with it on: the changes apply the next time the game starts
+	開啟後請開始新遊戲：變更會在下次啟動遊戲時套用
+Shuffles the Crystarium, enemies, battles, treasures, shops, equipment and music from a seed; off: the game as it ships
+	依種子打亂水晶之路、敵人、戰鬥、寶物、商店、裝備與音樂；關閉：遊戲原本的樣子
+Seed:
+	種子：
+New
+	新增
+Copy
+	複製
+Paste
+	貼上
+The same seed and options always make the same game (share both)
+	相同的種子與選項一定會產生相同的遊戲（兩者都要分享）
+Light: small changes; Standard: most things; Chaos: everything at its widest; Custom: your own choice below
+	輕度：小幅變更；標準：大部分項目；混沌：全部以最大幅度變動；自訂：在下方自行選擇
+Spoiler Log:
+	劇透記錄：
+Open Folder
+	開啟資料夾
+randomizer_spoiler.txt: the seed, the features on, and what moved where (made when the game's settings are written)
+	randomizer_spoiler.txt：種子、開啟的功能，以及哪些東西移到了哪裡（在寫入遊戲設定時產生）
+HD Models+ Files:
+	HD Models+ 檔案：
+Get opens the mod's page (Nexus Mods: FF XIII HD Models Plus); Import ZIP… takes its files
+	「取得」會開啟此模組的頁面（Nexus Mods：FF XIII HD Models Plus）；「匯入 ZIP…」會取用其檔案
+Imported: the characters' models in the game's cutscene quality, or costumes
+	已匯入：具遊戲過場動畫品質的角色模型，或服裝
+HD Models+:
+	HD Models+：
+Apply HD Models below first
+	請先在下方按「套用 HD Models」
+The game uses the models made below
+	遊戲使用下方產生的模型
+The game's own models
+	遊戲本身的模型
+The game's own model
+	遊戲本身的模型
+Made: the game uses it
+	已產生：遊戲會使用它
+Changed: Apply HD Models below makes it
+	已變更：在下方按「套用 HD Models」即可產生
+Costume Weapons:
+	服裝武器：
+Hidden: Lightning's and Fang's costumes without the gunblade / spear
+	隱藏：雷光與芳的服裝不帶槍刃 / 長槍
+Shown: Lightning's and Fang's costumes keep the gunblade / spear
+	顯示：雷光與芳的服裝保留槍刃 / 長槍
+Apply HD Models
+	套用 HD Models
+Changed: Apply runs the mod's models tool for the chosen characters (a minute or two)
+	已變更：「套用」會為所選角色執行此模組的模型工具（約一兩分鐘）
+Applied: the models match these choices
+	已套用：模型與這些選擇相符
+With Body Sculpting on, its sculpted characters use the sculpted Ultimate models (below)
+	開啟 Body Sculpting 時，其塑形的角色會使用塑形後的 Ultimate 模型（下方）
+Body Sculpting Files:
+	Body Sculpting 檔案：
+Get opens the mod's page (Nexus Mods: FF XIII Body Sculpting); Import ZIP… takes its files
+	「取得」會開啟此模組的頁面（Nexus Mods：FF XIII Body Sculpting）；「匯入 ZIP…」會取用其檔案
+An add-on of HD Models+ (above: import it too). Get opens the mod's page; Import ZIP… takes its files
+	HD Models+ 的附加元件（上方：也請匯入它）。「取得」會開啟此模組的頁面；「匯入 ZIP…」會取用其檔案
+Imported. It reshapes HD Models+'s Ultimate models
+	已匯入。它會重塑 HD Models+ 的 Ultimate 模型
+Imported. It reshapes HD Models+'s Ultimate models: import HD Models+ (above) first
+	已匯入。它會重塑 HD Models+ 的 Ultimate 模型：請先匯入 HD Models+（上方）
+Body Sculpting:
+	Body Sculpting：
+Apply Sculpting below first
+	請先在下方按「套用塑形」
+The game uses the sculpted models
+	遊戲使用塑形後的模型
+The game's models (or HD Models+'s)
+	遊戲的模型（或 HD Models+ 的模型）
+Character:
+	角色：
+All as is: this character keeps its HD Models+ choice
+	全部維持原樣：此角色保留其 HD Models+ 選擇
+Its sculpted Ultimate model (normal hair) matches these choices
+	其塑形後的 Ultimate 模型（一般頭髮）與這些選擇相符
+Its sculpted Ultimate model (HQ hair) matches these choices
+	其塑形後的 Ultimate 模型（HQ 頭髮）與這些選擇相符
+Its sculpted Ultimate model matches these choices
+	其塑形後的 Ultimate 模型與這些選擇相符
+Changed: Apply Sculpting below makes its model
+	已變更：在下方按「套用塑形」即可產生其模型
+Apply Sculpting
+	套用塑形
+Needs HD Models+ imported (above)
+	需要先匯入 HD Models+（上方）
+Changed: Apply runs HD Models+'s models tool for the changed characters (a minute or two; Lightning's hair as her HD Models+ choice)
+	已變更：「套用」會為變更的角色執行 HD Models+ 的模型工具（約一兩分鐘；雷光的頭髮依其 HD Models+ 選擇）
+Applied: the models match these shapes
+	已套用：模型與這些體型相符
+Boosters
+	增強功能
+Boosters:
+	增強功能：
+In the game these keys turn each one on and off (all start off; the state shows at the top left):
+	在遊戲中，以這些按鍵分別開關各項功能（一開始全部關閉；狀態顯示在左上角）：
+Off: F1-F4 and F8-F10 do what the game makes them do
+	關閉：F1-F4 與 F8-F10 維持遊戲原本的功能
+Choose a mod's archive (.zip or .rar)
+	選擇模組的封存檔（.zip 或 .rar）
+Choose a folder for the game's text (Export Text: a translation pack to start from)
+	選擇存放遊戲文字的資料夾（匯出文字：作為翻譯套件的起點）
+Disc images (.iso)
+	光碟映像檔（.iso）
+*.iso *.ISO *.bin *.BIN *.img *.IMG|Disc images
+	*.iso *.ISO *.bin *.BIN *.img *.IMG|光碟映像檔
+1 .dat file in this folder.
+	此資料夾中有 1 個 .dat 檔案。
+Download FSR 4
+	下載 FSR 4
+FSR 4: AMD's files could not be fetched: FSR 3.1 instead -- pick FSR 4 again to retry.
+	FSR 4：無法取得 AMD 的檔案：改用 FSR 3.1——再次選擇 FSR 4 即可重試。
+FSR 4 ready
+	FSR 4 已就緒
+FSR 4: no curl on this computer to download AMD's files with.
+	FSR 4：這台電腦上沒有可用來下載 AMD 檔案的 curl。
+Downloading AMD FSR 4
+	正在下載 AMD FSR 4
+FSR 4: downloading AMD's FidelityFX SDK %s Vulkan DLLs (about 36 MB, once) from github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK -- AMD's license: %s
+	FSR 4：正在從 github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK 下載 AMD 的 FidelityFX SDK %s Vulkan DLL（約 36 MB，只需一次）——AMD 的授權條款：%s
+FSR 4: downloading %s failed.
+	FSR 4：下載 %s 失敗。
+FSR 4: %s is not the file expected (its size or SHA-256 differs): not used.
+	FSR 4：%s 不是預期的檔案（其大小或 SHA-256 不符）：不予使用。
+FSR 4: cannot write %s.
+	FSR 4：無法寫入 %s。
+it is damaged (no PE header): in Steam, Verify integrity of game files
+	檔案已損毀（沒有 PE 標頭）：請在 Steam 中驗證遊戲檔案完整性
+it is damaged (its section table is cut short): in Steam, Verify integrity of game files
+	檔案已損毀（其區段表被截斷）：請在 Steam 中驗證遊戲檔案完整性
+This discrete GPU, whatever the scores; no Build needed
+	使用此獨立 GPU，不論評分；不需要「建置」
+This integrated GPU, whatever the scores; no Build needed
+	使用此內建 GPU，不論評分；不需要「建置」
+This virtual GPU, whatever the scores; no Build needed
+	使用此虛擬 GPU，不論評分；不需要「建置」
+This CPU renderer, whatever the scores; no Build needed
+	使用此 CPU 算繪器，不論評分；不需要「建置」
+This GPU, whatever the scores; no Build needed
+	使用此 GPU，不論評分；不需要「建置」
+cannot unpack
+	無法解壓縮
+unknown error
+	未知錯誤
+Unpacking the ZIP
+	正在解壓縮 ZIP
+the ZIP ends early (at %d of the %d bytes needed): it is not whole -- download it again
+	ZIP 提前結束（在第 %d 位元組結束，共需 %d 位元組）：檔案不完整——請重新下載
+the ZIP cannot be read at byte %d (%v): is the disk or drive it is on still there?
+	無法讀取 ZIP 的第 %d 位元組（%v）：它所在的磁碟或磁碟機是否仍在？
+cannot make the folder %s
+	無法建立資料夾 %s
+cannot write %s (%v)
+	無法寫入 %s（%v）
+cannot write %s (%v): is the disk full?
+	無法寫入 %s（%v）：磁碟是否已滿？
+its contents do not match the ZIP's checksum: the ZIP is damaged -- download it again
+	其內容與 ZIP 的總和檢查碼不符：ZIP 已損毀——請重新下載
+cannot rename %s (%v)
+	無法重新命名 %s（%v）
+it is compressed in a way this launcher does not read (method %d): make the ZIP again with plain ZIP compression
+	其壓縮方式此啟動器無法讀取（方法 %d）：請以一般 ZIP 壓縮重新製作 ZIP
+the ZIP is damaged where this file starts -- download it again
+	ZIP 在此檔案的開頭處已損毀——請重新下載
+it is too big to unpack compressed (%d MB): make the ZIP again storing the big files uncompressed
+	檔案太大，無法以壓縮狀態解壓縮（%d MB）：請重新製作 ZIP，將大型檔案以不壓縮方式儲存
+it cannot be decompressed: the ZIP is damaged -- download it again
+	無法解壓縮：ZIP 已損毀——請重新下載
+the ZIP's sizes for it do not agree: the ZIP is damaged -- download it again
+	ZIP 中此檔案的大小資訊不一致：ZIP 已損毀——請重新下載
+Not enough room: the import needs about %.0f GB free on the disk of %s while it runs, and there are %.1f GB. Free some space and Import again.
+	空間不足：匯入執行期間需要約 %.0f GB 的可用空間（%s 所在的磁碟），目前只有 %.1f GB。請釋放一些空間，然後重新匯入。
+The files unpacked from the ZIP were kept in %s: the next Import goes on from them (delete that folder to free the space).
+	從 ZIP 解壓縮的檔案已保留在 %s：下次匯入會從它們繼續（刪除該資料夾即可釋放空間）。
+The ZIP has a file outside its folder (%s): not the mod's ZIP.
+	ZIP 中有位於其資料夾之外的檔案（%s）：這不是此模組的 ZIP。
+Unpacked the ZIP: %d files (%.1f GB)
+	已解壓縮 ZIP：%d 個檔案（%.1f GB）
+Unpacked the ZIP: %d files.
+	已解壓縮 ZIP：%d 個檔案。
+ZIP: %d files, %d unpacked before
+	ZIP：%d 個檔案，先前已解壓縮 %d 個
+Checking that the mod's tools run%s
+	正在檢查此模組的工具能否執行%s
+What it said: %s
+	它的回報：%s
+Cannot replace %s (is the game running? Close it and Import again).
+	無法取代 %s（遊戲是否正在執行？請關閉遊戲並重新匯入）。
+Translation
+	翻譯
+Not enough room: the textures need about %.1f GB free on the disk of %s, and there are %.1f GB.
+	空間不足：材質需要約 %.1f GB 的可用空間（%s 所在的磁碟），目前只有 %.1f GB。
+The files unpacked so far were kept in %s: the next Import goes on from them.
+	目前已解壓縮的檔案保留在 %s：下次匯入會從它們繼續。
+Unpacking
+	正在解壓縮
+Cannot write %s: %s.
+	無法寫入 %s：%s。
+Unpacked %d files (%.1f GB)
+	已解壓縮 %d 個檔案（%.1f GB）
+Cannot read %s: %v
+	無法讀取 %s：%v
+Could not delete %s (is the game running?).
+	無法刪除 %s（遊戲是否正在執行？）。
+Uninstall stopped: Uninstall again to delete the rest.
+	解除安裝已停止：請再次解除安裝以刪除其餘檔案。
+Deleted the HD Project's files in %s (its HD Fonts & GUI textures kept)
+	已刪除 %s 中 HD Project 的檔案（其 HD Fonts & GUI 材質已保留）
+Left:
+	剩餘：
+Deleted:
+	已刪除：
+High Quality
+	高品質
+Costume Weapons
+	服裝武器
+Lightning
+	雷光
+High Quality, Normal Hair
+	高品質，一般頭髮
+Ultimate, Normal Hair
+	Ultimate，一般頭髮
+Serah Farron
+	塞拉·法隆
+Lebreau
+	蕾布羅
+Rygdea
+	里格迪亞
+Jihl Nabaat
+	吉兒·納巴特
+Snow
+	史諾
+Bandaged (Estheim Residence)
+	纏著繃帶（艾斯坦家）
+Bare Chest
+	赤裸上身
+Fang's Ragnarok
+	芳的拉格納洛克
+Cid Raines
+	希德·雷因斯
+Yaag Rosch
+	雅格·羅修
+Sazh
+	薩茲
+Gadot
+	加多
+Hope
+	霍普
+Deportee Robe
+	流放者長袍
+Maqui
+	馬奇
+Vanille
+	凡妮拉
+Nora Estheim
+	諾拉·艾斯坦
+Fang
+	芳
+Amodar
+	阿莫達
+Bartholomew Estheim
+	巴爾特羅梅·艾斯坦
+Yuj
+	尤吉
+, weapon hidden
+	，隱藏武器
+, weapon shown
+	，顯示武器
+Importing %s
+	正在匯入 %s
+Unpacking %s
+	正在解壓縮 %s
+HD Models+ imported. Pick each character's model on Features & Mods, then Apply HD Models.
+	已匯入 HD Models+。請在「功能與模組」中選擇各角色的模型，然後按「套用 HD Models」。
+HD Models+ imported
+	已匯入 HD Models+
+Import HD Models+'s ZIP first.
+	請先匯入 HD Models+ 的 ZIP。
+Copying the mod's files
+	正在複製此模組的檔案
+Reading the game's models
+	正在讀取遊戲的模型
+Cannot read the game's white_data/sys/filelist_scr%s.win32.bin.
+	無法讀取遊戲的 white_data/sys/filelist_scr%s.win32.bin。
+Cannot open the game's white_scr%s.win32.bin.
+	無法開啟遊戲的 white_scr%s.win32.bin。
+Cannot read %s from the game's white_scr%s.
+	無法從遊戲的 white_scr%s 讀取 %s。
+Reading the game's models (%d)
+	正在讀取遊戲的模型（%d）
+The game's %s is not the original one (another mod's model, put into the game's files?). HD Models+ starts from the original models: restore the game's files (Steam: Verify integrity of game files) and Apply again.
+	遊戲的 %s 不是原始檔案（是其他模組放入遊戲檔案中的模型？）。HD Models+ 必須從原始模型開始：請還原遊戲檔案（Steam：驗證遊戲檔案完整性），然後再次套用。
+The models tool is a Windows program: install Wine (Home tab: Check) and Apply again.
+	模型工具是 Windows 程式：請安裝 Wine（「首頁」分頁：檢查），然後再次套用。
+The mod's Data/%s is missing: import its ZIP again.
+	此模組的 Data/%s 遺失：請重新匯入其 ZIP。
+The models tool could not make %s's %s model (Data\%s: exit %d). Log: %s
+	模型工具無法產生 %s 的 %s 模型（Data\%s：結束代碼 %d）。記錄：%s
+The models tool made no %s for %s. Log: %s
+	模型工具沒有產生 %s（用於 %s）。記錄：%s
+Every character is Original: the game's own models are used.
+	所有角色皆為「原始」：使用遊戲本身的模型。
+HD Models+ applied to %d characters. The game uses them the next time it starts.
+	已將 HD Models+ 套用到 %d 個角色。遊戲會在下次啟動時使用它們。
+HD Models+ applied
+	HD Models+ 已套用
+Cannot copy %s (is there room?).
+	無法複製 %s（空間是否足夠？）。
+Compiler
+	編譯器
+Optimization
+	最佳化
+Debugging
+	偵錯
+Graphics Driver
+	圖形驅動程式
+Controller
+	控制器
+Console DLC
+	主機版 DLC
+A (Cross)
+	A（×）
+B (Circle)
+	B（○）
+X (Square)
+	X（□）
+Y (Triangle)
+	Y（△）
+LB (L1)
+	LB（L1）
+RB (R1)
+	RB（R1）
+Back (Select)
+	Back（Select）
+Start (Options)
+	Start（Options）
+Left Stick Click (L3)
+	按下左搖桿（L3）
+Right Stick Click (R3)
+	按下右搖桿（R3）
+D-Pad Up
+	方向鍵 上
+D-Pad Down
+	方向鍵 下
+D-Pad Left
+	方向鍵 左
+D-Pad Right
+	方向鍵 右
+LT (L2)
+	LT（L2）
+RT (R2)
+	RT（R2）
+Key %d
+	按鍵 %d
+Each of the game's buttons, and the button on your controller that presses it
+	遊戲的每個按鍵，以及控制器上觸發它的按鍵
+Each of the game's buttons, and the button on your controller that presses it (no controller connected now)
+	遊戲的每個按鍵，以及控制器上觸發它的按鍵（目前未連接控制器）
+Reset Controller
+	重設控制器
+The game's prompts keep showing its own buttons. Two inputs never share a button: picking one that's taken swaps them.
+	遊戲的按鍵提示仍會顯示其原本的按鍵。兩個輸入不會共用同一個按鍵：選擇已被使用的按鍵時，兩者會互換。
+Keys that act as other keys of the game
+	作為遊戲其他按鍵使用的按鍵
+acts as
+	作為
+Undo
+	復原
+Remap a Key…
+	重新對應按鍵…
+No keys remapped: every key is the game's own
+	沒有重新對應的按鍵：每個按鍵皆為遊戲原本的設定
+Press a key, then the key of the game it is to act as
+	先按一個按鍵，再按它要作為的遊戲按鍵
+Press the key to change…
+	按下要變更的按鍵…
+Now press the key of the game that %s is to act as…
+	現在按下 %s 要作為的遊戲按鍵…
+Reset Keyboard
+	重設鍵盤
+The game's prompts keep showing its own keys. The Boosters' F-keys, F11 (fullscreen) and F12 stay where they are.
+	遊戲的按鍵提示仍會顯示其原本的按鍵。增強功能的 F 鍵、F11（全螢幕）與 F12 維持不變。
+Install
+	安裝
+Export Text
+	匯出文字
+Fonts
+	字型
+Input Map
+	輸入對應
+Show the menu as icons only
+	選單僅顯示圖示
+Show the menu with its names
+	選單顯示名稱
+Game Recompilation & Modernization Suite
+	遊戲重新編譯與現代化套件
+Running
+	執行中
+Built; a Build Option changed since: Build to Run builds it again
+	已建置；之後有建置選項變更：「建置後執行」會重新建置
+Built by another version of this launcher: Build it again
+	由其他版本的啟動器建置：請重新建置
+Build the game first.
+	請先建置遊戲。
+Play: each cutscene plays from the files Cutscene Files chooses. With MP4, a cutscene that has no MP4 yet is skipped (Convert Movies on the Home tab makes them all).
+	播放：每段過場動畫都從「過場動畫檔案」所選的檔案播放。選擇 MP4 時，尚無 MP4 的過場動畫會被略過（「首頁」分頁的「轉換影片」可全部產生）。
+Auto-skip: every cutscene is skipped (for replays and speedruns). They play again if you switch back (with a new Build).
+	自動略過：略過所有過場動畫（適用於重玩與競速）。切換回來後會再次播放（需重新建置）。
+FINAL FANTASY XIII's cutscenes are Bink 2 videos (the .wmp files in white_data/movie). Only the kinds your game folder has are offered.
+	FINAL FANTASY XIII 的過場動畫是 Bink 2 影片（white_data/movie 中的 .wmp 檔案）。只會提供你的遊戲資料夾中有的種類。
+Bink2: the game's own videos, played by its own Bink library (bink2w32.dll, translated like the game). Nothing to convert.
+	Bink2：遊戲本身的影片，由其本身的 Bink 函式庫（bink2w32.dll，與遊戲一樣經過轉譯）播放。不需要轉換。
+MP4: the MP4s Convert Movies made from them, played by FFmpeg (Windows, Linux, macOS) or the system's decoder (Android). Discard Movies removes the .wmp files afterwards, leaving MP4 the only choice.
+	MP4：由「轉換影片」從它們產生的 MP4，以 FFmpeg（Windows、Linux、macOS）或系統的解碼器（Android）播放。「捨棄影片」之後會刪除 .wmp 檔案，只剩 MP4 可選。
+Neither there (the .wmp files discarded or missing, and no MP4s): every cutscene is skipped. Have Steam re-install the game (or verify its files) to get them back.
+	兩者皆無（.wmp 檔案已捨棄或遺失，且沒有 MP4）：所有過場動畫都會被略過。請讓 Steam 重新安裝遊戲（或驗證其檔案）以取回它們。
+4:3: the whole screen, the view taller than at 16:9 (the HUD keeps its 16:9 shape; movies letterboxed)
+	4:3：全螢幕，畫面比 16:9 時更高（HUD 保持 16:9 比例；影片加上黑邊）
+Start Fullscreen:
+	以全螢幕啟動：
+Borderless fullscreen from the start; F11 in the game switches to a window; no Build needed
+	從一開始就是無邊框全螢幕；在遊戲中按 F11 切換為視窗；不需要「建置」
+A window to begin with; F11 in the game switches to fullscreen
+	一開始為視窗；在遊戲中按 F11 切換為全螢幕
+HDR10 when the display is in HDR (Windows: Settings > Display > Use HDR); else SDR as always; no Build needed
+	顯示器處於 HDR 時使用 HDR10（Windows：設定 > 顯示器 > 使用 HDR）；否則照常使用 SDR；不需要「建置」
+The game's own SDR picture
+	遊戲本身的 SDR 畫面
+Peak Brightness:
+	峰值亮度：
+Your display's brightest (nits): highlights reach it
+	顯示器的最高亮度（nits）：高光可達到此亮度
+Paper White:
+	紙白亮度：
+How bright the game's white and the HUD are (nits)
+	遊戲的白色與 HUD 的亮度（nits）
+That GPU is not in this computer now: the game takes the best one
+	那個 GPU 目前不在這台電腦中：遊戲會使用最佳的 GPU
+The best GPU: a dedicated one first, then the one with the most features; no Build needed
+	最佳 GPU：優先使用獨立 GPU，其次是功能最多的；不需要「建置」
+AMD FSR 3.1 at native resolution (temporal; AMD's DLL)
+	原生解析度的 AMD FSR 3.1（時間性；AMD 的 DLL）
+AMD FSR 3.1 at native resolution (temporal)
+	原生解析度的 AMD FSR 3.1（時間性）
+Temporal: smooth edges and less shimmer, a little softer
+	時間性：邊緣平滑、閃爍較少，但略為柔和
+Minimap Shape:
+	小地圖形狀：
+Default
+	預設
+Circle
+	圓形
+The field minimap narrowed to a near circle; no Build needed
+	場景小地圖縮窄為接近圓形；不需要「建置」
+The game's own tilted oval minimap, as released
+	遊戲原本的傾斜橢圓小地圖，與發行時相同
+Music:
+	音樂：
+The soundtrack (and a cutscene's music and effects)
+	配樂（以及過場動畫的音樂與音效）
+Sound Effects:
+	音效：
+Effects, menus, footsteps and surroundings
+	特效、選單、腳步聲與環境音
+Voices:
+	語音：
+Speech: battle calls, field talk and cutscene dialogue
+	說話聲：戰鬥喊聲、場景對話與過場動畫對白
+1. Open the download page (below) and, under Assets, download llvm-mingw-<date>-ucrt-x86_64.zip.
+	1. 開啟下載頁面（見下方），在 Assets 下載 llvm-mingw-<date>-ucrt-x86_64.zip。
+2. Unzip it to a folder of your own, for example C:\llvm-mingw.
+	2. 將它解壓縮到你自己的資料夾，例如 C:\llvm-mingw。
+3. Press Choose clang.exe… and pick bin\clang.exe in that folder (clang.exe, not clang++.exe).
+	3. 按「選擇 clang.exe…」，然後選取該資料夾中的 bin\clang.exe（是 clang.exe，不是 clang++.exe）。
+Open Terminal and run:  xcode-select --install  and follow Apple's installer. Or download "Command Line Tools for Xcode" from Apple's page (below; it needs an Apple account) and install it. Then press Check again.
+	開啟「終端機」並執行：  xcode-select --install  然後依照 Apple 的安裝程式操作。或從 Apple 的頁面（見下方；需要 Apple 帳號）下載 "Command Line Tools for Xcode" 並安裝。然後按「重新檢查」。
+Install it in a terminal, then press Check again:
+	請在終端機中安裝，然後按「重新檢查」：
+Install Homebrew (brew.sh), then in Terminal:  brew install ffmpeg  -- then press Check again.
+	請安裝 Homebrew（brew.sh），然後在「終端機」中執行：  brew install ffmpeg  ——然後按「重新檢查」。
+Download a Windows build from the page below, unzip it, and put its bin folder on your PATH. Then press Check again.
+	從下方頁面下載 Windows 版本，解壓縮後將其 bin 資料夾加入 PATH。然後按「重新檢查」。
+Install it in a terminal (e.g.  sudo apt install ffmpeg  or  sudo dnf install ffmpeg-free ), then press Check again.
+	請在終端機中安裝（例如  sudo apt install ffmpeg  或  sudo dnf install ffmpeg-free ），然後按「重新檢查」。
+Install Wine from the page below (the macOS builds), or with Homebrew:  brew install --cask wine-stable  -- then press Check again.
+	從下方頁面安裝 Wine（macOS 版本），或使用 Homebrew：  brew install --cask wine-stable  ——然後按「重新檢查」。
+Install Wine from your system's package manager or the page below, then press Check again. (Only Convert Movies needs it.)
+	請透過系統的套件管理員或下方頁面安裝 Wine，然後按「重新檢查」。（只有「轉換影片」需要它。）
+Install it yourself instead
+	改為自行安裝
+Download Page
+	下載頁面
+Faster Enemy ATB:
+	敵人 ATB 加快：
+Enemies' ATB gauges fill faster: they act more often
+	敵人的 ATB 量表填滿得更快：行動更頻繁
+Chain Bonus Limit:
+	連鎖加成上限：
+The chain gauge stops at 600% (not 999.9%); a stagger adds 60% (not 100%)
+	連鎖量表上限為 600%（而非 999.9%）；崩潰時增加 60%（而非 100%）
+Enemy HP:
+	敵人 HP：
++50% (Option 1)
+	+50%（選項 1）
++75% (Option 2)
+	+75%（選項 2）
+Mostly weak enemies (+50% / +75% under 100,000 HP); option 2 also +25% at 100,000, +10% from 1,000,000
+	主要針對弱小的敵人（HP 低於 100,000 者 +50% / +75%）；選項 2 另外對 100,000 以上 +25%，對 1,000,000 以上 +10%
+Enemy Strength & Magic:
+	敵人力量與魔力：
++20% (Option 1)
+	+20%（選項 1）
++35% (Option 2)
+	+35%（選項 2）
+Each enemy's favored stat (balanced ones: both, +15% / +25%)
+	各敵人較擅長的能力值（兩者均衡者：兩者皆提升，+15% / +25%）
+Enemy Stagger Gauge:
+	敵人崩潰量表：
+Half Gain
+	累積減半
+Each attack fills an enemy's stagger gauge half as much: staggers take longer
+	每次攻擊累積敵人崩潰量表的量減半：更難使其崩潰
+Stagger Time:
+	崩潰時間：
+A stagger lasts at most 33.75 s (not 45)
+	崩潰最多持續 33.75 秒（而非 45 秒）
+Vercingetorix Poison:
+	Vercingetorix 中毒：
+More Resistant
+	抗性提高
+Mission 64's Vercingetorix resists Poison more (not immune)
+	任務 64 的 Vercingetorix 對中毒的抗性更高（但非免疫）
+Fewer Character HP:
+	角色 HP 減少：
+About 20% less HP from Crystarium levels 1-8 (about 10% less by the end)
+	水晶之路等級 1-8 獲得的 HP 約少 20%（到最後約少 10%）
+Harder Normal
+	普通加強
+Easy Hard
+	簡單困難
+Hard
+	困難
+Everything
+	全部
+Hard Mode: %d files imported. Pick its options on Features & Mods; they apply the next time the game starts.
+	困難模式：已匯入 %d 個檔案。請在「功能與模組」中選擇其選項；選項會在下次啟動遊戲時套用。
+Hard Mode imported
+	已匯入困難模式
+WhiteRecomp needs SDL2 for its window, and SDL2 is not installed.
+	WhiteRecomp 的視窗需要 SDL2，但尚未安裝 SDL2。
+Install it now with %s? You will be asked for your password.
+	要現在使用 %s 安裝嗎？系統會要求你輸入密碼。
+Install SDL2
+	安裝 SDL2
+Installing SDL2 failed (%s exited with %d).
+	安裝 SDL2 失敗（%s 結束，代碼 %d）。
+Install it yourself, then start WhiteRecomp again:
+	請自行安裝，然後重新啟動 WhiteRecomp：
+SDL2 is not installed. Install it, then start WhiteRecomp again:
+	尚未安裝 SDL2。請安裝後重新啟動 WhiteRecomp：
+WhiteRecomp could not open its window.
+	WhiteRecomp 無法開啟其視窗。
+Quit
+	結束
+Cannot write %s: %v
+	無法寫入 %s：%v
+Cannot read the disc image at %d
+	無法讀取光碟映像檔的位置 %d
+Cannot write %s: is the disk full?
+	無法寫入 %s：磁碟是否已滿？
+The game's movie folder (white_data/movie) is not there: choose the game's folder on the Home tab first.
+	找不到遊戲的影片資料夾（white_data/movie）：請先在「首頁」分頁選擇遊戲的資料夾。
+Reading %s
+	正在讀取 %s
+No PS3 cutscenes (Z*_PS3.WMP) found in %s: is it the FINAL FANTASY XIII PS3 disc?
+	在 %s 中找不到 PS3 過場動畫（Z*_PS3.WMP）：這是 FINAL FANTASY XIII 的 PS3 光碟嗎？
+Needs FFmpeg with the ATRAC3plus decoder: install FFmpeg (Home > Requirements) and try again.
+	需要含 ATRAC3plus 解碼器的 FFmpeg：請安裝 FFmpeg（首頁 > 需求），然後再試一次。
+FFmpeg through Wine: %s
+	透過 Wine 執行 FFmpeg：%s
+FFmpeg: %s
+	FFmpeg：%s
+Cannot open %s
+	無法開啟 %s
+Cannot read %s
+	無法讀取 %s
+No cutscene of the disc matches this install's movies.
+	光碟中沒有與此安裝的影片相符的過場動畫。
+Every PS3 cutscene is in already.
+	所有 PS3 過場動畫皆已匯入。
+Not enough free space on the game's disk: the PS3 cutscenes need about %.1f GB, %.1f GB are free. Discard Movies (Home) or free some space, then try again.
+	遊戲所在的磁碟可用空間不足：PS3 過場動畫約需 %.1f GB，目前可用 %.1f GB。請按「捨棄影片」（首頁）或釋放一些空間，然後再試一次。
+Importing %d cutscenes (%.1f GB from the disc); the PC's are kept as .bak files.
+	正在匯入 %d 段過場動畫（從光碟讀取 %.1f GB）；PC 版的檔案會保留為 .bak 檔案。
+Cutscene %d of %d (%s): reading
+	過場動畫 %d / %d（%s）：讀取中
+Cutscene %d of %d (%s): reading the sound
+	過場動畫 %d / %d（%s）：正在讀取音訊
+Cannot write %s
+	無法寫入 %s
+Cutscene %d of %d (%s): writing the MP4
+	過場動畫 %d / %d（%s）：正在寫入 MP4
+Cutscene %d of %d (%s): writing the MP4, %d s
+	過場動畫 %d / %d（%s）：正在寫入 MP4，%d 秒
+Cannot rename %s to .bak (%v): left as the PC's
+	無法將 %s 重新命名為 .bak（%v）：保留為 PC 版
+Cannot put %s in place (%v)
+	無法將 %s 放到定位（%v）
+(no sound found: picture only)
+	（找不到音訊：僅有畫面）
+(%d sound gaps)
+	（%d 處音訊中斷）
+Cannot write %s: %s kept as it is
+	無法寫入 %s：%s 維持原狀
+Cannot rename %s to .bak (%v)
+	無法將 %s 重新命名為 .bak（%v）
+PS3 cutscenes: %d imported%s. The PC's are kept as .bak files: Features & Mods > PS3 Cutscenes can restore or discard them.
+	PS3 過場動畫：已匯入 %d 段%s。PC 版的檔案保留為 .bak 檔案：可在「功能與模組」>「PS3 過場動畫」還原或捨棄。
+, %d left as the PC's
+	，%d 段保留為 PC 版
+Cannot rename %s back: %v
+	無法將 %s 改回原名：%v
+The PC's cutscenes are back (%d PS3 ones removed). Cutscenes the PC copy no longer had (discarded) need Convert Movies or a Steam file check.
+	PC 版過場動畫已還原（移除了 %d 段 PS3 過場動畫）。PC 版已沒有的過場動畫（已捨棄）需要「轉換影片」或 Steam 檔案驗證。
+PC cutscenes restored
+	PC 過場動畫已還原
+Cannot delete %s
+	無法刪除 %s
+Discarded the PC cutscenes: %.1f GB freed. (Steam's Verify integrity of game files brings them back.)
+	已捨棄 PC 過場動畫：釋放了 %.1f GB。（Steam 的「驗證遊戲檔案完整性」可還原。）
+Crystarium Stats:
+	水晶之路能力值：
+The HP, Strength and Magic nodes trade places within each Crystarium stage
+	HP、力量與魔力的節點會在各水晶之路階段內互換位置
+Crystarium Abilities:
+	水晶之路技能：
+Each role's abilities move to other nodes of that role: earlier or later
+	各職能的技能會移到同一職能的其他節點：提前或延後
+ATB & Accessory Nodes:
+	ATB 與飾品節點：
+The ATB segment and accessory slot nodes move to a stat node of the same role, a stage earlier or later at most
+	ATB 段數與飾品欄位節點會移到同一職能的能力值節點，最多提前或延後一個階段
+CP Costs:
+	CP 消耗：
+Each Crystarium node's CP cost changed by up to this much
+	每個水晶之路節點的 CP 消耗最多變動此幅度
+Enemy Stats:
+	敵人能力值：
+Each enemy's HP, Strength and Magic changed by up to this much
+	每個敵人的 HP、力量與魔力最多變動此幅度
+Stagger & Chain:
+	崩潰與連鎖：
+How far each enemy's chain gauge must go to stagger, and how much its chain resists
+	每個敵人的連鎖量表需累積多少才會崩潰，以及其連鎖抗性多高
+Elemental Resistances:
+	屬性抗性：
+Shuffle
+	打亂
+Random
+	隨機
+Shuffle: an enemy's own weaknesses and resistances move to other elements; Random: drawn anew (one element always hurts)
+	打亂：敵人本身的弱點與抗性移到其他屬性；隨機：重新抽選（一定有一種屬性有效）
+Physical & Magic Resistance:
+	物理與魔法抗性：
+Shuffle: an enemy's physical and magic resistances trade places; Random: drawn anew (never immune to both)
+	打亂：敵人的物理與魔法抗性互換；隨機：重新抽選（絕不會兩者皆免疫）
+Debuff Resistances:
+	弱化狀態抗性：
+Resistances to Deprotect, Deshell, Poison, Slow, Imperil, Curse, Pain, Daze, Defaith, Debrave, Dispel and Death (an immunity to Death stays)
+	對降物防、降魔防、中毒、緩速、降抗性、詛咒、痛苦、昏迷、降魔攻、降物攻、驅散與即死的抗性（對即死的免疫會保留）
+Enemy Drops:
+	敵人掉落物：
+The common and rare items enemies drop, traded among the enemies
+	敵人掉落的一般與稀有物品，在各敵人之間互換
+Battle Shrouds:
+	戰鬥噴霧：
+The shroud a battle can leave behind, traded among the battles
+	戰鬥可能掉落的噴霧，在各場戰鬥之間互換
+Encounters:
+	遭遇戰：
+A battle may come with another formation of its area (its own kinds of enemies only; not bosses, missions or chapters 1 and 2)
+	戰鬥可能改為其區域內的另一種敵人編組（僅限其本身的敵人種類；不含頭目、任務及第 1、2 章）
+Treasures:
+	寶物：
+Contents & Amounts
+	內容與數量
+What the treasure spheres and Cie'th Stone missions give, traded among them (key items stay); & Amounts: how many too
+	寶物球與屍骸石碑任務給予的物品，在彼此之間互換（重要道具不變）；與數量：連數量也一併互換
+Shop Items:
+	商店商品：
+What each shop sells: every item it sells becomes another shop item
+	各商店販售的商品：其販售的每項商品都會換成另一項商店商品
+Shop Passes:
+	商店通行證：
+Which pass opens which shop
+	哪張通行證開啟哪家商店
+Prices:
+	價格：
+Buying and selling prices changed by up to this much
+	買入與賣出價格最多變動此幅度
+Equipment Stats:
+	裝備能力值：
+Weapons' Strength and Magic, accessories' bonuses, and their growth per level
+	武器的力量與魔力、飾品的加成，以及每級的成長
+Upgrade EXP:
+	強化經驗值：
+The experience weapons and accessories need to level up
+	武器與飾品升級所需的經驗值
+Weapon Passives:
+	武器被動能力：
+The weapons' special abilities, traded among each character's weapons
+	武器的特殊能力，在各角色的武器之間互換
+Accessory Effects:
+	飾品效果：
+What each accessory does, traded between accessory families (upgrades keep the effect)
+	每件飾品的效果，在飾品系列之間互換（升級後效果不變）
+Synthesis Groups:
+	合成群組：
+Which synthesis group each accessory belongs to (synthesized abilities)
+	每件飾品所屬的合成群組（合成能力）
+The game's music tracks traded among the scenes (the fanfare and jingles stay)
+	遊戲的樂曲在各場景之間互換（勝利號角與短樂曲不變）
+Light
+	輕度
+Standard
+	標準
+Chaos
+	混沌
+A newer version is available
+	有新版本可用
+Open Releases Page
+	開啟發行頁面
+Normal Hair
+	一般頭髮
+1 (Smaller)
+	1（較小）
+5 (As Is)
+	5（原樣）
+9 (Larger)
+	9（較大）
+1 (Shorter)
+	1（較短）
+9 (Longer)
+	9（較長）
+Red
+	紅色
+Violet
+	紫羅蘭色
+Green
+	綠色
+Pink
+	粉紅色
+Blue (As Is)
+	藍色（原樣）
+Cyan
+	青色
+Purple
+	紫色
+Grey
+	灰色
+Silver
+	銀色
+White
+	白色
+Light Natural
+	淺自然色
+Lighter Natural
+	更淺自然色
+Natural (As Is)
+	自然色（原樣）
+Darker Natural
+	較深自然色
+Dark Natural
+	深自然色
+Black
+	黑色
+Hips
+	臀圍
+Legs
+	腿部
+Waist
+	腰部
+Butt
+	臀部
+Bust
+	胸部
+Biceps
+	二頭肌
+Arms
+	手臂
+Neck
+	頸部
+Skirt
+	裙子
+Sari Color
+	紗麗顏色
+Fur Color
+	毛皮顏色
+Body Sculpting imported. Pick the shapes on Features & Mods, then Apply Sculpting.
+	已匯入 Body Sculpting。請在「功能與模組」中選擇體型，然後按「套用塑形」。
+Body Sculpting imported
+	已匯入 Body Sculpting
+an if the launcher does not read: %s %s %s
+	啟動器無法解讀的 if：%s %s %s
+the batch file does not end
+	批次檔沒有結束
+the model file %s is not there
+	模型檔案 %s 不存在
+an echo into another file: %q
+	寫入其他檔案的 echo：%q
+a goto without a label
+	沒有標籤的 goto
+a call without a label
+	沒有標籤的 call
+a call to a missing label :%s
+	呼叫不存在之標籤 :%s 的 call
+a question the launcher does not know: %q
+	啟動器不認得的問題：%q
+a set /A the launcher does not read: %q
+	啟動器無法解讀的 set /A：%q
+a set the launcher does not read: %q
+	啟動器無法解讀的 set：%q
+a command the launcher does not run: %q
+	啟動器不會執行的命令：%q
+a goto to a missing label :%s
+	跳至不存在之標籤 :%s 的 goto
+Cannot read %s (import Body Sculpting again).
+	無法讀取 %s（請重新匯入 Body Sculpting）。
+Import Body Sculpting's ZIP first.
+	請先匯入 Body Sculpting 的 ZIP。
+Body Sculpting reshapes HD Models+'s Ultimate models: import HD Models+ (Features & Mods) first.
+	Body Sculpting 會重塑 HD Models+ 的 Ultimate 模型：請先匯入 HD Models+（功能與模組）。
+Copying HD Models+'s files
+	正在複製 HD Models+ 的檔案
+HD Models+'s SupportFiles/FF XIII HD Models.exe is missing: import HD Models+ again.
+	HD Models+ 的 SupportFiles/FF XIII HD Models.exe 遺失：請重新匯入 HD Models+。
+Cannot copy XIII_Sculpting.bin into %s.
+	無法將 XIII_Sculpting.bin 複製到 %s。
+The game's white_scr%s does not have the main characters' models.
+	遊戲的 white_scr%s 中沒有主要角色的模型。
+The game's %s is not the original one (another mod's model, put into the game's files?). Body Sculpting starts from the original models: restore the game's files (Steam: Verify integrity of game files) and Apply again.
+	遊戲的 %s 不是原始檔案（是其他模組放入遊戲檔案中的模型？）。Body Sculpting 必須從原始模型開始：請還原遊戲檔案（Steam：驗證遊戲檔案完整性），然後再次套用。
+Sculpting %s
+	正在塑形 %s
+HD Models+'s Data/%s is missing: import HD Models+ again.
+	HD Models+ 的 Data/%s 遺失：請重新匯入 HD Models+。
+The models tool could not make %s's model (Data\%s: exit %d). Log: %s
+	模型工具無法產生 %s 的模型（Data\%s：結束代碼 %d）。記錄：%s
+Every choice is as is: HD Models+'s models (or the game's) are used.
+	所有選擇皆為原樣：使用 HD Models+ 的模型（或遊戲的模型）。
+Body Sculpting applied to %d characters (HD Models+'s Ultimate models, sculpted). The game uses them the next time it starts.
+	已將 Body Sculpting 套用到 %d 個角色（HD Models+ 的 Ultimate 模型，已塑形）。遊戲會在下次啟動時使用它們。
+Body Sculpting applied
+	Body Sculpting 已套用
+(%s is still running: %d min so far)
+	（%s 仍在執行：目前已 %d 分鐘）
+Translation %s is for %s, not %s: its text may not fit this game.
+	翻譯 %s 是給 %s 用的，而非 %s：其文字可能不適合此遊戲。
+Translation %s%s imported (%d text files%s): it replaces the %s text. Chosen on Features & Mods > Language; it applies the next time the game starts.
+	已匯入翻譯 %s%s（%d 個文字檔%s）：它會取代 %s 文字。已在「功能與模組」>「語言」中選擇；會在下次啟動遊戲時套用。
+, %d lines that cannot be used: see above
+	，%d 行無法使用：見上方
+Cannot read translation.txt from the ZIP: %s.
+	無法從 ZIP 讀取 translation.txt：%s。
+Importing %s (%d files)
+	正在匯入 %s（%d 個檔案）
+Translation imported
+	已匯入翻譯
+Cannot copy %s to %s.
+	無法將 %s 複製到 %s。
+Cannot replace %s.
+	無法取代 %s。
+Cannot move the pack to %s.
+	無法將套件移至 %s。
+No text in %s.
+	%s 中沒有文字。
+Cannot write in %s
+	無法在 %s 中寫入
+Exported %d text files of the %s text to %s.
+	已匯出 %d 個文字檔（%s 文字）至 %s。
+Text exported
+	已匯出文字
+None
+	無
+Export Text…
+	匯出文字…
+A pack of translated text (menus, subtitles, all of it): Export Text… writes the game's to start one
+	翻譯文字套件（選單、字幕，全部文字）：「匯出文字…」會寫出遊戲的文字，作為起點
+Replaces the %s text, by %s
+	取代 %s 文字，作者：%s
+Replaces the %s text
+	取代 %s 文字
+Exporting the %s text (%d files)
+	正在匯出 %s 文字（%d 個檔案）
+line %d: no tab after the ID
+	第 %d 行：ID 後面沒有 Tab
+line %d (%s): %q is not a character the game has (or a broken {..} code)
+	第 %d 行（%s）：%q 不是遊戲擁有的字元（或是損壞的 {..} 代碼）
+a DLL it needs is missing
+	缺少它需要的某個 DLL
+a DLL it needs is the wrong version
+	它需要的某個 DLL 版本不對
+it or a DLL it needs is not a 64-bit program
+	它或它需要的某個 DLL 不是 64 位元程式
+it crashed
+	它當機了
+%s, packed by mksquashfs
+	%s，由 mksquashfs 封裝
+%s cannot be used: %s.
+	%s 無法使用：%s。
+%s system files: %s (%d files changed)
+	%s 系統檔案：%s（%d 個檔案已變更）
+%s does not compile:
+	%s 無法編譯：
+%s's system.win32.%s is %d bytes, not %d: not the version this launcher knows (v2.0). Get it with Get.
+	%s 的 system.win32.%s 為 %d 位元組，而非 %d：不是此啟動器所知的版本（v2.0）。請用「取得」取得。
+%s: the %s icons
+	%s：%s 圖示
+%s: %s
+	%s：%s
+%s: GCC (the game is built with Clang here)
+	%s：GCC（此處遊戲以 Clang 建置）
+%s (it has no H.264 encoder: it cannot convert the movies)
+	%s（沒有 H.264 編碼器：無法轉換影片）
+%s could not be started.
+	無法啟動 %s。
+%s It found: %s
+	%s 它找到的是：%s
+%s did not finish in time and was stopped (no internet connection, a very slow download, or it waited for something). Try again, or install it yourself.
+	%s 未能及時完成，已被停止（沒有網路連線、下載速度很慢，或它在等待某些東西）。請再試一次，或自行安裝。
+%s could not run (%s).
+	%s 無法執行（%s）。
+%s ended with code %d. What it printed is in the log above.
+	%s 結束，代碼 %d。它的輸出在上方的記錄中。
+%s (%s)
+	%s（%s）
+%d .dat files
+	%d 個 .dat 檔案
+%d .dat files in this folder.
+	此資料夾中有 %d 個 .dat 檔案。
+%s, SHA-256 %s…. This launcher needs the Steam release's own ffxiiiimg.exe: in Steam, Properties > Installed Files > Verify integrity of game files, and do not patch it again (WhiteRecomp has its own 4GB mode)
+	%s，SHA-256 %s…。此啟動器需要 Steam 版本身的 ffxiiiimg.exe：請在 Steam 中選擇「內容 > 已安裝的檔案 > 驗證遊戲檔案完整性」，且不要再次修補它（WhiteRecomp 有自己的 4GB 模式）
+%s: %d of %d files (%.1f of %.1f GB)
+	%s：%d / %d 個檔案（%.1f / %.1f GB）
+%s, checking %s
+	%s，正在檢查 %s
+%s, now %s
+	%s，目前處理 %s
+%s(exit %d)
+	%s（結束代碼 %d）
+%s is not a ZIP file (or it is damaged).
+	%s 不是 ZIP 檔案（或已損毀）。
+%s is not a mod this launcher can import. Import ZIP… takes: the FF XIII HD Project's ZIP (HD Textures), the HD Fonts and GUI mod, the Gameplay Tweaks mod's Hard Mode file, HD Models+, Body Sculpting, Console Button Prompts, or a translation pack. Each section's Get button opens its mod's page.
+	%s 不是此啟動器可匯入的模組。「匯入 ZIP…」接受：FF XIII HD Project 的 ZIP（高解析度材質）、HD Fonts and GUI 模組、Gameplay Tweaks 模組的 Hard Mode 檔案、HD Models+、Body Sculpting、Console Button Prompts，或翻譯套件。各區塊的「取得」按鈕會開啟其模組的頁面。
+%s is not the FF XIII HD Project's ZIP (it has no %s). Get it with Get, from %s.
+	%s 不是 FF XIII HD Project 的 ZIP（其中沒有 %s）。請用「取得」從 %s 取得。
+%d of the ZIP's %d files were already unpacked (an earlier import's): kept.
+	已解壓縮過 %d 個檔案（ZIP 共 %d 個，來自先前的匯入）：予以保留。
+%.1f GB freed
+	已釋放 %.1f GB
+%d of the game's original archives that the HD Project's copies replace are deleted%s, freeing %.1f GB. The game then uses the HD textures only (HD Textures stays On), and the original game cannot start without them. To get them back, verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files).
+	將刪除遊戲中被 HD Project 副本取代的 %d 個原始封存檔%s，釋放 %.1f GB。之後遊戲只使用高解析度材質（「高解析度材質」保持開啟），沒有它們原版遊戲將無法啟動。若要取回，請在 Steam 中驗證遊戲檔案（內容 > 已安裝的檔案 > 驗證遊戲檔案完整性）。
+%s is a RAR archive this launcher cannot read (encrypted, multi-part, or damaged).
+	%s 是此啟動器無法讀取的 RAR 封存檔（已加密、分成多個部分或已損毀）。
+%s is an old RAR (RAR 4) archive: unpack it with 7-Zip or WinRAR and make a ZIP of it, or get the mod again.
+	%s 是舊版 RAR（RAR 4）封存檔：請用 7-Zip 或 WinRAR 解壓縮後再製成 ZIP，或重新取得此模組。
+%s is the Gameplay Tweaks mod's main file, not its Hard Mode file. On the mod's page (Features & Mods > Hard Mode > Get), under Files, download the file named "Hard Mode" (Hard Mode-5-1-16-….zip) and Import that ZIP.
+	%s 是 Gameplay Tweaks 模組的主檔案，不是其 Hard Mode 檔案。在此模組的頁面（「功能與模組」>「困難模式」>「取得」）的 Files 下，下載名為 "Hard Mode" 的檔案（Hard Mode-5-1-16-….zip），然後匯入該 ZIP。
+%s is not the HD Fonts and GUI mod (it has no hd_textures/hash_database.txt). Get it with Get, from %s.
+	%s 不是 HD Fonts and GUI 模組（其中沒有 hd_textures/hash_database.txt）。請用「取得」從 %s 取得。
+%d of the %d files were already unpacked (an earlier import's): kept.
+	已解壓縮過 %d 個檔案（共 %d 個，來自先前的匯入）：予以保留。
+%s has no Data/%s: not the HD Models+ version this launcher knows (4.1.7).
+	%s 中沒有 Data/%s：不是此啟動器所知的 HD Models+ 版本（4.1.7）。
+%s has no SupportFiles/FF XIII HD Models.exe.
+	%s 中沒有 SupportFiles/FF XIII HD Models.exe。
+Game: %s (ready)
+	遊戲：%s（就緒）
+%s written
+	已寫入 %s
+%s (asks for admin)
+	%s（需要系統管理員權限）
+%s — failed
+	%s — 失敗
+%s — done
+	%s — 完成
+%s   (%d:%02d on this step)
+	%s   （此步驟已進行 %d:%02d）
+%d x %d (Default)
+	%d x %d（預設）
+%s; no Build needed
+	%s；不需要「建置」
+%d (Best)
+	%d（最佳）
+%s (Clang makes a faster game; no PGO with GCC)
+	%s（Clang 建置的遊戲較快；GCC 不支援 PGO）
+%d Bink movies (.wmp) that have their MP4 are cut down to their header, freeing %.1f GB. The game keeps playing the MP4s; to get the originals back, verify the game's files in Steam.
+	%d 部已有 MP4 的 Bink 影片（.wmp）會被裁減到只剩檔頭，釋放 %.1f GB。遊戲會繼續播放這些 MP4；若要取回原始檔案，請在 Steam 中驗證遊戲檔案。
+%d movies without an MP4 are kept whole.
+	%d 部沒有 MP4 的影片會完整保留。
+%s could not be installed automatically
+	無法自動安裝 %s
+%s has no %s: not the Hard Mode version this launcher knows (1.16).
+	%s 中沒有 %s：不是此啟動器所知的 Hard Mode 版本（1.16）。
+%d movies were discarded by an older launcher, which converted only the first of the cutscenes a movie file can hold: the others are gone from them. To get them back, have Steam verify the game's files (Properties > Installed Files > Verify integrity), then Convert Movies again.
+	有 %d 部影片曾被舊版啟動器捨棄，該版本只轉換了一個影片檔案所含多段過場動畫中的第一段：其餘的已從這些檔案中遺失。若要取回，請讓 Steam 驗證遊戲檔案（內容 > 已安裝的檔案 > 驗證完整性），然後再次「轉換影片」。
+%s is not a disc image this can read (no ISO 9660 file system in it). It needs the image of the FINAL FANTASY XIII PS3 disc, as dumped (decrypted: a .iso or .dec.iso).
+	%s 不是可讀取的光碟映像檔（其中沒有 ISO 9660 檔案系統）。需要 FINAL FANTASY XIII PS3 光碟原樣傾印的映像檔（已解密：.iso 或 .dec.iso）。
+%s: %d cutscene files in %s (sectors of %d bytes)
+	%s：%d 個過場動畫檔案，位於 %s（磁區大小 %d 位元組）
+%s has no movie header: the disc image is still encrypted? (It needs the decrypted image.)
+	%s 沒有影片檔頭：光碟映像檔仍是加密的？（需要已解密的映像檔。）
+%s: the PC has no %s: left out
+	%s：PC 版沒有 %s：略過
+%s: %d cutscenes, the PC's %s %d: left out (they do not match)
+	%s：%d 段過場動畫，PC 版的 %s 為 %d：略過（兩者不符）
+%s: the PS3 stream could not be read: left as the PC's
+	%s：無法讀取 PS3 串流：保留 PC 版
+%s: cannot copy the PS3 stream out (is the disk full?)
+	%s：無法複製出 PS3 串流（磁碟已滿？）
+%s: FFmpeg failed: left as the PC's
+	%s：FFmpeg 失敗：保留 PC 版
+%s: from the PS3%s
+	%s：來自 PS3%s
+%d PS3 cutscenes imported
+	已匯入 %d 段 PS3 過場動畫
+%s is out on GitHub (this launcher is %s). Download the new launcher from the releases page, then Build again with it.
+	%s 已在 GitHub 上發布（此啟動器為 %s）。請從發布頁面下載新的啟動器，然後用它重新「建置」。
+%s has no %s: not the Body Sculpting version this launcher knows (4.0.5).
+	%s 中沒有 %s：不是此啟動器所知的 Body Sculpting 版本（4.0.5）。
+%s has no XIII_Sculpting.bin.
+	%s 中沒有 XIII_Sculpting.bin。
+%q is not one of %q's keys
+	%q 不是 %q 的按鍵之一
+%s has no :CONTSCULPT
+	%s 中沒有 :CONTSCULPT
+%s: %s (is HD Models+ 4.1.7 imported?)
+	%s：%s（是否已匯入 HD Models+ 4.1.7？）
+%s's HD Models+ Ultimate model could not be sculpted (its .txt has no SCULPTING line: HD Models+ older than the mod?).
+	無法塑形 %s 的 HD Models+ Ultimate 模型（其 .txt 沒有 SCULPTING 行：HD Models+ 比此模組舊？）。
+%s did not finish within %d minutes: stopped.
+	%s 未在 %d 分鐘內完成：已停止。
+%s did not finish within %d seconds: stopped.
+	%s 未在 %d 秒內完成：已停止。
+%s printed nothing for %d minutes (stalled?): stopped.
+	%s 已有 %d 分鐘沒有任何輸出（停滯？）：已停止。
+%s printed nothing for %d seconds (stalled?): stopped.
+	%s 已有 %d 秒沒有任何輸出（停滯？）：已停止。
+%s could not be stopped (it may run as administrator): the launcher no longer waits for it.
+	無法停止 %s（它可能以系統管理員身分執行）：啟動器不再等待它。
+%s did not finish in time: stopped.
+	%s 未能及時完成：已停止。
+%s, %s
+	%s，%s
+%s: %d more
+	%s：還有 %d 個
+%s: its translation.txt names no language it replaces (base = english, french, german, italian, spanish, japanese, koreana or tchinese).
+	%s：其 translation.txt 未指明要取代哪個語言（base = english, french, german, italian, spanish, japanese, koreana 或 tchinese）。
+%s has no translation.txt.
+	%s 中沒有 translation.txt。
+%s: its translation.txt names no language it replaces.
+	%s：其 translation.txt 未指明要取代哪個語言。
+%d text files left out: not the game's text layout (placeholders such as "event test").
+	略過 %d 個文字檔：不符合遊戲的文字配置（含有 "event test" 之類的預留文字）。
+%s is not a filelist this launcher reads
+	%s 不是此啟動器可讀取的 filelist
+%d of %d
+	%d / %d
+ and the mod's ZIP
+	及模組的 ZIP

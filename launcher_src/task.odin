@@ -46,11 +46,12 @@ log_line :: proc(t: ^Task, line: string, replace := false) {
 	}
 	append(&t.log, l)
 }
+// (the format translated before the values go in: the strings files have the format, not each line made from it)
 logf :: proc(t: ^Task, f: string, args: ..any) {
-	log_line(t, fmt.tprintf(f, ..args))
+	log_line(t, fmt.tprintf(tr(f), ..args))
 }
 set_status :: proc(t: ^Task, progress: f32, f: string, args: ..any) {
-	s := fmt.aprintf(f, ..args)
+	s := fmt.aprintf(tr(f), ..args) // (translated as logf)
 	sync.mutex_lock(&t.mutex)
 	defer sync.mutex_unlock(&t.mutex)
 	if s != t.status {t.status_at = time.tick_now()}
@@ -61,6 +62,14 @@ set_status :: proc(t: ^Task, progress: f32, f: string, args: ..any) {
 cancelled :: proc(t: ^Task) -> bool {return sync.atomic_load(&t.cancel)}
 
 // Starts a task unless one runs. `work` runs on its own thread; it logs and sets t.failed.
+// the running task's title changed (an import that found which mod its archive is: the Activity panel names it)
+task_rename :: proc(t: ^Task, name: string) {
+	sync.mutex_lock(&t.mutex)
+	defer sync.mutex_unlock(&t.mutex)
+	delete(t.name)
+	t.name = strings.clone(name)
+}
+
 task_start :: proc(name: string, work: proc(t: ^Task), user: rawptr = nil) -> bool {
 	t := &task
 	if sync.atomic_load(&t.running) {return false}

@@ -65,6 +65,15 @@ hard_is_mod :: proc(entries: []Zip_Entry) -> bool {
 	for e in entries {if strings.has_suffix(strings.to_lower(e.name, context.temp_allocator), "ffxiii_hard_atb+30.txt") {return true}}
 	return false
 }
+// the ZIP is the Gameplay Tweaks mod's main file (its own tweaks and FFXIIIwdbMod.exe), which players take for Hard Mode's
+// (#53): the Hard Mode files are a separate download of the same page
+hard_is_main_file :: proc(entries: []Zip_Entry) -> bool {
+	for e in entries {
+		l := strings.to_lower(filepath.base(e.name), context.temp_allocator)
+		if l == "readme_gameplaytweaks.txt" || l == "ffxiii_modcrystarium.txt" || l == "ffxiiiwdbmod.exe" {return true}
+	}
+	return false
+}
 // Hard Mode's .txt files (the edits, the ReadMe) into the launcher's data folder
 hard_import :: proc(t: ^Task, path: string, f: ^os.File, entries: []Zip_Entry) {
 	set_status(t, 0, "Importing %s", filepath.base(path))

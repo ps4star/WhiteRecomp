@@ -54,12 +54,14 @@ pick_kind: Pick_Kind
 @(private = "file")
 pick_saves: bool // (pick_kind == .Saves)
 @(private = "file")
-pick_title :: proc() -> string {
+pick_title :: proc() -> string {return tr(pick_title_en())} // (in the chosen language: the system's own dialogs show it too)
+@(private = "file")
+pick_title_en :: proc() -> string {
 	switch pick_kind {
 	case .Saves:
 		return "Choose a folder with save files (.dat)"
 	case .Zip:
-		return "Choose a mod's archive (the HD Project's .zip, HD Fonts and GUI's .rar, Console Button Prompts' .zip, a translation's .zip)"
+		return "Choose a mod's archive (.zip or .rar)"
 	case .Export:
 		return "Choose a folder for the game's text (Export Text: a translation pack to start from)"
 	case .Iso:
@@ -95,11 +97,11 @@ zip_start_dir :: proc() -> string {
 browse :: proc(w: ^platform.Window) {
 	when ODIN_OS == .Windows {
 		if pick_kind == .Zip {
-			if p, picked := platform.pick_open_file(w, pick_title(), zip_start_dir(), "Mod archives (.zip, .rar)", "*.zip;*.rar"); picked {use_picked(p)}
+			if p, picked := platform.pick_open_file(w, pick_title(), zip_start_dir(), tr("Mod archives (.zip, .rar)"), "*.zip;*.rar"); picked {use_picked(p)}
 			return
 		}
 		if pick_kind == .Iso {
-			if p, picked := platform.pick_open_file(w, pick_title(), zip_start_dir(), "Disc images (.iso)", "*.iso;*.bin;*.img"); picked {use_picked(p)}
+			if p, picked := platform.pick_open_file(w, pick_title(), zip_start_dir(), tr("Disc images (.iso)"), "*.iso;*.bin;*.img"); picked {use_picked(p)}
 			return
 		}
 		if p, picked := platform.pick_folder(w, pick_title()); picked {use_picked(p)}
@@ -318,7 +320,7 @@ draw_browser :: proc(g: ^Gui, wheel: int) {
 	note := here ? "FINAL FANTASY XIII is in this folder." : "Open the folder FINAL FANTASY XIII is installed in (the one with white_data)."
 	if pick_saves {
 		n := count_dat(browser.dir)
-		note = n > 0 ? fmt.tprintf("%d .dat file%s in this folder.", n, n == 1 ? "" : "s") : "No .dat files in this folder (only its own files are looked at, not its subfolders')."
+		note = n > 0 ? n == 1 ? tr("1 .dat file in this folder.") : trf("%d .dat files in this folder.", n) : "No .dat files in this folder (only its own files are looked at, not its subfolders')."
 	}
 	label(g, g.small, note, {in_.x, btns.y - px(g, 22), in_.w, px(g, 18)}, here ? GOOD : DIM)
 	if button(g, ui.columns(btns, 0, 2, px(g, 8)), "Choose this folder", here, primary = true) {

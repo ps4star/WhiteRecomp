@@ -334,11 +334,11 @@ draw_cross :: proc(g: ^Gui, r: ui.Rect) {
 	build_r, left := ui.cut_right(bottom, px(g, 220), px(g, 8))
 	build_r = ui.Rect{build_r.x, build_r.y, build_r.w, px(g, 44)}
 	can := active && gs.ok && why == "" && deps_checked
-	if button(g, build_r, fmt.tprintf("Build for %s", x.name), can, primary = true, f = g.bold) {
-		task_start(fmt.tprintf("Build for %s", x.name), proc(t: ^Task) {cross_build_task(t)})
+	if button(g, build_r, trf("Build for %s", x.name), can, primary = true, f = g.bold) {
+		task_start(trf("Build for %s", x.name), proc(t: ^Task) {cross_build_task(t)})
 	}
 	if !x.android && appimage_switch(g, "xappimage", build_r, ai_row, &settings.cross_appimage, active) {save_settings()}
-	tip := running ? "Wait for the current task to finish." : !gs.ok ? "Needs the game (its exe is read for the build): choose its folder on the Home tab." : why != "" ? why : fmt.tprintf("Builds the game for %s into %s.", x.name, out)
+	tip := running ? "Wait for the current task to finish." : !gs.ok ? "Needs the game (its exe is read for the build): choose its folder on the Home tab." : why != "" ? why : trf("Builds the game for %s into %s.", x.name, out)
 	tooltip_zone(g, "xbuild", build_r, tip)
 	if running {
 		cr := ui.Rect{left.x, build_r.y + px(g, 6), px(g, 100), px(g, 32)}

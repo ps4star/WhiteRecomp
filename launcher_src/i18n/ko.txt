@@ -1069,3 +1069,1227 @@ Cleared the cache (%d items deleted; the saves, settings, imported HD Textures /
 	캐시를 지웠습니다(%d개 항목 삭제; 저장 데이터, 설정, 가져온 HD 텍스처 / 버튼 아이콘 / 하드 모드 파일과 Android 키는 남습니다).
 Cleared the cache (%d items deleted; the saves, imported HD Textures / Button Icons / Hard Mode files and the Android key stay).
 	캐시를 지웠습니다(%d개 항목 삭제; 저장 데이터, 가져온 HD 텍스처 / 버튼 아이콘 / 하드 모드 파일과 Android 키는 남습니다).
+FSR 4: AMD FidelityFX SDK %s DLLs in %s (AMD's license: license.md there)
+	FSR 4: AMD FidelityFX SDK %s DLL, 위치 %s (AMD 라이선스: 같은 폴더의 license.md)
+FSR 4: AMD's files could not be fetched: FSR 3.1 instead -- Build again to retry.
+	FSR 4: AMD 파일을 가져오지 못했습니다: 대신 FSR 3.1 사용 -- 다시 빌드하면 재시도합니다.
+DLSS: not in this build: %s (TAA instead).
+	DLSS: 이 빌드에 포함되지 않음: %s (대신 TAA).
+DLSS: not in this build (TAA instead): NVIDIA's files could not be fetched -- Build again to retry.
+	DLSS: 이 빌드에 포함되지 않음(대신 TAA): NVIDIA 파일을 가져오지 못했습니다 -- 다시 빌드하면 재시도합니다.
+DLSS: NVIDIA DLSS %s in this build (NVIDIA's license: %s)
+	DLSS: 이 빌드에 NVIDIA DLSS %s 포함 (NVIDIA 라이선스: %s)
+Cannot unpack %s from the ZIP: %s.
+	ZIP에서 %s을(를) 압축 해제할 수 없습니다: %s.
+system.win32.%s does not hold button icons where the launcher expects them.
+	system.win32.%s에서 런처가 예상한 위치에 버튼 아이콘이 없습니다.
+Better Button Icons imported into %s. It is On: with no controller the game shows the keyboard's keys, with a PlayStation controller its buttons, with any other the Xbox 360 ones.
+	개선된 버튼 아이콘을 %s에 가져왔습니다. 켜져 있습니다: 컨트롤러가 없으면 키보드 키, PlayStation 컨트롤러는 그 버튼, 그 외 컨트롤러는 Xbox 360 버튼이 표시됩니다.
+Cross-Compile Settings
+	크로스 컴파일 설정
+Running: %s
+	실행 중: %s
+(it asks for administrator permission first: answer that prompt -- it may be behind this window)
+	(먼저 관리자 권한을 요청합니다: 그 요청에 응답하세요 -- 이 창 뒤에 있을 수 있습니다)
+(this can take several minutes: the download is large. Cancel stops it.)
+	(몇 분 걸릴 수 있습니다: 다운로드 용량이 큽니다. [취소]로 중지할 수 있습니다.)
+(this winget is older: trying again without --disable-interactivity)
+	(이 winget은 이전 버전입니다: --disable-interactivity 없이 다시 시도합니다)
+Administrator permission was not given, so nothing was installed.
+	관리자 권한이 주어지지 않아 아무것도 설치되지 않았습니다.
+The install failed: %s
+	설치 실패: %s
+It is already installed: looking for it again.
+	이미 설치되어 있습니다: 다시 찾는 중입니다.
+It is there anyway: found it.
+	어쨌든 설치되어 있습니다: 찾았습니다.
+The install finished, but the launcher still cannot find a working %s.
+	설치는 끝났지만 런처가 아직 작동하는 %s을(를) 찾을 수 없습니다.
+The disk is full: free some space (the compiler needs about 1 GB), then try again.
+	디스크가 가득 찼습니다: 공간을 확보한 후(컴파일러에 약 1 GB 필요) 다시 시도하세요.
+The download failed: no internet connection, or a firewall, proxy or antivirus blocked it. Check the connection, then try again.
+	다운로드 실패: 인터넷 연결이 없거나 방화벽, 프록시, 백신이 차단했습니다. 연결을 확인한 후 다시 시도하세요.
+winget could not download LLVM-MinGW (no internet connection, or a firewall, proxy or antivirus blocked it). Try again, or install it yourself.
+	winget이 LLVM-MinGW를 다운로드하지 못했습니다(인터넷 연결이 없거나 방화벽, 프록시, 백신이 차단함). 다시 시도하거나 직접 설치하세요.
+The downloaded file was damaged or changed on the way (its checksum is wrong) -- often an antivirus or proxy. Try again, or install it yourself.
+	다운로드한 파일이 손상되었거나 도중에 변경되었습니다(체크섬 불일치) -- 대개 백신이나 프록시 때문입니다. 다시 시도하거나 직접 설치하세요.
+winget could not find the LLVM-MinGW package. Its package list may be out of date: in a terminal run  winget source update  then try again, or install it yourself.
+	winget이 LLVM-MinGW 패키지를 찾지 못했습니다. 패키지 목록이 오래되었을 수 있습니다: 터미널에서  winget source update  를 실행한 후 다시 시도하거나 직접 설치하세요.
+winget's package sources are missing or broken. In a terminal run  winget source reset --force  (as administrator), then try again, or install it yourself.
+	winget의 패키지 소스가 없거나 손상되었습니다. 터미널에서(관리자 권한으로)  winget source reset --force  를 실행한 후 다시 시도하거나 직접 설치하세요.
+winget found no LLVM-MinGW download for this computer. Install it yourself.
+	winget에서 이 컴퓨터용 LLVM-MinGW 다운로드를 찾지 못했습니다. 직접 설치하세요.
+The install was interrupted.
+	설치가 중단되었습니다.
+winget failed (code 0x%08X). Updating App Installer from the Microsoft Store often fixes winget; or install LLVM-MinGW yourself.
+	winget 실패(코드 0x%08X). Microsoft Store에서 앱 설치 관리자를 업데이트하면 대개 winget 문제가 해결됩니다. 또는 LLVM-MinGW를 직접 설치하세요.
+Access was denied while installing (an antivirus, or a folder the account cannot write). Install it yourself.
+	설치 중 액세스가 거부되었습니다(백신 또는 이 계정이 쓸 수 없는 폴더). 직접 설치하세요.
+winget failed (code 0x%08X: see the log above for what it said). Install it yourself.
+	winget 실패(코드 0x%08X: 출력 내용은 위의 로그 참고). 직접 설치하세요.
+Administrator permission was not given (the password prompt was cancelled or the password was wrong), so nothing was installed.
+	관리자 권한이 주어지지 않아(암호 입력이 취소되었거나 암호가 틀림) 아무것도 설치되지 않았습니다.
+Another program is installing software right now (Software Updater, Discover, or automatic updates) and holds the package manager's lock. Wait for it to finish (or restart the computer), then try again.
+	다른 프로그램(소프트웨어 업데이트, Discover 또는 자동 업데이트)이 지금 소프트웨어를 설치하고 있어 패키지 관리자가 잠겨 있습니다. 끝날 때까지 기다린 후(또는 컴퓨터를 다시 시작한 후) 다시 시도하세요.
+An earlier install was interrupted. In a terminal run  sudo dpkg --configure -a  then try again.
+	이전 설치가 중단되었습니다. 터미널에서  sudo dpkg --configure -a  를 실행한 후 다시 시도하세요.
+The package manager does not know the package (its package lists are old, or a needed repository -- e.g. universe on Ubuntu -- is off). Enable it, run  sudo apt update , then try again.
+	패키지 관리자가 이 패키지를 모릅니다(패키지 목록이 오래되었거나, 필요한 저장소 -- 예: Ubuntu의 universe -- 가 꺼져 있음). 저장소를 켜고  sudo apt update  를 실행한 후 다시 시도하세요.
+pacman's database is locked: another pacman is running, or an earlier one left /var/lib/pacman/db.lck behind. Wait for it (or remove that file if nothing is installing), then try again.
+	pacman 데이터베이스가 잠겨 있습니다: 다른 pacman이 실행 중이거나, 이전 실행이 /var/lib/pacman/db.lck를 남겼습니다. 끝날 때까지 기다린 후(설치 중인 것이 없으면 그 파일을 삭제한 후) 다시 시도하세요.
+The packages' signatures could not be checked (pacman's keyring is out of date). In a terminal run  sudo pacman -Sy archlinux-keyring  then try again.
+	패키지 서명을 확인할 수 없습니다(pacman 키링이 오래됨). 터미널에서  sudo pacman -Sy archlinux-keyring  을 실행한 후 다시 시도하세요.
+The system's files are read-only (SteamOS: steamos-readonly). Install it yourself in Desktop Mode's Konsole.
+	시스템 파일이 읽기 전용입니다(SteamOS: steamos-readonly). 데스크톱 모드의 Konsole에서 직접 설치하세요.
+the launcher's Wine needs Rosetta 2 (Apple's, for Intel programs), which is not installed
+	런처의 Wine에는 Rosetta 2(Intel 프로그램용 Apple 구성 요소)가 필요한데 설치되어 있지 않습니다
+Install Rosetta 2
+	Rosetta 2 설치
+DLSS is for Windows and Linux on x86-64
+	DLSS는 x86-64의 Windows와 Linux 전용입니다
+DLSS is for the game built for this computer only
+	DLSS는 이 컴퓨터용으로 빌드한 게임에서만 사용할 수 있습니다
+it needs LLVM's linker (lld) beside Clang, and there is none
+	Clang 옆에 LLVM 링커(lld)가 필요한데 없습니다
+DLSS: no curl on this computer to download NVIDIA's files with%s.
+	DLSS: 이 컴퓨터에 NVIDIA 파일을 다운로드할 curl이 없습니다%s.
+Downloading NVIDIA DLSS
+	NVIDIA DLSS 다운로드 중
+DLSS: downloading NVIDIA's DLSS %s files (about %d MB, once) from github.com/NVIDIA/DLSS -- NVIDIA's license: %s
+	DLSS: github.com/NVIDIA/DLSS에서 NVIDIA DLSS %s 파일 다운로드 중(약 %d MB, 한 번만) -- NVIDIA 라이선스: %s
+DLSS: downloading %s failed.
+	DLSS: %s 다운로드 실패.
+DLSS: %s is not the file expected (its size or SHA-256 differs): not used.
+	DLSS: %s이(가) 예상한 파일이 아닙니다(크기 또는 SHA-256이 다름): 사용하지 않습니다.
+DLSS: cannot write %s.
+	DLSS: %s을(를) 쓸 수 없습니다.
+DLSS: cannot read %s.
+	DLSS: %s을(를) 읽을 수 없습니다.
+Game speed: 1x to 8x in steps of 0.25x (F1 opens the menu, F1 again picks the slider, Left / Right change it)
+	게임 속도: 1x~8x, 0.25x 단위 (F1로 메뉴 열기, F1을 다시 누르면 슬라이더 선택, 왼쪽 / 오른쪽으로 변경)
+Max stats on / off: in battle 99,999 HP and 9,999 Strength and Magic
+	최대 능력치 켬 / 끔: 전투 중 HP 99,999, 물리 공격력과 마법 공격력 9,999
+Max gil on / off: 999,999,999 gil; your own gil comes back when off
+	최대 길 켬 / 끔: 999,999,999 길. 끄면 원래 길로 돌아옵니다
+One-hit kills on / off
+	한 방 처치 켬 / 끔
+Max CP on / off: every character at 999,999 CP; your own CP (still earned) comes back when off
+	최대 CP 켬 / 끔: 모든 캐릭터 CP 999,999. 끄면 원래 CP(계속 획득됨)로 돌아옵니다
+CP multiplier: the CP battles give 1x, 2x, 4x, 8x, then back to 1x
+	CP 배율: 전투에서 얻는 CP 1x, 2x, 4x, 8x, 다시 1x
+Item drops: default, 100% common, 100% rare (an enemy with no rare item gives its common one)
+	아이템 드롭: 기본, 일반 아이템 100%, 레어 아이템 100% (레어 아이템이 없는 적은 일반 아이템을 줌)
+These can be changed once the game has closed.
+	게임이 종료된 후 변경할 수 있습니다.
+The Translation's below
+	아래의 번역이 적용됩니다
+Translation:
+	번역:
+Restore PC Cutscenes
+	PC 컷신 복원
+Discard PC Cutscenes
+	PC 컷신 삭제
+Import
+	가져오기
+Imported from %s (Japanese voices); the game's own files are unchanged
+	%s에서 가져옴(일본어 음성). 게임 원본 파일은 변경되지 않았습니다
+Imported from %s (English voices); the game's own files are unchanged
+	%s에서 가져옴(영어 음성). 게임 원본 파일은 변경되지 않았습니다
+The game uses the HD Project's and the HD Fonts & GUI textures
+	게임에서 사용: HD Project 및 HD Fonts & GUI 텍스처
+The game uses the HD Project's textures
+	게임에서 사용: HD Project 텍스처
+The game uses the HD Fonts & GUI textures
+	게임에서 사용: HD Fonts & GUI 텍스처
+Imported for Japanese voices: with these voices the game's own textures are used (Import again)
+	일본어 음성용으로 가져옴: 현재 음성에서는 게임 원본 텍스처가 사용됩니다(다시 가져오세요)
+Imported for English voices: with these voices the game's own textures are used (Import again)
+	영어 음성용으로 가져옴: 현재 음성에서는 게임 원본 텍스처가 사용됩니다(다시 가져오세요)
+Button Icons
+	버튼 아이콘
+Better Button Icons:
+	개선된 버튼 아이콘:
+Imported: PlayStation and Xbox 360 icons
+	가져옴: PlayStation 및 Xbox 360 아이콘
+Get downloads the mod's ZIP (Nexus Mods: Console Button Prompts); Import ZIP… takes its button icons
+	[받기]는 모드 ZIP을 다운로드합니다(Nexus Mods: Console Button Prompts). [ZIP 가져오기…]는 버튼 아이콘을 가져옵니다
+Button Icons:
+	버튼 아이콘:
+Import the mod first
+	먼저 모드를 가져오세요
+No controller: keyboard keys; a PlayStation controller: its buttons; any other: Xbox 360 buttons
+	컨트롤러 없음: 키보드 키, PlayStation 컨트롤러: 해당 버튼, 그 외: Xbox 360 버튼
+The game's own prompts (as its settings say)
+	게임 원래 버튼 안내(게임 설정에 따름)
+Hard Mode
+	Hard Mode (하드 모드)
+Hard Mode Files:
+	Hard Mode 파일:
+Imported: the options apply the next time the game starts (saves stay compatible)
+	가져옴: 옵션은 다음 게임 시작 시 적용됩니다(세이브 호환 유지)
+Get opens the mod's page (Nexus Mods: Gameplay Tweaks): download its "Hard Mode" file, not the main one; Import ZIP… takes it
+	[받기]는 모드 페이지를 엽니다(Nexus Mods: Gameplay Tweaks): 메인 파일이 아닌 "Hard Mode" 파일을 다운로드하세요. [ZIP 가져오기…]로 가져옵니다
+Preset:
+	프리셋:
+The mod's ReadMe's suggestions; Everything: all at their hardest. Off everywhere: the game as it ships
+	모드 ReadMe의 권장값. 모두: 전부 가장 어렵게. 모두 끔: 출시 그대로의 게임
+Randomizer
+	랜덤라이저
+Randomizer:
+	랜덤라이저:
+Start a New Game with it on: the changes apply the next time the game starts
+	켠 상태로 새 게임을 시작하세요: 변경 사항은 다음 게임 시작 시 적용됩니다
+Shuffles the Crystarium, enemies, battles, treasures, shops, equipment and music from a seed; off: the game as it ships
+	시드로 크리스타리움, 적, 전투, 보물, 상점, 장비, 음악을 섞습니다. 끔: 출시 그대로의 게임
+Seed:
+	시드:
+New
+	새로 만들기
+Copy
+	복사
+Paste
+	붙여넣기
+The same seed and options always make the same game (share both)
+	같은 시드와 옵션은 항상 같은 게임을 만듭니다(둘 다 공유하세요)
+Light: small changes; Standard: most things; Chaos: everything at its widest; Custom: your own choice below
+	가벼움: 작은 변화. 표준: 대부분. 카오스: 모든 것을 최대 범위로. 사용자 지정: 아래에서 직접 선택
+Spoiler Log:
+	스포일러 로그:
+Open Folder
+	폴더 열기
+randomizer_spoiler.txt: the seed, the features on, and what moved where (made when the game's settings are written)
+	randomizer_spoiler.txt: 시드, 켜진 기능, 무엇이 어디로 옮겨졌는지(게임 설정을 쓸 때 만들어짐)
+HD Models+ Files:
+	HD Models+ 파일:
+Get opens the mod's page (Nexus Mods: FF XIII HD Models Plus); Import ZIP… takes its files
+	[받기]는 모드 페이지를 엽니다(Nexus Mods: FF XIII HD Models Plus). [ZIP 가져오기…]로 파일을 가져옵니다
+Imported: the characters' models in the game's cutscene quality, or costumes
+	가져옴: 게임의 컷신 품질 캐릭터 모델, 또는 코스튬
+Apply HD Models below first
+	먼저 아래의 [HD 모델 적용]을 실행하세요
+The game uses the models made below
+	게임에서 아래에서 만든 모델 사용
+The game's own models
+	게임 원래 모델
+The game's own model
+	게임 원래 모델
+Made: the game uses it
+	생성됨: 게임에서 사용
+Changed: Apply HD Models below makes it
+	변경됨: 아래의 [HD 모델 적용]으로 생성
+Costume Weapons:
+	코스튬 무기:
+Hidden: Lightning's and Fang's costumes without the gunblade / spear
+	숨김: 라이트닝과 팡의 코스튬에 건블레이드 / 창 없음
+Shown: Lightning's and Fang's costumes keep the gunblade / spear
+	표시: 라이트닝과 팡의 코스튬에 건블레이드 / 창 유지
+Apply HD Models
+	HD 모델 적용
+Changed: Apply runs the mod's models tool for the chosen characters (a minute or two)
+	변경됨: [적용]하면 선택한 캐릭터에 대해 모드의 모델 도구를 실행합니다(1~2분)
+Applied: the models match these choices
+	적용됨: 모델이 현재 선택과 일치합니다
+With Body Sculpting on, its sculpted characters use the sculpted Ultimate models (below)
+	Body Sculpting을 켜면 해당 캐릭터는 체형이 조정된 얼티밋 모델(아래)을 사용합니다
+Body Sculpting Files:
+	Body Sculpting 파일:
+Get opens the mod's page (Nexus Mods: FF XIII Body Sculpting); Import ZIP… takes its files
+	[받기]는 모드 페이지를 엽니다(Nexus Mods: FF XIII Body Sculpting). [ZIP 가져오기…]로 파일을 가져옵니다
+An add-on of HD Models+ (above: import it too). Get opens the mod's page; Import ZIP… takes its files
+	HD Models+의 애드온입니다(위: 함께 가져오세요). [받기]는 모드 페이지를 엽니다. [ZIP 가져오기…]로 파일을 가져옵니다
+Imported. It reshapes HD Models+'s Ultimate models
+	가져옴. HD Models+의 얼티밋 모델 체형을 바꿉니다
+Imported. It reshapes HD Models+'s Ultimate models: import HD Models+ (above) first
+	가져옴. HD Models+의 얼티밋 모델 체형을 바꿉니다: 먼저 HD Models+(위)를 가져오세요
+Apply Sculpting below first
+	먼저 아래의 [체형 적용]을 실행하세요
+The game uses the sculpted models
+	게임에서 체형이 조정된 모델 사용
+The game's models (or HD Models+'s)
+	게임 모델(또는 HD Models+ 모델)
+Character:
+	캐릭터:
+All as is: this character keeps its HD Models+ choice
+	모두 그대로: 이 캐릭터는 HD Models+ 선택을 유지합니다
+Its sculpted Ultimate model (normal hair) matches these choices
+	체형이 조정된 얼티밋 모델(일반 머리)이 현재 선택과 일치합니다
+Its sculpted Ultimate model (HQ hair) matches these choices
+	체형이 조정된 얼티밋 모델(HQ 머리)이 현재 선택과 일치합니다
+Its sculpted Ultimate model matches these choices
+	체형이 조정된 얼티밋 모델이 현재 선택과 일치합니다
+Changed: Apply Sculpting below makes its model
+	변경됨: 아래의 [체형 적용]으로 모델을 만듭니다
+Apply Sculpting
+	체형 적용
+Needs HD Models+ imported (above)
+	HD Models+를 먼저 가져와야 합니다(위)
+Changed: Apply runs HD Models+'s models tool for the changed characters (a minute or two; Lightning's hair as her HD Models+ choice)
+	변경됨: [적용]하면 변경된 캐릭터에 대해 HD Models+의 모델 도구를 실행합니다(1~2분. 라이트닝의 머리는 HD Models+ 선택을 따름)
+Applied: the models match these shapes
+	적용됨: 모델이 현재 체형과 일치합니다
+Boosters
+	부스터
+Boosters:
+	부스터:
+In the game these keys turn each one on and off (all start off; the state shows at the top left):
+	게임 중 다음 키로 각각 켜고 끕니다(모두 꺼진 상태로 시작, 상태는 왼쪽 위에 표시):
+Off: F1-F4 and F8-F10 do what the game makes them do
+	끔: F1-F4와 F8-F10은 게임 원래 기능을 합니다
+Choose a mod's archive (.zip or .rar)
+	모드 아카이브 선택(.zip 또는 .rar)
+Choose a folder for the game's text (Export Text: a translation pack to start from)
+	게임 텍스트용 폴더 선택([텍스트 내보내기]: 번역 팩의 출발점)
+Disc images (.iso)
+	디스크 이미지(.iso)
+*.iso *.ISO *.bin *.BIN *.img *.IMG|Disc images
+	*.iso *.ISO *.bin *.BIN *.img *.IMG|디스크 이미지
+1 .dat file in this folder.
+	이 폴더에 .dat 파일 1개.
+Download FSR 4
+	FSR 4 다운로드
+FSR 4: AMD's files could not be fetched: FSR 3.1 instead -- pick FSR 4 again to retry.
+	FSR 4: AMD 파일을 가져오지 못했습니다: 대신 FSR 3.1 사용 -- 다시 시도하려면 FSR 4를 다시 선택하세요.
+FSR 4 ready
+	FSR 4 준비됨
+FSR 4: no curl on this computer to download AMD's files with.
+	FSR 4: 이 컴퓨터에 AMD 파일을 다운로드할 curl이 없습니다.
+Downloading AMD FSR 4
+	AMD FSR 4 다운로드 중
+FSR 4: downloading AMD's FidelityFX SDK %s Vulkan DLLs (about 36 MB, once) from github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK -- AMD's license: %s
+	FSR 4: github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK에서 AMD FidelityFX SDK %s Vulkan DLL 다운로드 중(약 36 MB, 한 번만) -- AMD 라이선스: %s
+FSR 4: downloading %s failed.
+	FSR 4: %s 다운로드 실패.
+FSR 4: %s is not the file expected (its size or SHA-256 differs): not used.
+	FSR 4: %s이(가) 예상한 파일이 아닙니다(크기 또는 SHA-256이 다름): 사용하지 않습니다.
+FSR 4: cannot write %s.
+	FSR 4: %s을(를) 쓸 수 없습니다.
+it is damaged (no PE header): in Steam, Verify integrity of game files
+	손상됨(PE 헤더 없음): Steam에서 게임 파일 무결성을 확인하세요
+it is damaged (its section table is cut short): in Steam, Verify integrity of game files
+	손상됨(섹션 테이블이 잘림): Steam에서 게임 파일 무결성을 확인하세요
+This discrete GPU, whatever the scores; no Build needed
+	점수와 관계없이 이 외장 GPU 사용. 빌드 필요 없음
+This integrated GPU, whatever the scores; no Build needed
+	점수와 관계없이 이 내장 GPU 사용. 빌드 필요 없음
+This virtual GPU, whatever the scores; no Build needed
+	점수와 관계없이 이 가상 GPU 사용. 빌드 필요 없음
+This CPU renderer, whatever the scores; no Build needed
+	점수와 관계없이 이 CPU 렌더러 사용. 빌드 필요 없음
+This GPU, whatever the scores; no Build needed
+	점수와 관계없이 이 GPU 사용. 빌드 필요 없음
+cannot unpack
+	압축 해제할 수 없음
+unknown error
+	알 수 없는 오류
+Unpacking the ZIP
+	ZIP 압축 해제 중
+the ZIP ends early (at %d of the %d bytes needed): it is not whole -- download it again
+	ZIP이 일찍 끝납니다(%d / 필요한 %d바이트): 파일이 온전하지 않습니다 -- 다시 다운로드하세요
+the ZIP cannot be read at byte %d (%v): is the disk or drive it is on still there?
+	ZIP의 %d바이트 위치를 읽을 수 없습니다(%v): ZIP이 있는 디스크나 드라이브가 아직 연결되어 있나요?
+cannot make the folder %s
+	%s 폴더를 만들 수 없음
+cannot write %s (%v)
+	%s을(를) 쓸 수 없음(%v)
+cannot write %s (%v): is the disk full?
+	%s을(를) 쓸 수 없음(%v): 디스크가 가득 찼나요?
+its contents do not match the ZIP's checksum: the ZIP is damaged -- download it again
+	내용이 ZIP의 체크섬과 일치하지 않습니다: ZIP이 손상되었습니다 -- 다시 다운로드하세요
+cannot rename %s (%v)
+	%s의 이름을 바꿀 수 없음(%v)
+it is compressed in a way this launcher does not read (method %d): make the ZIP again with plain ZIP compression
+	이 런처가 읽을 수 없는 방식으로 압축되어 있습니다(방식 %d): 일반 ZIP 압축으로 ZIP을 다시 만드세요
+the ZIP is damaged where this file starts -- download it again
+	이 파일이 시작되는 위치에서 ZIP이 손상되었습니다 -- 다시 다운로드하세요
+it is too big to unpack compressed (%d MB): make the ZIP again storing the big files uncompressed
+	압축된 상태로 풀기에는 너무 큽니다(%d MB): 큰 파일은 압축하지 않고 저장하여 ZIP을 다시 만드세요
+it cannot be decompressed: the ZIP is damaged -- download it again
+	압축을 풀 수 없습니다: ZIP이 손상되었습니다 -- 다시 다운로드하세요
+the ZIP's sizes for it do not agree: the ZIP is damaged -- download it again
+	이 파일에 대한 ZIP의 크기 정보가 일치하지 않습니다: ZIP이 손상되었습니다 -- 다시 다운로드하세요
+Not enough room: the import needs about %.0f GB free on the disk of %s while it runs, and there are %.1f GB. Free some space and Import again.
+	공간이 부족합니다: 가져오는 동안 약 %.0f GB의 여유 공간이 %s의 디스크에 필요하지만 %.1f GB만 있습니다. 공간을 확보한 후 다시 가져오세요.
+The files unpacked from the ZIP were kept in %s: the next Import goes on from them (delete that folder to free the space).
+	ZIP에서 푼 파일은 %s에 보관되었습니다: 다음 가져오기는 여기서 이어집니다(공간을 확보하려면 이 폴더를 삭제하세요).
+The ZIP has a file outside its folder (%s): not the mod's ZIP.
+	ZIP에 폴더 밖의 파일이 있습니다(%s): 해당 모드의 ZIP이 아닙니다.
+Unpacked the ZIP: %d files (%.1f GB)
+	ZIP 압축 해제 완료: 파일 %d개(%.1f GB)
+Unpacked the ZIP: %d files.
+	ZIP 압축 해제 완료: 파일 %d개.
+ZIP: %d files, %d unpacked before
+	ZIP: 파일 %d개, 이전에 %d개 압축 해제됨
+Checking that the mod's tools run%s
+	모드 도구가 실행되는지 확인 중%s
+What it said: %s
+	출력 내용: %s
+Cannot replace %s (is the game running? Close it and Import again).
+	%s을(를) 교체할 수 없습니다(게임이 실행 중인가요? 게임을 종료한 후 다시 가져오세요).
+Better Button Icons
+	개선된 버튼 아이콘
+Translation
+	번역
+Not enough room: the textures need about %.1f GB free on the disk of %s, and there are %.1f GB.
+	공간이 부족합니다: 텍스처에는 약 %.1f GB의 여유 공간이 %s의 디스크에 필요하지만 %.1f GB만 있습니다.
+The files unpacked so far were kept in %s: the next Import goes on from them.
+	지금까지 푼 파일은 %s에 보관되었습니다: 다음 가져오기는 여기서 이어집니다.
+Unpacking
+	압축 해제 중
+Cannot write %s: %s.
+	%s을(를) 쓸 수 없습니다: %s.
+Unpacked %d files (%.1f GB)
+	파일 %d개 압축 해제 완료(%.1f GB)
+Cannot read %s: %v
+	%s을(를) 읽을 수 없습니다: %v
+Could not delete %s (is the game running?).
+	%s을(를) 삭제할 수 없습니다(게임이 실행 중인가요?).
+Uninstall stopped: Uninstall again to delete the rest.
+	제거가 중단되었습니다: 나머지를 삭제하려면 다시 제거하세요.
+Deleted the HD Project's files in %s (its HD Fonts & GUI textures kept)
+	%s의 HD Project 파일을 삭제했습니다(HD Fonts & GUI 텍스처는 유지)
+Left:
+	남음:
+Deleted:
+	삭제됨:
+High Quality
+	고품질
+Ultimate
+	얼티밋
+Costume Weapons
+	코스튬 무기
+Lightning
+	라이트닝
+High Quality, Normal Hair
+	고품질, 일반 머리
+Ultimate, Normal Hair
+	얼티밋, 일반 머리
+Serah Farron
+	세라 파론
+Lebreau
+	레브로
+Rygdea
+	릭디어
+Jihl Nabaat
+	질 나바트
+Snow
+	스노우
+Bandaged (Estheim Residence)
+	붕대 감은 모습(에스트하임 저택)
+Bare Chest
+	상의 탈의
+Fang's Ragnarok
+	팡의 라그나로크
+Cid Raines
+	시드 레인즈
+Yaag Rosch
+	야그 로슈
+Sazh
+	삿즈
+Gadot
+	가도
+Hope
+	호프
+Deportee Robe
+	추방자 로브
+Maqui
+	마키
+Vanille
+	바닐라
+Nora Estheim
+	노라 에스트하임
+Fang
+	팡
+Amodar
+	아모다
+Bartholomew Estheim
+	바르톨로메이 에스트하임
+Yuj
+	유쥬
+, weapon hidden
+	, 무기 숨김
+, weapon shown
+	, 무기 표시
+Importing %s
+	%s 가져오는 중
+Unpacking %s
+	%s 압축 해제 중
+HD Models+ imported. Pick each character's model on Features & Mods, then Apply HD Models.
+	HD Models+를 가져왔습니다. [기능 및 모드]에서 캐릭터별 모델을 고른 후 [HD 모델 적용]을 누르세요.
+HD Models+ imported
+	HD Models+ 가져오기 완료
+Import HD Models+'s ZIP first.
+	먼저 HD Models+의 ZIP을 가져오세요.
+Copying the mod's files
+	모드 파일 복사 중
+Reading the game's models
+	게임 모델 읽는 중
+Cannot read the game's white_data/sys/filelist_scr%s.win32.bin.
+	게임의 white_data/sys/filelist_scr%s.win32.bin을 읽을 수 없습니다.
+Cannot open the game's white_scr%s.win32.bin.
+	게임의 white_scr%s.win32.bin을 열 수 없습니다.
+Cannot read %s from the game's white_scr%s.
+	%s을(를) 게임의 white_scr%s에서 읽을 수 없습니다.
+Reading the game's models (%d)
+	게임 모델 읽는 중(%d)
+The game's %s is not the original one (another mod's model, put into the game's files?). HD Models+ starts from the original models: restore the game's files (Steam: Verify integrity of game files) and Apply again.
+	게임의 %s이(가) 원본이 아닙니다(다른 모드의 모델이 게임 파일에 들어갔나요?). HD Models+는 원본 모델에서 시작합니다: 게임 파일을 복원한 후(Steam: 게임 파일 무결성 확인) 다시 적용하세요.
+The models tool is a Windows program: install Wine (Home tab: Check) and Apply again.
+	모델 도구는 Windows 프로그램입니다: Wine을 설치하고(홈 탭: [다시 확인]) 다시 적용하세요.
+The mod's Data/%s is missing: import its ZIP again.
+	모드의 Data/%s이(가) 없습니다: ZIP을 다시 가져오세요.
+The models tool could not make %s's %s model (Data\%s: exit %d). Log: %s
+	모델 도구가 %s의 %s 모델을 만들지 못했습니다(Data\%s: 종료 코드 %d). 로그: %s
+The models tool made no %s for %s. Log: %s
+	모델 도구가 %s을(를) 만들지 않았습니다(대상: %s). 로그: %s
+Every character is Original: the game's own models are used.
+	모든 캐릭터가 원본입니다: 게임 원래 모델을 사용합니다.
+HD Models+ applied to %d characters. The game uses them the next time it starts.
+	HD Models+를 캐릭터 %d명에 적용했습니다. 다음 게임 시작 시 사용됩니다.
+HD Models+ applied
+	HD Models+ 적용 완료
+Cannot copy %s (is there room?).
+	%s을(를) 복사할 수 없습니다(공간이 충분한가요?).
+Compiler
+	컴파일러
+Optimization
+	최적화
+Debugging
+	디버깅
+Graphics Driver
+	그래픽 드라이버
+Controller
+	컨트롤러
+Console DLC
+	콘솔 DLC
+A (Cross)
+	A (크로스)
+B (Circle)
+	B (서클)
+X (Square)
+	X (스퀘어)
+Y (Triangle)
+	Y (트라이앵글)
+Left Stick Click (L3)
+	왼쪽 스틱 클릭 (L3)
+Right Stick Click (R3)
+	오른쪽 스틱 클릭 (R3)
+D-Pad Up
+	방향키 위
+D-Pad Down
+	방향키 아래
+D-Pad Left
+	방향키 왼쪽
+D-Pad Right
+	방향키 오른쪽
+Key %d
+	키 %d
+Each of the game's buttons, and the button on your controller that presses it
+	게임의 각 버튼과 그 버튼을 누르는 컨트롤러 버튼
+Each of the game's buttons, and the button on your controller that presses it (no controller connected now)
+	게임의 각 버튼과 그 버튼을 누르는 컨트롤러 버튼(현재 연결된 컨트롤러 없음)
+Reset Controller
+	컨트롤러 초기화
+The game's prompts keep showing its own buttons. Two inputs never share a button: picking one that's taken swaps them.
+	게임의 버튼 안내에는 원래 버튼이 계속 표시됩니다. 두 입력이 한 버튼을 공유하지 않습니다: 이미 쓰인 버튼을 고르면 서로 바뀝니다.
+Keys that act as other keys of the game
+	게임의 다른 키로 동작하는 키
+acts as
+	→
+Undo
+	실행 취소
+Remap a Key…
+	키 다시 매핑…
+No keys remapped: every key is the game's own
+	다시 매핑된 키 없음: 모든 키가 게임 원래 키입니다
+Press a key, then the key of the game it is to act as
+	키를 누른 다음, 그 키가 대신할 게임 키를 누르세요
+Press the key to change…
+	바꿀 키를 누르세요…
+Now press the key of the game that %s is to act as…
+	이제 %s이(가) 대신할 게임 키를 누르세요…
+Reset Keyboard
+	키보드 초기화
+The game's prompts keep showing its own keys. The Boosters' F-keys, F11 (fullscreen) and F12 stay where they are.
+	게임의 키 안내에는 원래 키가 계속 표시됩니다. 부스터의 F 키, F11(전체 화면), F12는 그대로입니다.
+Install
+	설치
+Export Text
+	텍스트 내보내기
+Input Map
+	입력 매핑
+Show the menu as icons only
+	메뉴를 아이콘으로만 표시
+Show the menu with its names
+	메뉴를 이름과 함께 표시
+Game Recompilation & Modernization Suite
+	게임 리컴파일 및 현대화 도구 모음
+Running
+	실행 중
+Built; a Build Option changed since: Build to Run builds it again
+	빌드 완료. 이후 빌드 옵션이 바뀜: [빌드 후 실행]으로 다시 빌드합니다
+Built by another version of this launcher: Build it again
+	다른 버전의 런처로 빌드됨: 다시 빌드하세요
+Build the game first.
+	먼저 게임을 빌드하세요.
+Play: each cutscene plays from the files Cutscene Files chooses. With MP4, a cutscene that has no MP4 yet is skipped (Convert Movies on the Home tab makes them all).
+	재생: 각 컷신을 [컷신 파일]에서 고른 파일로 재생합니다. MP4에서는 아직 MP4가 없는 컷신을 건너뜁니다(홈 탭의 [동영상 변환]으로 모두 만들 수 있음).
+Auto-skip: every cutscene is skipped (for replays and speedruns). They play again if you switch back (with a new Build).
+	자동 건너뛰기: 모든 컷신을 건너뜁니다(재플레이 및 스피드런용). 다시 바꾸면(새로 빌드 시) 다시 재생됩니다.
+FINAL FANTASY XIII's cutscenes are Bink 2 videos (the .wmp files in white_data/movie). Only the kinds your game folder has are offered.
+	FINAL FANTASY XIII의 컷신은 Bink 2 동영상입니다(white_data/movie의 .wmp 파일). 게임 폴더에 있는 종류만 선택할 수 있습니다.
+Bink2: the game's own videos, played by its own Bink library (bink2w32.dll, translated like the game). Nothing to convert.
+	Bink2: 게임 원래 동영상을 게임 자체 Bink 라이브러리(게임처럼 변환된 bink2w32.dll)로 재생합니다. 변환할 것이 없습니다.
+MP4: the MP4s Convert Movies made from them, played by FFmpeg (Windows, Linux, macOS) or the system's decoder (Android). Discard Movies removes the .wmp files afterwards, leaving MP4 the only choice.
+	MP4: [동영상 변환]으로 만든 MP4를 FFmpeg(Windows, Linux, macOS) 또는 시스템 디코더(Android)로 재생합니다. [동영상 삭제] 후에는 .wmp 파일이 제거되어 MP4만 선택할 수 있습니다.
+Neither there (the .wmp files discarded or missing, and no MP4s): every cutscene is skipped. Have Steam re-install the game (or verify its files) to get them back.
+	둘 다 없음(.wmp 파일이 삭제되었거나 없고 MP4도 없음): 모든 컷신을 건너뜁니다. 되돌리려면 Steam에서 게임을 다시 설치(또는 파일 확인)하세요.
+4:3: the whole screen, the view taller than at 16:9 (the HUD keeps its 16:9 shape; movies letterboxed)
+	4:3: 화면 전체 사용, 16:9보다 세로로 넓은 시야(HUD는 16:9 비율 유지, 동영상은 레터박스)
+Start Fullscreen:
+	전체 화면으로 시작:
+Borderless fullscreen from the start; F11 in the game switches to a window; no Build needed
+	처음부터 테두리 없는 전체 화면. 게임 중 F11로 창 모드 전환. 빌드 필요 없음
+A window to begin with; F11 in the game switches to fullscreen
+	창 모드로 시작. 게임 중 F11로 전체 화면 전환
+HDR10 when the display is in HDR (Windows: Settings > Display > Use HDR); else SDR as always; no Build needed
+	디스플레이가 HDR 모드이면 HDR10(Windows: 설정 > 디스플레이 > HDR 사용), 아니면 평소처럼 SDR. 빌드 필요 없음
+The game's own SDR picture
+	게임 원래 SDR 화면
+Peak Brightness:
+	최대 밝기:
+Your display's brightest (nits): highlights reach it
+	디스플레이의 최대 밝기(니트): 하이라이트가 이 밝기까지 도달
+Paper White:
+	페이퍼 화이트:
+How bright the game's white and the HUD are (nits)
+	게임의 흰색과 HUD의 밝기(니트)
+That GPU is not in this computer now: the game takes the best one
+	해당 GPU가 현재 이 컴퓨터에 없습니다: 게임이 가장 좋은 GPU를 사용합니다
+The best GPU: a dedicated one first, then the one with the most features; no Build needed
+	최적의 GPU: 외장 GPU 우선, 그다음 기능이 가장 많은 GPU. 빌드 필요 없음
+AMD FSR 3.1 at native resolution (temporal; AMD's DLL)
+	네이티브 해상도의 AMD FSR 3.1 (템포럴, AMD DLL)
+AMD FSR 3.1 at native resolution (temporal)
+	네이티브 해상도의 AMD FSR 3.1 (템포럴)
+Temporal: smooth edges and less shimmer, a little softer
+	템포럴: 매끄러운 가장자리와 적은 깜빡임, 약간 부드러움
+Minimap Shape:
+	미니맵 모양:
+Default
+	기본값
+Circle
+	원형
+The field minimap narrowed to a near circle; no Build needed
+	필드 미니맵을 원에 가깝게 좁힘. 빌드 필요 없음
+The game's own tilted oval minimap, as released
+	게임 원래의 기울어진 타원형 미니맵(출시 그대로)
+Music:
+	음악:
+The soundtrack (and a cutscene's music and effects)
+	배경음악(및 컷신의 음악과 효과음)
+Sound Effects:
+	효과음:
+Effects, menus, footsteps and surroundings
+	효과, 메뉴, 발소리, 주변음
+Voices:
+	음성:
+Speech: battle calls, field talk and cutscene dialogue
+	대사: 전투 중 외침, 필드 대화, 컷신 대사
+1. Open the download page (below) and, under Assets, download llvm-mingw-<date>-ucrt-x86_64.zip.
+	1. 아래 다운로드 페이지를 열고 Assets에서 llvm-mingw-<date>-ucrt-x86_64.zip을 다운로드하세요.
+2. Unzip it to a folder of your own, for example C:\llvm-mingw.
+	2. 원하는 폴더에 압축을 푸세요. 예: C:\llvm-mingw
+3. Press Choose clang.exe… and pick bin\clang.exe in that folder (clang.exe, not clang++.exe).
+	3. [clang.exe 선택…]을 누르고 그 폴더의 bin\clang.exe를 고르세요(clang++.exe가 아닌 clang.exe).
+Open Terminal and run:  xcode-select --install  and follow Apple's installer. Or download "Command Line Tools for Xcode" from Apple's page (below; it needs an Apple account) and install it. Then press Check again.
+	터미널을 열고  xcode-select --install  을 실행한 후 Apple 설치 프로그램을 따르세요. 또는 Apple 페이지(아래, Apple 계정 필요)에서 "Command Line Tools for Xcode"를 다운로드하여 설치하세요. 그런 다음 [다시 확인]을 누르세요.
+Install it in a terminal, then press Check again:
+	터미널에서 설치한 후 [다시 확인]을 누르세요:
+Install Homebrew (brew.sh), then in Terminal:  brew install ffmpeg  -- then press Check again.
+	Homebrew(brew.sh)를 설치한 후 터미널에서:  brew install ffmpeg  -- 그런 다음 [다시 확인]을 누르세요.
+Download a Windows build from the page below, unzip it, and put its bin folder on your PATH. Then press Check again.
+	아래 페이지에서 Windows 빌드를 다운로드하여 압축을 풀고 bin 폴더를 PATH에 추가하세요. 그런 다음 [다시 확인]을 누르세요.
+Install it in a terminal (e.g.  sudo apt install ffmpeg  or  sudo dnf install ffmpeg-free ), then press Check again.
+	터미널에서 설치한 후(예:  sudo apt install ffmpeg  또는  sudo dnf install ffmpeg-free ) [다시 확인]을 누르세요.
+Install Wine from the page below (the macOS builds), or with Homebrew:  brew install --cask wine-stable  -- then press Check again.
+	아래 페이지(macOS 빌드) 또는 Homebrew로 Wine을 설치하세요:  brew install --cask wine-stable  -- 그런 다음 [다시 확인]을 누르세요.
+Install Wine from your system's package manager or the page below, then press Check again. (Only Convert Movies needs it.)
+	시스템 패키지 관리자나 아래 페이지에서 Wine을 설치한 후 [다시 확인]을 누르세요. ([동영상 변환]에만 필요합니다.)
+Install it yourself instead
+	대신 직접 설치
+Download Page
+	다운로드 페이지
+Faster Enemy ATB:
+	적 ATB 가속:
+Enemies' ATB gauges fill faster: they act more often
+	적의 ATB 게이지가 더 빨리 차서 더 자주 행동합니다
+Chain Bonus Limit:
+	체인 보너스 한계:
+The chain gauge stops at 600% (not 999.9%); a stagger adds 60% (not 100%)
+	체인 게이지가 600%에서 멈춤(999.9%가 아님). 브레이크 시 60% 추가(100%가 아님)
+Enemy HP:
+	적 HP:
++50% (Option 1)
+	+50% (옵션 1)
++75% (Option 2)
+	+75% (옵션 2)
+Mostly weak enemies (+50% / +75% under 100,000 HP); option 2 also +25% at 100,000, +10% from 1,000,000
+	주로 약한 적(HP 100,000 미만은 +50% / +75%). 옵션 2는 100,000에서도 +25%, 1,000,000부터 +10%
+Enemy Strength & Magic:
+	적 물리·마법 공격력:
++20% (Option 1)
+	+20% (옵션 1)
++35% (Option 2)
+	+35% (옵션 2)
+Each enemy's favored stat (balanced ones: both, +15% / +25%)
+	적마다 주력 능력치(균형형은 둘 다, +15% / +25%)
+Enemy Stagger Gauge:
+	적 브레이크 게이지:
+Half Gain
+	절반 증가
+Each attack fills an enemy's stagger gauge half as much: staggers take longer
+	공격이 적의 브레이크 게이지를 절반만 채웁니다: 브레이크까지 더 오래 걸림
+Stagger Time:
+	브레이크 시간:
+A stagger lasts at most 33.75 s (not 45)
+	브레이크가 최대 33.75초 지속(45초가 아님)
+Vercingetorix Poison:
+	베르킨게토릭스 독:
+More Resistant
+	저항 증가
+Mission 64's Vercingetorix resists Poison more (not immune)
+	미션 64의 베르킨게토릭스가 독에 더 강하게 저항(면역은 아님)
+Fewer Character HP:
+	캐릭터 HP 감소:
+About 20% less HP from Crystarium levels 1-8 (about 10% less by the end)
+	크리스타리움 레벨 1-8의 HP가 약 20% 감소(최종적으로 약 10% 감소)
+Harder Normal
+	어려운 노멀
+Easy Hard
+	쉬운 하드
+Hard
+	하드
+Everything
+	모두
+Hard Mode: %d files imported. Pick its options on Features & Mods; they apply the next time the game starts.
+	Hard Mode: 파일 %d개를 가져왔습니다. [기능 및 모드]에서 옵션을 고르세요. 다음 게임 시작 시 적용됩니다.
+Hard Mode imported
+	Hard Mode 가져오기 완료
+WhiteRecomp needs SDL2 for its window, and SDL2 is not installed.
+	WhiteRecomp 창에는 SDL2가 필요한데 SDL2가 설치되어 있지 않습니다.
+Install it now with %s? You will be asked for your password.
+	지금 %s(으)로 설치하시겠습니까? 암호를 묻습니다.
+Install SDL2
+	SDL2 설치
+Installing SDL2 failed (%s exited with %d).
+	SDL2 설치에 실패했습니다(%s이(가) %d(으)로 종료됨).
+Install it yourself, then start WhiteRecomp again:
+	직접 설치한 후 WhiteRecomp를 다시 시작하세요:
+SDL2 is not installed. Install it, then start WhiteRecomp again:
+	SDL2가 설치되어 있지 않습니다. 설치한 후 WhiteRecomp를 다시 시작하세요:
+WhiteRecomp could not open its window.
+	WhiteRecomp가 창을 열 수 없습니다.
+Quit
+	종료
+narrower than 16:9
+	16:9보다 좁음
+Cannot write %s: %v
+	%s을(를) 쓸 수 없습니다: %v
+Cannot read the disc image at %d
+	%d 위치에서 디스크 이미지를 읽을 수 없습니다
+Cannot write %s: is the disk full?
+	%s을(를) 쓸 수 없습니다: 디스크가 가득 찼나요?
+The game's movie folder (white_data/movie) is not there: choose the game's folder on the Home tab first.
+	게임의 동영상 폴더(white_data/movie)가 없습니다: 먼저 홈 탭에서 게임 폴더를 선택하세요.
+Reading %s
+	%s 읽는 중
+No PS3 cutscenes (Z*_PS3.WMP) found in %s: is it the FINAL FANTASY XIII PS3 disc?
+	%s에서 PS3 컷신(Z*_PS3.WMP)을 찾지 못했습니다: FINAL FANTASY XIII PS3 디스크가 맞나요?
+Needs FFmpeg with the ATRAC3plus decoder: install FFmpeg (Home > Requirements) and try again.
+	ATRAC3plus 디코더가 포함된 FFmpeg가 필요합니다: FFmpeg를 설치한 후(홈 > 요구 사항) 다시 시도하세요.
+FFmpeg through Wine: %s
+	Wine을 통한 FFmpeg: %s
+Cannot open %s
+	%s을(를) 열 수 없습니다
+Cannot read %s
+	%s을(를) 읽을 수 없습니다
+No cutscene of the disc matches this install's movies.
+	디스크의 어떤 컷신도 이 설치본의 동영상과 일치하지 않습니다.
+Every PS3 cutscene is in already.
+	모든 PS3 컷신이 이미 적용되어 있습니다.
+Not enough free space on the game's disk: the PS3 cutscenes need about %.1f GB, %.1f GB are free. Discard Movies (Home) or free some space, then try again.
+	게임 디스크의 여유 공간이 부족합니다: PS3 컷신에 약 %.1f GB가 필요하며, 여유 공간은 %.1f GB입니다. [동영상 삭제](홈)를 하거나 공간을 확보한 후 다시 시도하세요.
+Importing %d cutscenes (%.1f GB from the disc); the PC's are kept as .bak files.
+	컷신 %d개 가져오는 중(디스크에서 %.1f GB). PC판 컷신은 .bak 파일로 보관됩니다.
+Cutscene %d of %d (%s): reading
+	컷신 %d / %d (%s): 읽는 중
+Cutscene %d of %d (%s): reading the sound
+	컷신 %d / %d (%s): 사운드 읽는 중
+Cannot write %s
+	%s을(를) 쓸 수 없습니다
+Cutscene %d of %d (%s): writing the MP4
+	컷신 %d / %d (%s): MP4 쓰는 중
+Cutscene %d of %d (%s): writing the MP4, %d s
+	컷신 %d / %d (%s): MP4 쓰는 중, %d초
+Cannot rename %s to .bak (%v): left as the PC's
+	%s의 이름을 .bak으로 바꿀 수 없습니다(%v): PC판 그대로 둠
+Cannot put %s in place (%v)
+	%s을(를) 제자리에 둘 수 없습니다(%v)
+(no sound found: picture only)
+	(사운드를 찾지 못함: 영상만)
+(%d sound gaps)
+	(사운드 공백 %d개)
+Cannot write %s: %s kept as it is
+	%s을(를) 쓸 수 없습니다: %s은(는) 그대로 유지
+Cannot rename %s to .bak (%v)
+	%s의 이름을 .bak으로 바꿀 수 없습니다(%v)
+PS3 cutscenes: %d imported%s. The PC's are kept as .bak files: Features & Mods > PS3 Cutscenes can restore or discard them.
+	PS3 컷신: %d개 가져옴%s. PC판 컷신은 .bak 파일로 보관됩니다: [기능 및 모드] > PS3 컷신에서 복원하거나 삭제할 수 있습니다.
+, %d left as the PC's
+	, %d개는 PC판 그대로
+Cannot rename %s back: %v
+	%s의 이름을 되돌릴 수 없습니다: %v
+The PC's cutscenes are back (%d PS3 ones removed). Cutscenes the PC copy no longer had (discarded) need Convert Movies or a Steam file check.
+	PC판 컷신이 복원되었습니다(PS3 컷신 %d개 제거). PC 사본에 더 이상 없던(삭제된) 컷신은 [동영상 변환]이나 Steam 파일 확인이 필요합니다.
+PC cutscenes restored
+	PC 컷신 복원 완료
+Cannot delete %s
+	%s을(를) 삭제할 수 없습니다
+Discarded the PC cutscenes: %.1f GB freed. (Steam's Verify integrity of game files brings them back.)
+	PC 컷신을 삭제했습니다: %.1f GB 확보. (Steam의 게임 파일 무결성 확인으로 복원할 수 있습니다.)
+Crystarium Stats:
+	크리스타리움 능력치:
+The HP, Strength and Magic nodes trade places within each Crystarium stage
+	각 크리스타리움 단계 안에서 HP, 물리 공격력, 마법 공격력 노드의 위치가 서로 바뀝니다
+Crystarium Abilities:
+	크리스타리움 어빌리티:
+Each role's abilities move to other nodes of that role: earlier or later
+	각 롤의 어빌리티가 같은 롤의 다른 노드로 이동: 더 이르거나 더 늦게
+ATB & Accessory Nodes:
+	ATB 및 액세서리 노드:
+The ATB segment and accessory slot nodes move to a stat node of the same role, a stage earlier or later at most
+	ATB 칸과 액세서리 슬롯 노드가 같은 롤의 능력치 노드로 이동(최대 한 단계 앞뒤)
+CP Costs:
+	CP 비용:
+Each Crystarium node's CP cost changed by up to this much
+	각 크리스타리움 노드의 CP 비용이 최대 이만큼 변경
+Enemy Stats:
+	적 능력치:
+Each enemy's HP, Strength and Magic changed by up to this much
+	각 적의 HP, 물리 공격력, 마법 공격력이 최대 이만큼 변경
+Stagger & Chain:
+	브레이크 및 체인:
+How far each enemy's chain gauge must go to stagger, and how much its chain resists
+	각 적이 브레이크되기까지 체인 게이지가 얼마나 차야 하는지와 체인 저항
+Elemental Resistances:
+	속성 내성:
+Shuffle
+	섞기
+Random
+	무작위
+Shuffle: an enemy's own weaknesses and resistances move to other elements; Random: drawn anew (one element always hurts)
+	섞기: 적의 원래 약점과 내성이 다른 속성으로 이동. 무작위: 새로 정함(한 속성은 항상 통함)
+Physical & Magic Resistance:
+	물리 및 마법 내성:
+Shuffle: an enemy's physical and magic resistances trade places; Random: drawn anew (never immune to both)
+	섞기: 적의 물리 내성과 마법 내성이 서로 바뀜. 무작위: 새로 정함(둘 다 면역이 되지는 않음)
+Debuff Resistances:
+	약화 내성:
+Resistances to Deprotect, Deshell, Poison, Slow, Imperil, Curse, Pain, Daze, Defaith, Debrave, Dispel and Death (an immunity to Death stays)
+	디프로테스, 디셸, 포이즌, 슬로우, 임페릴, 커스, 페인, 데이즈, 디페이스, 디브레이브, 디스펠, 데스에 대한 내성(데스 면역은 유지)
+Enemy Drops:
+	적 드롭:
+The common and rare items enemies drop, traded among the enemies
+	적이 떨어뜨리는 일반 아이템과 레어 아이템을 적들끼리 교환
+Battle Shrouds:
+	전투 슈라우드:
+The shroud a battle can leave behind, traded among the battles
+	전투 후 남길 수 있는 슈라우드를 전투들끼리 교환
+Encounters:
+	인카운터:
+A battle may come with another formation of its area (its own kinds of enemies only; not bosses, missions or chapters 1 and 2)
+	전투가 같은 지역의 다른 적 구성으로 나올 수 있음(같은 종류의 적만. 보스, 미션, 1장과 2장 제외)
+Treasures:
+	보물:
+Contents & Amounts
+	내용물 및 수량
+What the treasure spheres and Cie'th Stone missions give, traded among them (key items stay); & Amounts: how many too
+	보물 구체와 시스의 비석 미션의 보상을 서로 교환(중요 아이템은 유지). 및 수량: 개수도 함께
+Shop Items:
+	상점 아이템:
+What each shop sells: every item it sells becomes another shop item
+	각 상점의 판매 품목: 판매하는 아이템이 각각 다른 상점 아이템으로 바뀜
+Shop Passes:
+	상점 패스:
+Which pass opens which shop
+	어떤 패스가 어떤 상점을 여는지
+Prices:
+	가격:
+Buying and selling prices changed by up to this much
+	구매 및 판매 가격이 최대 이만큼 변경
+Equipment Stats:
+	장비 능력치:
+Weapons' Strength and Magic, accessories' bonuses, and their growth per level
+	무기의 물리·마법 공격력, 액세서리 보너스, 레벨당 성장치
+Upgrade EXP:
+	강화 EXP:
+The experience weapons and accessories need to level up
+	무기와 액세서리의 레벨업에 필요한 경험치
+Weapon Passives:
+	무기 패시브:
+The weapons' special abilities, traded among each character's weapons
+	무기의 특수 어빌리티를 캐릭터별 무기끼리 교환
+Accessory Effects:
+	액세서리 효과:
+What each accessory does, traded between accessory families (upgrades keep the effect)
+	각 액세서리의 효과를 액세서리 계열끼리 교환(강화해도 효과 유지)
+Synthesis Groups:
+	합성 그룹:
+Which synthesis group each accessory belongs to (synthesized abilities)
+	각 액세서리가 속한 합성 그룹(합성 어빌리티)
+The game's music tracks traded among the scenes (the fanfare and jingles stay)
+	게임 음악 트랙을 장면끼리 교환(팡파르와 짧은 징글은 유지)
+Light
+	가벼움
+Standard
+	표준
+Chaos
+	카오스
+A newer version is available
+	새 버전이 있습니다
+Open Releases Page
+	릴리스 페이지 열기
+Normal Hair
+	일반 머리
+1 (Smaller)
+	1 (작게)
+5 (As Is)
+	5 (그대로)
+9 (Larger)
+	9 (크게)
+1 (Shorter)
+	1 (짧게)
+9 (Longer)
+	9 (길게)
+Red
+	빨강
+Violet
+	바이올렛
+Green
+	초록
+Pink
+	분홍
+Blue (As Is)
+	파랑 (그대로)
+Cyan
+	청록
+Purple
+	보라
+Grey
+	회색
+Silver
+	은색
+White
+	흰색
+Light Natural
+	밝은 자연색
+Lighter Natural
+	더 밝은 자연색
+Natural (As Is)
+	자연색 (그대로)
+Darker Natural
+	더 어두운 자연색
+Dark Natural
+	어두운 자연색
+Black
+	검정
+Hips
+	골반
+Legs
+	다리
+Waist
+	허리
+Butt
+	엉덩이
+Bust
+	가슴
+Biceps
+	이두근
+Arms
+	팔
+Neck
+	목
+Skirt
+	치마
+Sari Color
+	사리 색
+Fur Color
+	털 색
+Body Sculpting imported. Pick the shapes on Features & Mods, then Apply Sculpting.
+	Body Sculpting을 가져왔습니다. [기능 및 모드]에서 체형을 고른 후 [체형 적용]을 누르세요.
+Body Sculpting imported
+	Body Sculpting 가져오기 완료
+an if the launcher does not read: %s %s %s
+	런처가 읽지 못하는 if: %s %s %s
+the batch file does not end
+	배치 파일이 끝나지 않습니다
+the model file %s is not there
+	모델 파일 %s이(가) 없습니다
+an echo into another file: %q
+	다른 파일로의 echo: %q
+a goto without a label
+	레이블이 없는 goto
+a call without a label
+	레이블이 없는 call
+a call to a missing label :%s
+	없는 레이블 :%s에 대한 call
+a question the launcher does not know: %q
+	런처가 모르는 질문: %q
+a set /A the launcher does not read: %q
+	런처가 읽지 못하는 set /A: %q
+a set the launcher does not read: %q
+	런처가 읽지 못하는 set: %q
+a command the launcher does not run: %q
+	런처가 실행하지 않는 명령: %q
+a goto to a missing label :%s
+	없는 레이블 :%s(으)로의 goto
+Cannot read %s (import Body Sculpting again).
+	%s을(를) 읽을 수 없습니다(Body Sculpting을 다시 가져오세요).
+Import Body Sculpting's ZIP first.
+	먼저 Body Sculpting의 ZIP을 가져오세요.
+Body Sculpting reshapes HD Models+'s Ultimate models: import HD Models+ (Features & Mods) first.
+	Body Sculpting은 HD Models+의 얼티밋 모델 체형을 바꿉니다: 먼저 HD Models+를 가져오세요([기능 및 모드]).
+Copying HD Models+'s files
+	HD Models+ 파일 복사 중
+HD Models+'s SupportFiles/FF XIII HD Models.exe is missing: import HD Models+ again.
+	HD Models+의 SupportFiles/FF XIII HD Models.exe가 없습니다: HD Models+를 다시 가져오세요.
+Cannot copy XIII_Sculpting.bin into %s.
+	XIII_Sculpting.bin을 %s에 복사할 수 없습니다.
+The game's white_scr%s does not have the main characters' models.
+	게임의 white_scr%s에 주요 캐릭터 모델이 없습니다.
+The game's %s is not the original one (another mod's model, put into the game's files?). Body Sculpting starts from the original models: restore the game's files (Steam: Verify integrity of game files) and Apply again.
+	게임의 %s이(가) 원본이 아닙니다(다른 모드의 모델이 게임 파일에 들어갔나요?). Body Sculpting은 원본 모델에서 시작합니다: 게임 파일을 복원한 후(Steam: 게임 파일 무결성 확인) 다시 적용하세요.
+Sculpting %s
+	%s 체형 조정 중
+HD Models+'s Data/%s is missing: import HD Models+ again.
+	HD Models+의 Data/%s이(가) 없습니다: HD Models+를 다시 가져오세요.
+The models tool could not make %s's model (Data\%s: exit %d). Log: %s
+	모델 도구가 %s의 모델을 만들지 못했습니다(Data\%s: 종료 코드 %d). 로그: %s
+Every choice is as is: HD Models+'s models (or the game's) are used.
+	모든 선택이 그대로입니다: HD Models+ 모델(또는 게임 원래 모델)을 사용합니다.
+Body Sculpting applied to %d characters (HD Models+'s Ultimate models, sculpted). The game uses them the next time it starts.
+	Body Sculpting을 캐릭터 %d명에 적용했습니다(HD Models+의 얼티밋 모델에 체형 조정). 다음 게임 시작 시 사용됩니다.
+Body Sculpting applied
+	Body Sculpting 적용 완료
+(%s is still running: %d min so far)
+	(%s이(가) 아직 실행 중: 지금까지 %d분)
+Translation %s is for %s, not %s: its text may not fit this game.
+	번역 %s은(는) %s용이며 %s용이 아닙니다: 텍스트가 이 게임에 맞지 않을 수 있습니다.
+Translation %s%s imported (%d text files%s): it replaces the %s text. Chosen on Features & Mods > Language; it applies the next time the game starts.
+	번역 %s%s을(를) 가져왔습니다(텍스트 파일 %d개%s): %s 텍스트를 대체합니다. [기능 및 모드] > 언어에서 선택하며, 다음 게임 시작 시 적용됩니다.
+, %d lines that cannot be used: see above
+	, 사용할 수 없는 줄 %d개: 위 참고
+Cannot read translation.txt from the ZIP: %s.
+	ZIP에서 translation.txt를 읽을 수 없습니다: %s.
+Importing %s (%d files)
+	%s 가져오는 중(파일 %d개)
+Translation imported
+	번역 가져오기 완료
+Cannot copy %s to %s.
+	%s을(를) %s에 복사할 수 없습니다.
+Cannot replace %s.
+	%s을(를) 교체할 수 없습니다.
+Cannot move the pack to %s.
+	팩을 %s(으)로 옮길 수 없습니다.
+No text in %s.
+	%s에 텍스트가 없습니다.
+Cannot write in %s
+	%s에 쓸 수 없습니다
+Exported %d text files of the %s text to %s.
+	텍스트 파일 %d개(%s 텍스트)를 %s에 내보냈습니다.
+Text exported
+	텍스트 내보내기 완료
+None
+	없음
+Export Text…
+	텍스트 내보내기…
+A pack of translated text (menus, subtitles, all of it): Export Text… writes the game's to start one
+	번역된 텍스트 팩(메뉴, 자막 등 전부): [텍스트 내보내기…]로 게임 텍스트를 써서 새 팩을 시작할 수 있습니다
+Replaces the %s text, by %s
+	%s 텍스트 대체, 제작: %s
+Replaces the %s text
+	%s 텍스트 대체
+Exporting the %s text (%d files)
+	%s 텍스트 내보내는 중(파일 %d개)
+line %d: no tab after the ID
+	%d번째 줄: ID 뒤에 탭이 없습니다
+line %d (%s): %q is not a character the game has (or a broken {..} code)
+	%d번째 줄(%s): %q은(는) 게임에 없는 문자입니다(또는 잘못된 {..} 코드)
+a DLL it needs is missing
+	필요한 DLL이 없음
+a DLL it needs is the wrong version
+	필요한 DLL의 버전이 다름
+it or a DLL it needs is not a 64-bit program
+	이 프로그램 또는 필요한 DLL이 64비트 프로그램이 아님
+it crashed
+	비정상 종료됨
+%s, packed by mksquashfs
+	%s, mksquashfs로 패킹됨
+%s cannot be used: %s.
+	%s을(를) 사용할 수 없습니다: %s.
+%s system files: %s (%d files changed)
+	%s 시스템 파일: %s (%d개 파일 변경됨)
+%s does not compile:
+	%s이(가) 컴파일되지 않습니다:
+%s's system.win32.%s is %d bytes, not %d: not the version this launcher knows (v2.0). Get it with Get.
+	%s의 system.win32.%s 크기가 %d바이트입니다(%d바이트가 아님): 이 런처가 아는 버전(v2.0)이 아닙니다. [받기]로 받으세요.
+%s: the %s icons
+	%s: %s 아이콘
+%s: GCC (the game is built with Clang here)
+	%s: GCC(여기서는 게임을 Clang으로 빌드함)
+%s (it has no H.264 encoder: it cannot convert the movies)
+	%s(H.264 인코더가 없어 동영상을 변환할 수 없음)
+%s could not be started.
+	%s을(를) 시작할 수 없습니다.
+%s It found: %s
+	%s 찾은 항목: %s
+%s did not finish in time and was stopped (no internet connection, a very slow download, or it waited for something). Try again, or install it yourself.
+	%s이(가) 제시간에 끝나지 않아 중지되었습니다(인터넷 연결이 없거나, 다운로드가 매우 느리거나, 무언가를 기다리고 있었음). 다시 시도하거나 직접 설치하세요.
+%s could not run (%s).
+	%s을(를) 실행할 수 없습니다(%s).
+%s ended with code %d. What it printed is in the log above.
+	%s이(가) 코드 %d(으)로 종료되었습니다. 출력 내용은 위의 로그에 있습니다.
+%d .dat files
+	.dat 파일 %d개
+%d .dat files in this folder.
+	이 폴더에 .dat 파일 %d개가 있습니다.
+%s, SHA-256 %s…. This launcher needs the Steam release's own ffxiiiimg.exe: in Steam, Properties > Installed Files > Verify integrity of game files, and do not patch it again (WhiteRecomp has its own 4GB mode)
+	%s, SHA-256 %s…. 이 런처에는 Steam판 원본 ffxiiiimg.exe가 필요합니다: Steam에서 속성 > 설치된 파일 > 게임 파일 무결성 확인을 실행하고, 다시 패치하지 마세요(WhiteRecomp에는 자체 4GB 모드가 있습니다)
+%s: %d of %d files (%.1f of %.1f GB)
+	%s: %d / %d개 파일(%.1f / %.1f GB)
+%s, checking %s
+	%s, %s 확인 중
+%s, now %s
+	%s, 현재 %s
+%s(exit %d)
+	%s(종료 코드 %d)
+%s is not a ZIP file (or it is damaged).
+	%s은(는) ZIP 파일이 아닙니다(또는 손상되었습니다).
+%s is not a mod this launcher can import. Import ZIP… takes: the FF XIII HD Project's ZIP (HD Textures), the HD Fonts and GUI mod, the Gameplay Tweaks mod's Hard Mode file, HD Models+, Body Sculpting, Console Button Prompts, or a translation pack. Each section's Get button opens its mod's page.
+	%s은(는) 이 런처가 가져올 수 있는 모드가 아닙니다. [ZIP 가져오기…]로 가져올 수 있는 것: FF XIII HD Project의 ZIP(HD 텍스처), HD Fonts and GUI 모드, Gameplay Tweaks 모드의 Hard Mode 파일, HD Models+, Body Sculpting, Console Button Prompts 또는 번역 팩. 각 섹션의 [받기] 버튼은 해당 모드의 페이지를 엽니다.
+%s is not the FF XIII HD Project's ZIP (it has no %s). Get it with Get, from %s.
+	%s은(는) FF XIII HD Project의 ZIP이 아닙니다(%s 없음). %s에서 [받기]로 받으세요.
+%d of the ZIP's %d files were already unpacked (an earlier import's): kept.
+	ZIP의 파일 %d / %d개가 이미 압축 해제되어 있었습니다(이전 가져오기에서): 유지합니다.
+%.1f GB freed
+	%.1f GB 확보
+%d of the game's original archives that the HD Project's copies replace are deleted%s, freeing %.1f GB. The game then uses the HD textures only (HD Textures stays On), and the original game cannot start without them. To get them back, verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files).
+	HD Project의 사본으로 대체되는 게임 원본 아카이브 %d개%s이(가) 삭제되어 %.1f GB가 확보됩니다. 이후 게임은 HD 텍스처만 사용하며(HD 텍스처는 켜진 상태로 유지), 이 아카이브 없이는 원래 게임을 시작할 수 없습니다. 되돌리려면 Steam에서 게임 파일을 확인하세요(속성 > 설치된 파일 > 게임 파일 무결성 확인).
+%s is a RAR archive this launcher cannot read (encrypted, multi-part, or damaged).
+	%s은(는) 이 런처가 읽을 수 없는 RAR 아카이브입니다(암호화, 분할 압축 또는 손상).
+%s is an old RAR (RAR 4) archive: unpack it with 7-Zip or WinRAR and make a ZIP of it, or get the mod again.
+	%s은(는) 오래된 RAR(RAR 4) 아카이브입니다: 7-Zip이나 WinRAR로 압축을 풀어 ZIP으로 만들거나, 모드를 다시 받으세요.
+%s is the Gameplay Tweaks mod's main file, not its Hard Mode file. On the mod's page (Features & Mods > Hard Mode > Get), under Files, download the file named "Hard Mode" (Hard Mode-5-1-16-….zip) and Import that ZIP.
+	%s은(는) Hard Mode 파일이 아니라 Gameplay Tweaks 모드의 메인 파일입니다. 모드 페이지(기능 및 모드 > Hard Mode (하드 모드) > 받기)의 Files에서 "Hard Mode"라는 이름의 파일(Hard Mode-5-1-16-….zip)을 다운로드한 후 그 ZIP을 가져오세요.
+%s is not the HD Fonts and GUI mod (it has no hd_textures/hash_database.txt). Get it with Get, from %s.
+	%s은(는) HD Fonts and GUI 모드가 아닙니다(hd_textures/hash_database.txt 없음). %s에서 [받기]로 받으세요.
+%d of the %d files were already unpacked (an earlier import's): kept.
+	파일 %d / %d개가 이미 압축 해제되어 있었습니다(이전 가져오기에서): 유지합니다.
+%s has no Data/%s: not the HD Models+ version this launcher knows (4.1.7).
+	%s에 Data/%s이(가) 없습니다: 이 런처가 아는 HD Models+ 버전(4.1.7)이 아닙니다.
+%s has no SupportFiles/FF XIII HD Models.exe.
+	%s에 SupportFiles/FF XIII HD Models.exe가 없습니다.
+Game: %s (ready)
+	게임: %s (준비됨)
+%s written
+	%s 작성 완료
+%s (asks for admin)
+	%s (관리자 권한 요청)
+%s — failed
+	%s — 실패
+%s — done
+	%s — 완료
+%s   (%d:%02d on this step)
+	%s   (이 단계 %d:%02d)
+%d x %d (Default)
+	%d x %d (기본값)
+%d nits
+	%d 니트
+%s; no Build needed
+	%s. 빌드 필요 없음
+%d (Best)
+	%d(최적)
+%s (Clang makes a faster game; no PGO with GCC)
+	%s (Clang이 더 빠른 게임을 만듦. GCC는 PGO 없음)
+%d Bink movies (.wmp) that have their MP4 are cut down to their header, freeing %.1f GB. The game keeps playing the MP4s; to get the originals back, verify the game's files in Steam.
+	MP4가 있는 Bink 동영상(.wmp) %d개를 헤더만 남기고 줄여 %.1f GB를 확보합니다. 게임은 계속 MP4를 재생합니다. 원본을 되돌리려면 Steam에서 게임 파일을 확인하세요.
+%d movies without an MP4 are kept whole.
+	MP4가 없는 동영상 %d개는 그대로 유지됩니다.
+%s could not be installed automatically
+	%s을(를) 자동으로 설치할 수 없습니다
+%s has no %s: not the Hard Mode version this launcher knows (1.16).
+	%s에 %s이(가) 없습니다: 이 런처가 아는 Hard Mode 버전(1.16)이 아닙니다.
+%d movies were discarded by an older launcher, which converted only the first of the cutscenes a movie file can hold: the others are gone from them. To get them back, have Steam verify the game's files (Properties > Installed Files > Verify integrity), then Convert Movies again.
+	동영상 %d개가 이전 런처에 의해 삭제되었습니다. 이전 런처는 동영상 파일 하나에 담길 수 있는 컷신 중 첫 번째만 변환했으므로 나머지 컷신은 사라졌습니다. 되돌리려면 Steam에서 게임 파일을 확인한 후(속성 > 설치된 파일 > 무결성 확인) 다시 [동영상 변환]을 실행하세요.
+%s is not a disc image this can read (no ISO 9660 file system in it). It needs the image of the FINAL FANTASY XIII PS3 disc, as dumped (decrypted: a .iso or .dec.iso).
+	%s은(는) 읽을 수 있는 디스크 이미지가 아닙니다(ISO 9660 파일 시스템 없음). 덤프한 그대로의 FINAL FANTASY XIII PS3 디스크 이미지가 필요합니다(복호화된 .iso 또는 .dec.iso).
+%s: %d cutscene files in %s (sectors of %d bytes)
+	%s: 컷신 파일 %d개, 위치 %s (섹터 %d바이트)
+%s has no movie header: the disc image is still encrypted? (It needs the decrypted image.)
+	%s에 동영상 헤더가 없습니다: 디스크 이미지가 아직 암호화되어 있나요? (복호화된 이미지가 필요합니다.)
+%s: the PC has no %s: left out
+	%s: PC판에 %s이(가) 없음: 제외
+%s: %d cutscenes, the PC's %s %d: left out (they do not match)
+	%s: 컷신 %d개, PC판 %s은(는) %d개: 제외(일치하지 않음)
+%s: the PS3 stream could not be read: left as the PC's
+	%s: PS3 스트림을 읽을 수 없음: PC판 그대로 유지
+%s: cannot copy the PS3 stream out (is the disk full?)
+	%s: PS3 스트림을 복사해 낼 수 없음(디스크가 가득 찼나요?)
+%s: FFmpeg failed: left as the PC's
+	%s: FFmpeg 실패: PC판 그대로 유지
+%s: from the PS3%s
+	%s: PS3판에서 가져옴%s
+%d PS3 cutscenes imported
+	PS3 컷신 %d개 가져옴
+%s is out on GitHub (this launcher is %s). Download the new launcher from the releases page, then Build again with it.
+	GitHub에 %s이(가) 나왔습니다(이 런처는 %s). 릴리스 페이지에서 새 런처를 다운로드한 후 그 런처로 다시 [빌드]하세요.
+%s has no %s: not the Body Sculpting version this launcher knows (4.0.5).
+	%s에 %s이(가) 없습니다: 이 런처가 아는 Body Sculpting 버전(4.0.5)이 아닙니다.
+%s has no XIII_Sculpting.bin.
+	%s에 XIII_Sculpting.bin이 없습니다.
+%q is not one of %q's keys
+	%q은(는) %q의 키가 아닙니다
+%s has no :CONTSCULPT
+	%s에 :CONTSCULPT가 없습니다
+%s: %s (is HD Models+ 4.1.7 imported?)
+	%s: %s (HD Models+ 4.1.7을 가져왔나요?)
+%s's HD Models+ Ultimate model could not be sculpted (its .txt has no SCULPTING line: HD Models+ older than the mod?).
+	%s의 HD Models+ 얼티밋 모델의 체형을 조정할 수 없습니다(.txt에 SCULPTING 줄이 없음: HD Models+가 이 모드보다 오래된 버전인가요?).
+%s did not finish within %d minutes: stopped.
+	%s이(가) %d분 안에 끝나지 않아 중지했습니다.
+%s did not finish within %d seconds: stopped.
+	%s이(가) %d초 안에 끝나지 않아 중지했습니다.
+%s printed nothing for %d minutes (stalled?): stopped.
+	%s이(가) %d분 동안 아무것도 출력하지 않아(멈춤?) 중지했습니다.
+%s printed nothing for %d seconds (stalled?): stopped.
+	%s이(가) %d초 동안 아무것도 출력하지 않아(멈춤?) 중지했습니다.
+%s could not be stopped (it may run as administrator): the launcher no longer waits for it.
+	%s을(를) 중지할 수 없습니다(관리자 권한으로 실행 중일 수 있음): 런처는 더 이상 기다리지 않습니다.
+%s did not finish in time: stopped.
+	%s이(가) 제시간에 끝나지 않아 중지했습니다.
+%s: %d more
+	%s: 외 %d개
+%s: its translation.txt names no language it replaces (base = english, french, german, italian, spanish, japanese, koreana or tchinese).
+	%s: translation.txt에 대체할 언어가 지정되어 있지 않습니다(base = english, french, german, italian, spanish, japanese, koreana 또는 tchinese).
+%s has no translation.txt.
+	%s에 translation.txt가 없습니다.
+%s: its translation.txt names no language it replaces.
+	%s: translation.txt에 대체할 언어가 지정되어 있지 않습니다.
+%d text files left out: not the game's text layout (placeholders such as "event test").
+	텍스트 파일 %d개 제외: 게임의 텍스트 구성이 아닙니다("event test" 같은 자리 표시자).
+%s is not a filelist this launcher reads
+	%s은(는) 이 런처가 읽는 filelist가 아닙니다
+%d of %d
+	%d / %d
+ and the mod's ZIP
+	 및 모드의 ZIP

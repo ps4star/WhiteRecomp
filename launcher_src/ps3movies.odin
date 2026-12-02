@@ -604,8 +604,8 @@ ps3_import_task :: proc(t: ^Task, path: string) {
 			ps3.done += size
 			imported += 1
 			note := ""
-			if !info.has_audio {note = strings.concatenate({note, " (no sound found: picture only)"}, context.temp_allocator)}
-			if info.resyncs > 0 {note = strings.concatenate({note, fmt.tprintf(" (%d sound gaps)", info.resyncs)}, context.temp_allocator)}
+			if !info.has_audio {note = strings.concatenate({note, " ", tr("(no sound found: picture only)")}, context.temp_allocator)}
+			if info.resyncs > 0 {note = strings.concatenate({note, " ", trf("(%d sound gaps)", info.resyncs)}, context.temp_allocator)}
 			logf(t, "%s: from the PS3%s", base, note)
 		}
 		// all of this movie's streams in: the PC .wmp aside (its headers kept for the game's player)

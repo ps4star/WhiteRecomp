@@ -374,7 +374,7 @@ bat_cond :: proc(b: ^Bat, n: Bat_Node) -> bool {
 	case "LEQ": r = c <= 0
 	case "GTR": r = c > 0
 	case "GEQ": r = c >= 0
-	case: b.err = fmt.tprintf("an if the launcher does not read: %s %s %s", n.x, n.op, n.y); return false
+	case: b.err = trf("an if the launcher does not read: %s %s %s", n.x, n.op, n.y); return false
 	}
 	return r != n.not_
 }
@@ -391,7 +391,7 @@ bat_exec :: proc(b: ^Bat, nodes: []Bat_Node) {
 		case .For:
 			name := strings.to_lower(filepath.base(strings.trim_space(bat_bang(n.text, b.vars))), context.temp_allocator)
 			src, has := b.files[name]
-			if !has {b.err = fmt.tprintf("the model file %s is not there", name); return}
+			if !has {b.err = trf("the model file %s is not there", name); return}
 			src2, _ := strings.replace_all(src, "\r", "", context.temp_allocator)
 			for raw in strings.split(src2, "\n", context.temp_allocator) {
 				line := strings.trim_left(raw, " \t") // (for /F "tokens=*": leading spaces gone, blank and ; lines skipped)
@@ -411,7 +411,7 @@ bat_exec :: proc(b: ^Bat, nodes: []Bat_Node) {
 		case strings.has_prefix(l, "@echo ") || strings.has_prefix(l, "echo "):
 			body := t[strings.index_byte(t, ' ') + 1:]
 			if r := strings.last_index(body, ">>"); r >= 0 { 	// (echo text >> file: the text as cmd writes it, its spaces too)
-				if !strings.has_suffix(strings.to_lower(strings.trim_space(body[r + 2:]), context.temp_allocator), "_sculpt.txt") {b.err = fmt.tprintf("an echo into another file: %q", t); return}
+				if !strings.has_suffix(strings.to_lower(strings.trim_space(body[r + 2:]), context.temp_allocator), "_sculpt.txt") {b.err = trf("an echo into another file: %q", t); return}
 				strings.write_string(b.out, body[:r])
 				strings.write_string(b.out, "\r\n")
 			} else if !strings.contains(body, "Default") {b.prompt = strings.trim_space(body)}
@@ -423,7 +423,7 @@ bat_exec :: proc(b: ^Bat, nodes: []Bat_Node) {
 			w := strings.fields(t[6:], context.temp_allocator)
 			if len(w) == 0 {b.err = "a call without a label"; return}
 			to, has := b.labels[strings.to_lower(w[0], context.temp_allocator)]
-			if !has {b.err = fmt.tprintf("a call to a missing label :%s", w[0]); return}
+			if !has {b.err = trf("a call to a missing label :%s", w[0]); return}
 			saved := b.args
 			b.args = w[1:]
 			bat_run_from(b, to)
@@ -436,24 +436,24 @@ bat_exec :: proc(b: ^Bat, nodes: []Bat_Node) {
 			q := bat_q(msg)
 			if msg == "" || strings.has_prefix(q, "1   2") {q = bat_q(b.prompt)}
 			key, has := b.answers[q]
-			if !has {b.err = fmt.tprintf("a question the launcher does not know: %q", q); return}
+			if !has {b.err = trf("a question the launcher does not know: %q", q); return}
 			at := strings.index(strings.to_lower(keys, context.temp_allocator), strings.to_lower(key, context.temp_allocator))
-			if at < 0 {b.err = fmt.tprintf("%q is not one of %q's keys", key, q); return}
+			if at < 0 {b.err = trf("%q is not one of %q's keys", key, q); return}
 			b.vars["errorlevel"] = fmt.tprintf("%d", at + 1)
 		case strings.has_prefix(l, "set /a "):
 			s := t[7:]
 			eq := strings.index_byte(s, '=')
 			v, ok := eq < 0 ? 0 : 0, eq >= 0
 			if ok {v, ok = bat_calc(s[eq + 1:], b.vars)}
-			if !ok {b.err = fmt.tprintf("a set /A the launcher does not read: %q", t); return}
+			if !ok {b.err = trf("a set /A the launcher does not read: %q", t); return}
 			b.vars[strings.to_lower(strings.trim_space(s[:eq]), context.temp_allocator)] = fmt.tprintf("%d", v)
 		case strings.has_prefix(l, "set "):
 			s := t[4:]
 			eq := strings.index_byte(s, '=')
-			if eq < 0 {b.err = fmt.tprintf("a set the launcher does not read: %q", t); return}
+			if eq < 0 {b.err = trf("a set the launcher does not read: %q", t); return}
 			b.vars[strings.to_lower(s[:eq], context.temp_allocator)] = s[eq + 1:]
 		case:
-			b.err = fmt.tprintf("a command the launcher does not run: %q", t)
+			b.err = trf("a command the launcher does not run: %q", t)
 			return
 		}
 	}
@@ -477,7 +477,7 @@ bat_run_from :: proc(b: ^Bat, start: int) {
 			case "modifymodel", "endbatch", "missingfiles": b.stop = to; return
 			}
 			at, has := b.labels[to]
-			if !has {b.err = fmt.tprintf("a goto to a missing label :%s", to); return}
+			if !has {b.err = trf("a goto to a missing label :%s", to); return}
 			i = at
 		}
 	}
@@ -509,7 +509,7 @@ sculpt_models :: proc(c: int, dir: string) -> map[string]string {
 sculpt_make_txt :: proc(c: int, answers: map[string]string, models: map[string]string) -> (out: string, err: string) {
 	ch := SCULPT_CHARS[c]
 	d, rerr := os.read_entire_file(pjoin({sculpt_src_dir(), ch.bat}, context.temp_allocator), context.temp_allocator)
-	if rerr != nil {return "", fmt.tprintf("Cannot read %s (import Body Sculpting again).", ch.bat)}
+	if rerr != nil {return "", trf("Cannot read %s (import Body Sculpting again).", ch.bat)}
 	text, _ := strings.replace_all(string(d), "\r", "", context.temp_allocator)
 	o := strings.builder_make(context.temp_allocator)
 	b := Bat {
@@ -531,11 +531,11 @@ sculpt_make_txt :: proc(c: int, answers: map[string]string, models: map[string]s
 		// (what the batch file sets before :CONTSCULPT, its model file: set file=...)
 		if cont < 0 && strings.has_prefix(strings.to_lower(s, context.temp_allocator), "set file=") {b.vars["file"] = s[9:]}
 	}
-	if cont < 0 {return "", fmt.tprintf("%s has no :CONTSCULPT", ch.bat)}
+	if cont < 0 {return "", trf("%s has no :CONTSCULPT", ch.bat)}
 	b.vars["errorlevel"] = "0"
 	bat_run_from(&b, cont)
-	if b.err != "" {return "", fmt.tprintf("%s: %s (is HD Models+ 4.1.7 imported?)", ch.bat, b.err)}
-	if b.stop != "modifymodel" {return "", fmt.tprintf("%s's HD Models+ Ultimate model could not be sculpted (its .txt has no SCULPTING line: HD Models+ older than the mod?).", ch.name)}
+	if b.err != "" {return "", trf("%s: %s (is HD Models+ 4.1.7 imported?)", ch.bat, b.err)}
+	if b.stop != "modifymodel" {return "", trf("%s's HD Models+ Ultimate model could not be sculpted (its .txt has no SCULPTING line: HD Models+ older than the mod?).", ch.name)}
 	return strings.to_string(o), ""
 }
 

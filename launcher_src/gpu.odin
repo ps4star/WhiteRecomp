@@ -140,6 +140,24 @@ gpu_scan :: proc() {
 	gpus = list
 }
 
+// Options > GPU's note for a chosen GPU, by its kind (whole sentences: each translated as it is)
+GPU_KIND_NOTES := [5]string {
+	"This discrete GPU, whatever the scores; no Build needed",
+	"This integrated GPU, whatever the scores; no Build needed",
+	"This virtual GPU, whatever the scores; no Build needed",
+	"This CPU renderer, whatever the scores; no Build needed",
+	"This GPU, whatever the scores; no Build needed",
+}
+gpu_kind_index :: proc(kind: string) -> int {
+	switch kind {
+	case "discrete": return 0
+	case "integrated": return 1
+	case "virtual": return 2
+	case "CPU": return 3
+	}
+	return 4
+}
+
 // the GPU Auto takes (the first of equal scores, as the game), -1 none listed
 gpu_auto :: proc() -> int {
 	if !sync.atomic_load(&gpu_scanned) {return -1}

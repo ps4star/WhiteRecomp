@@ -125,10 +125,10 @@ quiet_child_errors :: proc() {
 // What an exit code means when it is a Windows status (a program that could not run at all).
 child_failure :: proc(code: int) -> string {
 	switch u32(code) {
-	case 0xC0000135: return "a DLL it needs is missing"
-	case 0xC0000139: return "a DLL it needs is the wrong version"
-	case 0xC000007B: return "it or a DLL it needs is not a 64-bit program"
-	case 0xC0000005: return "it crashed"
+	case 0xC0000135: return tr("a DLL it needs is missing")
+	case 0xC0000139: return tr("a DLL it needs is the wrong version")
+	case 0xC000007B: return tr("it or a DLL it needs is not a 64-bit program")
+	case 0xC0000005: return tr("it crashed")
 	}
 	return ""
 }

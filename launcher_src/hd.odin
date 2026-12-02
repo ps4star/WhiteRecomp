@@ -93,7 +93,8 @@ hd_zip_path: string
 hd_import_start :: proc(zip: string) {
 	delete(hd_zip_path)
 	hd_zip_path = strings.clone(zip)
-	if task_start("HD Textures", proc(t: ^Task) {hd_import_any(t, hd_zip_path)}) {tab = .Home} // (its progress and log: on Home, as a Build's)
+	// (named "Import" until the archive says which mod it is: hd_import_any renames it)
+	if task_start("Import", proc(t: ^Task) {hd_import_any(t, hd_zip_path)}) {tab = .Home} // (its progress and log: on Home, as a Build's)
 }
 
 // ---------------------------------------------------------------------------------------------- ZIP reading
@@ -205,9 +206,9 @@ zip_progress :: proc(p: ^Zip_Progress, cur: u64, force := false) -> bool {
 	p.last = time.tick_now()
 	d := p.done + cur
 	frac := f32(f64(d) / f64(max(p.total, 1)))
-	s := fmt.tprintf("%s: %d of %d files (%.1f of %.1f GB)", p.what, p.n, p.files, f64(d) / 1e9, f64(p.total) / 1e9)
-	if cur > 0 && p.name != "" {s = fmt.tprintf("%s, %s %s", s, p.checking ? "checking" : "now", filepath.base(p.name))}
-	set_status(p.t, p.lo + (p.hi - p.lo) * min(frac, 1), "%s", s)
+	s := trf("%s: %d of %d files (%.1f of %.1f GB)", tr(p.what), p.n, p.files, f64(d) / 1e9, f64(p.total) / 1e9)
+	if cur > 0 && p.name != "" {s = p.checking ? trf("%s, checking %s", s, filepath.base(p.name)) : trf("%s, now %s", s, filepath.base(p.name))}
+	set_status(p.t, p.lo + (p.hi - p.lo) * min(frac, 1), "%s", s) // (s already translated)
 	return true
 }
 
@@ -530,7 +531,11 @@ hd_import_task :: proc(t: ^Task, zip_path: string) {
 	}
 	for n in HD_NEEDS {
 		if !have[strings.to_lower(n, context.temp_allocator)] || ntex == 0 {
-			logf(t, "%s is not the FF XIII HD Project's ZIP (it has no %s). Get it with Get, from %s.", filepath.base(zip_path), ntex == 0 ? "textures/" : n, HD_URL)
+			if ntex == 0 { 	// (nothing of the HD Project's: likely another mod -- what Import takes)
+				logf(t, "%s is not a mod this launcher can import. Import ZIP… takes: the FF XIII HD Project's ZIP (HD Textures), the HD Fonts and GUI mod, the Gameplay Tweaks mod's Hard Mode file, HD Models+, Body Sculpting, Console Button Prompts, or a translation pack. Each section's Get button opens its mod's page.", filepath.base(zip_path))
+			} else {
+				logf(t, "%s is not the FF XIII HD Project's ZIP (it has no %s). Get it with Get, from %s.", filepath.base(zip_path), n, HD_URL)
+			}
 			t.failed = true
 			return
 		}
@@ -966,7 +971,7 @@ hd_discard_task :: proc(t: ^Task) {
 	gdir := game_out_dir()
 	if file_exists(pjoin({gdir, GAME_NAME + ".cfg"}, context.temp_allocator)) {_ = write_cfg(gdir)}
 	_ = total
-	logf(t, "Discarded %d of the game's original archives%s: %.1f GB freed. HD Textures stays On; Steam's Verify integrity of game files brings the originals back.", n, zip != "" ? " and the mod's ZIP" : "", f64(freed) / 1e9)
+	logf(t, "Discarded %d of the game's original archives%s: %.1f GB freed. HD Textures stays On; Steam's Verify integrity of game files brings the originals back.", n, zip != "" ? tr(" and the mod's ZIP") : "", f64(freed) / 1e9)
 	set_status(t, 1, "%.1f GB freed", f64(freed) / 1e9)
 }
 
@@ -981,7 +986,7 @@ draw_hd_discard_confirm :: proc(g: ^Gui) {
 	zip := hd_zip_file()
 	zsize: i64 = 0
 	if zip != "" {if fi, err := os.stat(zip, context.temp_allocator); err == nil {zsize = fi.size}}
-	text := fmt.tprintf("%d of the game's original archives that the HD Project's copies replace are deleted%s, freeing %.1f GB. The game then uses the HD textures only (HD Textures stays On), and the original game cannot start without them. To get them back, verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files).", len(list), zip != "" ? fmt.tprintf(", and the mod's ZIP (%s)", filepath.base(zip)) : "", f64(total + zsize) / 1e9)
+	text := trf("%d of the game's original archives that the HD Project's copies replace are deleted%s, freeing %.1f GB. The game then uses the HD textures only (HD Textures stays On), and the original game cannot start without them. To get them back, verify the game's files in Steam (Properties > Installed Files > Verify integrity of game files).", len(list), zip != "" ? trf(", and the mod's ZIP (%s)", filepath.base(zip)) : "", f64(total + zsize) / 1e9)
 	paragraph(g, g.font, text, {in_.x, y, in_.w, 0}, TEXT, px(g, 2))
 	btns := dialog_buttons(g, box)
 	yes, no := ui.columns(btns, 0, 2, px(g, 8)), ui.columns(btns, 1, 2, px(g, 8))
@@ -1006,6 +1011,7 @@ hd_import_any :: proc(t: ^Task, path: string) {
 		if !ok {logf(t, "%s is a RAR archive this launcher cannot read (encrypted, multi-part, or damaged).", filepath.base(path)); t.failed = true; return}
 		files := make([dynamic]Gui_File, context.temp_allocator)
 		for e in entries {if !e.dir {append(&files, Gui_File{name = e.name, size = e.usize, rar = e})}}
+		task_rename(t, "HD Fonts and GUI")
 		hd_gui_import(t, path, f, files[:], true)
 		return
 	}
@@ -1016,14 +1022,22 @@ hd_import_any :: proc(t: ^Task, path: string) {
 		return
 	}
 	if entries, ok := zip_entries(f, context.temp_allocator); ok {
-		if hard_is_mod(entries[:]) {defer os.close(f); hard_import(t, path, f, entries[:]); return} // (Hard Mode: mods.odin)
-		if sculpt_is_mod(entries[:]) {defer os.close(f); sculpt_import(t, path, f, entries[:]); return} // (Body Sculpting: sculpt.odin)
-		if hdm_is_mod(entries[:]) {defer os.close(f); hdm_import(t, path, f, entries[:]); return} // (HD Models+: hdmodels.odin)
-		if bb_is_mod(entries[:]) {defer os.close(f); bb_import(t, path, f, entries[:]); return} // (Better Button Icons: buttons.odin)
-		if tl_is_pack(entries[:]) {defer os.close(f); tl_import(t, path, f, entries[:]); return} // (a translation pack: translation.odin)
+		if hard_is_mod(entries[:]) {defer os.close(f); task_rename(t, "Hard Mode"); hard_import(t, path, f, entries[:]); return} // (Hard Mode: mods.odin)
+		if hard_is_main_file(entries[:]) { 	// (#53: the same Nexus page's main file, not its Hard Mode one)
+			os.close(f)
+			task_rename(t, "Hard Mode")
+			logf(t, "%s is the Gameplay Tweaks mod's main file, not its Hard Mode file. On the mod's page (Features & Mods > Hard Mode > Get), under Files, download the file named \"Hard Mode\" (Hard Mode-5-1-16-….zip) and Import that ZIP.", filepath.base(path))
+			t.failed = true
+			return
+		}
+		if sculpt_is_mod(entries[:]) {defer os.close(f); task_rename(t, "Body Sculpting"); sculpt_import(t, path, f, entries[:]); return} // (Body Sculpting: sculpt.odin)
+		if hdm_is_mod(entries[:]) {defer os.close(f); task_rename(t, "HD Models+"); hdm_import(t, path, f, entries[:]); return} // (HD Models+: hdmodels.odin)
+		if bb_is_mod(entries[:]) {defer os.close(f); task_rename(t, "Better Button Icons"); bb_import(t, path, f, entries[:]); return} // (Better Button Icons: buttons.odin)
+		if tl_is_pack(entries[:]) {defer os.close(f); task_rename(t, "Translation"); tl_import(t, path, f, entries[:]); return} // (a translation pack: translation.odin)
 		for e in entries {
 			if strings.has_suffix(strings.to_lower(e.name, context.temp_allocator), "hd_textures/hash_database.txt") {
 				defer os.close(f)
+				task_rename(t, "HD Fonts and GUI")
 				files := make([dynamic]Gui_File, context.temp_allocator)
 				for z in entries {if !strings.has_suffix(z.name, "/") {append(&files, Gui_File{name = z.name, size = z.usize, zip = z})}}
 				hd_gui_import(t, path, f, files[:], false)
@@ -1032,6 +1046,7 @@ hd_import_any :: proc(t: ^Task, path: string) {
 		}
 	}
 	os.close(f)
+	task_rename(t, "HD Textures")
 	hd_import_task(t, path) // (the HD Project's ZIP, or not a mod at all: it says which)
 }
 

@@ -259,7 +259,7 @@ draw_input_map :: proc(g: ^Gui, r: ui.Rect) {
 			note_text(g, len(remapped) == 0 ? "No keys remapped: every key is the game's own" : "Press a key, then the key of the game it is to act as", note, DIM)
 		} else {
 			if button(g, btn, "Cancel", true) {im_capture = 0}
-			msg := im_capture == 1 ? "Press the key to change…" : fmt.tprintf("Now press the key of the game that %s is to act as…", sc_name(im_phys))
+			msg := im_capture == 1 ? tr("Press the key to change…") : trf("Now press the key of the game that %s is to act as…", sc_name(im_phys))
 			label(g, g.bold, msg, note, ACCENT, raw = true)
 			if input_ctx != nil && im_capture != 0 {
 				if src, ok := input.listen(input_ctx, modifier_keys = true); ok {

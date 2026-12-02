@@ -11,6 +11,7 @@ package launcher
 // order (the same character is drawn a little differently in Japanese and Chinese). The choice is kept in the data
 // folder's language.txt (not in settings.txt: it has nothing to do with a Build).
 
+import "core:fmt"
 import "core:os"
 import "core:strings"
 import i18n "shared:iv_i18n"
@@ -92,11 +93,27 @@ lang_select :: proc(i: int) {
 	if i == 0 {i18n.set_language(&catalog, "en")}
 }
 
-// s in the chosen language (s itself where it has none)
+// s in the chosen language (s itself where it has none). A text of several lines (a tooltip's paragraphs, a dialog's) is
+// translated line by line -- the strings files cannot hold a line break, so each line is its own text there
+// (tools/launcher_i18n.sh extract splits them the same way); the result is then in the temporary memory
 tr :: proc(s: string) -> string {
 	if lang_cur == 0 || s == "" {return s}
-	return i18n.get(&catalog, s)
+	if strings.index_byte(s, '\n') < 0 {return i18n.get(&catalog, s)}
+	b := strings.builder_make(context.temp_allocator)
+	rest := s
+	for {
+		nl := strings.index_byte(rest, '\n')
+		line := nl < 0 ? rest : rest[:nl]
+		strings.write_string(&b, line == "" ? "" : i18n.get(&catalog, line))
+		if nl < 0 {break}
+		strings.write_byte(&b, '\n')
+		rest = rest[nl + 1:]
+	}
+	return strings.to_string(b)
 }
+
+// fmt.tprintf with its format translated first: a text with values in it (the format is the strings files' key)
+trf :: proc(f: string, args: ..any) -> string {return fmt.tprintf(tr(f), ..args)}
 
 // the Gui's four fonts, with the CJK fallbacks in the chosen language's order (the old ones destroyed: call between frames)
 fonts_make :: proc(g: ^Gui) {

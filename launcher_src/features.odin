@@ -6,7 +6,8 @@
 //                 passes it (its setup.xml voice_mode). Both voice sets come with the game (sys/white_*u: English,
 //                 white_*c; the cutscenes zNNN_us.win32.wmp English, zNNN.win32.wmp Japanese: Convert Movies does both).
 //     Subtitles & UI  the game's text language (SUBTITLE_IDS: every one its files hold -- tested: the title menu translated;
-//                 the NA/EU data lacks "tchinese" and "koreana": those two only with the Asian edition), the string the runtime gives it (XRC_LANGUAGE;
+//                 Traditional Chinese with every edition: the NA/EU data has its text and font too, its font loaded by the
+//                 xrc.cfg patch at 01093880; Korean only with the Asian edition: the NA/EU data's Korean text is placeholders), the string the runtime gives it (XRC_LANGUAGE;
 //                 src/runtime/hle_system.c steam_language -- else Steam's language for the game)
 //   Cutscenes
 //     Cutscene Colors  Corrected (default): the movies converted from YUV as the full-range videos they are; Original: the
@@ -42,13 +43,14 @@ BOOST_KEYS := [7][2]string {
 
 LANGUAGES :: [2]string{"English", "Japanese"}
 // the text languages: names shown, and Steam's names the game takes (hle_system.c steam_language)
-// (from SUBTITLE_ASIA on: only the Asian ("JP") edition -- its region keeps the game's codes 8 "kr" and 10 "ch", and
-// only its data has their text and fonts; the runtime presets the game's language global for them, hle_system.c)
-SUBTITLE_NAMES :: [8]string{"English", "Japanese", "French", "German", "Italian", "Spanish", "Korean", "Traditional Chinese"}
-SUBTITLE_IDS :: [8]string{"english", "japanese", "french", "german", "italian", "spanish", "koreana", "tchinese"}
-SUBTITLE_ASIA :: 6
+// (the runtime presets the game's language global for Korean and Traditional Chinese, hle_system.c; the NA/EU edition
+// loads the Chinese font too since the xrc.cfg patch at 01093880 (gen xg_v39). From SUBTITLE_ASIA on: only the Asian
+// ("JP") edition -- Korean, whose text in the NA/EU data is placeholders. Saved by id: the order may change.)
+SUBTITLE_NAMES :: [8]string{"English", "Japanese", "French", "German", "Italian", "Spanish", "Traditional Chinese", "Korean"}
+SUBTITLE_IDS :: [8]string{"english", "japanese", "french", "german", "italian", "spanish", "tchinese", "koreana"}
+SUBTITLE_ASIA :: 7
 subtitle_id :: proc(k: int) -> string {ids := SUBTITLE_IDS; return ids[k] if k >= 0 && k < len(ids) else "english"}
-// the choices this game offers (Korean and Traditional Chinese with the Asian edition only)
+// the choices this game offers (Korean with the Asian edition only)
 subtitle_count :: proc() -> int {return get_game().edition == "JP" ? len(SUBTITLE_IDS) : SUBTITLE_ASIA}
 // the language the game is given (XRC_LANGUAGE): an Asian-only one with another edition: English (its text is not there)
 subtitle_for_game :: proc(k: int) -> string {return subtitle_id(k) if k < subtitle_count() else "english"}
@@ -141,7 +143,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	{
 		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Subtitles & UI:")
 		subs := SUBTITLE_NAMES
-		sel := settings.subs if settings.subs < subtitle_count() else 0 // (Korean / Chinese chosen with the Asian edition, now another: English)
+		sel := settings.subs if settings.subs < subtitle_count() else 0 // (Korean chosen with the Asian edition, now another: English)
 		if n, ch := dropdown(g, "subtitles", ctrl, subs[:subtitle_count()], sel, active = active && settings.translation == ""); ch {settings.subs = n; changed = true}
 		note_text(g, settings.translation != "" ? "The Translation's below" : "The language of subtitles, menus and all other text", note, DIM)
 	}

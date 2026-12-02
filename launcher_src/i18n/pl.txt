@@ -1021,3 +1021,9 @@ The camera is centred on the party leader when exploring
 	Podczas eksploracji kamera jest wyśrodkowana na przywódcy drużyny
 The game's own camera: the leader a little left of centre
 	Oryginalna kamera gry: przywódca nieco na lewo od środka
+Camera Damping:
+	Tłumienie kamery:
+The camera eases into place and zooms in when the leader stops
+	Kamera płynnie dochodzi na miejsce i przybliża się, gdy przywódca się zatrzyma
+The camera follows at once: no drift after turning, no zoom in
+	Kamera podąża natychmiast: bez dryfu po obrocie i bez przybliżania

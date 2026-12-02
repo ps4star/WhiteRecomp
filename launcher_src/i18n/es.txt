@@ -1031,3 +1031,9 @@ The camera is centred on the party leader when exploring
 	Al explorar, la cámara se centra en el líder del grupo
 The game's own camera: the leader a little left of centre
 	La cámara original del juego: el líder un poco a la izquierda del centro
+Camera Damping:
+	Suavizado de cámara:
+The camera eases into place and zooms in when the leader stops
+	La cámara se coloca con suavidad y se acerca cuando el líder se detiene
+The camera follows at once: no drift after turning, no zoom in
+	La cámara sigue al instante: sin deriva al girar y sin acercarse

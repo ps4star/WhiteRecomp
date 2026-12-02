@@ -1027,3 +1027,9 @@ The camera is centred on the party leader when exploring
 	При исследовании камера держит лидера отряда в центре экрана
 The game's own camera: the leader a little left of centre
 	Камера самой игры: лидер немного левее центра
+Camera Damping:
+	Сглаживание камеры:
+The camera eases into place and zooms in when the leader stops
+	Камера плавно занимает место и приближается, когда лидер останавливается
+The camera follows at once: no drift after turning, no zoom in
+	Камера следует сразу: без доворота после поворота и без приближения

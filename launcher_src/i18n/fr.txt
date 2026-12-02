@@ -1035,3 +1035,9 @@ The camera is centred on the party leader when exploring
 	En exploration, la caméra est centrée sur le chef du groupe
 The game's own camera: the leader a little left of centre
 	La caméra d'origine du jeu : le chef un peu à gauche du centre
+Camera Damping:
+	Amortissement de la caméra :
+The camera eases into place and zooms in when the leader stops
+	La caméra se place en douceur et se rapproche quand le chef s'arrête
+The camera follows at once: no drift after turning, no zoom in
+	La caméra suit aussitôt : pas de glissement après une rotation, pas de rapprochement

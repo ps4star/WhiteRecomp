@@ -440,6 +440,7 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if !s.audio {fmt.sbprintf(b, "XRC_NO_AUDIO=1\n")}
 	if !s.vibration {fmt.sbprintf(b, "XRC_VIBRATION=0\n")} // (Options > Audio & Controls > Vibration: hle_dinput.c xrc_vibrate)
 	if s.better_camera {fmt.sbprintf(b, "XRC_BETTER_CAMERA=1\n")} // (Options > Audio & Controls > Better Camera: ovr_game.c bc_select)
+	if !s.camera_damping {fmt.sbprintf(b, "XRC_CAMERA_DAMPING=0\n")} // (Options > Audio & Controls > Camera Damping: Off -- ovr_game.c cd_live)
 	if !s.cutscene_blur {fmt.sbprintf(b, "XRC_CUTSCENE_BLUR=0\n")} // (Options > Cutscenes > Cutscene Blur: Off -- ovr_game.c pfx_dof_on / pfx_blur_on)
 	if s.pad_once {fmt.sbprintf(b, "XRC_PAD_ONCE=1\n")}
 	if s.skip_movies || movie_files() == .None {fmt.sbprintf(b, "XRC_SKIP_MOVIES=1\n")} // (main.odin movie_skip: also with no cutscene files)

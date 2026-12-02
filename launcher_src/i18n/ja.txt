@@ -1035,3 +1035,9 @@ The camera is centred on the party leader when exploring
 	探索中、カメラがパーティーリーダーを画面中央に捉えます
 The game's own camera: the leader a little left of centre
 	ゲーム本来のカメラ：リーダーは中央より少し左
+Camera Damping:
+	カメラの減衰:
+The camera eases into place and zooms in when the leader stops
+	カメラはなめらかに追従し、リーダーが止まるとズームインします
+The camera follows at once: no drift after turning, no zoom in
+	カメラは即座に追従：回転後の流れもズームインもなし

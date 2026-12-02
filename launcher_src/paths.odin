@@ -93,6 +93,7 @@ Settings :: struct {
 	opt_level:       int, // -O0 .. -O3
 	audio:           bool,
 	vibration:       bool, // Options > Audio & Controls > Vibration: On (default; Off: XRC_VIBRATION=0 in the .cfg -- hle_dinput.c xrc_vibrate)
+	camera_damping:  bool, // Options > Audio & Controls > Camera Damping: On (default; Off: XRC_CAMERA_DAMPING=0 in the .cfg -- ovr_game.c cd_live: no drift, lag or zoom in)
 	better_camera:   bool, // Options > Audio & Controls > Better Camera: Off (default; On: XRC_BETTER_CAMERA=1 in the .cfg -- ovr_game.c bc_select: the field camera centred on the leader)
 	tools:           bool, // the debugging and profiling switches (XRC_PROFILE, XRC_TRACE_*, ...)
 	profiler:        bool, // Profiler (with the tools only): XRC_PROF=1 in the .cfg -- F12 in the game starts / stops a capture (src/runtime/xrc_prof.c)
@@ -161,6 +162,7 @@ settings := Settings {
 	audio           = true,
 	cutscene_blur   = true,
 	vibration       = true,
+	camera_damping  = true,
 	fps             = 60,
 	vulkan          = true,
 	graphics        = GRAPHICS_FANCY,
@@ -212,6 +214,8 @@ load_settings :: proc() {
 			settings.cutscene_blur = v != "0"
 		case "vibration":
 			settings.vibration = v != "0"
+		case "camera_damping":
+			settings.camera_damping = v != "0"
 		case "better_camera":
 			settings.better_camera = v == "1"
 		case "tools":
@@ -347,6 +351,7 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "audio %d\n", settings.audio ? 1 : 0)
 	fmt.sbprintf(&b, "vibration %d\n", settings.vibration ? 1 : 0)
 	fmt.sbprintf(&b, "better_camera %d\n", settings.better_camera ? 1 : 0)
+	fmt.sbprintf(&b, "camera_damping %d\n", settings.camera_damping ? 1 : 0)
 	fmt.sbprintf(&b, "tools %d\n", settings.tools ? 1 : 0)
 	fmt.sbprintf(&b, "profiler %d\n", settings.profiler ? 1 : 0)
 	fmt.sbprintf(&b, "fps %d\n", settings.fps)

@@ -195,6 +195,10 @@ The PC version never vibrates a controller. With **On** (default) the game does,
 
 While exploring, the game keeps its camera turned a little to the side, so the party leader stands left of centre. **On** centres the camera on the leader. It works in every area with no mod needed, and the game's files are not changed. **Off** (default) keeps the game's own camera. No Build needed; also in the in-game menu (Controls), where the camera moves to the new angle at once.
 
+#### Camera Damping
+
+While exploring, the game's camera eases into place: it keeps drifting for a moment after you let go of the camera stick, trails behind a running leader, and slowly zooms in once the leader stops. **On** (default) keeps that. **Off:** the camera follows at once. It stops when you let go of the stick, keeps up with the leader, and stays at its distance when the leader stops instead of zooming in. Turning speed and the pull-in at walls are unchanged. No Build needed; also in the in-game menu (Controls).
+
 #### Gamepad Scanning
 
 How the game finds controllers. FINAL FANTASY XIII only reads DirectInput controllers and only has button layouts for a few of them. On every system (on Windows SDL2 is built into the game, which uses it for its window, keyboard and mouse too), any controller SDL2 knows (Xbox, PlayStation 3/4/5, Switch and most others) is presented to the game as an Xbox 360 controller, so the buttons are always where the game expects them: a PlayStation controller's Cross is A, Circle is B, Square is X and Triangle is Y. Rebuild after updating the launcher for this to apply.

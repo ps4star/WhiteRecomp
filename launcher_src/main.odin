@@ -1023,6 +1023,14 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 			if on, ch := toggle(g, c2, settings.better_camera, active); ch {settings.better_camera = on; changed = true; game_changed = true}
 			note_text(g, settings.better_camera ? "The camera is centred on the party leader when exploring" : "The game's own camera: the leader a little left of centre", note, DIM)
 		}
+		// Camera Damping: On = the game's field camera (it eases toward its pose: drifts on after the stick is let go,
+		// lags behind a running leader, zooms in slowly after they stop). Off: XRC_CAMERA_DAMPING=0 in the .cfg (no
+		// Build; ovr_game.c cd_live) -- the camera follows at once and holds its distance. Also in the F1 menu
+		{
+			_, c2, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Camera Damping:")
+			if on, ch := toggle(g, c2, settings.camera_damping, active); ch {settings.camera_damping = on; changed = true; game_changed = true}
+			note_text(g, settings.camera_damping ? "The camera eases into place and zooms in when the leader stops" : "The camera follows at once: no drift after turning, no zoom in", note, DIM)
+		}
 		// Gamepad Scanning
 		{
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Gamepad Scanning:")

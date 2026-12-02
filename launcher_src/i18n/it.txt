@@ -1011,3 +1011,9 @@ The camera is centred on the party leader when exploring
 	Durante l'esplorazione la telecamera è centrata sul capogruppo
 The game's own camera: the leader a little left of centre
 	La telecamera originale del gioco: il capogruppo un po' a sinistra del centro
+Camera Damping:
+	Smorzamento telecamera:
+The camera eases into place and zooms in when the leader stops
+	La telecamera si posiziona dolcemente e si avvicina quando il capogruppo si ferma
+The camera follows at once: no drift after turning, no zoom in
+	La telecamera segue subito: niente scivolamento dopo la rotazione, niente avvicinamento

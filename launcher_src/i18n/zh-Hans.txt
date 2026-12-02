@@ -1045,3 +1045,9 @@ The camera is centred on the party leader when exploring
 	探索时镜头以队伍领队为中心
 The game's own camera: the leader a little left of centre
 	游戏原本的镜头：领队略偏画面中心左侧
+Camera Damping:
+	镜头缓冲:
+The camera eases into place and zooms in when the leader stops
+	镜头平滑就位，队长停下时会拉近
+The camera follows at once: no drift after turning, no zoom in
+	镜头即时跟随：转动后不漂移，也不拉近

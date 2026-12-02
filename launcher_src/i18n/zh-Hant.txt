@@ -433,8 +433,8 @@ Checking the ZIP
 	正在檢查 ZIP
 Cannot open %s.
 	無法開啟 %s。
-The game has no white_data/sys/%s%s.win32.bin (%s voices).
-	遊戲中沒有 white_data/sys/%s%s.win32.bin（%s 語音）。
+The game has no white_data/sys/%s%s.win32.bin (%s voices): restore the game's files (Steam: Properties > Installed Files > Verify integrity of game files), then Import again. Discard Old Assets deletes them, and an Import needs the originals.
+	遊戲缺少 white_data/sys/%s%s.win32.bin（%s 語音）：請先還原遊戲檔案（Steam：內容 > 已安裝的檔案 > 驗證遊戲檔案完整性），再重新匯入。「捨棄舊資源」會刪除這些檔案，而匯入需要原始檔案。
 The mod's tools are Windows programs: install Wine (Home tab: Check) and Import again.
 	此模組的工具是 Windows 程式：請安裝 Wine（「首頁」分頁：檢查），然後重新匯入。
 Setting up Wine (the first time: about a minute)
@@ -1081,3 +1081,7 @@ Choose your FINAL FANTASY XIII PS3 disc image (a decrypted .iso)
 	（此處沒有資料夾或光碟映像檔）
 Click the PS3 disc image to import its cutscenes.
 	點擊 PS3 光碟映像檔以匯入其過場動畫。
+Cleared the cache (%d items deleted; the saves, settings, imported HD Textures / Button Icons / Hard Mode files and the Android key stay).
+	已清除快取（刪除了 %d 項；存檔、設定、已匯入的 高解析度材質 / 按鈕圖示 / 困難模式檔案和 Android 金鑰會保留）。
+Cleared the cache (%d items deleted; the saves, imported HD Textures / Button Icons / Hard Mode files and the Android key stay).
+	已清除快取（刪除了 %d 項；存檔、已匯入的 高解析度材質 / 按鈕圖示 / 困難模式檔案和 Android 金鑰會保留）。

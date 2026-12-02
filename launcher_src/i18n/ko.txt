@@ -417,8 +417,8 @@ Checking the ZIP
 	ZIP 확인 중
 Cannot open %s.
 	%s을(를) 열 수 없습니다.
-The game has no white_data/sys/%s%s.win32.bin (%s voices).
-	게임에 white_data/sys/%s%s.win32.bin이 없습니다(%s 음성).
+The game has no white_data/sys/%s%s.win32.bin (%s voices): restore the game's files (Steam: Properties > Installed Files > Verify integrity of game files), then Import again. Discard Old Assets deletes them, and an Import needs the originals.
+	게임에 white_data/sys/%s%s.win32.bin(%s 음성)이 없습니다: 게임 파일을 복원한 뒤(Steam: 속성 > 설치된 파일 > 게임 파일 무결성 확인) 다시 가져오세요. '이전 에셋 삭제'가 이 파일을 지우며, 가져오기에는 원본이 필요합니다.
 The mod's tools are Windows programs: install Wine (Home tab: Check) and Import again.
 	모드의 도구는 Windows 프로그램입니다: Wine을 설치하고(홈 탭: [다시 확인]) 다시 가져오세요.
 Setting up Wine (the first time: about a minute)
@@ -1065,3 +1065,7 @@ Choose your FINAL FANTASY XIII PS3 disc image (a decrypted .iso)
 	(여기에 폴더나 디스크 이미지가 없음)
 Click the PS3 disc image to import its cutscenes.
 	PS3 디스크 이미지를 클릭해 컷신을 가져옵니다.
+Cleared the cache (%d items deleted; the saves, settings, imported HD Textures / Button Icons / Hard Mode files and the Android key stay).
+	캐시를 지웠습니다(%d개 항목 삭제; 저장 데이터, 설정, 가져온 HD 텍스처 / 버튼 아이콘 / 하드 모드 파일과 Android 키는 남습니다).
+Cleared the cache (%d items deleted; the saves, imported HD Textures / Button Icons / Hard Mode files and the Android key stay).
+	캐시를 지웠습니다(%d개 항목 삭제; 저장 데이터, 가져온 HD 텍스처 / 버튼 아이콘 / 하드 모드 파일과 Android 키는 남습니다).

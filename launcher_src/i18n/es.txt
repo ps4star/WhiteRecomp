@@ -421,8 +421,8 @@ Checking the ZIP
 	Comprobando el ZIP
 Cannot open %s.
 	No se puede abrir %s.
-The game has no white_data/sys/%s%s.win32.bin (%s voices).
-	El juego no tiene white_data/sys/%s%s.win32.bin (voces en %s).
+The game has no white_data/sys/%s%s.win32.bin (%s voices): restore the game's files (Steam: Properties > Installed Files > Verify integrity of game files), then Import again. Discard Old Assets deletes them, and an Import needs the originals.
+	El juego no tiene white_data/sys/%s%s.win32.bin (voces en %s): restaura los archivos del juego (Steam: Propiedades > Archivos instalados > Verificar integridad de los archivos del juego) y vuelve a importar. «Descartar recursos antiguos» los borra, y una importación necesita los originales.
 The mod's tools are Windows programs: install Wine (Home tab: Check) and Import again.
 	Las herramientas del mod son programas de Windows: instala Wine (pestaña Inicio: Comprobar) y vuelve a importar.
 Setting up Wine (the first time: about a minute)
@@ -1067,3 +1067,7 @@ Choose your FINAL FANTASY XIII PS3 disc image (a decrypted .iso)
 	(no hay carpetas ni imágenes de disco aquí)
 Click the PS3 disc image to import its cutscenes.
 	Haz clic en la imagen de disco de PS3 para importar sus cinemáticas.
+Cleared the cache (%d items deleted; the saves, settings, imported HD Textures / Button Icons / Hard Mode files and the Android key stay).
+	Caché vaciada (%d elementos borrados; se conservan las partidas, los ajustes, las Texturas HD / iconos de botones / archivos de Modo Difícil importados y la clave de Android).
+Cleared the cache (%d items deleted; the saves, imported HD Textures / Button Icons / Hard Mode files and the Android key stay).
+	Caché vaciada (%d elementos borrados; se conservan las partidas, las Texturas HD / iconos de botones / archivos de Modo Difícil importados y la clave de Android).

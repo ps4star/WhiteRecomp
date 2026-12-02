@@ -419,8 +419,8 @@ Checking the ZIP
 	Проверка ZIP
 Cannot open %s.
 	Не удалось открыть %s.
-The game has no white_data/sys/%s%s.win32.bin (%s voices).
-	В игре нет white_data/sys/%s%s.win32.bin (озвучка: %s).
+The game has no white_data/sys/%s%s.win32.bin (%s voices): restore the game's files (Steam: Properties > Installed Files > Verify integrity of game files), then Import again. Discard Old Assets deletes them, and an Import needs the originals.
+	В игре нет white_data/sys/%s%s.win32.bin (озвучка: %s): восстановите файлы игры (Steam: Свойства > Установленные файлы > Проверить целостность файлов игры), затем импортируйте снова. «Удалить старые ресурсы» удаляет их, а для импорта нужны оригиналы.
 The mod's tools are Windows programs: install Wine (Home tab: Check) and Import again.
 	Инструменты мода — программы для Windows: установите Wine (вкладка «Главная»: «Проверить») и импортируйте снова.
 Setting up Wine (the first time: about a minute)
@@ -1063,3 +1063,7 @@ Choose your FINAL FANTASY XIII PS3 disc image (a decrypted .iso)
 	(здесь нет папок и образов дисков)
 Click the PS3 disc image to import its cutscenes.
 	Нажмите на образ диска PS3, чтобы импортировать его ролики.
+Cleared the cache (%d items deleted; the saves, settings, imported HD Textures / Button Icons / Hard Mode files and the Android key stay).
+	Кэш очищен (удалено элементов: %d; остаются сохранения, настройки, импортированные HD-текстуры / значки кнопок / файлы режима Hard Mode и ключ Android).
+Cleared the cache (%d items deleted; the saves, imported HD Textures / Button Icons / Hard Mode files and the Android key stay).
+	Кэш очищен (удалено элементов: %d; остаются сохранения, импортированные HD-текстуры / значки кнопок / файлы режима Hard Mode и ключ Android).

@@ -493,13 +493,15 @@ cfg_text :: proc() -> string {
 // Clear Cache (and "Clear Cache and Build"): every bit of stored state but the launcher itself. Kept: the saves (cdrive),
 // the Android signing key (an APK signed with another will not install over the last one), the imported mods that are
 // only copies cut from a ZIP (the Button Icons' DDS, button_icons; Hard Mode's tables, mod_src -- players had to import
-// them again after every Clear Cache), and the launcher's own
+// them again after every Clear Cache), a finished HD Textures import (hd: when the game's folder was not writable -- an
+// import beside white_data is in the game's folder, never touched here; after Discard Old Assets its copies are the only
+// ones the game has: deleting it left the game unable to start, issue #51), and the launcher's own
 // settings -- settings.txt only when it is exactly what this launcher writes (settings_file_exact: a switch it no
 // longer has, a value it does not take, an older version's file -- deleted, and every setting back to its default),
 // language.txt only when it is one of its languages. Everything else in the data folder goes: unpacked sources,
-// objects, tools, the HD import, Wine, a player's own ffmpeg/ ... -- and beside the launcher, the files the launcher and
+// objects, tools, an unfinished HD import's work folder, Wine, a player's own ffmpeg/ ... -- and beside the launcher, the files the launcher and
 // the game write there (clear_beside): never anything else of that folder (it is often Downloads, or the player's own).
-DATA_KEEP :: [?]string{"cdrive", "android_key.bin", "android_cert.der", "button_icons", "mod_src"}
+DATA_KEEP :: [?]string{"cdrive", "android_key.bin", "android_cert.der", "button_icons", "mod_src", "hd"}
 
 wipe_data_dir :: proc(t: ^Task) -> bool {
 	list, err := os.read_all_directory_by_path(data_dir, context.temp_allocator)
@@ -537,7 +539,7 @@ wipe_data_dir :: proc(t: ^Task) -> bool {
 		log_line(t, "The cache could not be cleared completely: close any program using its files and try again.")
 		return false
 	}
-	if settings_ok {logf(t, "Cleared the cache (%d items deleted; the saves, settings, imported Button Icons / Hard Mode files and the Android key stay).", n)} else {logf(t, "Cleared the cache (%d items deleted; the saves, imported Button Icons / Hard Mode files and the Android key stay).", n)}
+	if settings_ok {logf(t, "Cleared the cache (%d items deleted; the saves, settings, imported HD Textures / Button Icons / Hard Mode files and the Android key stay).", n)} else {logf(t, "Cleared the cache (%d items deleted; the saves, imported HD Textures / Button Icons / Hard Mode files and the Android key stay).", n)}
 	return true
 }
 

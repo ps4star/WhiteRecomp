@@ -423,8 +423,8 @@ Checking the ZIP
 	ZIP を確認中
 Cannot open %s.
 	%s を開けません。
-The game has no white_data/sys/%s%s.win32.bin (%s voices).
-	ゲームに white_data/sys/%s%s.win32.bin がありません（%s 音声）。
+The game has no white_data/sys/%s%s.win32.bin (%s voices): restore the game's files (Steam: Properties > Installed Files > Verify integrity of game files), then Import again. Discard Old Assets deletes them, and an Import needs the originals.
+	ゲームに white_data/sys/%s%s.win32.bin（%s 音声）がありません：ゲームのファイルを復元してから（Steam：プロパティ > インストール済みファイル > ゲームファイルの整合性を確認）、もう一度インポートしてください。「古いアセットを破棄」で削除されます。インポートには元のファイルが必要です。
 The mod's tools are Windows programs: install Wine (Home tab: Check) and Import again.
 	Mod のツールは Windows プログラムです：Wine をインストールして（「ホーム」タブの「再確認」）、再インポートしてください。
 Setting up Wine (the first time: about a minute)
@@ -1071,3 +1071,7 @@ Choose your FINAL FANTASY XIII PS3 disc image (a decrypted .iso)
 	（ここにはフォルダーもディスクイメージもありません）
 Click the PS3 disc image to import its cutscenes.
 	PS3 ディスクイメージをクリックしてカットシーンをインポートします。
+Cleared the cache (%d items deleted; the saves, settings, imported HD Textures / Button Icons / Hard Mode files and the Android key stay).
+	キャッシュを消去しました（%d 項目を削除。セーブ、設定、インポートした HD テクスチャ / ボタンアイコン / ハードモードのファイル、Android の鍵は残ります）。
+Cleared the cache (%d items deleted; the saves, imported HD Textures / Button Icons / Hard Mode files and the Android key stay).
+	キャッシュを消去しました（%d 項目を削除。セーブ、インポートした HD テクスチャ / ボタンアイコン / ハードモードのファイル、Android の鍵は残ります）。

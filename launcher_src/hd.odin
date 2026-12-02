@@ -537,7 +537,7 @@ hd_import_task :: proc(t: ^Task, zip_path: string) {
 	}
 	for x in ([]string{"filelist", "white_img", "filelist_scr", "white_scr"}) {
 		if !file_exists(pjoin({gsys, fmt.tprintf("%s%s.win32.bin", x, r)}, context.temp_allocator)) {
-			logf(t, "The game has no white_data/sys/%s%s.win32.bin (%s voices).", x, r, r == "c" ? "Japanese" : "English")
+			logf(t, "The game has no white_data/sys/%s%s.win32.bin (%s voices): restore the game's files (Steam: Properties > Installed Files > Verify integrity of game files), then Import again. Discard Old Assets deletes them, and an Import needs the originals.", x, r, r == "c" ? "Japanese" : "English")
 			t.failed = true
 			return
 		}

@@ -76,7 +76,7 @@ gpu_scan :: proc() {
 	when ODIN_OS == .Windows {
 		names = {"vulkan-1.dll"}
 	} else when ODIN_OS == .Darwin {
-		names = {"libvulkan.1.dylib", "libMoltenVK.dylib", "@executable_path/libMoltenVK.dylib", "@executable_path/../Frameworks/libMoltenVK.dylib"}
+		names = mac_vk_names() // (mac_moltenvk_darwin.odin: before macOS 12 the .app's older MoltenVK first)
 	} else {
 		names = {"libvulkan.so.1", "libvulkan.so"}
 	}

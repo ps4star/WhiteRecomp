@@ -2319,3 +2319,105 @@ Game: %s (ready)
 	%d / %d
  and the mod's ZIP
 	 と Mod の ZIP
+Airship
+	飛空艇
+Airship:
+	飛空艇：
+Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
+	クリスタリウムがステージ10になると、オーファンズ・クレイドルのゲートからグラン＝パルスの各地へ行けます。F1メニューで戻れます
+Off: Orphan's Cradle's portals as in the game
+	オフ：オーファンズ・クレイドルのゲートはゲームのまま
+%s has no ISO 9660 file system: it is not a disc image this can read. It needs the image of the FINAL FANTASY XIII PS3 disc, decrypted (.dec.iso), or a folder with the disc's files.
+	%s には ISO 9660 ファイルシステムがありません：読み込めるディスクイメージではありません。FINAL FANTASY XIII の PS3 ディスクの復号済みイメージ（.dec.iso）、またはディスクのファイルが入ったフォルダーが必要です。
+%s has no disc files, but %d disc images: choose the one of FINAL FANTASY XIII (the decrypted .dec.iso).
+	%s にはディスクのファイルがなく、ディスクイメージが %d 個あります：FINAL FANTASY XIII のもの（復号済みの .dec.iso）を選んでください。
+%s has no disc files, but a disc image: %s
+	%s にはディスクのファイルがなく、ディスクイメージが 1 個あります：%s
+%s has no movie header (it starts %02x %02x %02x %02x ...): not a FINAL FANTASY XIII PS3 movie, or the image is damaged. Left out.
+	%s にはムービーのヘッダーがありません（先頭が %02x %02x %02x %02x ...）：FINAL FANTASY XIII の PS3 版ムービーではないか、イメージが破損しています。除外しました。
+%s holds %d movies, the PC's %s %d: they are not the same cutscenes (another edition of the game?): left out
+	%s にはムービーが %d 本ありますが、PC 版の %s は %d 本です：同じカットシーンではありません（別のエディション？）：除外しました
+%s is a %s archive, not a disc image: extract the .iso from it first, then choose that.
+	%s は %s アーカイブで、ディスクイメージではありません：先に .iso を展開してから、それを選んでください。
+%s is a .cue sheet: choose the disc image it names (.iso / .bin) instead.
+	%s は .cue シートです：代わりに、それが指すディスクイメージ（.iso / .bin）を選んでください。
+%s is a PS3 disc, but has no FINAL FANTASY XIII cutscenes (no Z*_PS3.WMP files, as in PS3_GAME/USRDIR/WHITE_DATA/MOVIE): another game's disc?
+	%s は PS3 のディスクですが、FINAL FANTASY XIII のカットシーンがありません（PS3_GAME/USRDIR/WHITE_DATA/MOVIE にあるような Z*_PS3.WMP ファイルがありません）：別のゲームのディスクではありませんか？
+%s is a PS3 package (.pkg), not the game disc: it needs the image of the FINAL FANTASY XIII disc.
+	%s は PS3 のパッケージ（.pkg）で、ゲームのディスクではありません：FINAL FANTASY XIII のディスクのイメージが必要です。
+%s is a compressed disc image (CSO / ZSO): decompress it to a plain .iso first.
+	%s は圧縮されたディスクイメージ（CSO / ZSO）です：先に通常の .iso に展開してください。
+%s is a disc image, but not of a PS3 disc (no "PlayStation3" in it): it needs the FINAL FANTASY XIII PS3 disc.
+	%s はディスクイメージですが、PS3 のディスクのものではありません（中に "PlayStation3" がありません）：FINAL FANTASY XIII の PS3 ディスクが必要です。
+%s is an IRD file (a disc's key and checksums), not the disc image.
+	%s は IRD ファイル（ディスクの鍵とチェックサム）で、ディスクイメージではありません。
+%s is cut short: %.2f GB of the disc's %.2f GB. A split dump (parts such as .iso.0 and .iso.1, or .66600 and .66601) must be joined into one file first (Windows: copy /b "part0"+"part1" whole.iso); an unfinished download must be completed.
+	%s は途中で切れています：ディスクの %.2f GB のうち %.2f GB です。分割されたダンプ（.iso.0 と .iso.1、または .66600 と .66601 などのパーツ）は 1 つのファイルに結合する必要があります（Windows：copy /b "part0"+"part1" whole.iso）。未完了のダウンロードは完了させてください。
+%s is empty (0 bytes): the download or copy did not finish.
+	%s は空です（0 バイト）：ダウンロードまたはコピーが完了しませんでした。
+%s is encrypted: %s is a raw dump of the disc (as Redump's), whose game data is still encrypted. Decrypt it first -- PS3Dec with the disc's key (the dump's .dkey) makes a decrypted .dec.iso -- then choose that.
+	%s は暗号化されています：%s はディスクの生ダンプ（Redump のもの）で、ゲームデータがまだ暗号化されています。先に復号してください -- ディスクの鍵（ダンプの .dkey）を使って PS3Dec で復号済みの .dec.iso を作成し、それを選んでください。
+%s is only zeros where the movie should start: the image is damaged or was not dumped whole. Left out.
+	%s はムービーの開始位置がゼロだけです：イメージが破損しているか、完全にダンプされていません。除外しました。
+%s is too small (%d bytes) to be a disc image.
+	%s は小さすぎます（%d バイト）。ディスクイメージではありません。
+%s looks like a disc key (.dkey), not the disc image. The key is for decrypting a raw (Redump) image: PS3Dec with this key makes a decrypted .dec.iso -- choose that.
+	%s はディスクの鍵（.dkey）のようで、ディスクイメージではありません。この鍵は生（Redump）イメージの復号用です：この鍵で PS3Dec を使って復号済みの .dec.iso を作成し、それを選んでください。
+%s: %s: left out
+	%s：%s：除外しました
+%s: FFmpeg could not be started (%s): left as the PC's
+	%s：FFmpeg を起動できませんでした（%s）：PC 版のまま残します
+%s: FFmpeg failed (exit code %d; its messages above): left as the PC's
+	%s：FFmpeg が失敗しました（終了コード %d；メッセージは上記）：PC 版のまま残します
+%s: its language is not known: taken as the English-voice cutscenes (z<number>_us).
+	%s：言語が不明です：英語音声のカットシーン（z<number>_us）として扱いました。
+%s: no PAMF stream after its header (the file is damaged?): left out
+	%s：ヘッダーの後に PAMF ストリームがありません（ファイルが破損していませんか？）：除外しました
+%s: the PC release has no such cutscene (%s is not in the game's movie folder): left out
+	%s：PC 版にはそのカットシーンがありません（%s がゲームのムービーフォルダーにありません）：除外しました
+%s: the PS3 stream (%s, at %d) could not be read: left as the PC's
+	%s：PS3 のストリーム（%s、位置 %d）を読み込めませんでした：PC 版のまま残します
+(The image is shorter than its disc, %.2f of %.2f GB, but the cutscenes are all in it.)
+	（イメージはディスクより小さく、%.2f GB / %.2f GB ですが、カットシーンはすべて含まれています。）
+(its sound is not ATRAC3plus, substream %02x: picture only)
+	（音声が ATRAC3plus ではありません、サブストリーム %02x：映像のみ）
+Cannot open %s (%v).
+	%s を開けません（%v）。
+Cannot open %s (%v): left as the PC's
+	%s を開けません（%v）：PC 版のまま残します
+Cannot open %s (%v): left out
+	%s を開けません（%v）：除外しました
+Cannot read %s (%d bytes on the disc): the image is damaged? Left out.
+	%s を読み込めません（ディスク上の %d バイト）：イメージが破損していませんか？ 除外しました。
+Cannot write %s: Restore PC Cutscenes will not know %s
+	%s を書き込めません：「PC 版カットシーンを復元」は %s を認識できません
+Japanese disc: its cutscenes take the place of the PC's Japanese-voice ones (z<number>.win32.wmp, played when the game's voices are Japanese); the English-voice ones stay the PC's.
+	日本語版ディスク：そのカットシーンが、PC 版の日本語音声のもの（z<number>.win32.wmp、ゲームの音声が日本語のときに再生）の代わりになります。英語音声のものは PC 版のままです。
+No PS3 cutscenes (Z*_PS3.WMP) found in %s: it needs the folder of the FINAL FANTASY XIII PS3 disc's files (with PS3_GAME in it), or the disc image.
+	%s に PS3 版カットシーン（Z*_PS3.WMP）が見つかりません：FINAL FANTASY XIII の PS3 ディスクのファイルが入ったフォルダー（PS3_GAME を含むもの）、またはディスクイメージが必要です。
+No cutscene of the disc matches this install's movies (%d left out: the reasons above). Is the game folder (Home) the PC FINAL FANTASY XIII with its movies (white_data/movie)?
+	ディスクのどのカットシーンも、このインストールのムービーと一致しません（%d 本を除外：理由は上記）。ゲームフォルダー（ホーム）は、ムービー（white_data/movie）のある PC 版 FINAL FANTASY XIII ですか？
+With the Crystarium at stage 10, Orphan's Cradle's portals take you to any Gran Pulse area; F1 > Return to Orphan's Cradle brings you back
+	クリスタリウムがステージ 10 のとき、オーファンズ・クレイドルのゲートから任意のグラン＝パルス地域へ移動できます。F1 > オーファンズ・クレイドルへ戻る で戻れます
+not a cutscene's name (Z<number>_PS3.WMP)
+	カットシーンの名前ではありません（Z<number>_PS3.WMP）
+The Asian edition chooses its voices itself
+	アジア版は音声をゲーム自体が選びます
+%s: the PC release has no such cutscene file (%s is not in the game's movie folder): its movies only stand in for others of the same length
+	%s：PC 版にはこのカットシーンファイルがありません（ゲームのムービーフォルダーに %s がありません）：このファイルのムービーは同じ長さの他のムービーの代わりにのみ使われます
+%s: cannot read the PC's %s (no Bink 2 stream in it): left out
+	%s：PC 版の %s を読み込めません（Bink 2 ストリームがありません）：除外しました
+%s: %d PS3 movies of %s are as long as it (%d frames): which one it is cannot be told -- left as the PC's
+	%s：%d 本の PS3 ムービー（%s）が同じ長さです（%d フレーム）：どれか判別できないため PC 版のまま残します
+%s: the PS3 has it in %s (movie %d of %d there)
+	%s：PS3 版では %s にあります（その %d / %d 本目）
+%s: no PS3 movie is as long as it (%d frames, %.1f s): left as the PC's
+	%s：同じ長さの PS3 ムービーがありません（%d フレーム、%.1f 秒）：PC 版のまま残します
+%s: %d PS3 movies of other files are as long as it (%d frames): which one it is cannot be told -- left as the PC's
+	%s：他のファイルの PS3 ムービー %d 本が同じ長さです（%d フレーム）：どれか判別できないため PC 版のまま残します
+%d cutscenes imported before are made again: an earlier version put PS3 cutscenes in the wrong places.
+	以前に取り込んだカットシーン %d 本を作り直します：以前のバージョンは PS3 のカットシーンを間違った場所に入れていました。
+Cannot open %s (%v): %s left as the PC's
+	%s を開けません（%v）：%s は PC 版のまま残します
+%s: from the PS3 (%s, movie %d of %d)%s
+	%s：PS3 版から（%s、%d / %d 本目）%s

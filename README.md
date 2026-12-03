@@ -20,7 +20,7 @@ Get the launcher for your system from the [Releases page](https://github.com/ps4
 | Windows (64-bit) | `WhiteRecompLauncher_windows.exe` |
 | Linux (x86-64) | `WhiteRecompLauncher_linux` (run `chmod +x` on it first; less tested than Windows; needs glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36, SteamOS 3 and later) |
 | Linux (ARM64) | `WhiteRecompLauncher_linux_arm64` (run `chmod +x` on it first; glibc 2.35 or newer, as above; new and least tested: it builds and runs the game on the ARM64 computer itself, which needs Clang, Vulkan drivers and SDL2) |
-| macOS 11 or newer (Apple silicon or Intel) | `WhiteRecompLauncher_macos.zip`: unzip it and open `WhiteRecomp.app`. It isn't signed, so the first time right-click it and choose **Open** (or run `xattr -dr com.apple.quarantine WhiteRecomp.app`). **Experimental and untested so far**: see [macOS](#macos). |
+| macOS 10.15 Catalina or newer on Intel, macOS 11 or newer on Apple silicon | `WhiteRecompLauncher_macos.zip`: unzip it and open `WhiteRecomp.app`. It isn't signed, so the first time right-click it and choose **Open** (or run `xattr -dr com.apple.quarantine WhiteRecomp.app`). **Experimental and untested so far**: see [macOS](#macos). |
 
 Put the launcher in a folder of its own. **Build** creates the game beside it.
 
@@ -381,6 +381,7 @@ The PlayStation 3 release's cutscenes are sharper than the PC's: the PC's were m
 
 - **What it needs:** a **decrypted** disc image of FINAL FANTASY XIII for PS3 (`.iso`), or a folder with the disc's files. An image that is still encrypted is refused. The North American disc has the English voices only, so the cutscenes for the **Japanese** voice stay the PC's.
 - **What it does:** it takes each cutscene off the disc (the picture as it is, the 5.1 sound turned into AAC) and saves it as the MP4 the game plays (with either **Cutscene Files** setting: with the PC's `.wmp` files set aside, Bink2 falls back to the MP4s). The PC's MP4s and `.wmp` files are not deleted but renamed to `.bak`. The import can be cancelled and started again: the cutscenes already done are kept. The PS3's video uses a different colour standard (BT.709) from the PC's; the game converts it as it plays.
+- **Matching:** the disc keeps each file's cutscenes in a different order from the PC's, and has a few in other files. Each PC cutscene is matched to the disc's by its exact length in frames, so every one lands in its own place. A cutscene the disc doesn't have, or that can't be told apart from another of the same length, stays the PC's, and the log says why. Imports made before v0.0.30 put many cutscenes in the wrong places: run **Import from PS3 Disc…** again and those are redone.
 - **Restore PC Cutscenes** puts the PC's files back. **Discard PC Cutscenes** deletes the `.bak` files to free about 25 GB (click twice; Steam's Verify integrity of game files brings them back).
 - When copying the game folder to another device (Android, Linux ARM64), leave out the `.bak` files in `white_data/movie`.
 
@@ -508,6 +509,15 @@ The boosters also have rows at the bottom of the in-game options menu (**F1** op
 - **F8, Max CP:** every character's CP stays at 999,999, so the Crystarium is free, as far as the story has opened it. Each character's own CP is kept meanwhile, and CP you earn still goes to it. When you switch Max CP off, everyone's own CP comes back. What you bought in the Crystarium stays bought. If you save while it is on, the save holds 999,999 CP.
 - **F9, CP Multiplier:** 1x, 2x, 4x, 8x, then back to 1x. The CP a battle gives is multiplied, and the results screen shows the multiplied CP. CP already earned stays as it is.
 - **F10, Item Drops:** Default, 100% Common, 100% Rare, then back to Default. In the game each defeated enemy drops at most one item: its rare one if that roll succeeds, else its common one. **100% Common:** every enemy drops its common item, never its rare one. **100% Rare:** every enemy drops its rare item; one that has no rare item drops its common one. The extra item some battles give on their own, and items from treasure spheres and scenes, are not changed.
+
+### Airship
+
+For after the story: revisit Gran Pulse. Turn on **Airship** on the Features & Mods tab (off by default; no rebuild needed).
+
+- Once the Crystarium is at **stage 10**, the portals in **Orphan's Cradle** (the post-game hub) list the Gran Pulse areas (Vallis Media, Archylte Steppe, Yaschas Massif, Mah'habara, Sulyya Springs, Taejin's Tower, Oerba, the Faultwarrens) and Eden, by the game's own names. Pick one and you travel there.
+- **F1 > Return to Orphan's Cradle** takes you back (shown once the portals are unlocked, away from Orphan's Cradle).
+- Cocoon's areas aren't offered: the game only has their story starts, which would put you back in the middle of the story.
+- Your save is a normal save; turning Airship off later changes nothing in it.
 
 ## Input Map
 

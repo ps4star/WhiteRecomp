@@ -74,7 +74,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	_, rest = ui.cut_top(rest, px(g, 8))
 	row_h := px(g, 50)
 	label_w, ctrl_w := px(g, 230), px(g, 270)
-	nrows := 2 + 4 + len(settings.save_dirs) + 1 + 4 + 3 + (settings.boost ? 1 + len(BOOST_KEYS) : 1) // (Boosters: the switch, and with it on the keys; Language: 2; Cutscenes: 4; Save Folders: one a folder, and Add Folder…; HD Textures: 4; Button Icons: 3)
+	nrows := 2 + 4 + len(settings.save_dirs) + 1 + 4 + 3 + (settings.boost ? 1 + len(BOOST_KEYS) : 1) + 1 // (Airship: 1; Boosters: the switch, and with it on the keys; Language: 2; Cutscenes: 4; Save Folders: one a folder, and Add Folder…; HD Textures: 4; Button Icons: 3)
 	// the card as tall as its rows; taller than the tab, it fills the tab and scrolls (the wheel over it, or its scroll
 	// bar), as the Options tab does
 	// (measured: the height the rows took last frame -- a count kept by hand fell behind the sections added since, and the
@@ -141,8 +141,11 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	section(g, oi, &row, &first, "Language")
 	{
 		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Voice:")
-		if n, ch := dropdown(g, "voice", ctrl, names[:], settings.voice_jp ? 1 : 0, active = active); ch {settings.voice_jp = n == 1; changed = true}
-		note_text(g, "The spoken language, cutscenes included", note, DIM)
+		// (the Asian edition has only the Japanese voice set, white_data/sys/*c: the game takes it whatever -VoiceJPMode says
+		// -- its probe 004054d0 finds no filelistu; mods.odin voice_region)
+		asia := get_game().edition == "JP"
+		if n, ch := dropdown(g, "voice", ctrl, names[:], asia || settings.voice_jp ? 1 : 0, active = active && !asia); ch {settings.voice_jp = n == 1; changed = true}
+		note_text(g, asia ? "The Asian edition chooses its voices itself" : "The spoken language, cutscenes included", note, DIM)
 	}
 	{
 		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Subtitles & UI:")
@@ -278,7 +281,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			uses := proj && gui ? "The game uses the HD Project's and the HD Fonts & GUI textures" : proj ? "The game uses the HD Project's textures" : "The game uses the HD Fonts & GUI textures"
 			hint = settings.hd_on ? uses : "The game's own textures"
 			if hd_discarded() {hint = "The game's original archives were discarded: the HD textures are always used"}
-			if proj && settings.hd_on && hd_info("region") != (settings.voice_jp ? "c" : "u") {hint = hd_info("region") == "c" ? "Imported for Japanese voices: with these voices the game's own textures are used (Import again)" : "Imported for English voices: with these voices the game's own textures are used (Import again)"}
+			if proj && settings.hd_on && hd_info("region") != voice_region() {hint = hd_info("region") == "c" ? "Imported for Japanese voices: with these voices the game's own textures are used (Import again)" : "Imported for English voices: with these voices the game's own textures are used (Import again)"}
 		}
 		note_text(g, hint, note, DIM)
 
@@ -461,6 +464,12 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 				label(g, g.font, k[1], {kc.x, kc.y, kc.w + kn.w + px(g, 16), kc.h}, TEXT)
 			}
 		}
+	}
+	section(g, oi, &row, &first, "Airship")
+	{ // (after the game is finished: XRC_AIRSHIP=1 in the .cfg -- ovr_game.c as_*; off by default)
+		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Airship:")
+		if on, ch := toggle(g, ctrl, settings.airship, active); ch {settings.airship = on; changed = true}
+		note_text(g, settings.airship ? "With the Crystarium at stage 10, Orphan's Cradle's portals take you to any Gran Pulse area; F1 > Return to Orphan's Cradle brings you back" : "Off: Orphan's Cradle's portals as in the game", note, DIM)
 	}
 	feat_h = row
 	if changed {

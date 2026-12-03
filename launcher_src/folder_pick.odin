@@ -82,7 +82,14 @@ pick_file :: proc() -> bool {return pick_kind == .Zip || pick_kind == .Iso}
 @(private = "file")
 pick_file_ok :: proc(name: string) -> bool {
 	n := strings.to_lower(name, context.temp_allocator)
-	if pick_kind == .Iso {return strings.has_suffix(n, ".iso") || strings.has_suffix(n, ".bin") || strings.has_suffix(n, ".img")}
+	if pick_kind == .Iso {
+		// (disc images; and the files often taken for one -- archives, keys, cue sheets, split parts --, which the import
+		// then explains: ps3movies.odin image_kind)
+		for x in ([]string{".iso", ".bin", ".img", ".dec", ".zip", ".7z", ".rar", ".dkey", ".cue", ".pkg", ".cso", ".ird", ".iso.0", ".iso.1", ".66600", ".66601"}) {
+			if strings.has_suffix(n, x) {return true}
+		}
+		return false
+	}
 	return strings.has_suffix(n, ".zip") || strings.has_suffix(n, ".rar")
 }
 
@@ -163,9 +170,9 @@ desktop_folder_dialog :: proc() -> (path: string, has_tool: bool) {
 		}
 		if pick_kind == .Iso {
 			tools = [][]string {
-			{"zenity", "--file-selection", "--file-filter=Disc images | *.iso *.ISO *.bin *.BIN *.img *.IMG", strings.concatenate({"--title=", title}, context.temp_allocator), strings.concatenate({"--filename=", start, "/"}, context.temp_allocator)},
-			{"kdialog", "--getopenfilename", start, "*.iso *.ISO *.bin *.BIN *.img *.IMG|Disc images", "--title", title},
-			{"yad", "--file", "--file-filter=Disc images | *.iso *.ISO *.bin *.BIN *.img *.IMG", strings.concatenate({"--title=", title}, context.temp_allocator)},
+			{"zenity", "--file-selection", "--file-filter=Disc images | *.iso *.ISO *.bin *.BIN *.img *.IMG", "--file-filter=All files | *", strings.concatenate({"--title=", title}, context.temp_allocator), strings.concatenate({"--filename=", start, "/"}, context.temp_allocator)},
+			{"kdialog", "--getopenfilename", start, "*.iso *.ISO *.bin *.BIN *.img *.IMG|Disc images\n*|All files", "--title", title},
+			{"yad", "--file", "--file-filter=Disc images | *.iso *.ISO *.bin *.BIN *.img *.IMG", "--file-filter=All files | *", strings.concatenate({"--title=", title}, context.temp_allocator)},
 			}
 		} else if zip {
 			tools = [][]string {

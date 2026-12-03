@@ -18,6 +18,9 @@ permissions:
 env:
   ODIN_COMMIT: e28f5d1ff420ce2cfd7f1f5a9a91f8b37956445e # (the Odin the other launchers are built with)
   MOLTENVK_VERSION: v1.4.2
+  # (1.4.1 and later need macOS 12: 1.4.0, the last for 10.15 on Intel and 11 on Apple silicon, goes in beside it as
+  # Frameworks/legacy/ -- release.sh MOLTENVK_LEGACY, used before macOS 12: mac_moltenvk_darwin.odin)
+  MOLTENVK_LEGACY_VERSION: v1.4.0
   SDL2_VERSION: 2.32.8
   # Wine carried in the app (Contents/Resources/wine): Gcenx's Wine Stable, a WoW64 build (32-bit Windows programs on
   # Catalina and later; Rosetta 2 on Apple silicon), its SHA-256 pinned
@@ -53,6 +56,12 @@ jobs:
           MVK=$(find . -path '*dylib/macOS/libMoltenVK.dylib' | head -1)
           cp "$MVK" libMoltenVK.dylib
           cp "$(find . -maxdepth 2 -name LICENSE | head -1)" MoltenVK_LICENSE
+          rm -rf MoltenVK mvk.tar
+          curl -fsSL -o mvk.tar "https://github.com/KhronosGroup/MoltenVK/releases/download/$MOLTENVK_LEGACY_VERSION/MoltenVK-macos.tar"
+          tar xf mvk.tar
+          cp "$(find . -path '*dylib/macOS/libMoltenVK.dylib' | head -1)" libMoltenVK_legacy.dylib
+          rm -rf MoltenVK mvk.tar
+          lipo -archs libMoltenVK_legacy.dylib
           curl -fsSL -o sdl.dmg "https://github.com/libsdl-org/SDL/releases/download/release-$SDL2_VERSION/SDL2-$SDL2_VERSION.dmg"
           hdiutil attach -nobrowse -readonly -mountpoint "$PWD/sdlmnt" sdl.dmg
           ls -la sdlmnt
@@ -87,6 +96,9 @@ jobs:
           # (Gecko and Mono: not used -- the launcher runs Wine with mscoree and mshtml off -- 440 MB)
           rm -rf "$W/share/wine/gecko" "$W/share/wine/mono"
           mv "$W" wine
+          # (Wine's own MoltenVK, for Windows Vulkan programs -- the ones the launcher runs use none -- is built for macOS
+          # 11: the 1.4.0 one in its place, so that everything in the app runs on 10.15)
+          [ -f wine/lib/libMoltenVK.dylib ] && cp libMoltenVK_legacy.dylib wine/lib/libMoltenVK.dylib
           rm -rf "Wine Stable.app" wine.tar.xz
           xattr -cr wine || true
           curl -fsSL -o WINE_LICENSE.txt "$WINE_LICENSE_URL"
@@ -101,7 +113,7 @@ jobs:
           cd work
           LAUNCHER_VERSION="$TAG" LAUNCHER_COMMIT="$(git -C "$GITHUB_WORKSPACE/repo" rev-parse --short=7 HEAD)" \
           ODIN="$GITHUB_WORKSPACE/odin/odin" BUNDLE="$GITHUB_WORKSPACE/deps/bundle_macos.bin" \
-          MOLTENVK="$GITHUB_WORKSPACE/deps/libMoltenVK.dylib" MOLTENVK_LICENSE="$GITHUB_WORKSPACE/deps/MoltenVK_LICENSE" \
+          MOLTENVK="$GITHUB_WORKSPACE/deps/libMoltenVK.dylib" MOLTENVK_LEGACY="$GITHUB_WORKSPACE/deps/libMoltenVK_legacy.dylib" MOLTENVK_LICENSE="$GITHUB_WORKSPACE/deps/MoltenVK_LICENSE" \
           SDL2="$GITHUB_WORKSPACE/deps/libSDL2-2.0.0.dylib" SDL2_LICENSE="$GITHUB_WORKSPACE/deps/SDL2_LICENSE.txt" \
           WINE="$GITHUB_WORKSPACE/deps/wine" WINE_LICENSE="$GITHUB_WORKSPACE/deps/WINE_LICENSE.txt" \
             sh launcher/release.sh

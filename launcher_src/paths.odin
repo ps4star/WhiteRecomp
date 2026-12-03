@@ -157,6 +157,7 @@ Settings :: struct {
 	hdm_on:           bool, // its switch (the models Apply HD Models made: XRC_MOD_DIR, mods.odin)
 	hdm_hide:         bool, // its Costume Weapons answer: the costumes without the gunblade / spear
 	boost:            bool, // Features & Mods > Boosters: F1-F4, F8 in the game turn each booster on and off (XRC_BOOST=1; ovr_game.c)
+	airship:          bool, // Features & Mods > Airship: Off (default; On: XRC_AIRSHIP=1 -- ovr_game.c as_*: Orphan's Cradle's portals list Gran Pulse's areas once the Crystarium is at stage 10)
 	cross_target:    string, // the Cross-Compile tab's Target (cross.odin: a Cross_Target key; "": the first)
 	cross_cpu:       string, // its CPU (-mcpu=; "": the target's first, generic)
 	appimage:        bool, // Home tab's "As AppImage" (Linux launchers): the game as WhiteRecomp-<arch>.AppImage (appimage.odin)
@@ -259,6 +260,8 @@ load_settings :: proc() {
 			key_map_parse(v)
 		case "boost":
 			settings.boost = v == "1"
+		case "airship":
+			settings.airship = v == "1"
 		case "pad_once":
 			settings.pad_once = v == "1"
 		case "pipe_threads":
@@ -380,6 +383,7 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "vol_music %d\nvol_sfx %d\nvol_voice %d\nmouse_sens %d\n", settings.vol_music, settings.vol_sfx, settings.vol_voice, settings.mouse_sens)
 	fmt.sbprintf(&b, "gui_scale %d\n", settings.gui_scale)
 	fmt.sbprintf(&b, "boost %d\n", settings.boost ? 1 : 0)
+	fmt.sbprintf(&b, "airship %d\n", settings.airship ? 1 : 0)
 	if t := pad_map_text(settings); t != "" {fmt.sbprintf(&b, "pad_map %s\n", t)}
 	if t := key_map_text(settings); t != "" {fmt.sbprintf(&b, "key_map %s\n", t)}
 	fmt.sbprintf(&b, "pad_once %d\n", settings.pad_once ? 1 : 0)

@@ -408,6 +408,7 @@ cfg_import :: proc() {
 	if v, ok := kv["XRC_NO_AUDIO"]; ok {settings.audio = !flag(v)}
 	if v, ok := kv["XRC_VIBRATION"]; ok {settings.vibration = v != "0"}
 	if v, ok := kv["XRC_BETTER_CAMERA"]; ok {settings.better_camera = flag(v)}
+	if v, ok := kv["XRC_AIRSHIP"]; ok {settings.airship = flag(v)}
 	if v, ok := kv["XRC_CAMERA_DAMPING"]; ok {settings.camera_damping = v != "0"}
 	if v, ok := kv["XRC_CUTSCENE_BLUR"]; ok {settings.cutscene_blur = v != "0"}
 	if v, ok := kv["XRC_PAD_ONCE"]; ok {settings.pad_once = flag(v)}

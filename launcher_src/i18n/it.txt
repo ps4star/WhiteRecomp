@@ -2225,3 +2225,105 @@ Game: %s (ready)
 	%d di %d
  and the mod's ZIP
 	 e lo ZIP della mod
+Airship
+	Aeronave
+Airship:
+	Aeronave:
+Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
+	Con il Cristarium al livello 10, i portali della Culla di Orphan portano in qualsiasi zona di Gran Pulse; il menu F1 ti riporta indietro
+Off: Orphan's Cradle's portals as in the game
+	Disattivo: i portali della Culla di Orphan come nel gioco
+%s has no ISO 9660 file system: it is not a disc image this can read. It needs the image of the FINAL FANTASY XIII PS3 disc, decrypted (.dec.iso), or a folder with the disc's files.
+	%s non ha un file system ISO 9660: non è un'immagine disco che si può leggere. Serve l'immagine del disco PS3 di FINAL FANTASY XIII, decrittata (.dec.iso), oppure una cartella con i file del disco.
+%s has no disc files, but %d disc images: choose the one of FINAL FANTASY XIII (the decrypted .dec.iso).
+	%s non contiene file del disco, ma %d immagini disco: scegli quella di FINAL FANTASY XIII (la .dec.iso decrittata).
+%s has no disc files, but a disc image: %s
+	%s non contiene file del disco, ma un'immagine disco: %s
+%s has no movie header (it starts %02x %02x %02x %02x ...): not a FINAL FANTASY XIII PS3 movie, or the image is damaged. Left out.
+	%s non ha l'intestazione di un filmato (inizia con %02x %02x %02x %02x ...): non è un filmato PS3 di FINAL FANTASY XIII, oppure l'immagine è danneggiata. Escluso.
+%s holds %d movies, the PC's %s %d: they are not the same cutscenes (another edition of the game?): left out
+	%s contiene %d filmati, quelli del PC %s %d: non sono gli stessi filmati (un'altra edizione del gioco?): escluso
+%s is a %s archive, not a disc image: extract the .iso from it first, then choose that.
+	%s è un archivio %s, non un'immagine disco: estrai prima l'.iso, poi sceglilo.
+%s is a .cue sheet: choose the disc image it names (.iso / .bin) instead.
+	%s è un file .cue: scegli invece l'immagine disco che indica (.iso / .bin).
+%s is a PS3 disc, but has no FINAL FANTASY XIII cutscenes (no Z*_PS3.WMP files, as in PS3_GAME/USRDIR/WHITE_DATA/MOVIE): another game's disc?
+	%s è un disco PS3, ma non ha i filmati di FINAL FANTASY XIII (nessun file Z*_PS3.WMP, come in PS3_GAME/USRDIR/WHITE_DATA/MOVIE): il disco di un altro gioco?
+%s is a PS3 package (.pkg), not the game disc: it needs the image of the FINAL FANTASY XIII disc.
+	%s è un pacchetto PS3 (.pkg), non il disco del gioco: serve l'immagine del disco di FINAL FANTASY XIII.
+%s is a compressed disc image (CSO / ZSO): decompress it to a plain .iso first.
+	%s è un'immagine disco compressa (CSO / ZSO): decomprimila prima in un .iso normale.
+%s is a disc image, but not of a PS3 disc (no "PlayStation3" in it): it needs the FINAL FANTASY XIII PS3 disc.
+	%s è un'immagine disco, ma non di un disco PS3 (non contiene "PlayStation3"): serve il disco PS3 di FINAL FANTASY XIII.
+%s is an IRD file (a disc's key and checksums), not the disc image.
+	%s è un file IRD (la chiave e i checksum di un disco), non l'immagine disco.
+%s is cut short: %.2f GB of the disc's %.2f GB. A split dump (parts such as .iso.0 and .iso.1, or .66600 and .66601) must be joined into one file first (Windows: copy /b "part0"+"part1" whole.iso); an unfinished download must be completed.
+	%s è troncato: %.2f GB sui %.2f GB del disco. Un dump suddiviso (parti come .iso.0 e .iso.1, oppure .66600 e .66601) va prima unito in un solo file (Windows: copy /b "part0"+"part1" whole.iso); un download interrotto va completato.
+%s is empty (0 bytes): the download or copy did not finish.
+	%s è vuoto (0 byte): il download o la copia non è terminato.
+%s is encrypted: %s is a raw dump of the disc (as Redump's), whose game data is still encrypted. Decrypt it first -- PS3Dec with the disc's key (the dump's .dkey) makes a decrypted .dec.iso -- then choose that.
+	%s è crittato: %s è un dump grezzo del disco (come quelli di Redump), i cui dati di gioco sono ancora crittati. Decrittalo prima -- PS3Dec con la chiave del disco (la .dkey del dump) crea una .dec.iso decrittata -- poi scegli quella.
+%s is only zeros where the movie should start: the image is damaged or was not dumped whole. Left out.
+	%s contiene solo zeri dove dovrebbe iniziare il filmato: l'immagine è danneggiata o il dump è incompleto. Escluso.
+%s is too small (%d bytes) to be a disc image.
+	%s è troppo piccolo (%d byte) per essere un'immagine disco.
+%s looks like a disc key (.dkey), not the disc image. The key is for decrypting a raw (Redump) image: PS3Dec with this key makes a decrypted .dec.iso -- choose that.
+	%s sembra una chiave del disco (.dkey), non l'immagine disco. La chiave serve a decrittare un'immagine grezza (Redump): PS3Dec con questa chiave crea una .dec.iso decrittata -- scegli quella.
+%s: %s: left out
+	%s: %s: escluso
+%s: FFmpeg could not be started (%s): left as the PC's
+	%s: impossibile avviare FFmpeg (%s): lasciato quello del PC
+%s: FFmpeg failed (exit code %d; its messages above): left as the PC's
+	%s: FFmpeg non è riuscito (codice di uscita %d; i suoi messaggi sopra): lasciato quello del PC
+%s: its language is not known: taken as the English-voice cutscenes (z<number>_us).
+	%s: la sua lingua non è nota: considerato tra i filmati con voci inglesi (z<number>_us).
+%s: no PAMF stream after its header (the file is damaged?): left out
+	%s: nessun flusso PAMF dopo l'intestazione (il file è danneggiato?): escluso
+%s: the PC release has no such cutscene (%s is not in the game's movie folder): left out
+	%s: la versione PC non ha questo filmato (%s non è nella cartella dei filmati del gioco): escluso
+%s: the PS3 stream (%s, at %d) could not be read: left as the PC's
+	%s: impossibile leggere il flusso PS3 (%s, a %d): lasciato quello del PC
+(The image is shorter than its disc, %.2f of %.2f GB, but the cutscenes are all in it.)
+	(L'immagine è più corta del suo disco, %.2f di %.2f GB, ma i filmati ci sono tutti.)
+(its sound is not ATRAC3plus, substream %02x: picture only)
+	(il suo audio non è ATRAC3plus, sottoflusso %02x: solo immagine)
+Cannot open %s (%v).
+	Impossibile aprire %s (%v).
+Cannot open %s (%v): left as the PC's
+	Impossibile aprire %s (%v): lasciato quello del PC
+Cannot open %s (%v): left out
+	Impossibile aprire %s (%v): escluso
+Cannot read %s (%d bytes on the disc): the image is damaged? Left out.
+	Impossibile leggere %s (%d byte sul disco): l'immagine è danneggiata? Escluso.
+Cannot write %s: Restore PC Cutscenes will not know %s
+	Impossibile scrivere %s: Ripristina filmati PC non conoscerà %s
+Japanese disc: its cutscenes take the place of the PC's Japanese-voice ones (z<number>.win32.wmp, played when the game's voices are Japanese); the English-voice ones stay the PC's.
+	Disco giapponese: i suoi filmati sostituiscono quelli giapponesi del PC (z<number>.win32.wmp, riprodotti quando le voci del gioco sono in giapponese); quelli con voci inglesi restano quelli del PC.
+No PS3 cutscenes (Z*_PS3.WMP) found in %s: it needs the folder of the FINAL FANTASY XIII PS3 disc's files (with PS3_GAME in it), or the disc image.
+	Nessun filmato PS3 (Z*_PS3.WMP) trovato in %s: serve la cartella con i file del disco PS3 di FINAL FANTASY XIII (con dentro PS3_GAME), oppure l'immagine del disco.
+No cutscene of the disc matches this install's movies (%d left out: the reasons above). Is the game folder (Home) the PC FINAL FANTASY XIII with its movies (white_data/movie)?
+	Nessun filmato del disco corrisponde ai filmati di questa installazione (%d esclusi: i motivi sono sopra). La cartella del gioco (Home) è FINAL FANTASY XIII per PC con i suoi filmati (white_data/movie)?
+With the Crystarium at stage 10, Orphan's Cradle's portals take you to any Gran Pulse area; F1 > Return to Orphan's Cradle brings you back
+	Con il Cristarium al livello 10, i portali della Culla di Orphan portano in qualsiasi area di Gran Pulse; F1 > Torna alla Culla di Orphan riporta indietro
+not a cutscene's name (Z<number>_PS3.WMP)
+	non è il nome di un filmato (Z<number>_PS3.WMP)
+The Asian edition chooses its voices itself
+	L'edizione asiatica sceglie da sé le voci
+%s: the PC release has no such cutscene file (%s is not in the game's movie folder): its movies only stand in for others of the same length
+	%s: la versione PC non ha questo file di filmati (%s non è nella cartella dei filmati del gioco): i suoi filmati sostituiscono solo altri della stessa durata
+%s: cannot read the PC's %s (no Bink 2 stream in it): left out
+	%s: impossibile leggere %s del PC (nessun flusso Bink 2): escluso
+%s: %d PS3 movies of %s are as long as it (%d frames): which one it is cannot be told -- left as the PC's
+	%s: %d filmati PS3 di %s hanno la stessa durata (%d fotogrammi): impossibile dire quale sia – lasciato quello del PC
+%s: the PS3 has it in %s (movie %d of %d there)
+	%s: la PS3 lo ha in %s (filmato %d di %d)
+%s: no PS3 movie is as long as it (%d frames, %.1f s): left as the PC's
+	%s: nessun filmato PS3 ha la stessa durata (%d fotogrammi, %.1f s): lasciato quello del PC
+%s: %d PS3 movies of other files are as long as it (%d frames): which one it is cannot be told -- left as the PC's
+	%s: %d filmati PS3 di altri file hanno la stessa durata (%d fotogrammi): impossibile dire quale sia – lasciato quello del PC
+%d cutscenes imported before are made again: an earlier version put PS3 cutscenes in the wrong places.
+	%d filmati importati in precedenza vengono rifatti: una versione precedente aveva messo filmati PS3 nei posti sbagliati.
+Cannot open %s (%v): %s left as the PC's
+	Impossibile aprire %s (%v): %s lasciato quello del PC
+%s: from the PS3 (%s, movie %d of %d)%s
+	%s: dalla PS3 (%s, filmato %d di %d)%s

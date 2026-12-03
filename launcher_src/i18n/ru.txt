@@ -2285,3 +2285,105 @@ Game: %s (ready)
 	%d из %d
  and the mod's ZIP
 	 и ZIP-архив мода
+Airship
+	Воздушный корабль
+Airship:
+	Воздушный корабль:
+Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
+	Когда Кристариум достигнет 10-го уровня, порталы Колыбели Орфана ведут в любую область Гран-Пульса; меню F1 возвращает обратно
+Off: Orphan's Cradle's portals as in the game
+	Выкл.: порталы Колыбели Орфана как в игре
+%s has no ISO 9660 file system: it is not a disc image this can read. It needs the image of the FINAL FANTASY XIII PS3 disc, decrypted (.dec.iso), or a folder with the disc's files.
+	В %s нет файловой системы ISO 9660: это не образ диска, который можно прочитать. Нужен образ диска FINAL FANTASY XIII для PS3 в расшифрованном виде (.dec.iso) или папка с файлами диска.
+%s has no disc files, but %d disc images: choose the one of FINAL FANTASY XIII (the decrypted .dec.iso).
+	В %s нет файлов диска, но есть образов дисков: %d. Выберите образ FINAL FANTASY XIII (расшифрованный .dec.iso).
+%s has no disc files, but a disc image: %s
+	В %s нет файлов диска, но есть образ диска: %s
+%s has no movie header (it starts %02x %02x %02x %02x ...): not a FINAL FANTASY XIII PS3 movie, or the image is damaged. Left out.
+	В %s нет заголовка ролика (начинается с %02x %02x %02x %02x ...): это не ролик FINAL FANTASY XIII для PS3 или образ повреждён. Пропущено.
+%s holds %d movies, the PC's %s %d: they are not the same cutscenes (another edition of the game?): left out
+	В %s роликов: %d, а в версии для PC (%s): %d. Это не те же ролики (другое издание игры?). Пропущено
+%s is a %s archive, not a disc image: extract the .iso from it first, then choose that.
+	%s — это архив %s, а не образ диска: сначала извлеките из него .iso, затем выберите его.
+%s is a .cue sheet: choose the disc image it names (.iso / .bin) instead.
+	%s — это файл .cue: выберите вместо него образ диска, на который он указывает (.iso / .bin).
+%s is a PS3 disc, but has no FINAL FANTASY XIII cutscenes (no Z*_PS3.WMP files, as in PS3_GAME/USRDIR/WHITE_DATA/MOVIE): another game's disc?
+	%s — диск PS3, но без роликов FINAL FANTASY XIII (нет файлов Z*_PS3.WMP, как в PS3_GAME/USRDIR/WHITE_DATA/MOVIE): диск другой игры?
+%s is a PS3 package (.pkg), not the game disc: it needs the image of the FINAL FANTASY XIII disc.
+	%s — пакет PS3 (.pkg), а не игровой диск: нужен образ диска FINAL FANTASY XIII.
+%s is a compressed disc image (CSO / ZSO): decompress it to a plain .iso first.
+	%s — сжатый образ диска (CSO / ZSO): сначала распакуйте его в обычный .iso.
+%s is a disc image, but not of a PS3 disc (no "PlayStation3" in it): it needs the FINAL FANTASY XIII PS3 disc.
+	%s — образ диска, но не диска PS3 (в нём нет «PlayStation3»): нужен диск FINAL FANTASY XIII для PS3.
+%s is an IRD file (a disc's key and checksums), not the disc image.
+	%s — файл IRD (ключ и контрольные суммы диска), а не образ диска.
+%s is cut short: %.2f GB of the disc's %.2f GB. A split dump (parts such as .iso.0 and .iso.1, or .66600 and .66601) must be joined into one file first (Windows: copy /b "part0"+"part1" whole.iso); an unfinished download must be completed.
+	%s обрезан: %.2f ГБ из %.2f ГБ диска. Разделённый дамп (части вроде .iso.0 и .iso.1 или .66600 и .66601) нужно сначала склеить в один файл (Windows: copy /b "part0"+"part1" whole.iso); незавершённую загрузку нужно докачать.
+%s is empty (0 bytes): the download or copy did not finish.
+	%s пуст (0 байт): загрузка или копирование не завершились.
+%s is encrypted: %s is a raw dump of the disc (as Redump's), whose game data is still encrypted. Decrypt it first -- PS3Dec with the disc's key (the dump's .dkey) makes a decrypted .dec.iso -- then choose that.
+	%s зашифрован: %s — это необработанный дамп диска (как у Redump), данные игры в нём ещё зашифрованы. Сначала расшифруйте его: PS3Dec с ключом диска (.dkey дампа) создаёт расшифрованный .dec.iso. Затем выберите его.
+%s is only zeros where the movie should start: the image is damaged or was not dumped whole. Left out.
+	В %s там, где должен начинаться ролик, одни нули: образ повреждён или снят не целиком. Пропущено.
+%s is too small (%d bytes) to be a disc image.
+	%s слишком мал (%d байт) для образа диска.
+%s looks like a disc key (.dkey), not the disc image. The key is for decrypting a raw (Redump) image: PS3Dec with this key makes a decrypted .dec.iso -- choose that.
+	%s похож на ключ диска (.dkey), а не на образ диска. Ключ нужен для расшифровки необработанного образа (Redump): PS3Dec с этим ключом создаёт расшифрованный .dec.iso. Выберите его.
+%s: %s: left out
+	%s: %s: пропущено
+%s: FFmpeg could not be started (%s): left as the PC's
+	%s: не удалось запустить FFmpeg (%s): оставлено как в PC
+%s: FFmpeg failed (exit code %d; its messages above): left as the PC's
+	%s: ошибка FFmpeg (код выхода %d; его сообщения выше): оставлено как в PC
+%s: its language is not known: taken as the English-voice cutscenes (z<number>_us).
+	%s: язык неизвестен: считается роликами с английской озвучкой (z<number>_us).
+%s: no PAMF stream after its header (the file is damaged?): left out
+	%s: после заголовка нет потока PAMF (файл повреждён?): пропущено
+%s: the PC release has no such cutscene (%s is not in the game's movie folder): left out
+	%s: в версии для PC нет такого ролика (%s нет в папке роликов игры): пропущено
+%s: the PS3 stream (%s, at %d) could not be read: left as the PC's
+	%s: поток PS3 (%s, со смещения %d) не удалось прочитать: оставлено как в PC
+(The image is shorter than its disc, %.2f of %.2f GB, but the cutscenes are all in it.)
+	(Образ короче диска: %.2f из %.2f ГБ, но все ролики в нём есть.)
+(its sound is not ATRAC3plus, substream %02x: picture only)
+	(звук не ATRAC3plus, подпоток %02x: только изображение)
+Cannot open %s (%v).
+	Не удалось открыть %s (%v).
+Cannot open %s (%v): left as the PC's
+	Не удалось открыть %s (%v): оставлено как в PC
+Cannot open %s (%v): left out
+	Не удалось открыть %s (%v): пропущено
+Cannot read %s (%d bytes on the disc): the image is damaged? Left out.
+	Не удалось прочитать %s (%d байт на диске): образ повреждён? Пропущено.
+Cannot write %s: Restore PC Cutscenes will not know %s
+	Не удалось записать %s: «Восстановить ролики PC» не будет знать о %s
+Japanese disc: its cutscenes take the place of the PC's Japanese-voice ones (z<number>.win32.wmp, played when the game's voices are Japanese); the English-voice ones stay the PC's.
+	Японский диск: его ролики заменяют японские ролики PC (z<number>.win32.wmp, они идут при японской озвучке игры); ролики с английской озвучкой остаются от PC.
+No PS3 cutscenes (Z*_PS3.WMP) found in %s: it needs the folder of the FINAL FANTASY XIII PS3 disc's files (with PS3_GAME in it), or the disc image.
+	Роликов PS3 (Z*_PS3.WMP) в %s не найдено: нужна папка с файлами диска FINAL FANTASY XIII для PS3 (с PS3_GAME внутри) или образ диска.
+No cutscene of the disc matches this install's movies (%d left out: the reasons above). Is the game folder (Home) the PC FINAL FANTASY XIII with its movies (white_data/movie)?
+	Ни один ролик диска не подходит к видео этой установки (пропущено: %d, причины выше). Игровая папка (Home) — это FINAL FANTASY XIII для PC с видео (white_data/movie)?
+With the Crystarium at stage 10, Orphan's Cradle's portals take you to any Gran Pulse area; F1 > Return to Orphan's Cradle brings you back
+	Когда Кристариум на 10-м уровне, порталы Колыбели Орфана ведут в любую область Гран-Пульса; F1 > «Вернуться в Колыбель Орфана» возвращает обратно
+not a cutscene's name (Z<number>_PS3.WMP)
+	не имя ролика (Z<number>_PS3.WMP)
+The Asian edition chooses its voices itself
+	Азиатское издание само выбирает озвучку
+%s: the PC release has no such cutscene file (%s is not in the game's movie folder): its movies only stand in for others of the same length
+	%s: в версии для PC нет такого файла роликов (%s нет в папке видео игры): его ролики заменяют только другие такой же длины
+%s: cannot read the PC's %s (no Bink 2 stream in it): left out
+	%s: не удалось прочитать %s версии для PC (нет потока Bink 2): пропущено
+%s: %d PS3 movies of %s are as long as it (%d frames): which one it is cannot be told -- left as the PC's
+	%s: %d роликов PS3 из %s одинаковой длины (%d кадров): какой из них нужный, определить нельзя — оставлено как в PC
+%s: the PS3 has it in %s (movie %d of %d there)
+	%s: на PS3 он в %s (ролик %d из %d)
+%s: no PS3 movie is as long as it (%d frames, %.1f s): left as the PC's
+	%s: нет ролика PS3 такой же длины (%d кадров, %.1f с): оставлено как в PC
+%s: %d PS3 movies of other files are as long as it (%d frames): which one it is cannot be told -- left as the PC's
+	%s: %d роликов PS3 из других файлов одинаковой длины (%d кадров): какой из них нужный, определить нельзя — оставлено как в PC
+%d cutscenes imported before are made again: an earlier version put PS3 cutscenes in the wrong places.
+	Ранее импортированные ролики (%d) создаются заново: прежняя версия ставила ролики PS3 не на свои места.
+Cannot open %s (%v): %s left as the PC's
+	Не удалось открыть %s (%v): %s оставлено как в PC
+%s: from the PS3 (%s, movie %d of %d)%s
+	%s: с PS3 (%s, ролик %d из %d)%s

@@ -429,6 +429,7 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if s.movie_saturation != 100 {fmt.sbprintf(b, "XRC_MOVIE_SATURATION=%d\n", s.movie_saturation)}
 	// (Features & Mods > Boosters: read by the game at start -- ovr_game.c)
 	if s.boost {fmt.sbprintf(b, "XRC_BOOST=1\n")} // (Boosters: F1-F4, F8 in the game, ovr_game.c)
+	if s.airship {fmt.sbprintf(b, "XRC_AIRSHIP=1\n")} // (Features & Mods > Airship: ovr_game.c as_window / as_selected / as_cinema, the F1 menu's return row)
 	input_map_cfg_lines(b, s) // (Input Map: XRC_PAD_MAP / XRC_KEY_MAP -- inputmap.odin)
 	if s.fps == FPS_VSYNC {fmt.sbprintf(b, "XRC_FPS=vsync\n")} else if s.fps > 60 || s.fps == 30 {fmt.sbprintf(b, "XRC_FPS=%d\n", s.fps)} // (Options > FPS over 60: the game at that rate -- ovr_game.c fl_rate)
 	if s.shadow_res == 0 {fmt.sbprintf(b, "XRC_NO_SHADOWS=1\n")}

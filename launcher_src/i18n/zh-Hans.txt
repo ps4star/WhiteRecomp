@@ -2337,3 +2337,105 @@ Game: %s (ready)
 	%d / %d
  and the mod's ZIP
 	及模组的 ZIP
+Airship
+	飞空艇
+Airship:
+	飞空艇：
+Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
+	水晶盘达到第10阶段后，奥芬的摇篮的传送门可前往下界的任意区域；在F1菜单中可返回
+Off: Orphan's Cradle's portals as in the game
+	关闭：奥芬的摇篮的传送门保持游戏原样
+%s has no ISO 9660 file system: it is not a disc image this can read. It needs the image of the FINAL FANTASY XIII PS3 disc, decrypted (.dec.iso), or a folder with the disc's files.
+	%s 没有 ISO 9660 文件系统：这不是可读取的光盘镜像。需要 FINAL FANTASY XIII PS3 光盘的已解密镜像（.dec.iso），或包含光盘文件的文件夹。
+%s has no disc files, but %d disc images: choose the one of FINAL FANTASY XIII (the decrypted .dec.iso).
+	%s 中没有光盘文件，但有 %d 个光盘镜像：请选择 FINAL FANTASY XIII 的那个（已解密的 .dec.iso）。
+%s has no disc files, but a disc image: %s
+	%s 中没有光盘文件，但有一个光盘镜像：%s
+%s has no movie header (it starts %02x %02x %02x %02x ...): not a FINAL FANTASY XIII PS3 movie, or the image is damaged. Left out.
+	%s 没有视频头（开头为 %02x %02x %02x %02x ...）：不是 FINAL FANTASY XIII 的 PS3 视频，或镜像已损坏。已略过。
+%s holds %d movies, the PC's %s %d: they are not the same cutscenes (another edition of the game?): left out
+	%s 含有 %d 段视频，而 PC 版的 %s 为 %d 段：两者不是同一批过场动画（游戏版本不同？）：已略过
+%s is a %s archive, not a disc image: extract the .iso from it first, then choose that.
+	%s 是 %s 压缩包，不是光盘镜像：请先从中解压出 .iso，再选择它。
+%s is a .cue sheet: choose the disc image it names (.iso / .bin) instead.
+	%s 是 .cue 文件：请改为选择它指向的光盘镜像（.iso / .bin）。
+%s is a PS3 disc, but has no FINAL FANTASY XIII cutscenes (no Z*_PS3.WMP files, as in PS3_GAME/USRDIR/WHITE_DATA/MOVIE): another game's disc?
+	%s 是 PS3 光盘，但没有 FINAL FANTASY XIII 的过场动画（没有 Z*_PS3.WMP 文件，应位于 PS3_GAME/USRDIR/WHITE_DATA/MOVIE）：是其他游戏的光盘吗？
+%s is a PS3 package (.pkg), not the game disc: it needs the image of the FINAL FANTASY XIII disc.
+	%s 是 PS3 安装包（.pkg），不是游戏光盘：需要 FINAL FANTASY XIII 光盘的镜像。
+%s is a compressed disc image (CSO / ZSO): decompress it to a plain .iso first.
+	%s 是压缩的光盘镜像（CSO / ZSO）：请先解压为普通 .iso。
+%s is a disc image, but not of a PS3 disc (no "PlayStation3" in it): it needs the FINAL FANTASY XIII PS3 disc.
+	%s 是光盘镜像，但不是 PS3 光盘的（其中没有 "PlayStation3"）：需要 FINAL FANTASY XIII 的 PS3 光盘。
+%s is an IRD file (a disc's key and checksums), not the disc image.
+	%s 是 IRD 文件（光盘的密钥和校验和），不是光盘镜像。
+%s is cut short: %.2f GB of the disc's %.2f GB. A split dump (parts such as .iso.0 and .iso.1, or .66600 and .66601) must be joined into one file first (Windows: copy /b "part0"+"part1" whole.iso); an unfinished download must be completed.
+	%s 不完整：只有光盘 %.2f GB 中的 %.2f GB。分卷转储（如 .iso.0 和 .iso.1，或 .66600 和 .66601）必须先合并为一个文件（Windows：copy /b "part0"+"part1" whole.iso）；未下载完的文件需要先下载完整。
+%s is empty (0 bytes): the download or copy did not finish.
+	%s 是空的（0 字节）：下载或复制未完成。
+%s is encrypted: %s is a raw dump of the disc (as Redump's), whose game data is still encrypted. Decrypt it first -- PS3Dec with the disc's key (the dump's .dkey) makes a decrypted .dec.iso -- then choose that.
+	%s 已加密：%s 是光盘的原始转储（如 Redump 的），其游戏数据仍处于加密状态。请先解密：用光盘的密钥（转储的 .dkey）通过 PS3Dec 生成已解密的 .dec.iso，然后选择它。
+%s is only zeros where the movie should start: the image is damaged or was not dumped whole. Left out.
+	%s 在视频应开始的位置全是零：镜像已损坏，或转储不完整。已略过。
+%s is too small (%d bytes) to be a disc image.
+	%s 太小（%d 字节），不可能是光盘镜像。
+%s looks like a disc key (.dkey), not the disc image. The key is for decrypting a raw (Redump) image: PS3Dec with this key makes a decrypted .dec.iso -- choose that.
+	%s 看起来是光盘密钥（.dkey），不是光盘镜像。该密钥用于解密原始（Redump）镜像：用此密钥通过 PS3Dec 生成已解密的 .dec.iso，然后选择它。
+%s: %s: left out
+	%s：%s：已略过
+%s: FFmpeg could not be started (%s): left as the PC's
+	%s：无法启动 FFmpeg（%s）：保持 PC 版原样
+%s: FFmpeg failed (exit code %d; its messages above): left as the PC's
+	%s：FFmpeg 失败（退出码 %d；其消息见上方）：保持 PC 版原样
+%s: its language is not known: taken as the English-voice cutscenes (z<number>_us).
+	%s：其语言未知：按英语语音过场动画处理（z<number>_us）。
+%s: no PAMF stream after its header (the file is damaged?): left out
+	%s：文件头之后没有 PAMF 流（文件已损坏？）：已略过
+%s: the PC release has no such cutscene (%s is not in the game's movie folder): left out
+	%s：PC 版没有这段过场动画（%s 不在游戏的视频文件夹中）：已略过
+%s: the PS3 stream (%s, at %d) could not be read: left as the PC's
+	%s：无法读取 PS3 流（%s，位置 %d）：保持 PC 版原样
+(The image is shorter than its disc, %.2f of %.2f GB, but the cutscenes are all in it.)
+	（镜像比其光盘小，为 %.2f GB / %.2f GB，但过场动画都在其中。）
+(its sound is not ATRAC3plus, substream %02x: picture only)
+	（其声音不是 ATRAC3plus，子流 %02x：仅画面）
+Cannot open %s (%v).
+	无法打开 %s（%v）。
+Cannot open %s (%v): left as the PC's
+	无法打开 %s（%v）：保持 PC 版原样
+Cannot open %s (%v): left out
+	无法打开 %s（%v）：已略过
+Cannot read %s (%d bytes on the disc): the image is damaged? Left out.
+	无法读取 %s（光盘上的 %d 字节）：镜像已损坏？已略过。
+Cannot write %s: Restore PC Cutscenes will not know %s
+	无法写入 %s：“恢复 PC 过场动画”将无法得知 %s
+Japanese disc: its cutscenes take the place of the PC's Japanese-voice ones (z<number>.win32.wmp, played when the game's voices are Japanese); the English-voice ones stay the PC's.
+	日版光盘：其过场动画将取代 PC 版的日语语音版本（z<number>.win32.wmp，游戏语音为日语时播放）；英语语音版本保持 PC 版原样。
+No PS3 cutscenes (Z*_PS3.WMP) found in %s: it needs the folder of the FINAL FANTASY XIII PS3 disc's files (with PS3_GAME in it), or the disc image.
+	在 %s 中未找到 PS3 过场动画（Z*_PS3.WMP）：需要 FINAL FANTASY XIII PS3 光盘文件所在的文件夹（其中含有 PS3_GAME），或光盘镜像。
+No cutscene of the disc matches this install's movies (%d left out: the reasons above). Is the game folder (Home) the PC FINAL FANTASY XIII with its movies (white_data/movie)?
+	光盘中没有与本次安装的视频相匹配的过场动画（已略过 %d 段：原因见上方）。游戏文件夹（主页）是否为带有视频（white_data/movie）的 PC 版 FINAL FANTASY XIII？
+With the Crystarium at stage 10, Orphan's Cradle's portals take you to any Gran Pulse area; F1 > Return to Orphan's Cradle brings you back
+	水晶盘达到第10阶段后，奥芬的摇篮的传送门可前往下界的任意区域；按 F1 > 返回奥芬的摇篮 可回去
+not a cutscene's name (Z<number>_PS3.WMP)
+	不是过场动画的名称（Z<number>_PS3.WMP）
+The Asian edition chooses its voices itself
+	亚洲版会自行选择语音
+%s: the PC release has no such cutscene file (%s is not in the game's movie folder): its movies only stand in for others of the same length
+	%s：PC 版没有此过场动画文件（游戏的视频文件夹中没有 %s）：其中的视频只用于替换同样长度的其他视频
+%s: cannot read the PC's %s (no Bink 2 stream in it): left out
+	%s：无法读取 PC 版的 %s（其中没有 Bink 2 流）：已略过
+%s: %d PS3 movies of %s are as long as it (%d frames): which one it is cannot be told -- left as the PC's
+	%s：%d 段 PS3 视频（%s）长度相同（%d 帧）：无法分辨是哪一段——保持 PC 版原样
+%s: the PS3 has it in %s (movie %d of %d there)
+	%s：PS3 版中它在 %s（其中第 %d / %d 段）
+%s: no PS3 movie is as long as it (%d frames, %.1f s): left as the PC's
+	%s：没有同样长度的 PS3 视频（%d 帧，%.1f 秒）：保持 PC 版原样
+%s: %d PS3 movies of other files are as long as it (%d frames): which one it is cannot be told -- left as the PC's
+	%s：其他文件中有 %d 段 PS3 视频长度相同（%d 帧）：无法分辨是哪一段——保持 PC 版原样
+%d cutscenes imported before are made again: an earlier version put PS3 cutscenes in the wrong places.
+	重新制作之前导入的 %d 段过场动画：旧版本把 PS3 过场动画放错了位置。
+Cannot open %s (%v): %s left as the PC's
+	无法打开 %s（%v）：%s 保持 PC 版原样
+%s: from the PS3 (%s, movie %d of %d)%s
+	%s：来自 PS3（%s，第 %d / %d 段）%s

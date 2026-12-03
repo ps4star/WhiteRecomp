@@ -76,11 +76,22 @@ Darwin)
 	rm -rf "$APP" dist/ff13-launcher-macos.zip
 	mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks" "$APP/Contents/Resources"
 	# one program for both kinds of Mac (each builds its own kind of game: ARM64 on Apple silicon, x86-64 on Intel)
-	"$ODIN" build launcher -collection:shared=shared -o:speed $VDEF -target:darwin_arm64 -out:dist/ff13-launcher-arm64
-	"$ODIN" build launcher -collection:shared=shared -o:speed $VDEF -target:darwin_amd64 -out:dist/ff13-launcher-amd64
+	"$ODIN" build launcher -collection:shared=shared -o:speed $VDEF -target:darwin_arm64 -minimum-os-version:11.0 -out:dist/ff13-launcher-arm64
+	# The oldest macOS each half runs on, given explicitly: Intel 10.15 Catalina, Apple silicon 11.0 (its first macOS).
+	# Without -minimum-os-version Odin passes the linker none, and the program is marked for the build Mac's own macOS --
+	# the CI runner's macOS 26, so every older Mac refused to open the launcher (v0.0.29: minos 26.0, found 2026-12-02)
+	"$ODIN" build launcher -collection:shared=shared -o:speed $VDEF -target:darwin_amd64 -minimum-os-version:10.15 -out:dist/ff13-launcher-amd64
 	lipo -create -output "$APP/Contents/MacOS/ff13-launcher" dist/ff13-launcher-arm64 dist/ff13-launcher-amd64
 	rm -f dist/ff13-launcher-arm64 dist/ff13-launcher-amd64
 	cp "$MVK" "$APP/Contents/Frameworks/libMoltenVK.dylib"
+	# (MoltenVK 1.4.1 and later are built for macOS 12: MOLTENVK_LEGACY -- 1.4.0, the last for 10.15 on Intel and 11 on
+	# Apple silicon -- goes in Frameworks/legacy/, which the launcher uses on those: mac_moltenvk_darwin.odin)
+	if [ -n "${MOLTENVK_LEGACY:-}" ]; then
+		mkdir -p "$APP/Contents/Frameworks/legacy"
+		cp "$MOLTENVK_LEGACY" "$APP/Contents/Frameworks/legacy/libMoltenVK.dylib"
+	else
+		echo "MOLTENVK_LEGACY not set: no MoltenVK for macOS 10.15 / 11 (those then need the one above to run there)"
+	fi
 	cp "$SDL" "$APP/Contents/Frameworks/libSDL2-2.0.0.dylib"
 	cp $REL/Info.plist "$APP/Contents/Info.plist"
 	cp $REL/README.md "$APP/Contents/Resources/"
@@ -98,6 +109,29 @@ Darwin)
 	else
 		echo "WINE not set: the app carries no Wine (Convert Movies and the HD import then need one installed)"
 	fi
+	# the oldest macOS each part runs on (its LC_BUILD_VERSION minos): the Intel parts 10.15 at most, the Apple-silicon
+	# parts 11.0 -- a newer one (a MoltenVK or SDL2 update) would stop the launcher or the game on those Macs
+	minos() { otool -arch "$2" -l "$1" 2>/dev/null | awk '/LC_BUILD_VERSION/{b=1} /LC_VERSION_MIN_MACOSX/{m=1} (b&&$1=="minos")||(m&&$1=="version"){print $2; exit}'; }
+	newer() { awk -v a="$1" -v b="$2" 'BEGIN{split(a,x,".");split(b,y,".");exit !((x[1]*10000+x[2]*100+x[3]) > (y[1]*10000+y[2]*100+y[3]))}'; }
+	for chk in "MacOS/ff13-launcher x86_64 10.15" "MacOS/ff13-launcher arm64 11.0" "Frameworks/libSDL2-2.0.0.dylib x86_64 10.15" \
+		"Frameworks/libSDL2-2.0.0.dylib arm64 11.0" "Frameworks/legacy/libMoltenVK.dylib x86_64 10.15" "Frameworks/legacy/libMoltenVK.dylib arm64 11.0"; do
+		set -- $chk
+		[ -f "$APP/Contents/$1" ] || continue
+		v=$(minos "$APP/Contents/$1" $2)
+		echo "minimum macOS: $1 ($2): ${v:-?}"
+		if [ -n "$v" ] && newer "$v" $3; then echo "error: $1 ($2) needs macOS $v; it has to run on $3"; exit 1; fi
+	done
+	# every other Mach-O file in the app (Wine's programs and libraries): x86_64 10.15, arm64 11.0 at most
+	bad=0
+	find "$APP" -type f \( -perm -u+x -o -name '*.dylib' -o -name '*.so' \) ! -path '*/Frameworks/libMoltenVK.dylib' | while IFS= read -r f; do
+		case "$(file -b "$f")" in *Mach-O*) ;; *) continue ;; esac
+		for a in $(lipo -archs "$f" 2>/dev/null); do
+			case $a in x86_64) lim=10.15 ;; arm64) lim=11.0 ;; *) continue ;; esac
+			v=$(minos "$f" $a)
+			if [ -n "$v" ] && newer "$v" $lim; then echo "error: ${f#$APP/} ($a) needs macOS $v; it has to run on $lim"; echo x >> dist/.minos_bad; fi
+		done
+	done
+	[ -f dist/.minos_bad ] && { rm -f dist/.minos_bad; exit 1; }
 	{ cat $REL/THIRD_PARTY_LICENSES.txt
 	  if [ -n "${WINE:-}" ]; then
 	    printf '\n\n--------------------------------------------------------------------------------------------------------------------\n'
@@ -115,6 +149,7 @@ Darwin)
 	  cat "$SDL_LICENSE"; } > "$APP/Contents/Resources/THIRD_PARTY_LICENSES.txt"
 	if [ -n "${MACOS_SIGN_ID:-}" ]; then
 		codesign --force --timestamp --options runtime --sign "$MACOS_SIGN_ID" "$APP/Contents/Frameworks/libMoltenVK.dylib"
+		[ -f "$APP/Contents/Frameworks/legacy/libMoltenVK.dylib" ] && codesign --force --timestamp --options runtime --sign "$MACOS_SIGN_ID" "$APP/Contents/Frameworks/legacy/libMoltenVK.dylib"
 		codesign --force --timestamp --options runtime --sign "$MACOS_SIGN_ID" "$APP/Contents/Frameworks/libSDL2-2.0.0.dylib"
 		codesign --force --timestamp --options runtime --sign "$MACOS_SIGN_ID" "$APP"
 		codesign --verify --strict --verbose=2 "$APP"

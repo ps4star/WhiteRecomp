@@ -395,6 +395,14 @@ game_data_file :: proc(rel: string) -> string {
 	return pjoin({settings.game_dir, "white_data", rel}, context.temp_allocator)
 }
 
+// the voice set the game plays with, as its archives' letter: "c" (Japanese) with Voice = Japanese (-VoiceJPMode), or when
+// the install has no "u" set -- the Asian edition, Japanese voices only: the game (004054d0) then probes filelistu, finds
+// none and takes filelistc (2026-12-03 player report); else "u" (English)
+voice_region :: proc() -> string {
+	if settings.voice_jp {return "c"}
+	return file_exists(game_data_file("sys/filelistu.win32.bin")) ? "u" : "c"
+}
+
 // <data>/mods made for the options now (removed with none): true when the .cfg is to name it. log: what happened.
 // Each region's two archives: white_img (Hard Mode's and the Randomizer's tables, the translation's text) and
 // white_scr (Body Sculpting's and HD Models+'s models: sculpt.odin, hdmodels.odin). Made again only when what it is

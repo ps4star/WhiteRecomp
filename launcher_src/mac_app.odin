@@ -94,7 +94,7 @@ mac_app_install :: proc(t: ^Task, exe, dir: string) -> bool {
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>LSMinimumSystemVersion</key>
-	<string>11.0</string>
+	<string>10.15</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>LSApplicationCategoryType</key>
@@ -134,6 +134,7 @@ mac_libs_copy :: proc(gdir: string) {
 	_ = os.make_directory_all(gdir)
 	for name in MAC_LIBS {
 		src := pjoin({fw, name}, context.temp_allocator)
+		when ODIN_OS == .Darwin {if name == "libMoltenVK.dylib" && mac_vk_legacy != "" {src = mac_vk_legacy}} // (macOS 10.15 / 11: the older one; the size check below swaps the copy when macOS is updated)
 		dst := pjoin({gdir, name}, context.temp_allocator)
 		si, serr := os.stat(src, context.temp_allocator)
 		if serr != nil {continue}
@@ -149,6 +150,7 @@ mac_libs_copy :: proc(gdir: string) {
 // the library the game is given: its own copy beside it, else the .app's ("" if neither)
 mac_lib :: proc(name: string) -> string {
 	if p := pjoin({game_out_dir(), name}, context.temp_allocator); file_exists(p) {return p}
+	when ODIN_OS == .Darwin {if name == "libMoltenVK.dylib" && mac_vk_legacy != "" {return mac_vk_legacy}}
 	if fw := app_frameworks_dir(); fw != "" {
 		if p := pjoin({fw, name}, context.temp_allocator); file_exists(p) {return p}
 	}

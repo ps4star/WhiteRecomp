@@ -182,6 +182,7 @@ build_stamp :: proc(gdir: string, dlss_asked: bool) {
 main :: proc() {
 	quiet_child_errors()
 	init_paths()
+	when ODIN_OS == .Darwin {mac_moltenvk_init()} // (the MoltenVK this macOS can run: mac_moltenvk_darwin.odin)
 	load_settings()
 	cfg_import() // (the in-game menu's changes, before anything writes the .cfg)
 	i18n_init()

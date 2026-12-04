@@ -99,7 +99,6 @@ Settings :: struct {
 	profiler:        bool, // Profiler (with the tools only): XRC_PROF=1 in the .cfg -- F12 in the game starts / stops a capture (src/runtime/xrc_prof.c)
 	fps:             int, // 30 or 60 (the build's limit); 120 / 144 / 165 / 240, or FPS_VSYNC (-1): a 60 build with XRC_FPS in the .cfg
 	vulkan:          bool, // Graphics Driver: Vulkan, the default (else Direct3D 9, Windows only)
-	skip_movies:     bool, // Cutscenes: Auto-skip
 	movie_bink:      bool, // Cutscene Files: Bink2 (the game's .wmp files through its translated bink2w32.dll: XRC_MOVIES=bink in the .cfg), else MP4
 	cutscene_blur:   bool, // Options > Cutscenes > Cutscene Blur: On (default; Off: XRC_CUTSCENE_BLUR=0 in the .cfg -- the real-time cutscenes' depth of field and blur off)
 	pad_once:        bool, // Gamepad Scanning: Once (-DXRC_PAD_ONCE); else every 2 seconds
@@ -232,8 +231,6 @@ load_settings :: proc() {
 			if n_ok {for f in FPS_CHOICES {if n == f {settings.fps = n}}}
 		case "vulkan":
 			settings.vulkan = true // (the only renderer since 2026-11-22: Windows' D3D9 choice was removed)
-		case "skip_movies":
-			settings.skip_movies = v == "1"
 		case "movie_files":
 			settings.movie_bink = v == "bink"
 		case "movie_colors":
@@ -376,7 +373,6 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "profiler %d\n", settings.profiler ? 1 : 0)
 	fmt.sbprintf(&b, "fps %d\n", settings.fps)
 	fmt.sbprintf(&b, "vulkan %d\n", settings.vulkan ? 1 : 0)
-	fmt.sbprintf(&b, "skip_movies %d\n", settings.skip_movies ? 1 : 0)
 	fmt.sbprintf(&b, "movie_files %s\n", settings.movie_bink ? "bink" : "mp4")
 	fmt.sbprintf(&b, "movie_colors %s\n", settings.movie_colors_orig ? "original" : "corrected")
 	fmt.sbprintf(&b, "movie_brightness %d\nmovie_contrast %d\nmovie_saturation %d\n", settings.movie_brightness, settings.movie_contrast, settings.movie_saturation)

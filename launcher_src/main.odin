@@ -355,6 +355,7 @@ main :: proc() {
 	}
 
 	win_desc := platform.Window_Desc{title = launcher_title("WhiteRecomp"), width = 1240, height = 800, min_width = 960, min_height = 660, background = [3]u8{WIN_BG.r, WIN_BG.g, WIN_BG.b}}
+	context.logger = startup_logger() // (the renderer's reasons when it fails: graphics_check.odin)
 	app, ok := iv.open(win_desc)
 	when ODIN_OS != .Windows {
 		// (the reason in a dialog, a launcher started from a file manager has no terminal; SDL2 offered for installing
@@ -388,7 +389,9 @@ main :: proc() {
 	}
 	g := Gui{s = max(app.window.dpi_scale, 1), win = app.window}
 	font_src = {&lib, &app.renderer, regular, semibold}
+	if bad, why := renderer_failed(&app.renderer, app.report); bad {graphics_failed("no renderer works on this computer", why)} // (graphics_check.odin)
 	fonts_make(&g) // (i18n.odin: with the fallbacks for the chosen language)
+	if g.font == nil || g.small == nil || g.bold == nil || g.big == nil {graphics_failed("its fonts could not be made (the renderer makes no textures)")}
 	shaders_init(&app.renderer, &lib) // the window background, its blurred copy and the glass panels (shaders.odin)
 	defer shaders_destroy(&app.renderer)
 	icon_ren = &app.renderer // (the sidebar's and the headings' icons, the logo: icons.odin)
@@ -765,7 +768,6 @@ draw_task :: proc(g: ^Gui, r: ui.Rect, running: bool) {
 }
 
 // ---------------------------------------------------------------------------------------------- Options
-CUTSCENE_TIP :: "Play: each cutscene plays from the files Cutscene Files chooses. With MP4, a cutscene that has no MP4 yet is skipped (Convert Movies on the Home tab makes them all).\nAuto-skip: every cutscene is skipped (for replays and speedruns). They play again if you switch back (with a new Build)."
 MOVIE_FILES_TIP :: "FINAL FANTASY XIII's cutscenes are Bink 2 videos (the .wmp files in white_data/movie). Only the kinds your game folder has are offered.\n\nBink2: the game's own videos, played by its own Bink library (bink2w32.dll, translated like the game). Nothing to convert.\nMP4: the MP4s Convert Movies made from them, played by FFmpeg (Windows, Linux, macOS) or the system's decoder (Android). Discard Movies removes the .wmp files afterwards, leaving MP4 the only choice.\n\nNeither there (the .wmp files discarded or missing, and no MP4s): every cutscene is skipped. Have Steam re-install the game (or verify its files) to get them back."
 
 // the options' scroll position (pixels from the top) and its scroll bar's drag
@@ -1159,14 +1161,6 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 			}
 			tooltip_zone(g, "movie_files", whole, MOVIE_FILES_TIP)
 		}
-		// Cutscenes (with its tooltip over the whole row): forced to Auto-skip with no cutscene files
-		{
-			whole, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Cutscenes:")
-			names := []string{mf == .Bink ? "Play" : "Play if converted", "Auto-skip"}
-			if n, ch := dropdown(g, "cutscenes", ctrl, names, movie_skip() ? 1 : 0, active = active && mf != .None); ch {settings.skip_movies = n == 1; changed = true; game_changed = true}
-			note_text(g, mf == .None ? "No cutscene files to play" : "Hover for how cutscenes work", note, DIM)
-			tooltip_zone(g, "cutscenes", whole, CUTSCENE_TIP)
-		}
 		// Cutscene Blur: Off -- the real-time cutscenes' depth of field (and XIII's screen blur) not drawn: the scene stays
 		// sharp. XRC_CUTSCENE_BLUR=0 in the .cfg (no Build; XIII: ovr_game.c pfx_dof_on / pfx_blur_on, XIII-2: hle_d3d9.c
 		// cut_sharp_for). Also in the game's F1 menu
@@ -1489,8 +1483,8 @@ draw_install_failed :: proc(g: ^Gui, w: ^platform.Window) {
 }
 
 // Cutscene Files: which cutscene files the game plays -- the choice of the Options tab if the game has those files,
-// else the kind it has. .None: neither (the game is not checked yet: the choice as set). The game then skips every
-// cutscene (movie_skip: -DXRC_SKIP_MOVIES).
+// else the kind it has (the game not checked yet: the choice as set). .None: neither -- each cutscene then a blank
+// movie the game goes past (hle_bink.c).
 Movie_Files :: enum {
 	None,
 	MP4,
@@ -1504,7 +1498,6 @@ movie_files :: proc() -> Movie_Files {
 	if gs.has_bink {return .Bink}
 	return .None
 }
-movie_skip :: proc() -> bool {return settings.skip_movies || movie_files() == .None}
 
 // Steam Integration's note: what it gives on this computer (no overlay where Steam's cannot hook the game's Vulkan:
 // macOS -- MoltenVK on Metal -- and Linux ARM64 -- Steam's overlay is x86-64 code there)

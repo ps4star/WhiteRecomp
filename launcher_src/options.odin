@@ -21,7 +21,6 @@
 //                             path was removed 2026-11-22)
 //   Gamepad Scanning          Once: XRC_PAD_ONCE=1 in the .cfg -- the game controllers looked for once, at the start (else every 2
 //                             seconds, the default: the game asks that often; src/runtime/hle_dinput.c)
-//   Cutscenes                 Auto-skip: XRC_SKIP_MOVIES=1 in the .cfg (every movie skipped: xrc_rt.c xrc_skip_movies)
 //   Aspect Ratio              16:9, 16:10, Ultrawide or 4:3: which resolutions the Resolution dropdown shows (not saved
 //                             itself: the resolution's; RESOLUTIONS)
 //   Pipeline Build Threads    XRC_VK_PIPE_THREADS=N in WhiteRecomp.cfg (no Build needed): the threads that make the
@@ -244,7 +243,7 @@ runtime_option_flags :: proc(spec: Build_Spec = {}) -> []string {
 	append(&f, fmt.tprintf("-O%d", clamp(bs.opt_level, 0, 3)), "-w")
 	append(&f, ..common_flags(spec))
 	if spec.cross != nil || compiler_is_clang() {append(&f, "-fno-addrsig")}
-	// (the frame limiter built in at 60; FPS 30, Audio Off, Gamepad Scanning Once and Cutscenes Auto-skip are .cfg lines since
+	// (the frame limiter built in at 60; FPS 30, Audio Off and Gamepad Scanning Once are .cfg lines since
 	// 2026-11-30 -- build_game.odin cfg_game_lines: Game Options, no Build)
 	append(&f, "-DXRC_FRAME_LIMIT=60")
 	// (an Android build never has the Debug & Profile Tools: no tracing, profiling or test hooks on a phone, whatever
@@ -412,7 +411,6 @@ cfg_import :: proc() {
 	if v, ok := kv["XRC_CAMERA_DAMPING"]; ok {settings.camera_damping = v != "0"}
 	if v, ok := kv["XRC_CUTSCENE_BLUR"]; ok {settings.cutscene_blur = v != "0"}
 	if v, ok := kv["XRC_PAD_ONCE"]; ok {settings.pad_once = flag(v)}
-	if v, ok := kv["XRC_SKIP_MOVIES"]; ok && movie_files() != .None {settings.skip_movies = flag(v)} // (no cutscene files: always written 1)
 	if v, ok := kv["XRC_MOVIE_COLORS"]; ok {s := strings.trim_space(v); settings.movie_colors_orig = s == "original" || s == "0"}
 	pct :: proc(kv: map[string]string, k: string, lo, hi: int, dst: ^int) {if v, ok := kv[k]; ok {if n, nok := strconv.parse_int(strings.trim_space(v)); nok && n >= lo && n <= hi {dst^ = n}}}
 	pct(kv, "XRC_VOL_MUSIC", 0, 200, &settings.vol_music)

@@ -60,6 +60,9 @@ ask_dialog :: proc(msg, yes: string) -> bool {
 	}
 }
 
+// (graphics_check.odin: the launcher cannot draw)
+startup_dialog :: proc(msg: string) {error_dialog(msg)}
+
 @(private = "file")
 error_dialog :: proc(msg: string) {
 	when ODIN_OS == .Darwin {

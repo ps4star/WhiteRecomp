@@ -122,6 +122,23 @@ jobs:
           rm -f dist/ff13-launcher-macos.zip
           ditto -c -k --keepParent dist/WhiteRecomp.app "$GITHUB_WORKSPACE/WhiteRecompLauncher_macos.zip"
           ls -la "$GITHUB_WORKSPACE/WhiteRecompLauncher_macos.zip"
+      - name: The game compiles on both kinds of Mac
+        # (the launcher compiles the game on the player's Mac, and the maintainer has none: the runtime and the overrides
+        # compiled here as an Intel Mac on macOS 10.15 and an Apple-silicon one would -- 12-04, an Intel Mac's first build
+        # failed in xrc_rt.c -- syntax only, with the launcher's flags; a failure stops the upload)
+        run: |
+          APP=$(ls -d work/dist/*.app | head -1)
+          EXE=$(ls "$APP/Contents/MacOS/" | head -1)
+          "$APP/Contents/MacOS/$EXE" --extract-src "$GITHUB_WORKSPACE/gsrc" | tail -3
+          S="$GITHUB_WORKSPACE/gsrc"; bad=0
+          for A in "-arch x86_64 -mmacosx-version-min=10.15 -march=x86-64-v2 -mrecip=none" "-arch arm64 -mmacosx-version-min=11.0 -mcpu=apple-m1"; do
+            for f in "$S"/runtime/*.c "$S"/gen/xrc_table.c "$S"/gen/src/overrides/*.c; do
+              [ -f "$f" ] || continue
+              clang $A -fsyntax-only -O2 -w -ffast-math -fno-associative-math -fno-reciprocal-math -fsigned-zeros -fno-finite-math-only -ffp-contract=off \
+                -DXRC_FRAME_LIMIT=60 -DXRC_NO_TOOLS -DXRC_VULKAN -I "$S/include" -I "$S/runtime" -I "$S/ffmpeg/include" -I "$S/vulkan/include" "$f" || { echo "::error::$f ($A)"; bad=1; }
+            done
+          done
+          exit $bad
       - name: Upload
         run: gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber WhiteRecompLauncher_macos.zip
       - name: The bundle off the release

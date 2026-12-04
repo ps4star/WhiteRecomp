@@ -389,7 +389,11 @@ bat_exec :: proc(b: ^Bat, nodes: []Bat_Node) {
 			if bat_cond(b, n) {bat_exec(b, n.then)} else {bat_exec(b, n.els)}
 			continue
 		case .For:
-			name := strings.to_lower(filepath.base(strings.trim_space(bat_bang(n.text, b.vars))), context.temp_allocator)
+			// (the batch file's path is Windows' -- Data\X_Lightning2.txt: its name after the last \ or /, on every system;
+			// filepath.base splits on / only on Linux and macOS, which left "data\x_lightning2.txt" not found there)
+			p := strings.trim_space(bat_bang(n.text, b.vars))
+			if i := strings.last_index_any(p, "\\/"); i >= 0 {p = p[i + 1:]}
+			name := strings.to_lower(p, context.temp_allocator)
 			src, has := b.files[name]
 			if !has {b.err = trf("the model file %s is not there", name); return}
 			src2, _ := strings.replace_all(src, "\r", "", context.temp_allocator)

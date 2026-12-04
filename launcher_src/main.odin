@@ -342,6 +342,17 @@ main :: proc() {
 			for l in task.log {fmt.println(l)}
 			os.exit(task.failed ? 1 : 0)
 		}
+		if a == "--extract-src" { 	// (--extract-src DIR: the game's runtime, headers and generated sources into DIR -- the
+			// macOS CI compiles the runtime for an Intel Mac with them: no maintainer Mac, 12-04 Catalina's compile errors)
+			dir := ""
+			for b, i in os.args {if b == "--extract-src" && i + 1 < len(os.args) {dir = os.args[i + 1]}}
+			if dir == "" {fmt.eprintln("--extract-src DIR"); os.exit(2)}
+			t := new(Task)
+			n := bundle_extract(t, dir, {"gen/", "runtime/", "include/", "ffmpeg/include/", "vulkan/"})
+			for l in t.log {fmt.println(l)}
+			fmt.printfln("%d files", n)
+			os.exit(n < 0 || t.failed ? 1 : 0)
+		}
 		if a == "--check" {
 			task_start("Checking", check_all_task)
 			thread_join_task()

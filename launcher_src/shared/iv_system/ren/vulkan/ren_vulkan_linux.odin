@@ -62,3 +62,6 @@ create_surface :: proc(instance: vk.Instance, surface: ren.Native_Surface) -> Su
 	r.result = vk.CreateWaylandSurfaceKHR(instance, &info, nil, &r.surface)
 	return r
 }
+
+// (macOS only: ren_vulkan_darwin.odin)
+mvk_argument_buffers_off :: proc() -> bool {return false}

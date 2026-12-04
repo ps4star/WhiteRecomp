@@ -7,3 +7,6 @@ package ren_vulkan
 // (ren_vulkan_windows.odin: Win32; ren_vulkan_linux.odin: Wayland; ren_vulkan_darwin.odin: CAMetalLayer, through MoltenVK).
 // Any other operating system has none yet.
 #panic("iv_system/ren/vulkan: this operating system is not supported yet (Windows, Linux/Wayland and macOS only)")
+
+// (macOS only: ren_vulkan_darwin.odin)
+mvk_argument_buffers_off :: proc() -> bool {return false}

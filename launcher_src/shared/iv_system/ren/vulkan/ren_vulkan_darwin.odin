@@ -79,3 +79,13 @@ open_loader :: proc() -> (lib: dynlib.Library, ok: bool) {
 	}
 	return nil, false
 }
+
+// A Mac patched by OpenCore Legacy Patcher runs an older Metal of its own (Metal.framework's MetalOld.dylib), in which
+// MoltenVK's argument-buffer probe aborts the program while the instance is made (2026-12-03: MacBookPro9,1 on macOS 14):
+// there MoltenVK is told not to use argument buffers. MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS (0 / 1) decides when it is set.
+mvk_argument_buffers_off :: proc() -> bool {
+	if v, found := os.lookup_env("MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS", context.temp_allocator); found && v != "" {
+		return v[0] == '0'
+	}
+	return os.exists("/System/Library/Frameworks/Metal.framework/Versions/A/MetalOld.dylib")
+}

@@ -26,6 +26,7 @@ macos_major :: proc() -> int {
 
 // at start-up: picks the MoltenVK for this Mac (an IV_VULKAN_LIB already set wins)
 mac_moltenvk_init :: proc() {
+	if mac_legacy_metal() && os.get_env("MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS", context.temp_allocator) == "" {_ = os.set_env("MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS", "0")}
 	major := macos_major()
 	if major == 0 || major >= 12 {return}
 	fw := app_frameworks_dir()
@@ -42,4 +43,13 @@ mac_vk_names :: proc() -> []string {
 	if v, found := os.lookup_env("IV_VULKAN_LIB", context.temp_allocator); found && v != "" {append(&names, v)}
 	append(&names, "libvulkan.1.dylib", "libMoltenVK.dylib", "@executable_path/libMoltenVK.dylib", "@executable_path/../Frameworks/libMoltenVK.dylib")
 	return names[:]
+}
+
+// A Mac patched by OpenCore Legacy Patcher (an older Metal of its own, MetalOld.dylib): MoltenVK must not use argument
+// buffers there (its probe aborts in that Metal -- 2026-12-03, MacBookPro9,1 on macOS 14). The launcher's renderer and
+// GPU scan say so through VK_EXT_layer_settings; the game started from here gets MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0
+// too (mac_moltenvk_init), and checks the same itself (vk_d3d9.c mvk_no_argbuf). The variable set by the player wins.
+mac_legacy_metal :: proc() -> bool {
+	if v, found := os.lookup_env("MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS", context.temp_allocator); found && v != "" {return v[0] == '0'}
+	return file_exists("/System/Library/Frameworks/Metal.framework/Versions/A/MetalOld.dylib")
 }

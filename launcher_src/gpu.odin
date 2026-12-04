@@ -93,10 +93,18 @@ gpu_scan :: proc() {
 	ii := vk.InstanceCreateInfo{sType = .INSTANCE_CREATE_INFO, pApplicationInfo = &app}
 	inst: vk.Instance
 	when ODIN_OS == .Darwin { // (through the loader MoltenVK is a "portability" driver, listed only when asked for)
-		ext: [1]cstring = {"VK_KHR_portability_enumeration"}
-		ii.enabledExtensionCount, ii.ppEnabledExtensionNames = 1, &ext[0]
+		ext: [2]cstring = {"VK_KHR_portability_enumeration", "VK_EXT_layer_settings"}
+		// (OpenCore Legacy Patcher's older Metal: MoltenVK's argument-buffer probe aborts in it -- off there, as in
+		// ren_vulkan's instance; without VK_EXT_layer_settings no scan at all there rather than a crash)
+		ls_off: b32 = false
+		ls := vk.LayerSettingEXT{pLayerName = "MoltenVK", pSettingName = "MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS", type = .BOOL32, valueCount = 1, pValues = &ls_off}
+		ls_info := vk.LayerSettingsCreateInfoEXT{sType = .LAYER_SETTINGS_CREATE_INFO_EXT, settingCount = 1, pSettings = &ls}
+		n_ext: u32 = 1
+		if mac_legacy_metal() {n_ext = 2; ii.pNext = &ls_info}
+		ii.enabledExtensionCount, ii.ppEnabledExtensionNames = n_ext, &ext[0]
 		ii.flags = {.ENUMERATE_PORTABILITY_KHR}
 		if create(&ii, nil, &inst) != .SUCCESS {
+			if mac_legacy_metal() {return}
 			ii.enabledExtensionCount, ii.ppEnabledExtensionNames, ii.flags = 0, nil, {} // (MoltenVK itself, not the loader)
 			if create(&ii, nil, &inst) != .SUCCESS {return}
 		}

@@ -117,8 +117,19 @@ create_instance :: proc() -> (instance: vk.Instance, reason: string) {
 			flags += {.ENUMERATE_PORTABILITY_KHR}
 		}
 	}
+	// (macOS with OpenCore Legacy Patcher's older Metal: MoltenVK's argument-buffer probe aborts in it while the instance is
+	// made -- those off for MoltenVK, through VK_EXT_layer_settings: mvk_argument_buffers_off, ren_vulkan_darwin.odin)
+	ls_off: b32 = false
+	ls := vk.LayerSettingEXT{pLayerName = "MoltenVK", pSettingName = "MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS", type = .BOOL32, valueCount = 1, pValues = &ls_off}
+	ls_info := vk.LayerSettingsCreateInfoEXT{sType = .LAYER_SETTINGS_CREATE_INFO_EXT, settingCount = 1, pSettings = &ls}
+	next: rawptr
+	if mvk_argument_buffers_off() && instance_has_extension(vk.EXT_LAYER_SETTINGS_EXTENSION_NAME) {
+		append(&extensions, cstring(vk.EXT_LAYER_SETTINGS_EXTENSION_NAME))
+		next = &ls_info
+	}
 	info := vk.InstanceCreateInfo {
 		sType                   = .INSTANCE_CREATE_INFO,
+		pNext                   = next,
 		flags                   = flags,
 		pApplicationInfo        = &app,
 		enabledExtensionCount   = u32(len(extensions)),

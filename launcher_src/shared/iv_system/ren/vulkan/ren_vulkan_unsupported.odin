@@ -10,3 +10,4 @@ package ren_vulkan
 
 // (macOS only: ren_vulkan_darwin.odin)
 mvk_argument_buffers_off :: proc() -> bool {return false}
+mvk_heaps_off :: proc() -> bool {return false}

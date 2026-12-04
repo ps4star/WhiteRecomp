@@ -4,6 +4,8 @@ import "core:dynlib"
 import "core:os"
 import "core:strings"
 import vk "vendor:vulkan"
+import "core:sys/unix"
+import "core:strconv"
 import ren ".."
 
 // ---------------------------------------------------------------------------
@@ -88,4 +90,18 @@ mvk_argument_buffers_off :: proc() -> bool {
 		return v[0] == '0'
 	}
 	return os.exists("/System/Library/Frameworks/Metal.framework/Versions/A/MetalOld.dylib")
+}
+
+// macOS before 12 (the launcher's MoltenVK 1.4.0 there): Metal placement heaps off -- on 10.15.8 with a GeForce GT 650M
+// every allocation failed with them (2026-12-03). MVK_CONFIG_USE_MTLHEAP (0 / 1 / 2) decides when it is set.
+mvk_heaps_off :: proc() -> bool {
+	if v, found := os.lookup_env("MVK_CONFIG_USE_MTLHEAP", context.temp_allocator); found && v != "" {
+		return v[0] == '0'
+	}
+	buf: [32]u8
+	if !unix.sysctlbyname("kern.osproductversion", &buf) {return false}
+	s := strings.trim_right_null(string(buf[:]))
+	if i := strings.index_byte(s, '.'); i >= 0 {s = s[:i]}
+	major, ok := strconv.parse_int(s)
+	return ok && major > 0 && major < 12
 }

@@ -46,3 +46,4 @@ create_surface :: proc(instance: vk.Instance, surface: ren.Native_Surface) -> Su
 
 // (macOS only: ren_vulkan_darwin.odin)
 mvk_argument_buffers_off :: proc() -> bool {return false}
+mvk_heaps_off :: proc() -> bool {return false}

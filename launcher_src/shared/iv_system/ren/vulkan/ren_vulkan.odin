@@ -117,13 +117,24 @@ create_instance :: proc() -> (instance: vk.Instance, reason: string) {
 			flags += {.ENUMERATE_PORTABILITY_KHR}
 		}
 	}
-	// (macOS with OpenCore Legacy Patcher's older Metal: MoltenVK's argument-buffer probe aborts in it while the instance is
-	// made -- those off for MoltenVK, through VK_EXT_layer_settings: mvk_argument_buffers_off, ren_vulkan_darwin.odin)
+	// (older Macs: MoltenVK settings through VK_EXT_layer_settings, read before it looks at the GPUs -- argument buffers off
+	// with OpenCore Legacy Patcher's older Metal, whose probe aborts; Metal heaps off before macOS 12, where a GeForce GT 650M
+	// could not allocate anything with them. ren_vulkan_darwin.odin)
 	ls_off: b32 = false
-	ls := vk.LayerSettingEXT{pLayerName = "MoltenVK", pSettingName = "MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS", type = .BOOL32, valueCount = 1, pValues = &ls_off}
-	ls_info := vk.LayerSettingsCreateInfoEXT{sType = .LAYER_SETTINGS_CREATE_INFO_EXT, settingCount = 1, pSettings = &ls}
+	heap_never: u32 = 0 // (MVK_CONFIG_USE_MTLHEAP_NEVER)
+	ls: [2]vk.LayerSettingEXT
+	n_ls: u32
+	if mvk_argument_buffers_off() {
+		ls[n_ls] = {pLayerName = "MoltenVK", pSettingName = "MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS", type = .BOOL32, valueCount = 1, pValues = &ls_off}
+		n_ls += 1
+	}
+	if mvk_heaps_off() {
+		ls[n_ls] = {pLayerName = "MoltenVK", pSettingName = "MVK_CONFIG_USE_MTLHEAP", type = .UINT32, valueCount = 1, pValues = &heap_never}
+		n_ls += 1
+	}
+	ls_info := vk.LayerSettingsCreateInfoEXT{sType = .LAYER_SETTINGS_CREATE_INFO_EXT, settingCount = n_ls, pSettings = &ls[0]}
 	next: rawptr
-	if mvk_argument_buffers_off() && instance_has_extension(vk.EXT_LAYER_SETTINGS_EXTENSION_NAME) {
+	if n_ls > 0 && instance_has_extension(vk.EXT_LAYER_SETTINGS_EXTENSION_NAME) {
 		append(&extensions, cstring(vk.EXT_LAYER_SETTINGS_EXTENSION_NAME))
 		next = &ls_info
 	}

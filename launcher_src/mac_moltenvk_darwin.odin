@@ -29,6 +29,8 @@ mac_moltenvk_init :: proc() {
 	if mac_legacy_metal() && os.get_env("MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS", context.temp_allocator) == "" {_ = os.set_env("MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS", "0")}
 	major := macos_major()
 	if major == 0 || major >= 12 {return}
+	// (Metal heaps off for the game too: ren_vulkan_darwin.odin mvk_heaps_off, vk_d3d9.c mvk_no_heaps)
+	if os.get_env("MVK_CONFIG_USE_MTLHEAP", context.temp_allocator) == "" {_ = os.set_env("MVK_CONFIG_USE_MTLHEAP", "0")}
 	fw := app_frameworks_dir()
 	if fw == "" {return}
 	p := pjoin({fw, "legacy", "libMoltenVK.dylib"}, context.temp_allocator)

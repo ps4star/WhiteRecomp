@@ -2395,3 +2395,71 @@ Cannot open %s (%v): %s left as the PC's
 	%s을(를) 열 수 없습니다(%v): %s PC판 그대로 둠
 %s: from the PS3 (%s, movie %d of %d)%s
 	%s: PS3판에서 가져옴(%s, %d/%d번째)%s
+HUD Layout:
+	HUD 배치:
+Normal
+	보통
+Adjusted
+	조정
+Ultrawide: the battle HUD at the screen's edges, the minimap at the right edge; no Build needed
+	울트라와이드: 전투 HUD를 화면 가장자리에, 미니맵을 오른쪽 가장자리에. 빌드 필요 없음
+Ultrawide: the HUD in its 16:9 places, as the game has it; no Build needed
+	울트라와이드: HUD를 게임 원래의 16:9 위치에. 빌드 필요 없음
+The install's log (send it with a bug report):
+	설치 로그 (버그를 신고할 때 함께 보내 주세요):
+Download LLVM-MinGW (Clang)
+	LLVM-MinGW (Clang) 다운로드
+LLVM-MinGW was unpacked, but its Clang does not work: %s
+	LLVM-MinGW의 압축을 풀었지만 Clang이 작동하지 않습니다: %s
+Checking the download
+	다운로드한 파일 확인 중
+Downloading LLVM-MinGW (%.0f%% of %d MB)
+	LLVM-MinGW 다운로드 중 (%.0f%% / %d MB)
+LLVM-MinGW is already unpacked: %s
+	LLVM-MinGW의 압축이 이미 풀려 있습니다: %s
+Cannot make the folder %s.
+	%s 폴더를 만들 수 없습니다.
+Not enough free disk space for LLVM-MinGW: it needs about %d MB on the disk of %s.
+	LLVM-MinGW를 위한 여유 공간이 부족합니다: %d MB 정도가 필요합니다(%s의 디스크).
+This Windows has no curl to download LLVM-MinGW with (Windows 10 1803 and later have it). Download it yourself (below).
+	이 Windows에는 LLVM-MinGW를 다운로드할 curl이 없습니다(Windows 10 1803 이상에 포함). 직접 다운로드하세요(아래).
+Downloading %s (%d MB) to %s
+	%s (%d MB)을(를) %s(으)로 다운로드 중
+Downloading LLVM-MinGW
+	LLVM-MinGW 다운로드 중
+curl could not be started to download LLVM-MinGW.
+	LLVM-MinGW를 다운로드할 curl을 시작할 수 없습니다.
+curl ended with code %d.
+	curl이 코드 %d(으)로 종료되었습니다.
+Downloading LLVM-MinGW failed (curl code %d): no internet connection, or a firewall, proxy or antivirus blocked it. Try again, or download it yourself (below).
+	LLVM-MinGW 다운로드에 실패했습니다(curl 코드 %d): 인터넷에 연결되어 있지 않거나 방화벽, 프록시 또는 백신 프로그램이 차단했습니다. 다시 시도하거나 직접 다운로드하세요(아래).
+The download is not the LLVM-MinGW file expected (its size or SHA-256 differs): it was not used. Try again, or download it yourself (below).
+	다운로드한 파일이 예상한 LLVM-MinGW 파일이 아닙니다(크기 또는 SHA-256이 다름): 사용하지 않았습니다. 다시 시도하거나 직접 다운로드하세요(아래).
+Downloaded; its SHA-256 is the one expected.
+	다운로드 완료. SHA-256이 예상과 일치합니다.
+The LLVM-MinGW ZIP cannot be read: it was deleted. Try again.
+	LLVM-MinGW ZIP을 읽을 수 없어 삭제했습니다. 다시 시도하세요.
+Unpacking it into %s
+	%s에 압축 푸는 중
+Unpacking LLVM-MinGW
+	LLVM-MinGW 압축 푸는 중
+The LLVM-MinGW ZIP holds an unexpected path (%s): not unpacked.
+	LLVM-MinGW ZIP에 예상치 못한 경로(%s)가 있습니다: 압축을 풀지 않았습니다.
+Unpacking %s failed: %s
+	%s 압축 풀기 실패: %s
+The LLVM-MinGW ZIP has no %s.
+	LLVM-MinGW ZIP에 %s이(가) 없습니다.
+Unpacked: %s
+	압축 풀기 완료: %s
+1. Download LLVM-MinGW's ZIP (the link below starts it).
+	1. LLVM-MinGW의 ZIP을 다운로드합니다(아래 링크를 누르면 다운로드가 시작됩니다).
+Download
+	다운로드
+the ZIP: unzip it, then Choose its bin\clang.exe
+	ZIP: 압축을 푼 다음 'clang.exe 선택…'으로 그 안의 bin\clang.exe를 고르세요
+winget says it is installed, but its files are not there: installing it again (--force).
+	winget은 설치되어 있다고 하지만 파일이 없습니다: 다시 설치합니다(--force).
+Still not there: removing winget's record of it, then installing it again.
+	여전히 없습니다: winget의 기록을 지우고 다시 설치합니다.
+NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5
+	네이티브 해상도의 NVIDIA DLSS 4.0 (첫 트랜스포머 모델, RTX 20·30 GPU에서 더 가벼움); DLSS 4.5와 같은 파일

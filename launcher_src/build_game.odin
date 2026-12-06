@@ -437,6 +437,7 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if s.stretch {fmt.sbprintf(b, "XRC_STRETCH=1\n")}
 	if s.fx_full {fmt.sbprintf(b, "XRC_VK_HALF_FX=0\n")}
 	if s.minimap_circle {fmt.sbprintf(b, "XRC_MINIMAP_CIRCLE=1\n")} // (Minimap Shape: Circle)
+	if s.hud_adjusted {fmt.sbprintf(b, "XRC_UW_HUD=1\n")} // (HUD Layout: Adjusted -- the ultrawide HUD at the edges)
 	if s.fullscreen {fmt.sbprintf(b, "XRC_FULLSCREEN=1\n")} // (Options > Display > Start Fullscreen)
 	if s.hdr {fmt.sbprintf(b, "XRC_HDR=1\nXRC_HDR_PEAK=%d\nXRC_HDR_PAPER=%d\n", s.hdr_peak, s.hdr_paper)} // (Options > Display > HDR: vk_hdr.h)
 	if s.gpu != "" {fmt.sbprintf(b, "XRC_VK_GPU=%s\n", s.gpu)} // (Options > GPU: that one, whatever the scores -- vk_d3d9.c vk_pick_gpu)
@@ -452,7 +453,7 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if s.pad_once {fmt.sbprintf(b, "XRC_PAD_ONCE=1\n")}
 	if s.tools && s.profiler && !(spec.cross != nil && spec.cross.android) {fmt.sbprintf(b, "XRC_PROF=1\n")} // (Options > Profiler: F12 in the game -- a game built with the Debug & Profile Tools)
 	// (TAA / FSR never on Android: a phone build stays as v18 had it -- issue #31; FXAA as set)
-	if s.aa_dlss && DLSS_PLATFORM && spec.cross == nil {fmt.sbprintf(b, "XRC_DLSS=1\nXRC_TAA=1\n")} else if s.aa_fsr4 && FSR4_PLATFORM && spec.cross == nil && fsr4_have() {fmt.sbprintf(b, "XRC_FSR=4\nXRC_FSR4_DLL=%s\nXRC_FSR_DLL=%s\n", fsr4_loader(), data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && ODIN_OS == .Windows && (spec.cross == nil) {fmt.sbprintf(b, "XRC_FSR=1\nXRC_FSR_DLL=%s\n", data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && fsr_so_build(spec) {fmt.sbprintf(b, "XRC_FSR=1\n")} else if s.aa_taa && !(spec.cross != nil && spec.cross.android) {fmt.sbprintf(b, "XRC_TAA=1\n")} else if s.aa_fxaa && s.aa_quality > 1 {fmt.sbprintf(b, "XRC_FXAA=%d\n", s.aa_quality)}
+	if s.aa_dlss && DLSS_PLATFORM && spec.cross == nil {fmt.sbprintf(b, "XRC_DLSS=1\nXRC_TAA=1\n%s", s.dlss_40 ? "XRC_DLSS_PRESET=K\n" : "")} else if s.aa_fsr4 && FSR4_PLATFORM && spec.cross == nil && fsr4_have() {fmt.sbprintf(b, "XRC_FSR=4\nXRC_FSR4_DLL=%s\nXRC_FSR_DLL=%s\n", fsr4_loader(), data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && ODIN_OS == .Windows && (spec.cross == nil) {fmt.sbprintf(b, "XRC_FSR=1\nXRC_FSR_DLL=%s\n", data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && fsr_so_build(spec) {fmt.sbprintf(b, "XRC_FSR=1\n")} else if s.aa_taa && !(spec.cross != nil && spec.cross.android) {fmt.sbprintf(b, "XRC_TAA=1\n")} else if s.aa_fxaa && s.aa_quality > 1 {fmt.sbprintf(b, "XRC_FXAA=%d\n", s.aa_quality)}
 	if spec.cross != nil && spec.cross.android {
 		fmt.sbprintf(b, "XRC_VK_PIPE_THREADS=%d\n", s.pipe_threads)
 		return

@@ -2431,3 +2431,71 @@ Cannot open %s (%v): %s left as the PC's
 	無法開啟 %s（%v）：%s 保留為 PC 版
 %s: from the PS3 (%s, movie %d of %d)%s
 	%s：來自 PS3（%s，第 %d / %d 段）%s
+HUD Layout:
+	HUD 配置：
+Normal
+	標準
+Adjusted
+	調整
+Ultrawide: the battle HUD at the screen's edges, the minimap at the right edge; no Build needed
+	超寬螢幕：戰鬥 HUD 位於螢幕邊緣，小地圖位於右邊緣；不需要「建置」
+Ultrawide: the HUD in its 16:9 places, as the game has it; no Build needed
+	超寬螢幕：HUD 保持遊戲原有的 16:9 位置；不需要「建置」
+The install's log (send it with a bug report):
+	安裝的記錄（回報問題時請一併附上）：
+Download LLVM-MinGW (Clang)
+	下載 LLVM-MinGW（Clang）
+LLVM-MinGW was unpacked, but its Clang does not work: %s
+	LLVM-MinGW 已解壓縮，但其 Clang 無法運作：%s
+Checking the download
+	正在檢查下載的檔案
+Downloading LLVM-MinGW (%.0f%% of %d MB)
+	正在下載 LLVM-MinGW（%.0f%%，共 %d MB）
+LLVM-MinGW is already unpacked: %s
+	LLVM-MinGW 已解壓縮：%s
+Cannot make the folder %s.
+	無法建立資料夾 %s。
+Not enough free disk space for LLVM-MinGW: it needs about %d MB on the disk of %s.
+	磁碟空間不足，無法安裝 LLVM-MinGW：需要約 %d MB（%s 所在的磁碟）。
+This Windows has no curl to download LLVM-MinGW with (Windows 10 1803 and later have it). Download it yourself (below).
+	此 Windows 沒有用來下載 LLVM-MinGW 的 curl（Windows 10 1803 及更新版本內建）。請自行下載（見下方）。
+Downloading %s (%d MB) to %s
+	正在下載 %s（%d MB）到 %s
+Downloading LLVM-MinGW
+	正在下載 LLVM-MinGW
+curl could not be started to download LLVM-MinGW.
+	無法啟動 curl 來下載 LLVM-MinGW。
+curl ended with code %d.
+	curl 結束，代碼 %d。
+Downloading LLVM-MinGW failed (curl code %d): no internet connection, or a firewall, proxy or antivirus blocked it. Try again, or download it yourself (below).
+	LLVM-MinGW 下載失敗（curl 代碼 %d）：沒有網路連線，或被防火牆、Proxy 或防毒軟體封鎖。請重試，或自行下載（見下方）。
+The download is not the LLVM-MinGW file expected (its size or SHA-256 differs): it was not used. Try again, or download it yourself (below).
+	下載的檔案不是預期的 LLVM-MinGW 檔案（大小或 SHA-256 不符）：未使用。請重試，或自行下載（見下方）。
+Downloaded; its SHA-256 is the one expected.
+	已下載；其 SHA-256 與預期相符。
+The LLVM-MinGW ZIP cannot be read: it was deleted. Try again.
+	無法讀取 LLVM-MinGW 的 ZIP：已將其刪除。請重試。
+Unpacking it into %s
+	正在解壓縮到 %s
+Unpacking LLVM-MinGW
+	正在解壓縮 LLVM-MinGW
+The LLVM-MinGW ZIP holds an unexpected path (%s): not unpacked.
+	LLVM-MinGW 的 ZIP 中有非預期的路徑（%s）：未解壓縮。
+Unpacking %s failed: %s
+	解壓縮 %s 失敗：%s
+The LLVM-MinGW ZIP has no %s.
+	LLVM-MinGW 的 ZIP 中沒有 %s。
+Unpacked: %s
+	已解壓縮：%s
+1. Download LLVM-MinGW's ZIP (the link below starts it).
+	1. 下載 LLVM-MinGW 的 ZIP（點下方連結即開始下載）。
+Download
+	下載
+the ZIP: unzip it, then Choose its bin\clang.exe
+	ZIP：解壓縮後，用「選擇 clang.exe…」選取其中的 bin\clang.exe
+winget says it is installed, but its files are not there: installing it again (--force).
+	winget 顯示已安裝，但其檔案不存在：正在重新安裝（--force）。
+Still not there: removing winget's record of it, then installing it again.
+	仍然找不到：正在移除 winget 的記錄，然後重新安裝。
+NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5
+	原生解析度的 NVIDIA DLSS 4.0（其第一代 Transformer 模型，在 RTX 20 和 30 系列上較輕）；與 DLSS 4.5 使用相同的檔案

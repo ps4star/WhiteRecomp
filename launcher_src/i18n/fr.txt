@@ -2355,3 +2355,71 @@ Cannot open %s (%v): %s left as the PC's
 	Impossible d'ouvrir %s (%v) : %s laissé tel quel sur PC
 %s: from the PS3 (%s, movie %d of %d)%s
 	%s : depuis la PS3 (%s, vidéo %d sur %d)%s
+HUD Layout:
+	Disposition du HUD :
+Normal
+	Normale
+Adjusted
+	Ajustée
+Ultrawide: the battle HUD at the screen's edges, the minimap at the right edge; no Build needed
+	Ultra-large : le HUD de combat aux bords de l'écran, la minicarte au bord droit ; pas besoin de compiler
+Ultrawide: the HUD in its 16:9 places, as the game has it; no Build needed
+	Ultra-large : le HUD à ses positions 16:9, comme dans le jeu ; pas besoin de compiler
+The install's log (send it with a bug report):
+	Le journal de l'installation (à joindre à un rapport de bug) :
+Download LLVM-MinGW (Clang)
+	Télécharger LLVM-MinGW (Clang)
+LLVM-MinGW was unpacked, but its Clang does not work: %s
+	LLVM-MinGW a été décompressé, mais son Clang ne fonctionne pas : %s
+Checking the download
+	Vérification du téléchargement
+Downloading LLVM-MinGW (%.0f%% of %d MB)
+	Téléchargement de LLVM-MinGW (%.0f%% de %d Mo)
+LLVM-MinGW is already unpacked: %s
+	LLVM-MinGW est déjà décompressé : %s
+Cannot make the folder %s.
+	Impossible de créer le dossier %s.
+Not enough free disk space for LLVM-MinGW: it needs about %d MB on the disk of %s.
+	Pas assez d'espace disque libre pour LLVM-MinGW : il faut environ %d Mo sur le disque de %s.
+This Windows has no curl to download LLVM-MinGW with (Windows 10 1803 and later have it). Download it yourself (below).
+	Ce Windows n'a pas curl pour télécharger LLVM-MinGW (Windows 10 1803 et versions ultérieures l'ont). Téléchargez-le vous-même (ci-dessous).
+Downloading %s (%d MB) to %s
+	Téléchargement de %s (%d Mo) vers %s
+Downloading LLVM-MinGW
+	Téléchargement de LLVM-MinGW
+curl could not be started to download LLVM-MinGW.
+	curl n'a pas pu être lancé pour télécharger LLVM-MinGW.
+curl ended with code %d.
+	curl s'est terminé avec le code %d.
+Downloading LLVM-MinGW failed (curl code %d): no internet connection, or a firewall, proxy or antivirus blocked it. Try again, or download it yourself (below).
+	Le téléchargement de LLVM-MinGW a échoué (code curl %d) : pas de connexion Internet, ou un pare-feu, un proxy ou un antivirus l'a bloqué. Réessayez, ou téléchargez-le vous-même (ci-dessous).
+The download is not the LLVM-MinGW file expected (its size or SHA-256 differs): it was not used. Try again, or download it yourself (below).
+	Le fichier téléchargé n'est pas le fichier LLVM-MinGW attendu (sa taille ou son SHA-256 diffère) : il n'a pas été utilisé. Réessayez, ou téléchargez-le vous-même (ci-dessous).
+Downloaded; its SHA-256 is the one expected.
+	Téléchargé ; son SHA-256 est celui attendu.
+The LLVM-MinGW ZIP cannot be read: it was deleted. Try again.
+	Le ZIP de LLVM-MinGW est illisible : il a été supprimé. Réessayez.
+Unpacking it into %s
+	Décompression dans %s
+Unpacking LLVM-MinGW
+	Décompression de LLVM-MinGW
+The LLVM-MinGW ZIP holds an unexpected path (%s): not unpacked.
+	Le ZIP de LLVM-MinGW contient un chemin inattendu (%s) : non décompressé.
+Unpacking %s failed: %s
+	La décompression de %s a échoué : %s
+The LLVM-MinGW ZIP has no %s.
+	Le ZIP de LLVM-MinGW ne contient pas %s.
+Unpacked: %s
+	Décompressé : %s
+1. Download LLVM-MinGW's ZIP (the link below starts it).
+	1. Téléchargez le ZIP de LLVM-MinGW (le lien ci-dessous lance le téléchargement).
+Download
+	Télécharger
+the ZIP: unzip it, then Choose its bin\clang.exe
+	le ZIP : décompressez-le, puis choisissez son bin\clang.exe avec « Choisir clang.exe… »
+winget says it is installed, but its files are not there: installing it again (--force).
+	winget indique qu'il est installé, mais ses fichiers sont absents : nouvelle installation (--force).
+Still not there: removing winget's record of it, then installing it again.
+	Toujours absent : suppression de l'enregistrement winget, puis nouvelle installation.
+NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5
+	NVIDIA DLSS 4.0 (son premier modèle transformer, plus léger pour les GPU RTX 20 et 30) en résolution native ; les mêmes fichiers que DLSS 4.5

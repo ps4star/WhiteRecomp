@@ -110,6 +110,7 @@ Settings :: struct {
 	aa_taa:          bool, // Anti-alias Method: TAA (XRC_TAA=1 in the .cfg, -MSAA=0; over aa_fxaa) -- vk_taa.h
 	aa_fsr:          bool, // Anti-alias Method: FSR 3.1 (Windows: XRC_FSR=1, XRC_FSR_DLL its tools/ copy; Linux + Linux ARM64 builds: XRC_FSR=1, the .so beside the game; with aa_taa: TAA elsewhere) -- vk_fsr.h
 	aa_dlss:         bool, // Anti-alias Method: DLSS 4.5 (Windows / Linux x86-64: the Build fetches NVIDIA's files, dlss.odin; with aa_taa: XRC_DLSS=1 + XRC_TAA=1) -- vk_dlss_rt.h
+	dlss_40:         bool, // with aa_dlss: the DLSS 4.0 model (preset K: XRC_DLSS_PRESET=K), not DLSS 4.5's (M, the runtime's default)
 	aa_fsr4:         bool, // Anti-alias Method: FSR 4 (Windows; with aa_fsr: the Build downloads AMD's SDK 2.4 DLLs, fsr4.odin; XRC_FSR=4 + XRC_FSR4_DLL) -- vk_fsr.h
 	aa_quality:      int, // Anti-alias Quality: 1 (off), 2, 4, 8
 	experimental:    bool, // Experimental Optimizations: -DXRC_EXPERIMENTAL
@@ -119,6 +120,7 @@ Settings :: struct {
 	memory_2gb:      bool, // Memory: 2 GB, as the original exe gets (XRC_GUEST_2GB=1 in the .cfg); else 4 GB
 	fx_full:         bool, // Effects Resolution: Full (XRC_VK_HALF_FX=0 in the .cfg); else Half, the default (vk_d3d9.c)
 	minimap_circle:  bool, // Minimap Shape: Circle (XRC_MINIMAP_CIRCLE=1 in the .cfg); else Default, the game's own tilted oval (hle_d3d9.c)
+	hud_adjusted:    bool, // HUD Layout: Adjusted (XRC_UW_HUD=1 in the .cfg) -- at an ultrawide the battle HUD at the screen's edges, the minimap at its right edge; else Normal, the default: the HUD where it is at 16:9 (hle_d3d9.c xrc_uw_hud_on; issue #60)
 	fullscreen:      bool, // Options > Display > Start Fullscreen: On (XRC_FULLSCREEN=1 in the .cfg): the window fullscreen from the start (F11 still toggles; vk_d3d9.c)
 	hdr:             bool, // Options > Display > HDR: On (XRC_HDR=1 in the .cfg): an HDR10 swap chain where the system offers one (vk_hdr.h)
 	hdr_peak:        int,  // its Peak Brightness, nits 400..4000 (XRC_HDR_PEAK)
@@ -289,6 +291,8 @@ load_settings :: proc() {
 			if n_ok && n >= 80 && n <= 400 {settings.hdr_paper = n}
 		case "minimap_circle":
 			settings.minimap_circle = v == "1"
+		case "hud_adjusted":
+			settings.hud_adjusted = v == "1"
 		case "aniso":
 			settings.aniso = v != "0"
 		case "steam_off":
@@ -335,7 +339,7 @@ load_settings :: proc() {
 		case "msaa": // (before version 3: MSAA only; Off kept, any other the new default, FXAA 4x)
 			if version < 3 && n_ok && n == 0 {settings.aa_quality = 1}
 		case "aa_method":
-			if version >= 3 {settings.aa_fxaa = v == "fxaa"; settings.aa_fsr = v == "fsr" || v == "fsr4"; settings.aa_fsr4 = v == "fsr4"; settings.aa_dlss = v == "dlss" && DLSS_PLATFORM; settings.aa_taa = v == "taa" || settings.aa_fsr || v == "dlss"; if settings.aa_taa {settings.aa_fxaa = true}}
+			if version >= 3 {settings.aa_fxaa = v == "fxaa"; settings.aa_fsr = v == "fsr" || v == "fsr4"; settings.aa_fsr4 = v == "fsr4"; settings.aa_dlss = (v == "dlss" || v == "dlss40") && DLSS_PLATFORM; settings.dlss_40 = v == "dlss40"; settings.aa_taa = v == "taa" || settings.aa_fsr || v == "dlss" || v == "dlss40"; if settings.aa_taa {settings.aa_fxaa = true}}
 		case "aa_quality":
 			if version >= 3 && n_ok && (n == 1 || n == 2 || n == 4 || n == 8) {settings.aa_quality = n}
 		case "graphics":
@@ -393,7 +397,7 @@ settings_text :: proc() -> string {
 		fmt.sbprintf(&b, "resolution %dx%d\n", r.w, r.h)
 	}
 	fmt.sbprintf(&b, "shadow_res %d\n", settings.shadow_res)
-	fmt.sbprintf(&b, "aa_method %s\n", settings.aa_dlss ? "dlss" : settings.aa_fsr4 ? "fsr4" : settings.aa_fsr ? "fsr" : settings.aa_taa ? "taa" : settings.aa_fxaa ? "fxaa" : "msaa")
+	fmt.sbprintf(&b, "aa_method %s\n", settings.aa_dlss ? (settings.dlss_40 ? "dlss40" : "dlss") : settings.aa_fsr4 ? "fsr4" : settings.aa_fsr ? "fsr" : settings.aa_taa ? "taa" : settings.aa_fxaa ? "fxaa" : "msaa")
 	fmt.sbprintf(&b, "aa_quality %d\n", settings.aa_quality)
 	fmt.sbprintf(&b, "experimental %d\n", settings.experimental ? 1 : 0)
 	fmt.sbprintf(&b, "lto %d\n", settings.lto ? 1 : 0)
@@ -402,6 +406,7 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "stretch %d\n", settings.stretch ? 1 : 0)
 	fmt.sbprintf(&b, "fx_full %d\n", settings.fx_full ? 1 : 0)
 	fmt.sbprintf(&b, "minimap_circle %d\n", settings.minimap_circle ? 1 : 0)
+	fmt.sbprintf(&b, "hud_adjusted %d\n", settings.hud_adjusted ? 1 : 0)
 	fmt.sbprintf(&b, "fullscreen %d\n", settings.fullscreen ? 1 : 0)
 	fmt.sbprintf(&b, "hdr %d\nhdr_peak %d\nhdr_paper %d\n", settings.hdr ? 1 : 0, settings.hdr_peak, settings.hdr_paper)
 	fmt.sbprintf(&b, "aniso %d\n", settings.aniso ? 1 : 0)

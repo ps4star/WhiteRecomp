@@ -2339,3 +2339,71 @@ Cannot open %s (%v): %s left as the PC's
 	Nie można otworzyć %s (%v): %s – zostaje wersja z PC
 %s: from the PS3 (%s, movie %d of %d)%s
 	%s: z PS3 (%s, film %d z %d)%s
+HUD Layout:
+	Układ HUD:
+Normal
+	Normalny
+Adjusted
+	Dostosowany
+Ultrawide: the battle HUD at the screen's edges, the minimap at the right edge; no Build needed
+	Ultrapanoramiczny: HUD walki przy krawędziach ekranu, minimapa przy prawej krawędzi; budowanie niepotrzebne
+Ultrawide: the HUD in its 16:9 places, as the game has it; no Build needed
+	Ultrapanoramiczny: HUD na swoich miejscach z 16:9, jak w grze; budowanie niepotrzebne
+The install's log (send it with a bug report):
+	Dziennik instalacji (dołącz go do zgłoszenia błędu):
+Download LLVM-MinGW (Clang)
+	Pobierz LLVM-MinGW (Clang)
+LLVM-MinGW was unpacked, but its Clang does not work: %s
+	LLVM-MinGW został rozpakowany, ale jego Clang nie działa: %s
+Checking the download
+	Sprawdzanie pobranego pliku
+Downloading LLVM-MinGW (%.0f%% of %d MB)
+	Pobieranie LLVM-MinGW (%.0f%% z %d MB)
+LLVM-MinGW is already unpacked: %s
+	LLVM-MinGW jest już rozpakowany: %s
+Cannot make the folder %s.
+	Nie można utworzyć folderu %s.
+Not enough free disk space for LLVM-MinGW: it needs about %d MB on the disk of %s.
+	Za mało wolnego miejsca na LLVM-MinGW: potrzeba około %d MB na dysku %s.
+This Windows has no curl to download LLVM-MinGW with (Windows 10 1803 and later have it). Download it yourself (below).
+	Ten Windows nie ma curl do pobrania LLVM-MinGW (ma go Windows 10 1803 i nowsze). Pobierz go samodzielnie (poniżej).
+Downloading %s (%d MB) to %s
+	Pobieranie %s (%d MB) do %s
+Downloading LLVM-MinGW
+	Pobieranie LLVM-MinGW
+curl could not be started to download LLVM-MinGW.
+	Nie można uruchomić curl, aby pobrać LLVM-MinGW.
+curl ended with code %d.
+	curl: zakończono z kodem %d.
+Downloading LLVM-MinGW failed (curl code %d): no internet connection, or a firewall, proxy or antivirus blocked it. Try again, or download it yourself (below).
+	Pobieranie LLVM-MinGW nie powiodło się (kod curl %d): brak połączenia z internetem albo zablokowała je zapora, serwer proxy lub antywirus. Spróbuj ponownie albo pobierz go samodzielnie (poniżej).
+The download is not the LLVM-MinGW file expected (its size or SHA-256 differs): it was not used. Try again, or download it yourself (below).
+	Pobrany plik nie jest oczekiwanym plikiem LLVM-MinGW (rozmiar lub SHA-256 się różni): nie został użyty. Spróbuj ponownie albo pobierz go samodzielnie (poniżej).
+Downloaded; its SHA-256 is the one expected.
+	Pobrano; SHA-256 jest zgodna z oczekiwaną.
+The LLVM-MinGW ZIP cannot be read: it was deleted. Try again.
+	Nie można odczytać pliku ZIP LLVM-MinGW: został usunięty. Spróbuj ponownie.
+Unpacking it into %s
+	Rozpakowywanie do %s
+Unpacking LLVM-MinGW
+	Rozpakowywanie LLVM-MinGW
+The LLVM-MinGW ZIP holds an unexpected path (%s): not unpacked.
+	Plik ZIP LLVM-MinGW zawiera nieoczekiwaną ścieżkę (%s): nie rozpakowano.
+Unpacking %s failed: %s
+	Rozpakowanie %s nie powiodło się: %s
+The LLVM-MinGW ZIP has no %s.
+	Plik ZIP LLVM-MinGW nie zawiera %s.
+Unpacked: %s
+	Rozpakowano: %s
+1. Download LLVM-MinGW's ZIP (the link below starts it).
+	1. Pobierz plik ZIP LLVM-MinGW (link poniżej rozpoczyna pobieranie).
+Download
+	Pobierz
+the ZIP: unzip it, then Choose its bin\clang.exe
+	plik ZIP: rozpakuj go, a potem wskaż jego bin\clang.exe przyciskiem „Wybierz clang.exe…”
+winget says it is installed, but its files are not there: installing it again (--force).
+	winget podaje, że jest zainstalowany, ale jego plików nie ma: instalowanie ponownie (--force).
+Still not there: removing winget's record of it, then installing it again.
+	Nadal go nie ma: usuwanie wpisu winget, a potem ponowna instalacja.
+NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5
+	NVIDIA DLSS 4.0 (jego pierwszy model transformer, lżejszy dla GPU RTX 20 i 30) w natywnej rozdzielczości; te same pliki co DLSS 4.5

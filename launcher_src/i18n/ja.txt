@@ -2421,3 +2421,71 @@ Cannot open %s (%v): %s left as the PC's
 	%s を開けません（%v）：%s は PC 版のまま残します
 %s: from the PS3 (%s, movie %d of %d)%s
 	%s：PS3 版から（%s、%d / %d 本目）%s
+HUD Layout:
+	HUDレイアウト：
+Normal
+	標準
+Adjusted
+	調整
+Ultrawide: the battle HUD at the screen's edges, the minimap at the right edge; no Build needed
+	ウルトラワイド：戦闘HUDを画面の端に、ミニマップを右端に配置。ビルド不要
+Ultrawide: the HUD in its 16:9 places, as the game has it; no Build needed
+	ウルトラワイド：HUDはゲーム本来の16:9の位置。ビルド不要
+The install's log (send it with a bug report):
+	インストールのログ（不具合を報告するときに添えてください）：
+Download LLVM-MinGW (Clang)
+	LLVM-MinGW（Clang）をダウンロード
+LLVM-MinGW was unpacked, but its Clang does not work: %s
+	LLVM-MinGW を展開しましたが、その Clang が動作しません：%s
+Checking the download
+	ダウンロードを確認中
+Downloading LLVM-MinGW (%.0f%% of %d MB)
+	LLVM-MinGW をダウンロード中（%.0f%%、全 %d MB）
+LLVM-MinGW is already unpacked: %s
+	LLVM-MinGW はすでに展開されています：%s
+Cannot make the folder %s.
+	フォルダー %s を作成できません。
+Not enough free disk space for LLVM-MinGW: it needs about %d MB on the disk of %s.
+	LLVM-MinGW 用の空き容量が足りません：約 %d MB が必要です（%s のディスク）。
+This Windows has no curl to download LLVM-MinGW with (Windows 10 1803 and later have it). Download it yourself (below).
+	この Windows には LLVM-MinGW をダウンロードするための curl がありません（Windows 10 1803 以降には含まれています）。手動でダウンロードしてください（下記）。
+Downloading %s (%d MB) to %s
+	%s（%d MB）を %s にダウンロード中
+Downloading LLVM-MinGW
+	LLVM-MinGW をダウンロード中
+curl could not be started to download LLVM-MinGW.
+	LLVM-MinGW をダウンロードするための curl を起動できませんでした。
+curl ended with code %d.
+	curl はコード %d で終了しました。
+Downloading LLVM-MinGW failed (curl code %d): no internet connection, or a firewall, proxy or antivirus blocked it. Try again, or download it yourself (below).
+	LLVM-MinGW のダウンロードに失敗しました（curl コード %d）：インターネットに接続されていないか、ファイアウォール・プロキシ・ウイルス対策ソフトにブロックされました。もう一度試すか、手動でダウンロードしてください（下記）。
+The download is not the LLVM-MinGW file expected (its size or SHA-256 differs): it was not used. Try again, or download it yourself (below).
+	ダウンロードしたファイルは想定した LLVM-MinGW のファイルではありません（サイズまたは SHA-256 が異なります）：使用しませんでした。もう一度試すか、手動でダウンロードしてください（下記）。
+Downloaded; its SHA-256 is the one expected.
+	ダウンロード完了。SHA-256 は想定どおりです。
+The LLVM-MinGW ZIP cannot be read: it was deleted. Try again.
+	LLVM-MinGW の ZIP を読み込めません：削除しました。もう一度試してください。
+Unpacking it into %s
+	%s に展開中
+Unpacking LLVM-MinGW
+	LLVM-MinGW を展開中
+The LLVM-MinGW ZIP holds an unexpected path (%s): not unpacked.
+	LLVM-MinGW の ZIP に想定外のパス（%s）があります：展開しませんでした。
+Unpacking %s failed: %s
+	%s の展開に失敗しました：%s
+The LLVM-MinGW ZIP has no %s.
+	LLVM-MinGW の ZIP に %s がありません。
+Unpacked: %s
+	展開完了：%s
+1. Download LLVM-MinGW's ZIP (the link below starts it).
+	1. LLVM-MinGW の ZIP をダウンロードします（下のリンクでダウンロードが始まります）。
+Download
+	ダウンロード
+the ZIP: unzip it, then Choose its bin\clang.exe
+	ZIP：展開してから、「clang.exe を選択…」でその bin\clang.exe を選んでください
+winget says it is installed, but its files are not there: installing it again (--force).
+	winget はインストール済みとしていますが、ファイルがありません：再インストールします（--force）。
+Still not there: removing winget's record of it, then installing it again.
+	まだ見つかりません：winget の記録を削除してから再インストールします。
+NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5
+	ネイティブ解像度の NVIDIA DLSS 4.0（最初の Transformer モデル。RTX 20／30 シリーズでは軽め）。DLSS 4.5 と同じファイル

@@ -187,11 +187,15 @@ link_libs :: proc() -> []string {return LINK_LIBS}
 @(private = "file")
 compiler_candidates :: proc() -> [dynamic]string {
 	c := make([dynamic]string, context.temp_allocator)
-	when INSTALL_TEST_NO_CC {return c}
+	when INSTALL_TEST_NO_CC { 	// (test builds: no compiler found but the launcher's own LLVM-MinGW, once unpacked)
+		when ODIN_OS == .Windows {if cc := llvm_mingw_clang(); cc != "" {append(&c, cc)}}
+		return c
+	}
 	add :: proc(c: ^[dynamic]string, p: string) {if p != "" {append(c, p)}}
 	// the one the settings name -- also one chosen with "Choose clang" (draw_no_compiler) -- is tried first
 	if filepath.is_abs(settings.compiler) && file_exists(settings.compiler) {append(&c, c_driver(settings.compiler, context.temp_allocator))} // (a saved clang++: the clang beside it)
 	when ODIN_OS == .Windows {
+		add(&c, llvm_mingw_clang()) // (the one "Install it for me" unpacked: llvm_mingw_windows.odin)
 		for n in ([]string{"x86_64-w64-mingw32-clang", "clang"}) {add(&c, find_program(n))}
 		// winget's llvm-mingw (not on this process's PATH right after it was installed)
 		// (and a machine-wide one: an install with --scope machine, or one an administrator made)
@@ -322,10 +326,9 @@ check_compiler :: proc(t: ^Task) -> Dep {
 		d.note = strings.clone(strings.join(tried[:], "; ", context.temp_allocator))
 	}
 	when ODIN_OS == .Windows {
-		if wg := find_program("winget"); wg != "" {
-			d.install = clone_cmd({wg, "install", "--id", "MartinStorsjo.LLVM-MinGW.UCRT", "-e", "--source", "winget", "--scope", "user", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"})
-			d.install_how = "Install LLVM-MinGW (winget)"
-		}
+		// (downloaded and unpacked by the launcher itself, not winget: install_dep_task -> llvm_mingw_install)
+		d.install = clone_cmd({"curl", LLVM_MINGW_URL})
+		d.install_how = "Download LLVM-MinGW (Clang)"
 	} else when ODIN_OS == .Darwin {
 		d.install = clone_cmd({"/usr/bin/xcode-select", "--install"})
 		d.install_how = "Install Apple's command line tools"
@@ -510,6 +513,7 @@ INSTALL_IDLE :: time.Duration(#config(INSTALL_IDLE_S, 600)) * time.Second
 // INSTALL_TEST_NO_CC=true has no compiler found, so the failure dialog shows)
 INSTALL_TEST :: #config(INSTALL_TEST, "")
 INSTALL_TEST_NO_CC :: #config(INSTALL_TEST_NO_CC, false)
+INSTALL_TEST_LLVM :: #config(INSTALL_TEST_LLVM, false) // (a test build: the compiler's install the real LLVM-MinGW download, not INSTALL_TEST's command)
 INSTALL_TEST_AUTO :: #config(INSTALL_TEST_AUTO, false) // (the window: the install started by itself -- main.odin)
 
 Install_Failed :: struct {
@@ -541,42 +545,39 @@ install_dep_task :: proc(t: ^Task) {
 	cmd := d.install
 	when INSTALL_TEST != "" {cmd = strings.split(INSTALL_TEST == "env" ? os.get_env("INSTALL_TEST_CMD", context.temp_allocator) : INSTALL_TEST, ",", context.temp_allocator)}
 	if cmd == nil {return}
+	when ODIN_OS == .Windows {
+		if k == .Compiler && (INSTALL_TEST == "" || INSTALL_TEST_LLVM) {
+			defer save_install_log(t)
+			why := tr(llvm_mingw_install(t)) // (its plain texts translated here; trf ones already are)
+			if cancelled(t) {return}
+			if why == "" {
+				check_deps_task(t)
+				if cancelled(t) {return}
+				if dep_get(.Compiler).path != "" {return}
+				after := dep_get(.Compiler)
+				why = trf("LLVM-MinGW was unpacked, but its Clang does not work: %s", tr(after.note))
+			}
+			log_line(t, "")
+			log_line(t, why)
+			t.failed = true
+			install_failed_set(k, why)
+			return
+		}
+	}
 	set_status(t, -1, "%s", d.install_how)
 	logf(t, "Running: %s", strings.join(cmd, " ", context.temp_allocator))
 	if d.needs_admin {log_line(t, "(it asks for administrator permission first: answer that prompt -- it may be behind this window)")}
 	log_line(t, "(this can take several minutes: the download is large. Cancel stops it.)")
-	code: int
-	started, timed_out: bool
-	out := strings.builder_make(context.temp_allocator)
-	for attempt := 0;; attempt += 1 {
-		timed_out = false
-		strings.builder_reset(&out)
-		if d.needs_admin {
-			code, started = run_elevated(t, cmd, timeout = INSTALL_TIMEOUT, timed_out = &timed_out)
-		} else {
-			code, started = run(t, cmd, capture = &out, timeout = INSTALL_TIMEOUT, idle = INSTALL_IDLE, note = time.Minute, timed_out = &timed_out)
-		}
-		// (a winget older than 1.4 does not know --disable-interactivity: "invalid command line arguments" -- again
-		// without it)
-		when ODIN_OS == .Windows {
-			if attempt == 0 && started && u32(code) == 0x8A150002 && slice.contains(cmd, "--disable-interactivity") {
-				log_line(t, "(this winget is older: trying again without --disable-interactivity)")
-				c2 := make([dynamic]string, context.temp_allocator)
-				for a in cmd {if a != "--disable-interactivity" {append(&c2, a)}}
-				cmd = c2[:]
-				continue
-			}
-		}
-		break
-	}
+	defer save_install_log(t) // (<data>/install.log: what a player can send when it went wrong)
+	code, started, timed_out, out := install_run(t, d, &cmd)
 	if cancelled(t) {return} // ("Cancelled." -- the task's own line)
 	why := ""
 	if !started {
 		why = d.needs_admin ? "Administrator permission was not given, so nothing was installed." : trf("%s could not be started.", run_name(cmd))
 	} else if code != 0 {
-		why = install_failure(cmd, code, timed_out, strings.to_string(out))
+		why = install_failure(cmd, code, timed_out, out)
 	}
-	already := started && code != 0 && install_already(code, strings.to_string(out))
+	already := started && code != 0 && install_already(code, out)
 	if why != "" && !already {
 		log_line(t, "")
 		logf(t, "The install failed: %s", why)
@@ -591,6 +592,46 @@ install_dep_task :: proc(t: ^Task) {
 	if cancelled(t) {return}
 	after := dep_get(k)
 	have := after.path != "" && (k != .FFmpeg || after.can_encode)
+	// winget says it is installed, but its files are not there (the package folder deleted by hand or by a cleaner,
+	// or quarantined: winget only checks its own records) -- install it again with --force, and if that still leaves
+	// nothing, take the stale record away (winget uninstall) and install it once more
+	when ODIN_OS == .Windows {
+		if already && !have && winget_id(cmd) != "" {
+			id := winget_id(cmd)
+			log_line(t, "")
+			log_line(t, "winget says it is installed, but its files are not there: installing it again (--force).")
+			c2 := make([dynamic]string, context.temp_allocator)
+			append(&c2, ..cmd)
+			append(&c2, "--force")
+			forced := c2[:]
+			logf(t, "Running: %s", strings.join(forced, " ", context.temp_allocator))
+			code, started, timed_out, out = install_run(t, d, &forced)
+			if cancelled(t) {return}
+			check_deps_task(t)
+			if cancelled(t) {return}
+			after = dep_get(k)
+			have = after.path != "" && (k != .FFmpeg || after.can_encode)
+			if !have && started {
+				log_line(t, "")
+				log_line(t, "Still not there: removing winget's record of it, then installing it again.")
+				un := []string{cmd[0], "uninstall", "--id", id, "-e", "--accept-source-agreements", "--disable-interactivity"}
+				logf(t, "Running: %s", strings.join(un, " ", context.temp_allocator))
+				_, _ = run(t, un, timeout = INSTALL_TIMEOUT, idle = INSTALL_IDLE)
+				if cancelled(t) {return}
+				logf(t, "Running: %s", strings.join(cmd, " ", context.temp_allocator))
+				code, started, timed_out, out = install_run(t, d, &cmd)
+				if cancelled(t) {return}
+				check_deps_task(t)
+				if cancelled(t) {return}
+				after = dep_get(k)
+				have = after.path != "" && (k != .FFmpeg || after.can_encode)
+			}
+			if !have && started && code != 0 && !install_already(code, out) {
+				why = install_failure(cmd, code, timed_out, out)
+				already = false
+			}
+		}
+	}
 	if have {
 		if why != "" && !already {t.failed = false; log_line(t, "It is there anyway: found it.")}
 		return
@@ -600,8 +641,57 @@ install_dep_task :: proc(t: ^Task) {
 		why = trf("The install finished, but the launcher still cannot find a working %s.", k == .Compiler ? "Clang" : after.name)
 		if after.note != "" && after.note != "none found" {why = trf("%s It found: %s", why, tr(after.note))}
 		t.failed = true
+		log_line(t, "")
+		log_line(t, why) // (in install.log too)
 	}
 	install_failed_set(k, why)
+}
+
+// Runs an install command (cmd: the one that ran, changed if it had to be): its end code, whether it started, whether
+// it timed out, and what it printed.
+@(private = "file")
+install_run :: proc(t: ^Task, d: Dep, cmd: ^[]string) -> (code: int, started, timed_out: bool, out_text: string) {
+	out := strings.builder_make(context.temp_allocator)
+	for attempt := 0;; attempt += 1 {
+		timed_out = false
+		strings.builder_reset(&out)
+		if d.needs_admin {
+			code, started = run_elevated(t, cmd^, timeout = INSTALL_TIMEOUT, timed_out = &timed_out)
+		} else {
+			code, started = run(t, cmd^, capture = &out, timeout = INSTALL_TIMEOUT, idle = INSTALL_IDLE, note = time.Minute, timed_out = &timed_out)
+		}
+		// (a winget older than 1.4 does not know --disable-interactivity: "invalid command line arguments" -- again
+		// without it)
+		when ODIN_OS == .Windows {
+			if attempt == 0 && started && u32(code) == 0x8A150002 && slice.contains(cmd^, "--disable-interactivity") {
+				log_line(t, "(this winget is older: trying again without --disable-interactivity)")
+				c2 := make([dynamic]string, context.temp_allocator)
+				for a in cmd^ {if a != "--disable-interactivity" {append(&c2, a)}}
+				cmd^ = c2[:]
+				continue
+			}
+		}
+		break
+	}
+	return code, started, timed_out, strings.to_string(out)
+}
+
+// the package id of a winget install command ("" if it is not one)
+@(private = "file")
+winget_id :: proc(cmd: []string) -> string {
+	if len(cmd) < 2 || !strings.contains(strings.to_lower(filepath.base(cmd[0]), context.temp_allocator), "winget") {return ""}
+	for a, i in cmd {if a == "--id" && i + 1 < len(cmd) {return cmd[i + 1]}}
+	return ""
+}
+
+// the task's log into <data>/install.log (replaced each install)
+@(private = "file")
+save_install_log :: proc(t: ^Task) {
+	b := strings.builder_make(context.temp_allocator)
+	sync.mutex_lock(&t.mutex)
+	for l in t.log {strings.write_string(&b, l); strings.write_string(&b, "\n")}
+	sync.mutex_unlock(&t.mutex)
+	_ = os.write_entire_file(data_path("install.log"), transmute([]u8)strings.to_string(b))
 }
 
 // a non-zero end that means it was installed before (winget's "already installed" / "no newer version")

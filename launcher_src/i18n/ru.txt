@@ -2387,3 +2387,71 @@ Cannot open %s (%v): %s left as the PC's
 	Не удалось открыть %s (%v): %s оставлено как в PC
 %s: from the PS3 (%s, movie %d of %d)%s
 	%s: с PS3 (%s, ролик %d из %d)%s
+HUD Layout:
+	Расположение HUD:
+Normal
+	Обычное
+Adjusted
+	Изменённое
+Ultrawide: the battle HUD at the screen's edges, the minimap at the right edge; no Build needed
+	Сверхширокий экран: боевой HUD у краёв экрана, миникарта у правого края; сборка не нужна
+Ultrawide: the HUD in its 16:9 places, as the game has it; no Build needed
+	Сверхширокий экран: HUD на своих местах, как при 16:9 в игре; сборка не нужна
+The install's log (send it with a bug report):
+	Журнал установки (приложите его к сообщению об ошибке):
+Download LLVM-MinGW (Clang)
+	Скачать LLVM-MinGW (Clang)
+LLVM-MinGW was unpacked, but its Clang does not work: %s
+	LLVM-MinGW распакован, но его Clang не работает: %s
+Checking the download
+	Проверка загруженного файла
+Downloading LLVM-MinGW (%.0f%% of %d MB)
+	Загрузка LLVM-MinGW (%.0f%% из %d МБ)
+LLVM-MinGW is already unpacked: %s
+	LLVM-MinGW уже распакован: %s
+Cannot make the folder %s.
+	Не удаётся создать папку %s.
+Not enough free disk space for LLVM-MinGW: it needs about %d MB on the disk of %s.
+	Недостаточно свободного места для LLVM-MinGW: нужно около %d МБ на диске %s.
+This Windows has no curl to download LLVM-MinGW with (Windows 10 1803 and later have it). Download it yourself (below).
+	В этой Windows нет curl для загрузки LLVM-MinGW (он есть в Windows 10 1803 и новее). Скачайте его сами (ниже).
+Downloading %s (%d MB) to %s
+	Загрузка %s (%d МБ) в %s
+Downloading LLVM-MinGW
+	Загрузка LLVM-MinGW
+curl could not be started to download LLVM-MinGW.
+	Не удалось запустить curl для загрузки LLVM-MinGW.
+curl ended with code %d.
+	curl завершился с кодом %d.
+Downloading LLVM-MinGW failed (curl code %d): no internet connection, or a firewall, proxy or antivirus blocked it. Try again, or download it yourself (below).
+	Не удалось скачать LLVM-MinGW (код curl %d): нет подключения к интернету, или загрузку заблокировал брандмауэр, прокси или антивирус. Попробуйте снова или скачайте его сами (ниже).
+The download is not the LLVM-MinGW file expected (its size or SHA-256 differs): it was not used. Try again, or download it yourself (below).
+	Загруженный файл — не ожидаемый файл LLVM-MinGW (размер или SHA-256 отличается): он не использован. Попробуйте снова или скачайте его сами (ниже).
+Downloaded; its SHA-256 is the one expected.
+	Загружено; SHA-256 совпадает с ожидаемой.
+The LLVM-MinGW ZIP cannot be read: it was deleted. Try again.
+	ZIP-архив LLVM-MinGW не читается: он удалён. Попробуйте снова.
+Unpacking it into %s
+	Распаковка в %s
+Unpacking LLVM-MinGW
+	Распаковка LLVM-MinGW
+The LLVM-MinGW ZIP holds an unexpected path (%s): not unpacked.
+	В ZIP-архиве LLVM-MinGW неожиданный путь (%s): не распакован.
+Unpacking %s failed: %s
+	Не удалось распаковать %s: %s
+The LLVM-MinGW ZIP has no %s.
+	В ZIP-архиве LLVM-MinGW нет %s.
+Unpacked: %s
+	Распаковано: %s
+1. Download LLVM-MinGW's ZIP (the link below starts it).
+	1. Скачайте ZIP-архив LLVM-MinGW (ссылка ниже запускает загрузку).
+Download
+	Скачать
+the ZIP: unzip it, then Choose its bin\clang.exe
+	ZIP-архив: распакуйте его, затем укажите его bin\clang.exe кнопкой «Выбрать clang.exe…»
+winget says it is installed, but its files are not there: installing it again (--force).
+	winget сообщает, что он установлен, но его файлов нет: повторная установка (--force).
+Still not there: removing winget's record of it, then installing it again.
+	Его всё ещё нет: удаление записи winget и повторная установка.
+NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5
+	NVIDIA DLSS 4.0 (его первая модель-трансформер, легче для GPU RTX 20 и 30) в родном разрешении; те же файлы, что и у DLSS 4.5

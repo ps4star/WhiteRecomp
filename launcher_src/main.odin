@@ -447,7 +447,7 @@ main :: proc() {
 			@(static) auto_done: bool
 			if !auto_done && sync.atomic_load(&deps_checked) && !sync.atomic_load(&task.running) {
 				auto_done = true
-				task_start("Install LLVM-MinGW (winget)", install_dep_task, rawptr(uintptr(Dep_Kind.Compiler)))
+				task_start("Download LLVM-MinGW (Clang)", install_dep_task, rawptr(uintptr(Dep_Kind.Compiler)))
 			}
 		}
 		if no_compiler_dialog == 0 && sync.atomic_load(&deps_checked) && !sync.atomic_load(&task.running) {
@@ -1005,24 +1005,24 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Anti-alias Method:", IND)
 			// (FSR off Windows: build_game.odin fsr_so_build; DLSS: dlss.odin, Windows / Linux x86-64)
 			// (FSR 4: fsr4.odin, Windows)
-			Aa_M :: enum {MSAA, FXAA, TAA, FSR, FSR4, DLSS}
-			AA_NAMES := [Aa_M]string{.MSAA = "MSAA", .FXAA = "FXAA (Default)", .TAA = "TAA", .FSR = "FSR 3.1", .FSR4 = "FSR 4 (AMD)", .DLSS = "DLSS 4.5 (NVIDIA)"}
+			Aa_M :: enum {MSAA, FXAA, TAA, FSR, FSR4, DLSS, DLSS40}
+			AA_NAMES := [Aa_M]string{.MSAA = "MSAA", .FXAA = "FXAA (Default)", .TAA = "TAA", .FSR = "FSR 3.1", .FSR4 = "FSR 4 (AMD)", .DLSS = "DLSS 4.5 (NVIDIA)", .DLSS40 = "DLSS 4.0 (NVIDIA)"}
 			ms := make([dynamic]Aa_M, context.temp_allocator)
 			append(&ms, Aa_M.MSAA, Aa_M.FXAA, Aa_M.TAA)
 			if ODIN_OS == .Windows || ODIN_OS == .Linux {append(&ms, Aa_M.FSR)}
 			if FSR4_PLATFORM {append(&ms, Aa_M.FSR4)}
-			if DLSS_PLATFORM {append(&ms, Aa_M.DLSS)}
+			if DLSS_PLATFORM {append(&ms, Aa_M.DLSS, Aa_M.DLSS40)} // (one build for both: only the .cfg's preset differs)
 			names := make([]string, len(ms), context.temp_allocator)
-			cur := settings.aa_dlss && DLSS_PLATFORM ? Aa_M.DLSS : settings.aa_fsr4 && FSR4_PLATFORM ? Aa_M.FSR4 : settings.aa_fsr && (ODIN_OS == .Windows || ODIN_OS == .Linux) ? Aa_M.FSR : settings.aa_taa ? Aa_M.TAA : settings.aa_fxaa ? Aa_M.FXAA : Aa_M.MSAA
+			cur := settings.aa_dlss && DLSS_PLATFORM ? (settings.dlss_40 ? Aa_M.DLSS40 : Aa_M.DLSS) : settings.aa_fsr4 && FSR4_PLATFORM ? Aa_M.FSR4 : settings.aa_fsr && (ODIN_OS == .Windows || ODIN_OS == .Linux) ? Aa_M.FSR : settings.aa_taa ? Aa_M.TAA : settings.aa_fxaa ? Aa_M.FXAA : Aa_M.MSAA
 			sel := 0
 			for m, i in ms {names[i] = AA_NAMES[m]; if m == cur {sel = i}}
 			if n, ch := dropdown(g, "aa_method", ctrl, names, sel, active = active); ch {
 				m := ms[n]
-				settings.aa_fxaa = m >= .FXAA; settings.aa_taa = m >= .TAA; settings.aa_fsr = m == .FSR || m == .FSR4; settings.aa_fsr4 = m == .FSR4; settings.aa_dlss = m == .DLSS
+				settings.aa_fxaa = m >= .FXAA; settings.aa_taa = m >= .TAA; settings.aa_fsr = m == .FSR || m == .FSR4; settings.aa_fsr4 = m == .FSR4; settings.aa_dlss = m == .DLSS || m == .DLSS40; settings.dlss_40 = m == .DLSS40
 				changed = true; game_changed = true
 				if m == .FSR4 && FSR4_PLATFORM && !fsr4_have() {fsr4_fetch_start()} // (AMD's files now, not at a Build)
 			}
-			note_text(g, settings.aa_dlss && DLSS_PLATFORM ? "NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)" : settings.aa_fsr4 && FSR4_PLATFORM ? "AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)" : settings.aa_fsr && ODIN_OS == .Windows ? "AMD FSR 3.1 at native resolution (temporal; AMD's DLL)" : settings.aa_fsr && ODIN_OS == .Linux ? "AMD FSR 3.1 at native resolution (temporal)" : settings.aa_taa ? "Temporal: smooth edges and less shimmer, a little softer" : settings.aa_fxaa ? "A cheap filter on the 3D image (not the HUD)" : "Multisampling: costly on integrated GPUs", note, DIM)
+			note_text(g, settings.aa_dlss && DLSS_PLATFORM && settings.dlss_40 ? "NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5" : settings.aa_dlss && DLSS_PLATFORM ? "NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)" : settings.aa_fsr4 && FSR4_PLATFORM ? "AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)" : settings.aa_fsr && ODIN_OS == .Windows ? "AMD FSR 3.1 at native resolution (temporal; AMD's DLL)" : settings.aa_fsr && ODIN_OS == .Linux ? "AMD FSR 3.1 at native resolution (temporal)" : settings.aa_taa ? "Temporal: smooth edges and less shimmer, a little softer" : settings.aa_fxaa ? "A cheap filter on the 3D image (not the HUD)" : "Multisampling: costly on integrated GPUs", note, DIM)
 		}
 		if custom && !settings.aa_taa {
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Anti-alias Quality:", IND)
@@ -1052,6 +1052,14 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Minimap Shape:")
 			if n, ch := dropdown(g, "minimap_shape", ctrl, {"Default", "Circle"}, settings.minimap_circle ? 1 : 0, active = active); ch {settings.minimap_circle = n == 1; changed = true; game_changed = true}
 			note_text(g, settings.minimap_circle ? "The field minimap narrowed to a near circle; no Build needed" : "The game's own tilted oval minimap, as released", note, DIM)
+		}
+		// HUD Layout (issue #60): Normal -- at an ultrawide the HUD where it is at 16:9, in the middle with the rest of the UI;
+		// Adjusted -- the battle HUD out at the screen's edges, the minimap at its right edge (XRC_UW_HUD=1 in its .cfg: no
+		// Build needed; hle_d3d9.c xrc_uw_hud_on). Also in the game's F1 menu
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "HUD Layout:")
+			if n, ch := dropdown(g, "hud_layout", ctrl, {"Normal", "Adjusted"}, settings.hud_adjusted ? 1 : 0, active = active); ch {settings.hud_adjusted = n == 1; changed = true; game_changed = true}
+			note_text(g, settings.hud_adjusted ? "Ultrawide: the battle HUD at the screen's edges, the minimap at the right edge; no Build needed" : "Ultrawide: the HUD in its 16:9 places, as the game has it; no Build needed", note, DIM)
 		}
 		// GUI Scale: percent, 50..200 (100 = the game's own; XRC_GUI_SCALE in the .cfg, read live: no Build -- hle_d3d9.c gui_scale).
 		// The battle's HUD and menus (each toward its own corner) and the field's centred menus and button prompts; not the
@@ -1396,8 +1404,8 @@ draw_no_compiler :: proc(g: ^Gui, w: ^platform.Window) {
 	when ODIN_OS == .Windows {
 		x := in_.x + px(g, 12)
 		ren.draw_text(g.dl, g.bold, tr("Windows"), {in_.x, y}, TEXT); y += lh
-		lw := link(g, x, y, "LLVM-MinGW (Clang)", "https://github.com/mstorsjo/llvm-mingw/releases")
-		ren.draw_text(g.dl, g.small, tr("  the ucrt-x86_64 zip, or: winget install MartinStorsjo.LLVM-MinGW.UCRT"), {x + lw, y + px(g, 2)}, DIM); y += lh
+		lw := link(g, x, y, "LLVM-MinGW (Clang)", LLVM_MINGW_URL)
+		ren.draw_text(g.dl, g.small, strings.concatenate({"  ", tr("the ZIP: unzip it, then Choose its bin\\clang.exe")}, context.temp_allocator), {x + lw, y + px(g, 2)}, DIM); y += lh
 		link(g, x, y, "MSYS2 (its clang64 Clang)", "https://www.msys2.org/"); y += lh
 	} else {
 		x := in_.x + px(g, 12)
@@ -1443,8 +1451,8 @@ draw_install_failed :: proc(g: ^Gui, w: ^platform.Window) {
 	switch f.kind {
 	case .Compiler:
 		when ODIN_OS == .Windows {
-			url = "https://github.com/mstorsjo/llvm-mingw/releases/latest"
-			steps = "1. Open the download page (below) and, under Assets, download llvm-mingw-<date>-ucrt-x86_64.zip.\n2. Unzip it to a folder of your own, for example C:\\llvm-mingw.\n3. Press Choose clang.exe… and pick bin\\clang.exe in that folder (clang.exe, not clang++.exe)."
+			url = LLVM_MINGW_URL // (the ZIP itself: llvm_mingw_windows.odin)
+			steps = "1. Download LLVM-MinGW's ZIP (the link below starts it).\n2. Unzip it to a folder of your own, for example C:\\llvm-mingw.\n3. Press Choose clang.exe… and pick bin\\clang.exe in that folder (clang.exe, not clang++.exe)."
 		} else when ODIN_OS == .Darwin {
 			url = "https://developer.apple.com/download/all/?q=command%20line%20tools"
 			steps = "Open Terminal and run:  xcode-select --install  and follow Apple's installer. Or download \"Command Line Tools for Xcode\" from Apple's page (below; it needs an Apple account) and install it. Then press Check again."
@@ -1459,7 +1467,9 @@ draw_install_failed :: proc(g: ^Gui, w: ^platform.Window) {
 		url = "https://gitlab.winehq.org/wine/wine/-/wikis/Download"
 		when ODIN_OS == .Darwin {steps = "Install Wine from the page below (the macOS builds), or with Homebrew:  brew install --cask wine-stable  -- then press Check again."} else {steps = "Install Wine from your system's package manager or the page below, then press Check again. (Only Convert Movies needs it.)"}
 	}
-	box := dialog_box(g, px(g, 660), px(g, 420))
+	logp := data_path("install.log") // (deps.odin install_dep_task: the install's whole log -- for a report)
+	have_log := file_exists(logp)
+	box := dialog_box(g, px(g, 660), px(g, have_log ? 470 : 420))
 	in_ := ui.inset_xy(box, px(g, 24), px(g, 22))
 	ren.draw_text(g.dl, g.big, fmt.tprintf(tr("%s could not be installed automatically"), name), {in_.x, in_.y}, TEXT)
 	y := in_.y + g.big.line_height + px(g, 12)
@@ -1470,11 +1480,17 @@ draw_install_failed :: proc(g: ^Gui, w: ^platform.Window) {
 	}
 	y += px(g, 6)
 	link(g, in_.x + px(g, 8), y, url, url, g.small)
+	if have_log {
+		y += g.small.line_height + px(g, 14)
+		label(g, g.small, "The install's log (send it with a bug report):", {in_.x, y, in_.w, g.small.line_height}, DIM)
+		y += g.small.line_height + px(g, 4)
+		link(g, in_.x + px(g, 8), y, logp, logp, g.small)
+	}
 	btns := dialog_buttons(g, box)
 	running := sync.atomic_load(&task.running)
 	cols := f.kind == .Compiler && ODIN_OS != .Linux ? 4 : 3
 	i := 0
-	if button(g, ui.columns(btns, i, cols, px(g, 8)), "Download Page", primary = true) {open_url(url)}
+	if button(g, ui.columns(btns, i, cols, px(g, 8)), f.kind == .Compiler && ODIN_OS == .Windows ? "Download" : "Download Page", primary = true) {open_url(url)}
 	i += 1
 	when ODIN_OS != .Linux {
 		if f.kind == .Compiler {

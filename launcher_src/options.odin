@@ -117,6 +117,7 @@ apply_android_preset :: proc() {
 	settings.aa_quality = 1
 	settings.fx_full = false
 	settings.minimap_circle = false
+	settings.hud_adjusted = false
 	settings.hdr = false
 	settings.fullscreen = false
 	settings.aniso = false
@@ -394,6 +395,7 @@ cfg_import :: proc() {
 	if v, ok := kv["XRC_FULLSCREEN"]; ok {settings.fullscreen = flag(v)}
 	if v, ok := kv["XRC_STRETCH"]; ok {settings.stretch = flag(v)}
 	if v, ok := kv["XRC_MINIMAP_CIRCLE"]; ok {settings.minimap_circle = strings.trim_space(v) == "1"}
+	if v, ok := kv["XRC_UW_HUD"]; ok {settings.hud_adjusted = flag(v)}
 	if v, ok := kv["XRC_HDR"]; ok {settings.hdr = flag(v)}
 	if v, ok := kv["XRC_HDR_PEAK"]; ok {if n, nok := num(v); nok && n >= 400 && n <= 4000 {settings.hdr_peak = n}}
 	if v, ok := kv["XRC_HDR_PAPER"]; ok {if n, nok := num(v); nok && n >= 80 && n <= 400 {settings.hdr_paper = n}}
@@ -431,6 +433,7 @@ cfg_import :: proc() {
 			if m == .FXAA && qok {settings.aa_quality = q >= 8 ? 8 : q >= 4 ? 4 : q >= 2 ? 2 : 1}
 			if m != .MSAA || xok {
 				settings.aa_fxaa = m >= .FXAA; settings.aa_taa = m >= .TAA; settings.aa_fsr = m == .FSR || m == .FSR4; settings.aa_fsr4 = m == .FSR4; settings.aa_dlss = m == .DLSS
+				if m == .DLSS {pr := strings.trim_space(kv["XRC_DLSS_PRESET"] or_else ""); settings.dlss_40 = pr == "K" || pr == "k"} // (DLSS 4.0: preset K)
 			}
 		}
 	}

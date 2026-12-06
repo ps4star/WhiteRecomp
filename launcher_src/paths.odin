@@ -1,6 +1,7 @@
 // Where the launcher keeps things, its settings, and finding programs.
 //   data dir:  Windows %LOCALAPPDATA%\ff13-launcher, macOS ~/Library/Application Support/ff13-launcher,
 //              Linux $XDG_DATA_HOME/ff13-launcher (~/.local/share/ff13-launcher)
+//              RECOMPLAUNCHER_DATA instead when set (RecompLauncher's folder for the game: recomplauncher.odin)
 //     src/     the bundled sources, unpacked by Build      obj/   their objects
 //     (the built game, WhiteRecomp / WhiteRecomp.exe with its WhiteRecomp.cfg, is beside the launcher: build_game.odin)
 //     cdrive/  the game's C: drive (its saves and settings: the install itself is mapped in, XRC_GAME_DIR)
@@ -34,6 +35,7 @@ init_paths :: proc() {
 	}
 	if base == "" {base = "."}
 	data_dir = pjoin({base, "ff13-launcher"}, context.allocator)
+	if d := recomplauncher_data(); d != "" {data_dir = strings.clone(d)} // (RecompLauncher's {data} for the game: everything in it -- recomplauncher.odin)
 	_ = os.make_directory_all(data_dir)
 }
 

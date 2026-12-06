@@ -193,6 +193,8 @@ main :: proc() {
 
 	// --check / --build: without a window, the log to stdout (for scripts and for testing)
 	for a in os.args[1:] {
+		if a == "--prepare" {rl_prepare()} // (RecompLauncher's setup step and Play: recomplauncher.odin)
+		if a == "--play" {rl_play()}
 		if a == "--build" {
 			task_start("Checking", check_all_task)
 			thread_join_task()

@@ -23,6 +23,23 @@ start_game :: proc(exe, dir: string) -> bool {
 	}, self_cleanup = true)
 	return true
 }
+// the game started and waited for (RecompLauncher's Play: recomplauncher.odin): its exit code
+run_game_wait :: proc(exe, dir: string) -> (code: int, ok: bool) {
+	info := win.SHELLEXECUTEINFOW {
+		cbSize      = size_of(win.SHELLEXECUTEINFOW),
+		fMask       = win.SEE_MASK_NOCLOSEPROCESS,
+		lpVerb      = win.L("open"),
+		lpFile      = win.utf8_to_wstring(exe, context.temp_allocator),
+		lpDirectory = win.utf8_to_wstring(dir, context.temp_allocator),
+		nShow       = win.SW_SHOWNORMAL,
+	}
+	if !win.ShellExecuteExW(&info) || info.hProcess == nil {return 0, false}
+	win.WaitForSingleObject(info.hProcess, win.INFINITE)
+	ec: win.DWORD
+	win.GetExitCodeProcess(info.hProcess, &ec)
+	win.CloseHandle(info.hProcess)
+	return int(i32(ec)), true
+}
 
 // Steam's folder, from the registry (HKCU\Software\Valve\Steam SteamPath)
 registry_steam_path :: proc() -> string {

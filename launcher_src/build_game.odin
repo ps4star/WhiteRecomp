@@ -362,7 +362,7 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	_ = os.make_directory_all(data_path("cdrive"))
 	build_stamp(gdir, dlss_asked) // (main.odin: this launcher's build -- Run offers it)
 	logf(t, "Built %s", out_exe)
-	when ODIN_OS == .Darwin {_ = mac_app_install(t, out_exe, gdir)} // (~/Applications: the game started without the launcher -- mac_app.odin)
+	when ODIN_OS == .Darwin {if !recomplauncher() {_ = mac_app_install(t, out_exe, gdir)}} // (~/Applications: the game started without the launcher -- mac_app.odin; RecompLauncher starts it itself)
 	set_status(t, 1, "Built")
 }
 
@@ -398,6 +398,7 @@ GAME_NAME :: "WhiteRecomp"
 // signed .app, which nothing may be added to, and often in /Applications)
 game_out_dir :: proc() -> string {
 	when ODIN_OS == .Darwin {return data_path("game")}
+	if recomplauncher_data() != "" {_ = make_dirs(data_path("game")); return data_path("game")} // (RecompLauncher: in its data folder, never among the release's files)
 	d, err := os.get_executable_directory(context.temp_allocator)
 	if err != nil || d == "" {return data_path("game")}
 	return d
@@ -411,6 +412,7 @@ game_out_dir :: proc() -> string {
 cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	s := build_settings(spec)
 	fmt.sbprintf(b, "XRC_GAME_ARGS=%s\n", game_args(s))
+	{rr := RESOLUTIONS; r := rr[clamp(s.resolution, 0, len(rr) - 1)]; fmt.sbprintf(b, "XRC_RESOLUTION=%dx%d\n", r.w, r.h)} // (the same again, alone: RecompLauncher's game page sets it -- the runtime takes it over the -Width= / -Height= above, hle_kernel32.c)
 	fmt.sbprintf(b, "XRC_LANGUAGE=%s\n", tl_language(s, subtitle_for_game(s.subs))) // (the text language: Features & Mods > Subtitles & UI, or the Translation's -- translation.odin)
 	if len(s.save_dirs) > 0 {fmt.sbprintf(b, "XRC_SAVE_DIRS=%s\n", strings.join(s.save_dirs[:], "|", context.temp_allocator))} // (Features & Mods > Save Folders; "|": in no Windows path)
 	if spec.cross == nil {hd_cfg_line(b)} // (Features & Mods > HD Textures: this computer's folder)
@@ -499,6 +501,7 @@ cfg_text :: proc() -> string {
 		if sdl := mac_lib("libSDL2-2.0.0.dylib"); sdl != "" {fmt.sbprintf(&b, "XRC_SDL_LIB=%s\n", sdl)}
 	}
 	cfg_game_lines(&b)
+	rl_cfg_fill(&b, settings) // (RecompLauncher: every key of its game page written -- recomplauncher.odin)
 	return strings.to_string(b)
 }
 // ---------------------------------------------------------------------------------------------- a clean data folder

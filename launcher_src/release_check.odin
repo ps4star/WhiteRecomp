@@ -53,6 +53,7 @@ version_newer :: proc(a, b: string) -> bool {
 release_check_start :: proc() {
 	mine: [8]int
 	if _, ok := version_numbers(LAUNCHER_VERSION, &mine); !ok || LAUNCHER_GH_REPO == "" {return}
+	if recomplauncher() {return} // (RecompLauncher installs and updates the releases itself)
 	thread.create_and_start(proc() {
 		curl := find_program("curl")
 		when ODIN_OS == .Windows {if curl == "" {curl = find_program("C:\\Windows\\System32\\curl.exe")}}

@@ -121,6 +121,9 @@ jobs:
           codesign --force --deep --sign - dist/WhiteRecomp.app
           rm -f dist/ff13-launcher-macos.zip
           ditto -c -k --keepParent dist/WhiteRecomp.app "$GITHUB_WORKSPACE/WhiteRecompLauncher_macos.zip"
+          # (RecompLauncher's recomplauncher.json beside the app, at the zip's top -- a tag from before it has none)
+          J="$GITHUB_WORKSPACE/repo/launcher_src/release/recomplauncher.json"
+          if [ -f "$J" ]; then cp "$J" recomplauncher.json && zip -j "$GITHUB_WORKSPACE/WhiteRecompLauncher_macos.zip" recomplauncher.json; fi
           ls -la "$GITHUB_WORKSPACE/WhiteRecompLauncher_macos.zip"
       - name: The game compiles on both kinds of Mac
         # (the launcher compiles the game on the player's Mac, and the maintainer has none: the runtime and the overrides

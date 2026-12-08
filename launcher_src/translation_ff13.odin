@@ -87,8 +87,9 @@ tl_archive_files :: proc(log: ^strings.Builder, tl: ^Tl_Text, af: ^os.File, fl: 
 
 // a region's zones (their archives' .xrcext and filelists made, manifest lines into m) and its archive's own text:
 // img_files gets what the region's archive (white_img<r>) is to have replaced, raw the entries kept unpacked (the
-// zones' filelists, as the game's own)
-tl_region :: proc(log, m: ^strings.Builder, tl: ^Tl_Text, dir, r: string, img_files: ^map[string]string, raw: ^map[string]bool) -> bool {
+// zones' filelists, as the game's own). tl nil: no pack (the zones' other changes only). ark: the Seventh Ark's
+// tiles and text into its zone (ark.odin; a pack's own file of it first)
+tl_region :: proc(log, m: ^strings.Builder, tl: ^Tl_Text, dir, r: string, img_files: ^map[string]string, raw: ^map[string]bool, ark := false) -> bool {
 	lp, ap := game_data_file(fmt.tprintf("sys/filelist%s.win32.bin", r)), game_data_file(fmt.tprintf("sys/white_img%s.win32.bin", r))
 	if !file_exists(lp) || !file_exists(ap) {return true}
 	ld, lerr := os.read_entire_file(lp, context.temp_allocator)
@@ -99,12 +100,13 @@ tl_region :: proc(log, m: ^strings.Builder, tl: ^Tl_Text, dir, r: string, img_fi
 	if aerr != nil {return false}
 	defer os.close(af)
 	out_dir := pjoin({dir, "tl", r}, context.temp_allocator)
-	if !tl_archive_files(log, tl, af, fl, out_dir, img_files) {return false}
+	if tl != nil && !tl_archive_files(log, tl, af, fl, out_dir, img_files) {return false}
 	for e in fl.entries {
 		parts := strings.split_n(e.text, ":", 4, context.temp_allocator)
 		if len(parts) != 4 {continue}
 		zarc, zok := tl_zone_archive(parts[3])
 		if !zok {continue}
+		if tl == nil && !(ark && ark_zone(zarc)) {continue}
 		zl, dok := archive_entry(af, parts)
 		if !dok {continue}
 		zfl, zflok := filelist_read(zl)
@@ -113,7 +115,9 @@ tl_region :: proc(log, m: ^strings.Builder, tl: ^Tl_Text, dir, r: string, img_fi
 		zf, zerr := os.open(zp)
 		if zerr != nil {continue}
 		zfiles := make(map[string]string, allocator = context.temp_allocator)
-		ok := tl_archive_files(log, tl, zf, zfl, pjoin({out_dir, filepath.stem(zarc)}, context.temp_allocator), &zfiles)
+		zdir := pjoin({out_dir, filepath.stem(zarc)}, context.temp_allocator)
+		ok := tl == nil || tl_archive_files(log, tl, zf, zfl, zdir, &zfiles)
+		if ok && ark && ark_zone(zarc) {ok = ark_zone_files(log, zf, zfl, zdir, &zfiles)}
 		os.close(zf)
 		if !ok {return false}
 		if len(zfiles) == 0 {continue}

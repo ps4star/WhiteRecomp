@@ -2285,10 +2285,10 @@ Game: %s (ready)
 	%d из %d
  and the mod's ZIP
 	 и ZIP-архив мода
-Airship
-	Воздушный корабль
-Airship:
-	Воздушный корабль:
+Airship / NG+
+	Воздушный корабль / NG+
+Airship / NG+:
+	Воздушный корабль / NG+:
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
 	Когда Кристариум достигнет 10-го уровня, порталы Колыбели Орфана ведут в любую область Гран-Пульса; меню F1 возвращает обратно
 Off: Orphan's Cradle's portals as in the game
@@ -2363,8 +2363,8 @@ No PS3 cutscenes (Z*_PS3.WMP) found in %s: it needs the folder of the FINAL FANT
 	Роликов PS3 (Z*_PS3.WMP) в %s не найдено: нужна папка с файлами диска FINAL FANTASY XIII для PS3 (с PS3_GAME внутри) или образ диска.
 No cutscene of the disc matches this install's movies (%d left out: the reasons above). Is the game folder (Home) the PC FINAL FANTASY XIII with its movies (white_data/movie)?
 	Ни один ролик диска не подходит к видео этой установки (пропущено: %d, причины выше). Игровая папка (Home) — это FINAL FANTASY XIII для PC с видео (white_data/movie)?
-With the Crystarium at stage 10, Orphan's Cradle's portals take you to any Gran Pulse area; F1 > Return to Orphan's Cradle brings you back
-	Когда Кристариум на 10-м уровне, порталы Колыбели Орфана ведут в любую область Гран-Пульса; F1 > «Вернуться в Колыбель Орфана» возвращает обратно
+With the Crystarium at stage 10, Orphan's Cradle's portals take you to Gran Pulse's areas, Eden, the Seventh Ark or chapters 1-10 from their starts (stats kept; a save made there holds your real game); F1 > Return to Orphan's Cradle brings you back
+	Когда Кристариум на 10-м уровне, порталы Колыбели Орфана ведут в области Гран-Пульса, в Эдем, в Седьмой Ковчег или к началу глав 1–10 (характеристики сохраняются; сохранение, сделанное там, содержит вашу настоящую игру); F1 > «Вернуться в Колыбель Орфана» возвращает обратно
 not a cutscene's name (Z<number>_PS3.WMP)
 	не имя ролика (Z<number>_PS3.WMP)
 The Asian edition chooses its voices itself
@@ -2455,3 +2455,29 @@ Still not there: removing winget's record of it, then installing it again.
 	Его всё ещё нет: удаление записи winget и повторная установка.
 NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5
 	NVIDIA DLSS 4.0 (его первая модель-трансформер, легче для GPU RTX 20 и 30) в родном разрешении; те же файлы, что и у DLSS 4.5
+Field of View:
+	Поле зрения:
+The 3D view's field of view, 100% being the game's own: higher shows more, lower zooms in
+	Поле зрения 3D, 100% — вид самой игры: больше — шире обзор, меньше — приближение
+Each enemy's HP changed by up to this much
+	HP каждого врага меняется не более чем на эту величину
+Enemy Strength:
+	Сила врагов:
+Each enemy's Strength changed by up to this much
+	Сила каждого врага меняется не более чем на эту величину
+Enemy Magic:
+	Магия врагов:
+Each enemy's Magic changed by up to this much
+	Магия каждого врага меняется не более чем на эту величину
+it makes Windows Store (UWP) apps, not desktop programs: choose x86_64-w64-mingw32-clang.exe in the same folder
+	он создаёт приложения Windows Store (UWP), а не настольные программы: выберите x86_64-w64-mingw32-clang.exe в той же папке
+Airship / NG+ (EXPERIMENTAL, MAY CRASH)
+	Воздушный корабль / NG+ (ЭКСПЕРИМЕНТАЛЬНО, ВОЗМОЖНЫ ВЫЛЕТЫ)
+Battle
+	Бой
+Quick Paradigm Shift:
+	Быстрая смена парадигмы:
+Every paradigm shift is the short one, the first of a battle too
+	Каждая смена парадигмы короткая, и первая в бою тоже
+Off: a battle's first paradigm shift plays the long cinematic, as in the game
+	Выкл.: первая смена парадигмы в бою показывает длинную сцену, как в игре

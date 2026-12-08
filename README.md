@@ -81,7 +81,7 @@ The options are saved between sessions, on two tabs:
 
 Press **F1** in the game to open a menu of the game options and change them while you play. (For the first 5 seconds the game is on screen, a note at the top left reminds you: **F1** opens the menu and **F11** switches fullscreen. On Android it names the **OPTIONS** button and **LB + RB**.) **Up** and **Down** choose a row, **Left** and **Right** (or **Enter** and **Space**) change it, and **Escape** or **Backspace** close the menu. While it is open the game gets no keys. Changes apply at once, except the few marked with **\***, which apply the next time you start the game: turning **HDR** on or off, and switching **Anti-Aliasing** to or from FSR 3.1, FSR 4, DLSS or MSAA. Each change is saved to the game's settings, and the launcher picks it up the next time it starts or when the game exits.
 
-The menu has Display (fullscreen, stretch, minimap shape, HDR brightness), Graphics (frame rate, anti-aliasing, anisotropic filtering, effects resolution, shadows, GUI scale), Audio (sound on or off, music, sound effect and voice volumes), Controls (mouse sensitivity, vibration, better camera, gamepad scanning) and Cutscenes (skipping, blur, colours, brightness, contrast, saturation). With **Boosters** on, their rows are in it too, and **F1** to **F4** and **F8** to **F10** still press them while the menu is open.
+The menu has Display (fullscreen, stretch, minimap shape, HDR brightness), Graphics (frame rate, field of view, anti-aliasing, anisotropic filtering, effects resolution, shadows, GUI scale), Audio (sound on or off, music, sound effect and voice volumes), Controls (mouse sensitivity, vibration, better camera, camera damping, gamepad scanning), Gameplay (quick paradigm shift, airship) and Cutscenes (skipping, blur, colours, brightness, contrast, saturation). With **Boosters** on, their rows are in it too, and **F1** to **F4** and **F8** to **F10** still press them while the menu is open.
 
 The last row, **QUIT GAME**, closes the game. To make sure you meant it, the first press only asks (**QUIT GAME? PRESS AGAIN TO QUIT**) and a second press quits. Moving to another row or closing the menu cancels it. Quitting this way is the same as closing the window: save first, as the game itself does not save when it is closed.
 
@@ -110,6 +110,10 @@ The resolution the game renders at, passed to the game as `-Width=W -Height=H`, 
 Higher is sharper and costs more GPU time. Takes effect the next time the game starts, with no Build needed.
 
 The game always renders at this resolution, on any display, including TVs and displays with Windows scaling (125%–300%). Its window opens at this size, or smaller if the resolution is larger than your screen. You can resize or maximize it, and **F11** switches fullscreen on and off. The picture is scaled to fit the window with its shape kept, so a window of another shape gets black bars (a maximized window too: the title bar and taskbar take some of its height).
+
+#### Field of View
+
+The 3D view's field of view as a share of the game's own, from **80%** to **150%** in steps of 5%: **100%** (default) is exactly the game's, higher shows more, lower zooms in. The field, battles and the 3D of cutscenes all follow it, each keeping the framing it was given; the HUD, the menus and the prerendered movies are untouched. It works at every aspect ratio, on top of 16:10's and ultrawide's own widening. **F5** and **F6** in the game step it by 5% and **F7** puts it back to 100%. No Build needed; also in the in-game menu (Graphics).
 
 #### Window Scaling
 
@@ -513,13 +517,17 @@ The boosters also have rows at the bottom of the in-game options menu (**F1** op
 - **F9, CP Multiplier:** 1x, 2x, 4x, 8x, then back to 1x. The CP a battle gives is multiplied, and the results screen shows the multiplied CP. CP already earned stays as it is.
 - **F10, Item Drops:** Default, 100% Common, 100% Rare, then back to Default. In the game each defeated enemy drops at most one item: its rare one if that roll succeeds, else its common one. **100% Common:** every enemy drops its common item, never its rare one. **100% Rare:** every enemy drops its rare item; one that has no rare item drops its common one. The extra item some battles give on their own, and items from treasure spheres and scenes, are not changed.
 
-### Airship
+### Quick Paradigm Shift
 
-For after the story: revisit Gran Pulse. Turn on **Airship** on the Features & Mods tab (off by default; no rebuild needed).
+A battle's first paradigm shift normally plays a long cinematic, one character at a time; the later shifts are short, all three at once. Turn on **Quick Paradigm Shift** on the Features & Mods tab (off by default) and every shift is the short one, the first of a battle too. No rebuild needed; also in the in-game menu (F1 > Gameplay), where it takes effect at once.
 
-- Once the Crystarium is at **stage 10**, the portals in **Orphan's Cradle** (the post-game hub) list the Gran Pulse areas (Vallis Media, Archylte Steppe, Yaschas Massif, Mah'habara, Sulyya Springs, Taejin's Tower, Oerba, the Faultwarrens) and Eden, by the game's own names. Pick one and you travel there.
+### Airship and New Game Plus (experimental)
+
+**Experimental: may crash.** Keep a save from before you use them. Turn on **Airship** on the Features & Mods tab (off by default; no rebuild needed).
+
+- **Airship:** after the story, once the Crystarium is at **stage 10**, the portals in **Orphan's Cradle** list places to revisit. The Narthex portal offers The Narthex, The Seventh Ark and **chapter visits** to chapters 1 to 10, the Gran Pulse portal the chapter 11 areas, and the Edenhall portal Edenhall and chapter 12's parts. Your party, stats and items are kept on a visit, and you can change the Battle Team at any time. A save made during a chapter visit holds your real post-game save.
 - **F1 > Return to Orphan's Cradle** takes you back (shown once the portals are unlocked, away from Orphan's Cradle).
-- Cocoon's areas aren't offered: the game only has their story starts, which would put you back in the middle of the story.
+- **New Game Plus:** with Airship on, the title screen's New Game has a third choice. All six characters are in the party from chapter 1, the Battle Team can be changed from the first field, the Crystarium is at stage 10, and every shop and Eidolon is open.
 - Your save is a normal save; turning Airship off later changes nothing in it.
 
 ## Input Map

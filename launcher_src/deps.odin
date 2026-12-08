@@ -78,6 +78,10 @@ choose_compiler :: proc() {
 // player's v0.0.25 Build: "default initialization of an object of const type", tentative definitions "redefined",
 // assignments between unnamed structs). Its C driver beside it instead (clang++ -> clang, c++ -> cc), when there is
 // one; else the compile adds -x c (is_cxx_driver, build_game.odin).
+// Also LLVM-MinGW's Windows Store drivers (x86_64-w64-mingw32uwp-clang: WINAPI_FAMILY_APP, so no CreateFileA,
+// STARTF_USESTDHANDLES... -- 2026-12-07, a player's XIII-2 Build: host_discord.c / host_steam.c errors), which sit beside
+// the desktop ones in its bin: the desktop driver instead (mingw32uwp- -> mingw32-). One with no desktop driver beside
+// it fails the probe (PROBE_C's partition check).
 c_driver :: proc(path: string, allocator := context.allocator) -> string {
 	if path == "" {return strings.clone(path, allocator)}
 	cut := strings.last_index_any(path, "/\\") + 1
@@ -85,11 +89,14 @@ c_driver :: proc(path: string, allocator := context.allocator) -> string {
 	ext := ""
 	if strings.has_suffix(strings.to_lower(file, context.temp_allocator), ".exe") {ext = file[len(file) - 4:]}
 	stem := file[:len(file) - len(ext)]
-	repl := ""
-	if strings.has_suffix(strings.to_lower(stem, context.temp_allocator), "clang++") {repl = strings.concatenate({stem[:len(stem) - 2], ext}, context.temp_allocator)}
-	if strings.to_lower(stem, context.temp_allocator) == "c++" {repl = strings.concatenate({"cc", ext}, context.temp_allocator)}
-	if repl != "" {
-		p := strings.concatenate({dir, repl}, context.temp_allocator)
+	desk := stem // (the desktop driver's name: mingw32uwp- -> mingw32-)
+	if i := strings.index(strings.to_lower(stem, context.temp_allocator), "mingw32uwp-"); i >= 0 {desk = strings.concatenate({stem[:i], "mingw32-", stem[i + len("mingw32uwp-"):]}, context.temp_allocator)}
+	cdrv := "" // (its C driver's name: clang++ -> clang, c++ -> cc)
+	if strings.has_suffix(strings.to_lower(desk, context.temp_allocator), "clang++") {cdrv = desk[:len(desk) - 2]}
+	if strings.to_lower(desk, context.temp_allocator) == "c++" {cdrv = "cc"}
+	for n in ([2]string{cdrv, desk != stem ? desk : ""}) {
+		if n == "" {continue}
+		p := strings.concatenate({dir, n, ext}, context.temp_allocator)
 		if file_exists(p) {return strings.clone(p, allocator)}
 	}
 	return strings.clone(path, allocator)
@@ -133,6 +140,9 @@ PROBE_C :: `#include <pthread.h>
 #ifdef _WIN32
 #include <windows.h>
 #include <dxgi.h>
+#if defined(WINAPI_FAMILY_PARTITION) && !WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
+#error xrc_probe_uwp
+#endif
 #endif
 static void *f(void *p) { return p; }
 int main(void) {
@@ -256,6 +266,7 @@ probe_compiler :: proc(t: ^Task, cc: string) -> (ok: bool, why: string) {
 				return false, is_steamos() ? "the C library's headers (pthread.h) are missing -- SteamOS removes them; Install it for me puts them back" : "the C library's headers (pthread.h) are missing: install glibc's development files (Install it for me)"
 			}
 		}
+		if strings.contains(s, "xrc_probe_uwp") {return false, tr("it makes Windows Store (UWP) apps, not desktop programs: choose x86_64-w64-mingw32-clang.exe in the same folder")}
 		return false, trf("it cannot build the game (%s)", strings.trim_space(first))
 	}
 	res := strings.builder_make(context.temp_allocator)

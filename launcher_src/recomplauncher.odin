@@ -181,9 +181,11 @@ rl_cfg_fill :: proc(b: ^strings.Builder, s: Settings) {
 		put(b, "XRC_GUI_SCALE", "100")
 		put(b, "XRC_BETTER_CAMERA", "0")
 		put(b, "XRC_CAMERA_DAMPING", "1")
+		put(b, "XRC_QUICK_SHIFT", "0")
 		put(b, "XRC_AIRSHIP", "0")
 	}
-	when GAME_NAME == "AlbaRecomp" {put(b, "XRC_DOF", "1"); put(b, "XRC_FOV", "100")}
+	put(b, "XRC_FOV", "100")
+	when GAME_NAME == "AlbaRecomp" {put(b, "XRC_DOF", "1")}
 	// anti-aliasing: the four keys together (the menu's way: cfg_import). FXAA at quality 1 is Off (XRC_FXAA=1); the
 	// game's own MSAA is XRC_FXAA empty -- no choice of the page's, shown as it is
 	upscaled := have(b, "XRC_DLSS") || have(b, "XRC_FSR") || have(b, "XRC_TAA")

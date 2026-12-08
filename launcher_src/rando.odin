@@ -16,8 +16,10 @@
 //                         stage earlier, the same or one later
 //   CP Costs              uCPCost, each node's by a factor within the range
 //   (the nodes that cost nothing -- each character's start -- and the role-level nodes always stay)
-//   Enemy Stats           db/resident/bt_chara_spec.wdb, the enemies' records (m...; 360 bytes): HP (u32 at 0x10),
-//                         Magic (u16 0x10c), Strength (u16 0x10e). Records of 100 HP or less (scripted targets) stay
+//   Enemy HP / Strength / db/resident/bt_chara_spec.wdb, the enemies' records (m...; 360 bytes): HP (u32 at 0x10),
+//   Magic                 Magic (u16 0x10c), Strength (u16 0x10e), each by its own range (since 12-07; before, one
+//                         Enemy Stats choice for the three -- an old settings line's "enemy" sets all three). Records
+//                         of 100 HP or less (scripted targets) stay
 //   Stagger & Chain       stagger point (u16 0x126, percent: 101..998 varied) and chain resistance (u32 0x24: 1..99)
 //   Elemental Resistances fire, ice, thunder, water, wind, earth (4-bit: 0 normal, 1 weak, 2 halved, 3 resistant,
 //                         4 immune, 5 absorbs; 0x128 high, 0x12f low, 0x12f high, 0x12e low, 0x12e high, 0x12d low).
@@ -82,31 +84,35 @@ RF_CRYS_STATS :: 0
 RF_CRYS_ABIL :: 1
 RF_CRYS_NODES :: 2
 RF_CP :: 3
-RF_EN_STATS :: 4
-RF_STAGGER :: 5
-RF_ELEM :: 6
-RF_PHYS :: 7
-RF_DEBUFF :: 8
-RF_DROPS :: 9
-RF_SHROUDS :: 10
-RF_ENCOUNTERS :: 11
-RF_TREASURE :: 12
-RF_SHOP_ITEMS :: 13
-RF_SHOP_PASSES :: 14
-RF_PRICES :: 15
-RF_EQUIP :: 16
-RF_EXP :: 17
-RF_WPASSIVE :: 18
-RF_ACC :: 19
-RF_SYNTH :: 20
-RF_MUSIC :: 21
-RF_N :: 22
+RF_EN_HP :: 4
+RF_EN_STR :: 5
+RF_EN_MAG :: 6
+RF_STAGGER :: 7
+RF_ELEM :: 8
+RF_PHYS :: 9
+RF_DEBUFF :: 10
+RF_DROPS :: 11
+RF_SHROUDS :: 12
+RF_ENCOUNTERS :: 13
+RF_TREASURE :: 14
+RF_SHOP_ITEMS :: 15
+RF_SHOP_PASSES :: 16
+RF_PRICES :: 17
+RF_EQUIP :: 18
+RF_EXP :: 19
+RF_WPASSIVE :: 20
+RF_ACC :: 21
+RF_SYNTH :: 22
+RF_MUSIC :: 23
+RF_N :: 24
 RANDO_FEATS := [RF_N]Rando_Feat {
 	{"stats", "Crystarium Stats:", nil, "The HP, Strength and Magic nodes trade places within each Crystarium stage"},
 	{"abilities", "Crystarium Abilities:", nil, "Each role's abilities move to other nodes of that role: earlier or later"},
 	{"nodes", "ATB & Accessory Nodes:", nil, "The ATB segment and accessory slot nodes move to a stat node of the same role, a stage earlier or later at most"},
 	{"cp", "CP Costs:", {"±25%", "±50%"}, "Each Crystarium node's CP cost changed by up to this much"},
-	{"enemy", "Enemy Stats:", {"±10%", "±25%", "±50%"}, "Each enemy's HP, Strength and Magic changed by up to this much"},
+	{"enemyhp", "Enemy HP:", {"±10%", "±25%", "±50%"}, "Each enemy's HP changed by up to this much"},
+	{"enemystr", "Enemy Strength:", {"±10%", "±25%", "±50%"}, "Each enemy's Strength changed by up to this much"},
+	{"enemymag", "Enemy Magic:", {"±10%", "±25%", "±50%"}, "Each enemy's Magic changed by up to this much"},
 	{"stagger", "Stagger & Chain:", {"±10%", "±25%", "±50%"}, "How far each enemy's chain gauge must go to stagger, and how much its chain resists"},
 	{"elements", "Elemental Resistances:", {"Shuffle", "Random"}, "Shuffle: an enemy's own weaknesses and resistances move to other elements; Random: drawn anew (one element always hurts)"},
 	{"physmag", "Physical & Magic Resistance:", {"Shuffle", "Random"}, "Shuffle: an enemy's physical and magic resistances trade places; Random: drawn anew (never immune to both)"},
@@ -149,15 +155,17 @@ RANDO_DD_IDS := [RF_N]string {
 	"rando_m19",
 	"rando_m20",
 	"rando_m21",
+	"rando_m22",
+	"rando_m23",
 }
 // presets: per feature 0 off, else on with mode - 1
 RANDO_PRESET_NAMES :: [4]string{"Custom", "Light", "Standard", "Chaos"}
 RANDO_PRESETS := [4][RF_N]u8 {
 	{},
-	//stats abil nodes cp enemy stag elem phys debuf drops shroud enc treas shopi shopp price equip exp wpas acc synth music
-	{1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1},
-	{1, 1, 0, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1},
-	{1, 1, 1, 2, 3, 3, 2, 2, 2, 1, 1, 1, 2, 1, 1, 2, 3, 2, 1, 1, 1, 1},
+	//stats abil nodes cp enhp enstr enmag stag elem phys debuf drops shroud enc treas shopi shopp price equip exp wpas acc synth music
+	{1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1},
+	{1, 1, 0, 1, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1},
+	{1, 1, 1, 2, 3, 3, 3, 3, 2, 2, 2, 1, 1, 1, 2, 1, 1, 2, 3, 2, 1, 1, 1, 1},
 }
 rando_on_f :: proc(s: Settings, f: int) -> bool {return s.rando_on && s.rando_feat[f]}
 rando_mode_of :: proc(s: Settings, f: int) -> int {return clamp(int(s.rando_mode[f]), 0, max(0, len(RANDO_FEATS[f].modes) - 1))}
@@ -212,7 +220,7 @@ rando_parse :: proc(v: string) {
 	if n, ok := strconv.parse_u64(parts[1], 16); ok {settings.rando_seed = u32(n)}
 	items := strings.split(parts[2], ",", context.temp_allocator)
 	if !strings.contains(parts[2], "=") { 	// (the first version's: 12 choices by place, 0 off)
-		OLD :: [12]int{RF_CRYS_STATS, RF_CP, RF_EN_STATS, RF_ELEM, RF_DEBUFF, RF_DROPS, RF_TREASURE, RF_SHOP_ITEMS, RF_SHOP_PASSES, RF_PRICES, RF_EQUIP, RF_WPASSIVE}
+		OLD :: [12]int{RF_CRYS_STATS, RF_CP, RF_EN_HP, RF_ELEM, RF_DEBUFF, RF_DROPS, RF_TREASURE, RF_SHOP_ITEMS, RF_SHOP_PASSES, RF_PRICES, RF_EQUIP, RF_WPASSIVE}
 		old := OLD
 		for p, i in items {
 			if i >= len(old) {break}
@@ -223,18 +231,29 @@ rando_parse :: proc(v: string) {
 			if len(RANDO_FEATS[f].modes) > 0 {settings.rando_mode[f] = u8(clamp(n - 1, 0, len(RANDO_FEATS[f].modes) - 1))}
 			if i == 0 && n == 2 {settings.rando_feat[RF_CRYS_ABIL] = true}
 		}
+		rando_enemy_split()
 		return
 	}
 	for p in items {
 		k, _, val := strings.partition(p, "=")
 		n, ok := strconv.parse_int(val)
 		if !ok || n == 0 {continue}
+		if k == "enemy" { 	// (before 12-07: one Enemy Stats choice for HP, Strength and Magic)
+			settings.rando_feat[RF_EN_HP] = n > 0
+			settings.rando_mode[RF_EN_HP] = u8(clamp(abs(n) - 1, 0, len(RANDO_FEATS[RF_EN_HP].modes) - 1))
+			rando_enemy_split()
+			continue
+		}
 		for f, i in RANDO_FEATS {
 			if f.key != k {continue}
 			settings.rando_feat[i] = n > 0
 			settings.rando_mode[i] = u8(clamp(abs(n) - 1, 0, max(0, len(f.modes) - 1)))
 		}
 	}
+}
+// (an old settings line's one Enemy Stats choice, in RF_EN_HP: Strength and Magic the same)
+rando_enemy_split :: proc() {
+	for f in ([2]int{RF_EN_STR, RF_EN_MAG}) {settings.rando_feat[f], settings.rando_mode[f] = settings.rando_feat[RF_EN_HP], settings.rando_mode[RF_EN_HP]}
 }
 // a seed from the clock (any one is fine: it is only shown and shared)
 rando_new_seed :: proc() -> u32 {
@@ -271,6 +290,7 @@ rng_for :: proc(seed: u32, what: string) -> Rng {
 rng_below :: proc(r: ^Rng, n: int) -> int {return n <= 1 ? 0 : int(rng_next(r) % u64(n))}
 rng_unit :: proc(r: ^Rng) -> f64 {return f64(rng_next(r) >> 11) / f64(u64(1) << 53)} // [0, 1)
 rng_factor :: proc(r: ^Rng, v: f64) -> f64 {return 1 + (2 * rng_unit(r) - 1) * v} // [1 - v, 1 + v)
+factor_of :: proc(u, v: f64) -> f64 {return 1 + (2 * u - 1) * v} // (rng_factor's, from a drawn rng_unit)
 rng_shuffle :: proc(r: ^Rng, a: []$T) {for i := len(a) - 1; i > 0; i -= 1 {j := rng_below(r, i + 1); a[i], a[j] = a[j], a[i]}}
 rng_weighted :: proc(r: ^Rng, w: []int) -> int {
 	t := 0
@@ -397,7 +417,7 @@ rando_wants :: proc(s: Settings, path: string) -> bool {
 	on :: proc(s: Settings, fs: ..int) -> bool {for f in fs {if rando_on_f(s, f) {return true}}; return false}
 	switch {
 	case strings.has_prefix(path, "db/crystal/crystal_") && strings.has_suffix(path, ".wdb"): return on(s, RF_CRYS_STATS, RF_CRYS_ABIL, RF_CRYS_NODES, RF_CP)
-	case path == "db/resident/bt_chara_spec.wdb": return on(s, RF_EN_STATS, RF_STAGGER, RF_ELEM, RF_PHYS, RF_DEBUFF, RF_DROPS)
+	case path == "db/resident/bt_chara_spec.wdb": return on(s, RF_EN_HP, RF_EN_STR, RF_EN_MAG, RF_STAGGER, RF_ELEM, RF_PHYS, RF_DEBUFF, RF_DROPS)
 	case path == "db/resident/bt_scene.wdb": return on(s, RF_SHROUDS)
 	case path == "db/resident/treasurebox.wdb": return on(s, RF_TREASURE)
 	case path == "db/resident/shop.wdb": return on(s, RF_SHOP_ITEMS, RF_SHOP_PASSES)
@@ -520,16 +540,19 @@ rando_enemies :: proc(w: ^Wpd, s: Settings, log, spoil: ^strings.Builder) {
 	for rec in w.recs {if strings.has_prefix(rec.name, "m") && rec.size >= EN_SIZE {append(&enemies, rec)}}
 	d := w.d
 	seed := s.rando_seed
-	stats, stag := rando_range(s, RF_EN_STATS), rando_range(s, RF_STAGGER)
+	hp, str, mag, stag := rando_range(s, RF_EN_HP), rando_range(s, RF_EN_STR), rando_range(s, RF_EN_MAG), rando_range(s, RF_STAGGER)
 	elem, phys, deb := rando_on_f(s, RF_ELEM), rando_on_f(s, RF_PHYS), rando_on_f(s, RF_DEBUFF)
 	n_stats, n_stag, n_elem, n_phys, n_deb := 0, 0, 0, 0, 0
 	for e in enemies {
 		o := e.off
-		if stats > 0 && be32(d, o + EN_HP) > 100 {
+		if (hp > 0 || str > 0 || mag > 0) && be32(d, o + EN_HP) > 100 {
+			// (each its own range; the three draws always made, in this order, so one stat's result never depends on
+			// the others' choices -- and all three alike give the single Enemy Stats choice's old results)
 			rng := rng_for(seed, fmt.tprintf("enemy stats %s", e.name))
-			put_be32(d, o + EN_HP, scale_u(be32(d, o + EN_HP), rng_factor(&rng, stats)))
-			wb16(d, o + EN_STR, min(0xffff, scale_u(rb16(d, o + EN_STR), rng_factor(&rng, stats), 0)))
-			wb16(d, o + EN_MAG, min(0xffff, scale_u(rb16(d, o + EN_MAG), rng_factor(&rng, stats), 0)))
+			uh, us, um := rng_unit(&rng), rng_unit(&rng), rng_unit(&rng)
+			if hp > 0 {put_be32(d, o + EN_HP, scale_u(be32(d, o + EN_HP), factor_of(uh, hp)))}
+			if str > 0 {wb16(d, o + EN_STR, min(0xffff, scale_u(rb16(d, o + EN_STR), factor_of(us, str), 0)))}
+			if mag > 0 {wb16(d, o + EN_MAG, min(0xffff, scale_u(rb16(d, o + EN_MAG), factor_of(um, mag), 0)))}
 			n_stats += 1
 		}
 		if stag > 0 {

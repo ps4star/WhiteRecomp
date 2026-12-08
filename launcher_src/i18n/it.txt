@@ -2225,10 +2225,10 @@ Game: %s (ready)
 	%d di %d
  and the mod's ZIP
 	 e lo ZIP della mod
-Airship
-	Aeronave
-Airship:
-	Aeronave:
+Airship / NG+
+	Aeronave / NG+
+Airship / NG+:
+	Aeronave / NG+:
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
 	Con il Cristarium al livello 10, i portali della Culla di Orphan portano in qualsiasi zona di Gran Pulse; il menu F1 ti riporta indietro
 Off: Orphan's Cradle's portals as in the game
@@ -2303,8 +2303,8 @@ No PS3 cutscenes (Z*_PS3.WMP) found in %s: it needs the folder of the FINAL FANT
 	Nessun filmato PS3 (Z*_PS3.WMP) trovato in %s: serve la cartella con i file del disco PS3 di FINAL FANTASY XIII (con dentro PS3_GAME), oppure l'immagine del disco.
 No cutscene of the disc matches this install's movies (%d left out: the reasons above). Is the game folder (Home) the PC FINAL FANTASY XIII with its movies (white_data/movie)?
 	Nessun filmato del disco corrisponde ai filmati di questa installazione (%d esclusi: i motivi sono sopra). La cartella del gioco (Home) è FINAL FANTASY XIII per PC con i suoi filmati (white_data/movie)?
-With the Crystarium at stage 10, Orphan's Cradle's portals take you to any Gran Pulse area; F1 > Return to Orphan's Cradle brings you back
-	Con il Cristarium al livello 10, i portali della Culla di Orphan portano in qualsiasi area di Gran Pulse; F1 > Torna alla Culla di Orphan riporta indietro
+With the Crystarium at stage 10, Orphan's Cradle's portals take you to Gran Pulse's areas, Eden, the Seventh Ark or chapters 1-10 from their starts (stats kept; a save made there holds your real game); F1 > Return to Orphan's Cradle brings you back
+	Con il Cristarium al livello 10, i portali della Culla di Orphan portano nelle aree di Gran Pulse, a Eden, alla Settima Arca o all'inizio dei capitoli 1-10 (statistiche mantenute; un salvataggio fatto lì contiene la tua vera partita); F1 > Torna alla Culla di Orphan riporta indietro
 not a cutscene's name (Z<number>_PS3.WMP)
 	non è il nome di un filmato (Z<number>_PS3.WMP)
 The Asian edition chooses its voices itself
@@ -2395,3 +2395,29 @@ Still not there: removing winget's record of it, then installing it again.
 	Ancora assente: rimuovo la voce di winget, poi lo reinstallo.
 NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5
 	NVIDIA DLSS 4.0 (il suo primo modello transformer, più leggero sulle GPU RTX 20 e 30) a risoluzione nativa; gli stessi file di DLSS 4.5
+Field of View:
+	Campo visivo:
+The 3D view's field of view, 100% being the game's own: higher shows more, lower zooms in
+	Il campo visivo del 3D, con 100% quello del gioco: più alto mostra di più, più basso avvicina
+Each enemy's HP changed by up to this much
+	I PV di ogni nemico cambiano fino a questa misura
+Enemy Strength:
+	Forza dei nemici:
+Each enemy's Strength changed by up to this much
+	La Forza di ogni nemico cambia fino a questa misura
+Enemy Magic:
+	Magia dei nemici:
+Each enemy's Magic changed by up to this much
+	La Magia di ogni nemico cambia fino a questa misura
+it makes Windows Store (UWP) apps, not desktop programs: choose x86_64-w64-mingw32-clang.exe in the same folder
+	crea app di Windows Store (UWP), non programmi desktop: scegli x86_64-w64-mingw32-clang.exe nella stessa cartella
+Airship / NG+ (EXPERIMENTAL, MAY CRASH)
+	Aeronave / NG+ (SPERIMENTALE, PUÒ BLOCCARSI)
+Battle
+	Battaglia
+Quick Paradigm Shift:
+	Cambio di strategia rapido:
+Every paradigm shift is the short one, the first of a battle too
+	Ogni cambio di strategia è quello breve, anche il primo di una battaglia
+Off: a battle's first paradigm shift plays the long cinematic, as in the game
+	Disattivato: il primo cambio di strategia di una battaglia mostra la sequenza lunga, come nel gioco

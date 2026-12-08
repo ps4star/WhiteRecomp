@@ -146,6 +146,7 @@ Settings :: struct {
 	vol_voice:        int, // read at start, no Build)
 	gui_scale:        int, // Options > GUI Scale, percent 50..200 (100: the game's own): XRC_GUI_SCALE (hle_d3d9.c gui_scale: the battle HUD and menus, the
 	                       // field's centred menus and prompts; read live, no Build). Also in the game's F1 menu
+	fov:              int, // Options > Display > Field of View, 80..150 % (100: the game's own, XRC_FOV not written): every 3D camera's own fov scaled (hle_d3d9.c fov_frame, ultrawide.s c_fovv), live
 	mouse_sens:       int, // Options > Audio & Controls > Mouse Sensitivity, percent 20..400 (100: the game's own): XRC_MOUSE_SENS (xrc_rt.c; Android: the touch camera)
 	pad_map:          [16]u8, // Input Map > Controller: the game's input k from the controller's button pad_map[k] - 1 (0: its own; inputmap.odin)
 	key_map:          [256]u8, // Input Map > Keyboard: the key p (SDL scancode) acts as the game's key key_map[p] (0: itself)
@@ -160,6 +161,7 @@ Settings :: struct {
 	hdm_on:           bool, // its switch (the models Apply HD Models made: XRC_MOD_DIR, mods.odin)
 	hdm_hide:         bool, // its Costume Weapons answer: the costumes without the gunblade / spear
 	boost:            bool, // Features & Mods > Boosters: F1-F4, F8 in the game turn each booster on and off (XRC_BOOST=1; ovr_game.c)
+	quick_shift:      bool, // Features & Mods > Quick Paradigm Shift: Off (default; On: XRC_QUICK_SHIFT=1 -- ovr_game.c qs_live: a battle's first shift as short as the later ones)
 	airship:          bool, // Features & Mods > Airship: Off (default; On: XRC_AIRSHIP=1 -- ovr_game.c as_*: Orphan's Cradle's portals list Gran Pulse's areas once the Crystarium is at stage 10)
 	cross_target:    string, // the Cross-Compile tab's Target (cross.odin: a Cross_Target key; "": the first)
 	cross_cpu:       string, // its CPU (-mcpu=; "": the target's first, generic)
@@ -184,6 +186,7 @@ settings := Settings {
 	vol_voice        = 100,
 	mouse_sens       = 100,
 	gui_scale        = 100,
+	fov              = 100, // (Display > Field of View: the game's own)
 	movie_contrast   = 100,
 	movie_saturation = 100,
 	aa_fxaa         = true,
@@ -247,6 +250,8 @@ load_settings :: proc() {
 			if n_ok && n >= 0 && n <= 200 {settings.vol_voice = n}
 		case "mouse_sens":
 			if n_ok && n >= 20 && n <= 400 {settings.mouse_sens = n}
+		case "fov":
+			if n_ok && n >= 80 && n <= 150 {settings.fov = n}
 		case "gui_scale":
 			if n_ok && n >= 50 && n <= 200 {settings.gui_scale = n}
 		case "movie_brightness":
@@ -261,6 +266,8 @@ load_settings :: proc() {
 			key_map_parse(v)
 		case "boost":
 			settings.boost = v == "1"
+		case "quick_shift":
+			settings.quick_shift = v == "1"
 		case "airship":
 			settings.airship = v == "1"
 		case "pad_once":
@@ -384,7 +391,9 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "movie_brightness %d\nmovie_contrast %d\nmovie_saturation %d\n", settings.movie_brightness, settings.movie_contrast, settings.movie_saturation)
 	fmt.sbprintf(&b, "vol_music %d\nvol_sfx %d\nvol_voice %d\nmouse_sens %d\n", settings.vol_music, settings.vol_sfx, settings.vol_voice, settings.mouse_sens)
 	fmt.sbprintf(&b, "gui_scale %d\n", settings.gui_scale)
+	fmt.sbprintf(&b, "fov %d\n", settings.fov)
 	fmt.sbprintf(&b, "boost %d\n", settings.boost ? 1 : 0)
+	fmt.sbprintf(&b, "quick_shift %d\n", settings.quick_shift ? 1 : 0)
 	fmt.sbprintf(&b, "airship %d\n", settings.airship ? 1 : 0)
 	if t := pad_map_text(settings); t != "" {fmt.sbprintf(&b, "pad_map %s\n", t)}
 	if t := key_map_text(settings); t != "" {fmt.sbprintf(&b, "key_map %s\n", t)}

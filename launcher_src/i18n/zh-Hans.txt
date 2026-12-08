@@ -2337,10 +2337,10 @@ Game: %s (ready)
 	%d / %d
  and the mod's ZIP
 	及模组的 ZIP
-Airship
-	飞空艇
-Airship:
-	飞空艇：
+Airship / NG+
+	飞空艇 / NG+
+Airship / NG+:
+	飞空艇 / NG+：
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
 	水晶盘达到第10阶段后，奥芬的摇篮的传送门可前往下界的任意区域；在F1菜单中可返回
 Off: Orphan's Cradle's portals as in the game
@@ -2415,8 +2415,8 @@ No PS3 cutscenes (Z*_PS3.WMP) found in %s: it needs the folder of the FINAL FANT
 	在 %s 中未找到 PS3 过场动画（Z*_PS3.WMP）：需要 FINAL FANTASY XIII PS3 光盘文件所在的文件夹（其中含有 PS3_GAME），或光盘镜像。
 No cutscene of the disc matches this install's movies (%d left out: the reasons above). Is the game folder (Home) the PC FINAL FANTASY XIII with its movies (white_data/movie)?
 	光盘中没有与本次安装的视频相匹配的过场动画（已略过 %d 段：原因见上方）。游戏文件夹（主页）是否为带有视频（white_data/movie）的 PC 版 FINAL FANTASY XIII？
-With the Crystarium at stage 10, Orphan's Cradle's portals take you to any Gran Pulse area; F1 > Return to Orphan's Cradle brings you back
-	水晶盘达到第10阶段后，奥芬的摇篮的传送门可前往下界的任意区域；按 F1 > 返回奥芬的摇篮 可回去
+With the Crystarium at stage 10, Orphan's Cradle's portals take you to Gran Pulse's areas, Eden, the Seventh Ark or chapters 1-10 from their starts (stats kept; a save made there holds your real game); F1 > Return to Orphan's Cradle brings you back
+	水晶盘达到第10阶段后，奥芬的摇篮的传送门可前往下界各区域、伊甸、第七方舟或第1至10章的开头（能力值保留，在那里存档会保存你真正的进度）；按 F1 > 返回奥芬的摇篮 可回去
 not a cutscene's name (Z<number>_PS3.WMP)
 	不是过场动画的名称（Z<number>_PS3.WMP）
 The Asian edition chooses its voices itself
@@ -2507,3 +2507,29 @@ Still not there: removing winget's record of it, then installing it again.
 	仍然找不到：正在删除 winget 的记录，然后重新安装。
 NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5
 	原生分辨率的 NVIDIA DLSS 4.0（其第一代 Transformer 模型，在 RTX 20 和 30 系列上更轻）；与 DLSS 4.5 使用相同的文件
+Field of View:
+	视野:
+The 3D view's field of view, 100% being the game's own: higher shows more, lower zooms in
+	3D 画面的视野：100% 为游戏原本的视野，越高显示越广，越低则拉近
+Each enemy's HP changed by up to this much
+	每个敌人的 HP 最多变化此幅度
+Enemy Strength:
+	敌人力量：
+Each enemy's Strength changed by up to this much
+	每个敌人的力量最多变化此幅度
+Enemy Magic:
+	敌人魔力：
+Each enemy's Magic changed by up to this much
+	每个敌人的魔力最多变化此幅度
+it makes Windows Store (UWP) apps, not desktop programs: choose x86_64-w64-mingw32-clang.exe in the same folder
+	它生成的是 Windows 应用商店 (UWP) 应用，不是桌面程序：请选择同一文件夹中的 x86_64-w64-mingw32-clang.exe
+Airship / NG+ (EXPERIMENTAL, MAY CRASH)
+	飞空艇 / NG+（实验性，可能崩溃）
+Battle
+	战斗
+Quick Paradigm Shift:
+	快速切换战术：
+Every paradigm shift is the short one, the first of a battle too
+	每次切换战术都使用简短演出（包括战斗中的第一次）
+Off: a battle's first paradigm shift plays the long cinematic, as in the game
+	关闭：战斗中第一次切换战术时播放完整的长演出，与原版相同

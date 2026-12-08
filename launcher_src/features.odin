@@ -465,11 +465,17 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 			}
 		}
 	}
-	section(g, oi, &row, &first, "Airship")
+	section(g, oi, &row, &first, "Battle")
+	{ // (XRC_QUICK_SHIFT=1 in the .cfg: ovr_game.c qs_live -- live, also in the F1 menu)
+		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Quick Paradigm Shift:")
+		if on, ch := toggle(g, ctrl, settings.quick_shift, active); ch {settings.quick_shift = on; changed = true}
+		note_text(g, settings.quick_shift ? "Every paradigm shift is the short one, the first of a battle too" : "Off: a battle's first paradigm shift plays the long cinematic, as in the game", note, DIM)
+	}
+	section(g, oi, &row, &first, "Airship / NG+ (EXPERIMENTAL, MAY CRASH)") // (12-07: the user's wording -- chapter visits / New Game Plus not proven everywhere)
 	{ // (after the game is finished: XRC_AIRSHIP=1 in the .cfg -- ovr_game.c as_*; off by default)
-		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Airship:")
+		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Airship / NG+:")
 		if on, ch := toggle(g, ctrl, settings.airship, active); ch {settings.airship = on; changed = true}
-		note_text(g, settings.airship ? "With the Crystarium at stage 10, Orphan's Cradle's portals take you to any Gran Pulse area; F1 > Return to Orphan's Cradle brings you back" : "Off: Orphan's Cradle's portals as in the game", note, DIM)
+		note_text(g, settings.airship ? "With the Crystarium at stage 10, Orphan's Cradle's portals take you to Gran Pulse's areas, Eden, the Seventh Ark or chapters 1-10 from their starts (stats kept; a save made there holds your real game); F1 > Return to Orphan's Cradle brings you back" : "Off: Orphan's Cradle's portals as in the game", note, DIM)
 	}
 	feat_h = row
 	if changed {

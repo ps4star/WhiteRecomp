@@ -424,7 +424,8 @@ mods_make :: proc(log: ^strings.Builder) -> bool {
 	for k, v in hdm_files(settings) {if k not_in files {files[k] = v}} // (HD Models+: hdmodels.odin; Body Sculpting's model of a character first)
 	tl, has_tl := tl_load(log) // (Features & Mods > Language > Translation: translation.odin)
 	rando := rando_any(settings) // (the Randomizer: its tables changed in mods_apply, rando.odin)
-	if len(edits) == 0 && len(files) == 0 && !has_tl && !rando {mods_clear(dir); return false}
+	ark := settings.airship // (Airship: the Seventh Ark it reaches finished -- its minimap and text, ark.odin)
+	if len(edits) == 0 && len(files) == 0 && !has_tl && !rando && !ark {mods_clear(dir); return false}
 	// (what the mods are made from: the same as last time -- and its files still there -- is done)
 	key := mods_key(edits, files)
 	if old, e := os.read_entire_file(key_path, context.temp_allocator); e == nil && string(old) == key && mods_files_there(dir, manifest) {return true}
@@ -437,7 +438,7 @@ mods_make :: proc(log: ^strings.Builder) -> bool {
 		// region's archive's own text
 		img_files := make(map[string]string, allocator = context.temp_allocator)
 		raw := make(map[string]bool, allocator = context.temp_allocator)
-		if has_tl && !tl_region(log, &m, &tl, dir, r, &img_files, &raw) {mods_clear(dir); return false}
+		if (has_tl || ark) && !tl_region(log, &m, has_tl ? &tl : nil, dir, r, &img_files, &raw, ark) {mods_clear(dir); return false}
 		for scr in ([2]bool{false, true}) {
 			if (scr && len(files) == 0) || (!scr && len(edits) == 0 && len(img_files) == 0 && !rando) {continue}
 			list_rel := fmt.tprintf(scr ? "sys/filelist_scr%s.win32.bin" : "sys/filelist%s.win32.bin", r)
@@ -485,7 +486,7 @@ mods_key :: proc(edits: map[string][dynamic]Wdb_Edit, files: map[string]string) 
 			fmt.sbprintf(b, "%s %d %d\n", p, fi.size, time.to_unix_nanoseconds(fi.modification_time))
 		} else {fmt.sbprintf(b, "%s -\n", p)}
 	}
-	fmt.sbprintf(&b, "%s rando %d\n%s\nhard %s\nrando %s\nhd %v %v %s\n", LAUNCHER_ID, RANDO_VERSION, settings.game_dir, hard_text(settings), rando_text(settings), settings.hd_on, hd_discarded(), hd_dir())
+	fmt.sbprintf(&b, "%s rando %d\n%s\nhard %s\nrando %s\nhd %v %v %s\nark %v %d\n", LAUNCHER_ID, RANDO_VERSION, settings.game_dir, hard_text(settings), rando_text(settings), settings.hd_on, hd_discarded(), hd_dir(), settings.airship, ARK_VERSION)
 	if self, e := os.get_executable_path(context.temp_allocator); e == nil {stat(&b, self)} // (another launcher: its algorithms may differ)
 	for r in ([2]string{"u", "c"}) {
 		for f in ([4]string{"sys/filelist%s.win32.bin", "sys/white_img%s.win32.bin", "sys/filelist_scr%s.win32.bin", "sys/white_scr%s.win32.bin"}) {stat(&b, game_data_file(fmt.tprintf(f, r)))}

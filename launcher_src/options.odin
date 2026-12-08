@@ -414,6 +414,7 @@ cfg_import :: proc() {
 	if v, ok := kv["XRC_NO_AUDIO"]; ok {settings.audio = !flag(v)}
 	if v, ok := kv["XRC_VIBRATION"]; ok {settings.vibration = v != "0"}
 	if v, ok := kv["XRC_BETTER_CAMERA"]; ok {settings.better_camera = flag(v)}
+	if v, ok := kv["XRC_QUICK_SHIFT"]; ok {settings.quick_shift = flag(v)}
 	if v, ok := kv["XRC_AIRSHIP"]; ok {settings.airship = flag(v)}
 	if v, ok := kv["XRC_CAMERA_DAMPING"]; ok {settings.camera_damping = v != "0"}
 	if v, ok := kv["XRC_CUTSCENE_BLUR"]; ok {settings.cutscene_blur = v != "0"}
@@ -427,6 +428,7 @@ cfg_import :: proc() {
 	pct(kv, "XRC_VOL_VOICE", 0, 200, &settings.vol_voice)
 	pct(kv, "XRC_MOUSE_SENS", 20, 400, &settings.mouse_sens)
 	pct(kv, "XRC_GUI_SCALE", 50, 200, &settings.gui_scale)
+	pct(kv, "XRC_FOV", 80, 150, &settings.fov)
 	pct(kv, "XRC_MOVIE_BRIGHTNESS", 0, 200, &settings.movie_brightness)
 	pct(kv, "XRC_MOVIE_CONTRAST", 0, 200, &settings.movie_contrast)
 	pct(kv, "XRC_MOVIE_SATURATION", 0, 200, &settings.movie_saturation)

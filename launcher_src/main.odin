@@ -889,6 +889,22 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 			if n, ch := dropdown(g, "resolution", ctrl, names[:], sel, active = active); ch {settings.resolution = idx[n]; changed = true; game_changed = true}
 			note_text(g, asp == ASPECT_ULTRAWIDE ? "Ultrawide: in the game, F5 / F6 widen / narrow the field of view, F7 resets it; no Build needed" : cur == RES_DEFAULT ? "What the game renders at; the window can be resized; no Build needed" : cur < RES_DEFAULT ? "Lower is faster on the GPU, less sharp; the window can be resized; no Build needed" : "Higher costs GPU time; the window can be resized; no Build needed", note, DIM)
 		}
+		// Field of View: every 3D camera's own fov scaled, percent 80..150 (100: the game's own). No Build needed: the game
+		// reads XRC_FOV live (hle_d3d9.c fov_frame -> ultrawide.s c_fovv); F5 / F6 / F7 in the game, the F1 menu too
+		{
+			_, c2, n2 := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Field of View:")
+			v, _, done := slider(g, "fov", c2, settings.fov, 80, 150, active)
+			v = (v + 2) / 5 * 5 // (steps of 5 %, as GUI Scale's)
+			settings.fov = v
+			if done {changed = true; game_changed = true}
+			label(g, g.font, fmt.tprintf("%d%%", v), {n2.x, n2.y, px(g, 56), n2.h}, active ? TEXT : FAINT)
+			bx := n2.x + px(g, 60)
+			if v != 100 {
+				if button(g, {bx, n2.y + (n2.h - px(g, 28)) / 2, px(g, 80), px(g, 28)}, "Reset", active) {settings.fov = 100; changed = true; game_changed = true}
+				bx += px(g, 92)
+			}
+			note_text(g, "The 3D view's field of view, 100% being the game's own: higher shows more, lower zooms in", {bx, n2.y, n2.x + n2.w - bx, n2.h}, DIM)
+		}
 		// Window Scaling: the picture in a window of another shape than 16:9 (XRC_STRETCH in its .cfg: no Build needed)
 		{
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Window Scaling:")

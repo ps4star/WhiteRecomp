@@ -2237,10 +2237,10 @@ Game: %s (ready)
 	%d z %d
  and the mod's ZIP
 	 oraz ZIP moda
-Airship
-	Statek powietrzny
-Airship:
-	Statek powietrzny:
+Airship / NG+
+	Statek powietrzny / NG+
+Airship / NG+:
+	Statek powietrzny / NG+:
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
 	Gdy Crystarium osiągnie poziom 10, portale w Orphan's Cradle prowadzą do dowolnego obszaru Gran Pulse; menu F1 sprowadza z powrotem
 Off: Orphan's Cradle's portals as in the game
@@ -2315,8 +2315,8 @@ No PS3 cutscenes (Z*_PS3.WMP) found in %s: it needs the folder of the FINAL FANT
 	Nie znaleziono przerywników z PS3 (Z*_PS3.WMP) w %s: potrzebny jest folder z plikami płyty FINAL FANTASY XIII na PS3 (z PS3_GAME w środku) albo obraz płyty.
 No cutscene of the disc matches this install's movies (%d left out: the reasons above). Is the game folder (Home) the PC FINAL FANTASY XIII with its movies (white_data/movie)?
 	Żaden przerywnik z płyty nie pasuje do filmów tej instalacji (pominięto: %d, powody powyżej). Czy folder gry (Home) to wersja PC FINAL FANTASY XIII z jej filmami (white_data/movie)?
-With the Crystarium at stage 10, Orphan's Cradle's portals take you to any Gran Pulse area; F1 > Return to Orphan's Cradle brings you back
-	Gdy Crystarium osiągnie poziom 10, portale w Orphan's Cradle prowadzą do dowolnego obszaru Gran Pulse; F1 > Return to Orphan's Cradle sprowadza z powrotem
+With the Crystarium at stage 10, Orphan's Cradle's portals take you to Gran Pulse's areas, Eden, the Seventh Ark or chapters 1-10 from their starts (stats kept; a save made there holds your real game); F1 > Return to Orphan's Cradle brings you back
+	Gdy Crystarium osiągnie poziom 10, portale w Orphan's Cradle prowadzą do obszarów Gran Pulse, do Edenu, do Siódmej Arki lub na początek rozdziałów 1–10 (statystyki zostają; zapis zrobiony tam zawiera twoją prawdziwą grę); F1 > Return to Orphan's Cradle sprowadza z powrotem
 not a cutscene's name (Z<number>_PS3.WMP)
 	to nie jest nazwa przerywnika (Z<number>_PS3.WMP)
 The Asian edition chooses its voices itself
@@ -2407,3 +2407,29 @@ Still not there: removing winget's record of it, then installing it again.
 	Nadal go nie ma: usuwanie wpisu winget, a potem ponowna instalacja.
 NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5
 	NVIDIA DLSS 4.0 (jego pierwszy model transformer, lżejszy dla GPU RTX 20 i 30) w natywnej rozdzielczości; te same pliki co DLSS 4.5
+Field of View:
+	Pole widzenia:
+The 3D view's field of view, 100% being the game's own: higher shows more, lower zooms in
+	Pole widzenia 3D, 100% to widok gry: wyżej — szerszy obraz, niżej — przybliżenie
+Each enemy's HP changed by up to this much
+	HP każdego przeciwnika zmienione maksymalnie o tyle
+Enemy Strength:
+	Siła przeciwników:
+Each enemy's Strength changed by up to this much
+	Siła każdego przeciwnika zmieniona maksymalnie o tyle
+Enemy Magic:
+	Magia przeciwników:
+Each enemy's Magic changed by up to this much
+	Magia każdego przeciwnika zmieniona maksymalnie o tyle
+it makes Windows Store (UWP) apps, not desktop programs: choose x86_64-w64-mingw32-clang.exe in the same folder
+	tworzy aplikacje Windows Store (UWP), a nie programy desktopowe: wybierz x86_64-w64-mingw32-clang.exe w tym samym folderze
+Airship / NG+ (EXPERIMENTAL, MAY CRASH)
+	Statek powietrzny / NG+ (EKSPERYMENTALNE, MOŻE SIĘ ZAWIESIĆ)
+Battle
+	Walka
+Quick Paradigm Shift:
+	Szybka zmiana paradygmatu:
+Every paradigm shift is the short one, the first of a battle too
+	Każda zmiana paradygmatu jest krótka, także pierwsza w walce
+Off: a battle's first paradigm shift plays the long cinematic, as in the game
+	Wył.: pierwsza zmiana paradygmatu w walce pokazuje długą sekwencję, jak w grze

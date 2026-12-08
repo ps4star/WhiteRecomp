@@ -332,6 +332,22 @@
       }
     },
     {
+      "id": "fov",
+      "label": "Field of View",
+      "group": "Display",
+      "help": "The 3D view's field of view: 100 is the game's own, higher shows more, lower zooms in. F5 / F6 / F7 in the game too.",
+      "slider": {
+        "key": "XRC_FOV",
+        "min": 80,
+        "max": 150,
+        "step": 5,
+        "format": "%d"
+      },
+      "defaults": {
+        "XRC_FOV": "100"
+      }
+    },
+    {
       "id": "fullscreen",
       "label": "Start Fullscreen",
       "group": "Display",
@@ -789,10 +805,33 @@
       }
     },
     {
-      "id": "airship",
-      "label": "Airship",
+      "id": "quick_shift",
+      "label": "Quick Paradigm Shift",
       "group": "Gameplay",
-      "help": "Once the Crystarium is at stage 10, Orphan's Cradle's portals also take you to Gran Pulse's areas (F1 in the game to return).",
+      "help": "Every paradigm shift is the short one: a battle's first no longer plays the long cinematic.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "XRC_QUICK_SHIFT": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "XRC_QUICK_SHIFT": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "XRC_QUICK_SHIFT": "0"
+      }
+    },
+    {
+      "id": "airship",
+      "label": "Airship (experimental, may crash)",
+      "group": "Gameplay",
+      "help": "Experimental, may crash. Once the Crystarium is at stage 10, Orphan's Cradle's portals take you back to earlier places and chapters; New Game Plus on the title screen (F1 in the game to return).",
       "choices": [
         {
           "label": "Off",

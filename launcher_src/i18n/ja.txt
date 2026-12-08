@@ -2319,10 +2319,10 @@ Game: %s (ready)
 	%d / %d
  and the mod's ZIP
 	 と Mod の ZIP
-Airship
-	飛空艇
-Airship:
-	飛空艇：
+Airship / NG+
+	飛空艇 / NG+
+Airship / NG+:
+	飛空艇 / NG+：
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
 	クリスタリウムがステージ10になると、オーファンズ・クレイドルのゲートからグラン＝パルスの各地へ行けます。F1メニューで戻れます
 Off: Orphan's Cradle's portals as in the game
@@ -2397,8 +2397,8 @@ No PS3 cutscenes (Z*_PS3.WMP) found in %s: it needs the folder of the FINAL FANT
 	%s に PS3 版カットシーン（Z*_PS3.WMP）が見つかりません：FINAL FANTASY XIII の PS3 ディスクのファイルが入ったフォルダー（PS3_GAME を含むもの）、またはディスクイメージが必要です。
 No cutscene of the disc matches this install's movies (%d left out: the reasons above). Is the game folder (Home) the PC FINAL FANTASY XIII with its movies (white_data/movie)?
 	ディスクのどのカットシーンも、このインストールのムービーと一致しません（%d 本を除外：理由は上記）。ゲームフォルダー（ホーム）は、ムービー（white_data/movie）のある PC 版 FINAL FANTASY XIII ですか？
-With the Crystarium at stage 10, Orphan's Cradle's portals take you to any Gran Pulse area; F1 > Return to Orphan's Cradle brings you back
-	クリスタリウムがステージ 10 のとき、オーファンズ・クレイドルのゲートから任意のグラン＝パルス地域へ移動できます。F1 > オーファンズ・クレイドルへ戻る で戻れます
+With the Crystarium at stage 10, Orphan's Cradle's portals take you to Gran Pulse's areas, Eden, the Seventh Ark or chapters 1-10 from their starts (stats kept; a save made there holds your real game); F1 > Return to Orphan's Cradle brings you back
+	クリスタリウムがステージ 10 のとき、オーファンズ・クレイドルのゲートからグラン＝パルスの各地域、エデン、第7のアーク、または 1〜10 章の始まりへ移動できます（能力値は維持、そこでセーブすると本来のゲームが保存されます）。F1 > オーファンズ・クレイドルへ戻る で戻れます
 not a cutscene's name (Z<number>_PS3.WMP)
 	カットシーンの名前ではありません（Z<number>_PS3.WMP）
 The Asian edition chooses its voices itself
@@ -2489,3 +2489,29 @@ Still not there: removing winget's record of it, then installing it again.
 	まだ見つかりません：winget の記録を削除してから再インストールします。
 NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5
 	ネイティブ解像度の NVIDIA DLSS 4.0（最初の Transformer モデル。RTX 20／30 シリーズでは軽め）。DLSS 4.5 と同じファイル
+Field of View:
+	視野:
+The 3D view's field of view, 100% being the game's own: higher shows more, lower zooms in
+	3D 表示の視野：100% がゲーム本来の視野で、上げるほど広く表示され、下げるほどズームインします
+Each enemy's HP changed by up to this much
+	各敵のHPを最大でこの幅だけ変更
+Enemy Strength:
+	敵の物理攻撃力：
+Each enemy's Strength changed by up to this much
+	各敵の物理攻撃力を最大でこの幅だけ変更
+Enemy Magic:
+	敵の魔法攻撃力：
+Each enemy's Magic changed by up to this much
+	各敵の魔法攻撃力を最大でこの幅だけ変更
+it makes Windows Store (UWP) apps, not desktop programs: choose x86_64-w64-mingw32-clang.exe in the same folder
+	Windows ストア（UWP）アプリ用で、デスクトップ プログラムを作れません：同じフォルダーの x86_64-w64-mingw32-clang.exe を選んでください
+Airship / NG+ (EXPERIMENTAL, MAY CRASH)
+	飛空艇 / NG+（実験的：クラッシュの可能性あり）
+Battle
+	バトル
+Quick Paradigm Shift:
+	オプティマチェンジ短縮：
+Every paradigm shift is the short one, the first of a battle too
+	オプティマチェンジは毎回短い演出になります（バトル最初の1回も）
+Off: a battle's first paradigm shift plays the long cinematic, as in the game
+	オフ：バトル最初のオプティマチェンジは原作どおり長い演出になります

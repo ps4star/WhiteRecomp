@@ -2293,10 +2293,10 @@ Game: %s (ready)
 	%d / %d
  and the mod's ZIP
 	 및 모드의 ZIP
-Airship
-	비공정
-Airship:
-	비공정:
+Airship / NG+
+	비공정 / NG+
+Airship / NG+:
+	비공정 / NG+:
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
 	크리스타리움이 10단계가 되면 오펀스 크레이들의 포털로 그랑 펄스의 모든 지역에 갈 수 있습니다. F1 메뉴로 돌아옵니다
 Off: Orphan's Cradle's portals as in the game
@@ -2371,8 +2371,8 @@ No PS3 cutscenes (Z*_PS3.WMP) found in %s: it needs the folder of the FINAL FANT
 	%s에서 PS3 컷신(Z*_PS3.WMP)을 찾을 수 없습니다. FINAL FANTASY XIII PS3 디스크의 파일이 든 폴더(PS3_GAME 포함) 또는 디스크 이미지가 필요합니다.
 No cutscene of the disc matches this install's movies (%d left out: the reasons above). Is the game folder (Home) the PC FINAL FANTASY XIII with its movies (white_data/movie)?
 	디스크의 컷신 중 이 설치본의 동영상과 일치하는 것이 없습니다(%d개 제외: 위의 이유). 게임 폴더(홈)가 동영상(white_data/movie)이 있는 PC판 FINAL FANTASY XIII인가요?
-With the Crystarium at stage 10, Orphan's Cradle's portals take you to any Gran Pulse area; F1 > Return to Orphan's Cradle brings you back
-	크리스타륨이 10단계가 되면 오펀즈 크래들의 포털로 그란 펄스의 어느 지역이든 갈 수 있습니다. F1 > 오펀즈 크래들로 돌아가기로 돌아올 수 있습니다
+With the Crystarium at stage 10, Orphan's Cradle's portals take you to Gran Pulse's areas, Eden, the Seventh Ark or chapters 1-10 from their starts (stats kept; a save made there holds your real game); F1 > Return to Orphan's Cradle brings you back
+	크리스타륨이 10단계가 되면 오펀즈 크래들의 포털로 그란 펄스의 각 지역, 에덴, 제7 아크, 또는 1~10장의 시작으로 갈 수 있습니다(능력치 유지, 그곳에서 저장하면 원래 게임이 저장됩니다). F1 > 오펀즈 크래들로 돌아가기로 돌아올 수 있습니다
 not a cutscene's name (Z<number>_PS3.WMP)
 	컷신 이름이 아닙니다(Z<number>_PS3.WMP)
 The Asian edition chooses its voices itself
@@ -2463,3 +2463,29 @@ Still not there: removing winget's record of it, then installing it again.
 	여전히 없습니다: winget의 기록을 지우고 다시 설치합니다.
 NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5
 	네이티브 해상도의 NVIDIA DLSS 4.0 (첫 트랜스포머 모델, RTX 20·30 GPU에서 더 가벼움); DLSS 4.5와 같은 파일
+Field of View:
+	시야:
+The 3D view's field of view, 100% being the game's own: higher shows more, lower zooms in
+	3D 화면의 시야: 100%가 게임 원래 시야, 높이면 더 넓게 보이고 낮추면 확대됩니다
+Each enemy's HP changed by up to this much
+	각 적의 HP가 최대 이만큼 변경
+Enemy Strength:
+	적 물리 공격력:
+Each enemy's Strength changed by up to this much
+	각 적의 물리 공격력이 최대 이만큼 변경
+Enemy Magic:
+	적 마법 공격력:
+Each enemy's Magic changed by up to this much
+	각 적의 마법 공격력이 최대 이만큼 변경
+it makes Windows Store (UWP) apps, not desktop programs: choose x86_64-w64-mingw32-clang.exe in the same folder
+	데스크톱 프로그램이 아닌 Windows 스토어(UWP) 앱을 만듭니다: 같은 폴더의 x86_64-w64-mingw32-clang.exe를 선택하세요
+Airship / NG+ (EXPERIMENTAL, MAY CRASH)
+	비공정 / NG+ (실험적, 충돌할 수 있음)
+Battle
+	전투
+Quick Paradigm Shift:
+	빠른 옵티마 체인지:
+Every paradigm shift is the short one, the first of a battle too
+	모든 옵티마 체인지가 짧은 연출이 됩니다 (전투의 첫 번째도)
+Off: a battle's first paradigm shift plays the long cinematic, as in the game
+	끄기: 전투의 첫 옵티마 체인지는 원작대로 긴 연출이 나옵니다

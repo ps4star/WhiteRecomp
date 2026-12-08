@@ -528,6 +528,8 @@ A battle's first paradigm shift normally plays a long cinematic, one character a
 - **Airship:** after the story, once the Crystarium is at **stage 10**, the portals in **Orphan's Cradle** list places to revisit. The Narthex portal offers The Narthex, The Seventh Ark and **chapter visits** to chapters 1 to 10, the Gran Pulse portal the chapter 11 areas, and the Edenhall portal Edenhall and chapter 12's parts. Your party, stats and items are kept on a visit, and you can change the Battle Team at any time. A save made during a chapter visit holds your real post-game save.
 - **F1 > Return to Orphan's Cradle** takes you back (shown once the portals are unlocked, away from Orphan's Cradle).
 - **New Game Plus:** with Airship on, the title screen's New Game has a third choice. All six characters are in the party from chapter 1, the Battle Team can be changed from the first field, the Crystarium is at stage 10, and every shop and Eidolon is open.
+  - Any character can lead and any team can be used. When a scene needs a character who isn't on the team, they are brought in for it. Lifts, jumps and battles that a scene starts take your team along to where the story's characters went.
+  - Abilities and role levels always match the Crystarium: the story's early, pre-l'Cie abilities are removed, a role with no nodes bought stays at level 0, and a paradigm role a character can't use is switched to one they can.
 - Your save is a normal save; turning Airship off later changes nothing in it.
 
 ## Input Map

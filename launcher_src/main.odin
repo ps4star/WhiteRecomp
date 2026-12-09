@@ -255,8 +255,7 @@ main :: proc() {
 			os.exit(task.failed ? 1 : 0)
 		}
 		if a == "--gpus" { 	// (--gpus: the GPUs Options > GPU lists, their scores and Auto's pick, without a window)
-			gpu_scan_start()
-			for !sync.atomic_load(&gpu_scanned) {time.sleep(10 * time.Millisecond)}
+			gpu_scan_run()
 			for gp, k in gpus {fmt.printf("%d  %-9s %-14s score %8d  %s\n", k, gp.id, gp.kind, gp.score, gp.name)}
 			fmt.printf("Auto: %d\n", gpu_auto())
 			os.exit(0)
@@ -368,6 +367,7 @@ main :: proc() {
 	}
 
 	win_desc := platform.Window_Desc{title = launcher_title("WhiteRecomp"), width = 1240, height = 800, min_width = 960, min_height = 660, background = [3]u8{WIN_BG.r, WIN_BG.g, WIN_BG.b}}
+	gpu_scan_run() // (Options > GPU: this computer's GPUs -- gpu.odin; before iv.open: its own Vulkan instance must be made and destroyed before the renderer's)
 	context.logger = startup_logger() // (the renderer's reasons when it fails: graphics_check.odin)
 	app, ok := iv.open(win_desc)
 	when ODIN_OS != .Windows {
@@ -412,7 +412,6 @@ main :: proc() {
 
 	task_start("Checking", check_all_task)
 	release_check_start() // (a newer release on GitHub: release_check.odin)
-	gpu_scan_start() // (Options > GPU: this computer's GPUs -- gpu.odin)
 	// (--tab NAME: the window opens on that tab -- home, cross, game, build, features, input -- for scripts and screenshots;
 	// --scroll PX: the Features & Mods tab scrolled that far down)
 	for b, i in os.args {

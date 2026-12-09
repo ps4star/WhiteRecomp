@@ -1,5 +1,5 @@
 // Options > GPU: the GPUs of this computer, from its Vulkan loader (vulkan-1.dll, libvulkan.so.1; on macOS MoltenVK),
-// listed once at startup on a thread of their own (gpu_scan_start). Auto (the default) lets the game take the one with
+// listed once at startup, before the launcher makes its own Vulkan instance (gpu_scan_run). Auto (the default) lets the game take the one with
 // the best score -- the same score as the game's (src/runtime/vk_d3d9.c vk_gpu_score: keep the two alike), so Auto
 // can name it --, any other choice is written to the .cfg as XRC_VK_GPU=vvvv:dddd[#n] (the GPU's PCI vendor and device
 // ids, hex; #n the nth of several alike) and the game takes that one whatever the scores (unless it cannot draw into
@@ -10,7 +10,6 @@ import "core:dynlib"
 import "core:fmt"
 import "core:strings"
 import "core:sync"
-import "core:thread"
 import vk "vendor:vulkan"
 
 Gpu :: struct {
@@ -19,15 +18,17 @@ Gpu :: struct {
 	kind:  string, // (discrete, integrated, virtual, CPU, other)
 	score: i64,
 }
-gpus: [dynamic]Gpu // (set once by the scan's thread, then only read)
+gpus: [dynamic]Gpu // (set once by the scan, before the window exists, then only read)
 gpu_scanned: bool // (atomic: gpus is ready)
 
-gpu_scan_start :: proc() {
-	t := thread.create_and_start(proc() {
-		gpu_scan()
-		sync.atomic_store(&gpu_scanned, true)
-	}, context)
-	_ = t
+// The scan, on the calling thread: main.odin runs it before iv.open (and --gpus alone, no window). It makes and destroys a
+// Vulkan instance of its own, which must not happen while the renderer's instance owns the window: on a player's NVIDIA
+// RTX 5060 (Windows 11, loader 1.4.357) a second instance destroyed on a thread beside the first frames left every later
+// vkCreateSwapchainKHR of the launcher's window ERROR_INITIALIZATION_FAILED -- maximized or resized, the window went white,
+// sometimes an abort (0xC0000409). About 150 ms more before the window appears.
+gpu_scan_run :: proc() {
+	gpu_scan()
+	sync.atomic_store(&gpu_scanned, true)
 }
 
 // (the scan's own Vulkan functions: never vendor:vulkan's globals, which the launcher's renderer draws with -- loading

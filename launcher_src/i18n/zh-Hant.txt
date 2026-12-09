@@ -979,8 +979,8 @@ A Build Option changed since the game was built (or DLSS was picked, which is co
 	遊戲建置後有建置選項變更了（或選了需要編譯進遊戲的 DLSS）：會以新選項重新建置遊戲，然後啟動。
 NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
 	原生解析度的 NVIDIA DLSS 4.5（RTX GPU；編譯進遊戲：下次建置時下載 NVIDIA 的檔案；其他 GPU 使用 TAA）
-AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
-	原生解析度的 AMD FSR 4（AMD 支援的 Radeon；AMD 的檔案只下載一次；其他 GPU 使用 FSR 3.1）
+AMD FSR 4.1 at native resolution (Radeon RX 6000 / 7000 / 9000; FSR 4.1 Lite on Ryzen AI and handheld APUs; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	原生解析度的 AMD FSR 4.1（Radeon RX 6000 / 7000 / 9000；Ryzen AI 與掌機 APU 上為 FSR 4.1 Lite；AMD 的檔案只下載一次；其他 GPU 上為 FSR 3.1）
 Builds the game with the Build Options (the Game Options need no Build).
 	以建置選項建置遊戲（遊戲選項不需要建置）。
 Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
@@ -2525,3 +2525,9 @@ Every paradigm shift is the short one, the first of a battle too
 	每次切換戰術都使用簡短演出（包括戰鬥中的第一次）
 Off: a battle's first paradigm shift plays the long cinematic, as in the game
 	關閉：戰鬥中第一次切換戰術時播放完整的長演出，與原版相同
+Accessorize:
+	飾品擴充：
+Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipment screen's 2nd page (R3 / Page Down)
+	最多7個飾品：水晶藏的每個飾品欄節點都會在裝備畫面第2頁（R3 / Page Down）開啟一個欄位
+Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)
+	關閉：最多4個飾品，與原版相同（關閉後欄位5-7的飾品會回到物品欄）

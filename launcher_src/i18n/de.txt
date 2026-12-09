@@ -945,8 +945,8 @@ A Build Option changed since the game was built (or DLSS was picked, which is co
 	Eine Build-Option wurde seit dem Erstellen des Spiels geändert (oder DLSS gewählt, das hineinkompiliert wird): Das Spiel wird damit neu erstellt und dann gestartet.
 NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
 	NVIDIA DLSS 4.5 in nativer Auflösung (RTX-GPUs; hineinkompiliert: das nächste Erstellen lädt NVIDIAs Dateien herunter; sonst TAA)
-AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
-	AMD FSR 4 in nativer Auflösung (von AMD unterstützte Radeons; AMDs Dateien werden einmal heruntergeladen; sonst FSR 3.1)
+AMD FSR 4.1 at native resolution (Radeon RX 6000 / 7000 / 9000; FSR 4.1 Lite on Ryzen AI and handheld APUs; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	AMD FSR 4.1 in nativer Auflösung (Radeon RX 6000 / 7000 / 9000; FSR 4.1 Lite auf Ryzen-AI- und Handheld-APUs; AMDs Dateien werden einmal heruntergeladen; sonst FSR 3.1)
 Builds the game with the Build Options (the Game Options need no Build).
 	Erstellt das Spiel mit den Build-Optionen (die Spieloptionen brauchen kein Erstellen).
 Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
@@ -2401,3 +2401,9 @@ Every paradigm shift is the short one, the first of a battle too
 	Jeder Paradigmenwechsel ist der kurze, auch der erste eines Kampfes
 Off: a battle's first paradigm shift plays the long cinematic, as in the game
 	Aus: Der erste Paradigmenwechsel eines Kampfes zeigt die lange Sequenz, wie im Spiel
+Accessorize:
+	Accessorize:
+Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipment screen's 2nd page (R3 / Page Down)
+	Bis zu 7 Accessoires: jeder Accessoire-Knoten im Kristarium öffnet einen Platz auf der 2. Seite des Ausrüstungsbildschirms (R3 / Bild ab)
+Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)
+	Aus: höchstens 4 Accessoires, wie im Spiel (beim Ausschalten kommen die Plätze 5-7 zurück ins Inventar)

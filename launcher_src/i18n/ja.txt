@@ -969,8 +969,8 @@ A Build Option changed since the game was built (or DLSS was picked, which is co
 	ゲームのビルド後にビルドオプションが変更されました（または組み込みが必要な DLSS が選ばれました）。それを反映してゲームを再ビルドし、起動します。
 NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
 	ネイティブ解像度の NVIDIA DLSS 4.5（RTX GPU。組み込み式：次のビルドで NVIDIA のファイルをダウンロード。他の GPU では TAA）
-AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
-	ネイティブ解像度の AMD FSR 4（AMD が対応する Radeon。AMD のファイルを一度だけダウンロード。他の GPU では FSR 3.1）
+AMD FSR 4.1 at native resolution (Radeon RX 6000 / 7000 / 9000; FSR 4.1 Lite on Ryzen AI and handheld APUs; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	ネイティブ解像度の AMD FSR 4.1（Radeon RX 6000 / 7000 / 9000。Ryzen AI と携帯機の APU では FSR 4.1 Lite。AMD のファイルは一度だけダウンロード。その他の GPU では FSR 3.1）
 Builds the game with the Build Options (the Game Options need no Build).
 	ビルドオプションでゲームをビルドします（ゲームオプションにはビルド不要）。
 Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
@@ -2515,3 +2515,9 @@ Every paradigm shift is the short one, the first of a battle too
 	オプティマチェンジは毎回短い演出になります（バトル最初の1回も）
 Off: a battle's first paradigm shift plays the long cinematic, as in the game
 	オフ：バトル最初のオプティマチェンジは原作どおり長い演出になります
+Accessorize:
+	アクセサライズ：
+Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipment screen's 2nd page (R3 / Page Down)
+	アクセサリ最大7個：クリスタリウムのアクセサリ枠ノードごとに、装備画面の2ページ目（R3 / Page Down）に枠が1つ増えます
+Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)
+	オフ：アクセサリは最大4個（ゲーム通り）。オフにすると枠5～7の装備はアイテムに戻ります

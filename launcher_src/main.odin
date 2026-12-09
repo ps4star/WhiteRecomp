@@ -1024,7 +1024,7 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 			// (FSR off Windows: build_game.odin fsr_so_build; DLSS: dlss.odin, Windows / Linux x86-64)
 			// (FSR 4: fsr4.odin, Windows)
 			Aa_M :: enum {MSAA, FXAA, TAA, FSR, FSR4, DLSS, DLSS40}
-			AA_NAMES := [Aa_M]string{.MSAA = "MSAA", .FXAA = "FXAA (Default)", .TAA = "TAA", .FSR = "FSR 3.1", .FSR4 = "FSR 4 (AMD)", .DLSS = "DLSS 4.5 (NVIDIA)", .DLSS40 = "DLSS 4.0 (NVIDIA)"}
+			AA_NAMES := [Aa_M]string{.MSAA = "MSAA", .FXAA = "FXAA (Default)", .TAA = "TAA", .FSR = "FSR 3.1", .FSR4 = "FSR 4.1 (AMD)", .DLSS = "DLSS 4.5 (NVIDIA)", .DLSS40 = "DLSS 4.0 (NVIDIA)"}
 			ms := make([dynamic]Aa_M, context.temp_allocator)
 			append(&ms, Aa_M.MSAA, Aa_M.FXAA, Aa_M.TAA)
 			if ODIN_OS == .Windows || ODIN_OS == .Linux {append(&ms, Aa_M.FSR)}
@@ -1040,7 +1040,7 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 				changed = true; game_changed = true
 				if m == .FSR4 && FSR4_PLATFORM && !fsr4_have() {fsr4_fetch_start()} // (AMD's files now, not at a Build)
 			}
-			note_text(g, settings.aa_dlss && DLSS_PLATFORM && settings.dlss_40 ? "NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5" : settings.aa_dlss && DLSS_PLATFORM ? "NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)" : settings.aa_fsr4 && FSR4_PLATFORM ? "AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)" : settings.aa_fsr && ODIN_OS == .Windows ? "AMD FSR 3.1 at native resolution (temporal; AMD's DLL)" : settings.aa_fsr && ODIN_OS == .Linux ? "AMD FSR 3.1 at native resolution (temporal)" : settings.aa_taa ? "Temporal: smooth edges and less shimmer, a little softer" : settings.aa_fxaa ? "A cheap filter on the 3D image (not the HUD)" : "Multisampling: costly on integrated GPUs", note, DIM)
+			note_text(g, settings.aa_dlss && DLSS_PLATFORM && settings.dlss_40 ? "NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5" : settings.aa_dlss && DLSS_PLATFORM ? "NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)" : settings.aa_fsr4 && FSR4_PLATFORM ? "AMD FSR 4.1 at native resolution (Radeon RX 6000 / 7000 / 9000; FSR 4.1 Lite on Ryzen AI and handheld APUs; AMD's files downloaded once; FSR 3.1 on other GPUs)" : settings.aa_fsr && ODIN_OS == .Windows ? "AMD FSR 3.1 at native resolution (temporal; AMD's DLL)" : settings.aa_fsr && ODIN_OS == .Linux ? "AMD FSR 3.1 at native resolution (temporal)" : settings.aa_taa ? "Temporal: smooth edges and less shimmer, a little softer" : settings.aa_fxaa ? "A cheap filter on the 3D image (not the HUD)" : "Multisampling: costly on integrated GPUs", note, DIM)
 		}
 		if custom && !settings.aa_taa {
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Anti-alias Quality:", IND)

@@ -182,6 +182,7 @@ rl_cfg_fill :: proc(b: ^strings.Builder, s: Settings) {
 		put(b, "XRC_BETTER_CAMERA", "0")
 		put(b, "XRC_CAMERA_DAMPING", "1")
 		put(b, "XRC_QUICK_SHIFT", "0")
+		put(b, "XRC_ACCESSORIZE", "0")
 		put(b, "XRC_AIRSHIP", "0")
 	}
 	put(b, "XRC_FOV", "100")

@@ -945,8 +945,8 @@ A Build Option changed since the game was built (or DLSS was picked, which is co
 	Un'opzione di compilazione è cambiata da quando il gioco è stato compilato (o è stato scelto DLSS, che viene compilato nel gioco): il gioco viene ricompilato con essa, poi avviato.
 NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
 	NVIDIA DLSS 4.5 a risoluzione nativa (GPU RTX; compilato nel gioco: la prossima compilazione scarica i file di NVIDIA; TAA altrove)
-AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
-	AMD FSR 4 a risoluzione nativa (le Radeon supportate da AMD; file di AMD scaricati una volta; FSR 3.1 sulle altre GPU)
+AMD FSR 4.1 at native resolution (Radeon RX 6000 / 7000 / 9000; FSR 4.1 Lite on Ryzen AI and handheld APUs; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	AMD FSR 4.1 a risoluzione nativa (Radeon RX 6000 / 7000 / 9000; FSR 4.1 Lite sulle APU Ryzen AI e sulle console portatili; file di AMD scaricati una volta; FSR 3.1 sulle altre GPU)
 Builds the game with the Build Options (the Game Options need no Build).
 	Compila il gioco con le opzioni di compilazione (le opzioni di gioco non richiedono di compilare).
 Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
@@ -2421,3 +2421,9 @@ Every paradigm shift is the short one, the first of a battle too
 	Ogni cambio di strategia è quello breve, anche il primo di una battaglia
 Off: a battle's first paradigm shift plays the long cinematic, as in the game
 	Disattivato: il primo cambio di strategia di una battaglia mostra la sequenza lunga, come nel gioco
+Accessorize:
+	Accessorize:
+Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipment screen's 2nd page (R3 / Page Down)
+	Fino a 7 accessori: ogni nodo accessorio del Cristarium apre uno slot nella 2ª pagina della schermata Equipaggiamento (R3 / Pag giù)
+Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)
+	Disattivato: al massimo 4 accessori, come nel gioco (disattivandolo gli slot 5-7 tornano nell'inventario)

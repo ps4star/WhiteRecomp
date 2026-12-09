@@ -471,6 +471,11 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		if on, ch := toggle(g, ctrl, settings.quick_shift, active); ch {settings.quick_shift = on; changed = true}
 		note_text(g, settings.quick_shift ? "Every paradigm shift is the short one, the first of a battle too" : "Off: a battle's first paradigm shift plays the long cinematic, as in the game", note, DIM)
 	}
+	{ // (XRC_ACCESSORIZE=1 in the .cfg: ovr_game.c acz_* -- live, also in the F1 menu; issue #58)
+		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Accessorize:")
+		if on, ch := toggle(g, ctrl, settings.accessorize, active); ch {settings.accessorize = on; changed = true}
+		note_text(g, settings.accessorize ? "Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipment screen's 2nd page (R3 / Page Down)" : "Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)", note, DIM)
+	}
 	section(g, oi, &row, &first, "Airship / NG+ (EXPERIMENTAL, MAY CRASH)") // (12-07: the user's wording -- chapter visits / New Game Plus not proven everywhere)
 	{ // (after the game is finished: XRC_AIRSHIP=1 in the .cfg -- ovr_game.c as_*; off by default)
 		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Airship / NG+:")

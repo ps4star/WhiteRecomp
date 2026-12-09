@@ -979,8 +979,8 @@ A Build Option changed since the game was built (or DLSS was picked, which is co
 	游戏构建后有构建选项发生了变化（或选择了需要编译进游戏的 DLSS）：将用新选项重新构建游戏，然后启动。
 NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
 	原生分辨率的 NVIDIA DLSS 4.5（RTX GPU；编译进游戏：下次构建时下载 NVIDIA 的文件；其他 GPU 使用 TAA）
-AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
-	原生分辨率的 AMD FSR 4（AMD 支持的 Radeon；AMD 的文件只下载一次；其他 GPU 使用 FSR 3.1）
+AMD FSR 4.1 at native resolution (Radeon RX 6000 / 7000 / 9000; FSR 4.1 Lite on Ryzen AI and handheld APUs; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	原生分辨率的 AMD FSR 4.1（Radeon RX 6000 / 7000 / 9000；Ryzen AI 和掌机 APU 上为 FSR 4.1 Lite；AMD 的文件只下载一次；其他 GPU 上为 FSR 3.1）
 Builds the game with the Build Options (the Game Options need no Build).
 	使用构建选项构建游戏（游戏选项无需构建）。
 Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
@@ -1367,8 +1367,8 @@ Disc images (.iso)
 	*.iso *.ISO *.bin *.BIN *.img *.IMG|光盘镜像
 1 .dat file in this folder.
 	此文件夹中有 1 个 .dat 文件。
-FSR 4 (AMD)
-	FSR 4（AMD）
+FSR 4.1 (AMD)
+	FSR 4.1（AMD）
 Download FSR 4
 	下载 FSR 4
 FSR 4: AMD's files could not be fetched: FSR 3.1 instead -- pick FSR 4 again to retry.
@@ -2533,3 +2533,9 @@ Every paradigm shift is the short one, the first of a battle too
 	每次切换战术都使用简短演出（包括战斗中的第一次）
 Off: a battle's first paradigm shift plays the long cinematic, as in the game
 	关闭：战斗中第一次切换战术时播放完整的长演出，与原版相同
+Accessorize:
+	饰品扩充：
+Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipment screen's 2nd page (R3 / Page Down)
+	最多7个饰品：水晶藏的每个饰品栏节点都会在装备界面第2页（R3 / Page Down）开启一个栏位
+Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)
+	关闭：最多4个饰品，与原版相同（关闭后栏位5-7的饰品会回到物品栏）

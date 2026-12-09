@@ -161,6 +161,7 @@ Settings :: struct {
 	hdm_on:           bool, // its switch (the models Apply HD Models made: XRC_MOD_DIR, mods.odin)
 	hdm_hide:         bool, // its Costume Weapons answer: the costumes without the gunblade / spear
 	boost:            bool, // Features & Mods > Boosters: F1-F4, F8 in the game turn each booster on and off (XRC_BOOST=1; ovr_game.c)
+	accessorize:      bool, // Features & Mods > Accessorize: Off (default; On: XRC_ACCESSORIZE=1 -- ovr_game.c acz_*: up to 7 accessories, the Equipment screen's second page; issue #58)
 	quick_shift:      bool, // Features & Mods > Quick Paradigm Shift: Off (default; On: XRC_QUICK_SHIFT=1 -- ovr_game.c qs_live: a battle's first shift as short as the later ones)
 	airship:          bool, // Features & Mods > Airship: Off (default; On: XRC_AIRSHIP=1 -- ovr_game.c as_*: Orphan's Cradle's portals list Gran Pulse's areas once the Crystarium is at stage 10)
 	cross_target:    string, // the Cross-Compile tab's Target (cross.odin: a Cross_Target key; "": the first)
@@ -268,6 +269,8 @@ load_settings :: proc() {
 			settings.boost = v == "1"
 		case "quick_shift":
 			settings.quick_shift = v == "1"
+		case "accessorize":
+			settings.accessorize = v == "1"
 		case "airship":
 			settings.airship = v == "1"
 		case "pad_once":
@@ -394,6 +397,7 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "fov %d\n", settings.fov)
 	fmt.sbprintf(&b, "boost %d\n", settings.boost ? 1 : 0)
 	fmt.sbprintf(&b, "quick_shift %d\n", settings.quick_shift ? 1 : 0)
+	fmt.sbprintf(&b, "accessorize %d\n", settings.accessorize ? 1 : 0)
 	fmt.sbprintf(&b, "airship %d\n", settings.airship ? 1 : 0)
 	if t := pad_map_text(settings); t != "" {fmt.sbprintf(&b, "pad_map %s\n", t)}
 	if t := key_map_text(settings); t != "" {fmt.sbprintf(&b, "key_map %s\n", t)}

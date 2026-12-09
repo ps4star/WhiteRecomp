@@ -963,8 +963,8 @@ A Build Option changed since the game was built (or DLSS was picked, which is co
 	게임을 빌드한 뒤 빌드 옵션이 바뀌었습니다(또는 컴파일이 필요한 DLSS를 골랐습니다). 바뀐 옵션으로 게임을 다시 빌드한 뒤 시작합니다.
 NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
 	네이티브 해상도의 NVIDIA DLSS 4.5 (RTX GPU, 컴파일 포함: 다음 빌드에서 NVIDIA 파일을 내려받음, 다른 GPU는 TAA)
-AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
-	네이티브 해상도의 AMD FSR 4 (AMD가 지원하는 Radeon, AMD 파일은 한 번만 내려받음, 다른 GPU는 FSR 3.1)
+AMD FSR 4.1 at native resolution (Radeon RX 6000 / 7000 / 9000; FSR 4.1 Lite on Ryzen AI and handheld APUs; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	네이티브 해상도의 AMD FSR 4.1 (Radeon RX 6000 / 7000 / 9000, Ryzen AI 및 휴대용 기기 APU에서는 FSR 4.1 Lite, AMD 파일은 한 번만 다운로드, 다른 GPU에서는 FSR 3.1)
 Builds the game with the Build Options (the Game Options need no Build).
 	빌드 옵션으로 게임을 빌드합니다(게임 옵션은 빌드가 필요 없습니다).
 Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
@@ -2489,3 +2489,9 @@ Every paradigm shift is the short one, the first of a battle too
 	모든 옵티마 체인지가 짧은 연출이 됩니다 (전투의 첫 번째도)
 Off: a battle's first paradigm shift plays the long cinematic, as in the game
 	끄기: 전투의 첫 옵티마 체인지는 원작대로 긴 연출이 나옵니다
+Accessorize:
+	액세서라이즈:
+Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipment screen's 2nd page (R3 / Page Down)
+	액세서리 최대 7개: 크리스타리움의 액세서리 노드마다 장비 화면 2페이지(R3 / Page Down)에 슬롯이 하나씩 열립니다
+Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)
+	끄기: 액세서리 최대 4개, 게임 그대로 (끄면 슬롯 5-7의 장비가 인벤토리로 돌아갑니다)

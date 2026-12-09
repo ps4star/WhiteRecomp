@@ -965,8 +965,8 @@ A Build Option changed since the game was built (or DLSS was picked, which is co
 	Una opción de compilación cambió desde que se compiló el juego (o se eligió DLSS, que va compilado dentro): el juego se vuelve a compilar con ella y luego se inicia.
 NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
 	NVIDIA DLSS 4.5 a resolución nativa (GPU RTX; va compilado: la próxima compilación descarga los archivos de NVIDIA; TAA en las demás)
-AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
-	AMD FSR 4 a resolución nativa (las Radeon que AMD admite; los archivos de AMD se descargan una vez; FSR 3.1 en otras GPU)
+AMD FSR 4.1 at native resolution (Radeon RX 6000 / 7000 / 9000; FSR 4.1 Lite on Ryzen AI and handheld APUs; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	AMD FSR 4.1 a resolución nativa (Radeon RX 6000 / 7000 / 9000; FSR 4.1 Lite en APU Ryzen AI y portátiles; los archivos de AMD se descargan una vez; FSR 3.1 en otras GPU)
 Builds the game with the Build Options (the Game Options need no Build).
 	Compila el juego con las opciones de compilación (las opciones del juego no necesitan compilar).
 Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
@@ -2451,3 +2451,9 @@ Every paradigm shift is the short one, the first of a battle too
 	Todos los cambios de paradigma son cortos, también el primero de cada combate
 Off: a battle's first paradigm shift plays the long cinematic, as in the game
 	Desactivado: el primer cambio de paradigma de cada combate muestra la secuencia larga, como en el juego
+Accessorize:
+	Accessorize:
+Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipment screen's 2nd page (R3 / Page Down)
+	Hasta 7 accesorios: cada nodo de accesorio del Cristarium abre una ranura en la 2.ª página de la pantalla de Equipo (R3 / Av Pág)
+Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)
+	Desactivado: 4 accesorios como máximo, como en el juego (al desactivarlo, las ranuras 5-7 vuelven al inventario)

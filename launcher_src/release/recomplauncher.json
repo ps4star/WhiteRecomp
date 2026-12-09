@@ -828,6 +828,29 @@
       }
     },
     {
+      "id": "accessorize",
+      "label": "Accessorize",
+      "group": "Gameplay",
+      "help": "Up to 7 accessories: each Crystarium accessory node opens one more slot, on the Equipment screen's second page (R3 / Page Down).",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "XRC_ACCESSORIZE": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "XRC_ACCESSORIZE": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "XRC_ACCESSORIZE": "0"
+      }
+    },
+    {
       "id": "airship",
       "label": "Airship (experimental, may crash)",
       "group": "Gameplay",

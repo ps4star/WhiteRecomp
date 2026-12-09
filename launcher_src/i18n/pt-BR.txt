@@ -957,8 +957,8 @@ A Build Option changed since the game was built (or DLSS was picked, which is co
 	Uma opção de compilação mudou desde que o jogo foi compilado (ou o DLSS, que é compilado nele, foi escolhido): o jogo é compilado de novo com ela e depois iniciado.
 NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)
 	NVIDIA DLSS 4.5 em resolução nativa (GPUs RTX; compilado no jogo: a próxima compilação baixa os arquivos da NVIDIA; TAA nas demais)
-AMD FSR 4 at native resolution (the Radeons AMD supports; AMD's files downloaded once; FSR 3.1 on other GPUs)
-	AMD FSR 4 em resolução nativa (as Radeon que a AMD suporta; arquivos da AMD baixados uma vez; FSR 3.1 nas outras GPUs)
+AMD FSR 4.1 at native resolution (Radeon RX 6000 / 7000 / 9000; FSR 4.1 Lite on Ryzen AI and handheld APUs; AMD's files downloaded once; FSR 3.1 on other GPUs)
+	AMD FSR 4.1 na resolução nativa (Radeon RX 6000 / 7000 / 9000; FSR 4.1 Lite em APUs Ryzen AI e portáteis; arquivos da AMD baixados uma vez; FSR 3.1 em outras GPUs)
 Builds the game with the Build Options (the Game Options need no Build).
 	Compila o jogo com as opções de compilação (as opções do jogo não precisam de compilação).
 Builds the game for another kind of computer, with the Game Options and Build Options. It runs there, not here.
@@ -2435,3 +2435,9 @@ Every paradigm shift is the short one, the first of a battle too
 	Toda mudança de paradigma é a curta, inclusive a primeira de cada batalha
 Off: a battle's first paradigm shift plays the long cinematic, as in the game
 	Desligado: a primeira mudança de paradigma de cada batalha mostra a sequência longa, como no jogo
+Accessorize:
+	Accessorize:
+Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipment screen's 2nd page (R3 / Page Down)
+	Até 7 acessórios: cada nó de acessório do Cristarium abre um espaço na 2ª página da tela de Equipamento (R3 / Page Down)
+Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)
+	Desligado: no máximo 4 acessórios, como no jogo (desligar devolve os espaços 5-7 ao inventário)

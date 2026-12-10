@@ -1,964 +1,1073 @@
 {
-  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
-  "format": 1,
-  "name": "WhiteRecomp",
-  "repo": "ps4star/WhiteRecomp",
-  "inputs": [
+ "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+ "format": 1,
+ "name": "WhiteRecomp",
+ "repo": "ps4star/WhiteRecomp",
+ "inputs": [
+  {
+   "id": "game",
+   "label": "Your FINAL FANTASY XIII folder from Steam (the one with white_data in it).",
+   "help": "In Steam: right-click FINAL FANTASY XIII, Manage, Browse local files. The game must stay installed: WhiteRecomp plays from it.",
+   "formats": [
     {
-      "id": "game",
-      "label": "Your FINAL FANTASY XIII folder from Steam (the one with white_data in it).",
-      "help": "In Steam: right-click FINAL FANTASY XIII, Manage, Browse local files. The game must stay installed: WhiteRecomp plays from it.",
-      "formats": [
-        {
-          "type": "folder"
-        }
-      ],
-      "check": {
-        "file": "FFXiiiLauncher.exe"
-      }
+     "type": "folder"
     }
-  ],
-  "prepare": {
-    "program": [
-      "WhiteRecompLauncher_windows.exe",
-      "WhiteRecompLauncher_linux",
-      "WhiteRecompLauncher_linux_arm64",
-      "WhiteRecomp.app"
-    ],
-    "args": [
-      "--prepare",
-      "--game={input:game}"
-    ],
-    "label": "Building the game from your copy (a few minutes)",
-    "done": [
-      "{data}/game/WhiteRecomp.build-id"
-    ],
-    "keeps_copy": true,
-    "options": [
-      {
-        "id": "compiler",
-        "label": "Install a C compiler if this PC has none (LLVM-MinGW)",
-        "note": "WhiteRecomp builds the game on your PC with Clang. LLVM-MinGW is downloaded from its GitHub release into the game's data folder, for your user only.",
-        "os": [
-          "windows"
-        ],
-        "args": [
-          "--install-compiler"
-        ],
-        "license": {
-          "name": "LLVM-MinGW license",
-          "url": "https://github.com/mstorsjo/llvm-mingw/blob/master/LICENSE.txt"
-        }
-      }
-    ]
-  },
-  "start": {
-    "program": [
-      "WhiteRecompLauncher_windows.exe",
-      "WhiteRecompLauncher_linux",
-      "WhiteRecompLauncher_linux_arm64",
-      "WhiteRecomp.app"
-    ],
-    "args": [
-      "--play"
-    ]
-  },
-  "saves": [
-    "{data}/cdrive/Users/Player/AppData/Local/SquareEnix/FinalFantasyXIII/save"
-  ],
-  "folders": {
-    "game": [
-      {
-        "path": "{data}/game"
-      }
-    ],
-    "saves": [
-      {
-        "path": "{data}/cdrive/Users/Player/AppData/Local/SquareEnix/FinalFantasyXIII/save"
-      }
-    ],
-    "logs": [
-      {
-        "path": "{data}/game"
-      }
-    ]
-  },
-  "actions": [
-    {
-      "id": "saves",
-      "label": "Open Saves Folder",
-      "open": "saves"
-    },
-    {
-      "id": "logs",
-      "label": "Open Logs Folder",
-      "open": "logs"
-    }
-  ],
-  "exit_codes": {
-    "3": "The game isn't built for this release yet. Press Set Up Again on its page.",
-    "4": "The built game couldn't be started. Press Set Up Again on its page to build it again."
-  },
-  "config": [
-    {
-      "id": "main",
-      "format": "ini",
-      "file": [
-        {
-          "path": "{data}/game/WhiteRecomp.cfg"
-        }
-      ]
-    }
-  ],
-  "settings": [
-    {
-      "id": "resolution",
-      "label": "Resolution",
-      "group": "Display",
-      "help": "What the game draws at. Wider and narrower shapes than 16:9 (21:9, 32:9, 16:10, 4:3) are supported.",
-      "choices": [
-        {
-          "label": "1280x720 (720p, the original)",
-          "set": {
-            "XRC_RESOLUTION": "1280x720"
-          }
-        },
-        {
-          "label": "1600x900",
-          "set": {
-            "XRC_RESOLUTION": "1600x900"
-          }
-        },
-        {
-          "label": "1920x1080 (1080p)",
-          "set": {
-            "XRC_RESOLUTION": "1920x1080"
-          }
-        },
-        {
-          "label": "2560x1440 (1440p)",
-          "set": {
-            "XRC_RESOLUTION": "2560x1440"
-          }
-        },
-        {
-          "label": "3200x1800",
-          "set": {
-            "XRC_RESOLUTION": "3200x1800"
-          }
-        },
-        {
-          "label": "3840x2160 (4K)",
-          "set": {
-            "XRC_RESOLUTION": "3840x2160"
-          }
-        },
-        {
-          "label": "7680x4320 (8K)",
-          "set": {
-            "XRC_RESOLUTION": "7680x4320"
-          }
-        },
-        {
-          "label": "854x480",
-          "set": {
-            "XRC_RESOLUTION": "854x480"
-          }
-        },
-        {
-          "label": "960x540",
-          "set": {
-            "XRC_RESOLUTION": "960x540"
-          }
-        },
-        {
-          "label": "2560x1080 (21:9)",
-          "set": {
-            "XRC_RESOLUTION": "2560x1080"
-          }
-        },
-        {
-          "label": "3440x1440 (21:9)",
-          "set": {
-            "XRC_RESOLUTION": "3440x1440"
-          }
-        },
-        {
-          "label": "3840x1600 (21:9)",
-          "set": {
-            "XRC_RESOLUTION": "3840x1600"
-          }
-        },
-        {
-          "label": "5120x2160 (21:9)",
-          "set": {
-            "XRC_RESOLUTION": "5120x2160"
-          }
-        },
-        {
-          "label": "3840x1080 (32:9)",
-          "set": {
-            "XRC_RESOLUTION": "3840x1080"
-          }
-        },
-        {
-          "label": "5120x1440 (32:9)",
-          "set": {
-            "XRC_RESOLUTION": "5120x1440"
-          }
-        },
-        {
-          "label": "7680x2160 (32:9)",
-          "set": {
-            "XRC_RESOLUTION": "7680x2160"
-          }
-        },
-        {
-          "label": "1440x900 (16:10)",
-          "set": {
-            "XRC_RESOLUTION": "1440x900"
-          }
-        },
-        {
-          "label": "1680x1050 (16:10)",
-          "set": {
-            "XRC_RESOLUTION": "1680x1050"
-          }
-        },
-        {
-          "label": "1920x1200 (16:10)",
-          "set": {
-            "XRC_RESOLUTION": "1920x1200"
-          }
-        },
-        {
-          "label": "2560x1600 (16:10)",
-          "set": {
-            "XRC_RESOLUTION": "2560x1600"
-          }
-        },
-        {
-          "label": "2880x1800 (16:10)",
-          "set": {
-            "XRC_RESOLUTION": "2880x1800"
-          }
-        },
-        {
-          "label": "3840x2400 (16:10)",
-          "set": {
-            "XRC_RESOLUTION": "3840x2400"
-          }
-        },
-        {
-          "label": "1024x768 (4:3)",
-          "set": {
-            "XRC_RESOLUTION": "1024x768"
-          }
-        },
-        {
-          "label": "1440x1080 (4:3)",
-          "set": {
-            "XRC_RESOLUTION": "1440x1080"
-          }
-        },
-        {
-          "label": "1600x1200 (4:3)",
-          "set": {
-            "XRC_RESOLUTION": "1600x1200"
-          }
-        },
-        {
-          "label": "1920x1440 (4:3)",
-          "set": {
-            "XRC_RESOLUTION": "1920x1440"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_RESOLUTION": "1280x720"
-      }
-    },
-    {
-      "id": "fps",
-      "label": "Frame Rate",
-      "group": "Display",
-      "help": "60 is the game's own. Over 60 and VSync: the game runs at that rate.",
-      "choices": [
-        {
-          "label": "60",
-          "set": {
-            "XRC_FPS": "60"
-          }
-        },
-        {
-          "label": "30",
-          "set": {
-            "XRC_FPS": "30"
-          }
-        },
-        {
-          "label": "VSync",
-          "set": {
-            "XRC_FPS": "vsync"
-          }
-        },
-        {
-          "label": "120",
-          "set": {
-            "XRC_FPS": "120"
-          }
-        },
-        {
-          "label": "144",
-          "set": {
-            "XRC_FPS": "144"
-          }
-        },
-        {
-          "label": "165",
-          "set": {
-            "XRC_FPS": "165"
-          }
-        },
-        {
-          "label": "240",
-          "set": {
-            "XRC_FPS": "240"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_FPS": "60"
-      }
-    },
-    {
-      "id": "fov",
-      "label": "Field of View",
-      "group": "Display",
-      "help": "The 3D view's field of view: 100 is the game's own, higher shows more, lower zooms in. F5 / F6 / F7 in the game too.",
-      "slider": {
-        "key": "XRC_FOV",
-        "min": 80,
-        "max": 150,
-        "step": 5,
-        "format": "%d"
-      },
-      "defaults": {
-        "XRC_FOV": "100"
-      }
-    },
-    {
-      "id": "fullscreen",
-      "label": "Start Fullscreen",
-      "group": "Display",
-      "help": "Opens the game full screen. F11 switches in the game too.",
-      "choices": [
-        {
-          "label": "Off",
-          "set": {
-            "XRC_FULLSCREEN": "0"
-          }
-        },
-        {
-          "label": "On",
-          "set": {
-            "XRC_FULLSCREEN": "1"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_FULLSCREEN": "0"
-      }
-    },
-    {
-      "id": "stretch",
-      "label": "Window Scaling",
-      "group": "Display",
-      "help": "Fit keeps the picture's shape. Stretch fills the window.",
-      "choices": [
-        {
-          "label": "Fit",
-          "set": {
-            "XRC_STRETCH": "0"
-          }
-        },
-        {
-          "label": "Stretch",
-          "set": {
-            "XRC_STRETCH": "1"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_STRETCH": "0"
-      }
-    },
-    {
-      "id": "aniso",
-      "label": "Anisotropic Filtering",
-      "group": "Display",
-      "help": "Sharper textures on the ground at an angle.",
-      "choices": [
-        {
-          "label": "16x",
-          "set": {
-            "XRC_VK_ANISO": "16"
-          }
-        },
-        {
-          "label": "Off",
-          "set": {
-            "XRC_VK_ANISO": "0"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_VK_ANISO": "16"
-      }
-    },
-    {
-      "id": "hud",
-      "label": "HUD Layout",
-      "group": "Display",
-      "help": "Ultrawide: Adjusted puts the minimap and battle HUD at the screen's edges.",
-      "choices": [
-        {
-          "label": "Normal",
-          "set": {
-            "XRC_UW_HUD": "0"
-          }
-        },
-        {
-          "label": "Adjusted",
-          "set": {
-            "XRC_UW_HUD": "1"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_UW_HUD": "0"
-      }
-    },
-    {
-      "id": "minimap",
-      "label": "Minimap Shape",
-      "group": "Display",
-      "help": "Default is the game's own tilted oval.",
-      "choices": [
-        {
-          "label": "Default",
-          "set": {
-            "XRC_MINIMAP_CIRCLE": "0"
-          }
-        },
-        {
-          "label": "Circle",
-          "set": {
-            "XRC_MINIMAP_CIRCLE": "1"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_MINIMAP_CIRCLE": "0"
-      }
-    },
-    {
-      "id": "gui_scale",
-      "label": "GUI Scale",
-      "group": "Display",
-      "help": "100 is the game's own. The battle HUD and menus to the corners, field menus centred.",
-      "slider": {
-        "key": "XRC_GUI_SCALE",
-        "min": 50,
-        "max": 200,
-        "step": 5,
-        "format": "%d"
-      },
-      "defaults": {
-        "XRC_GUI_SCALE": "100"
-      }
-    },
-    {
-      "id": "hdr",
-      "label": "HDR",
-      "group": "Display",
-      "help": "HDR10 output, on a display and system with HDR turned on.",
-      "choices": [
-        {
-          "label": "Off",
-          "set": {
-            "XRC_HDR": "0"
-          }
-        },
-        {
-          "label": "On",
-          "set": {
-            "XRC_HDR": "1"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_HDR": "0"
-      }
-    },
-    {
-      "id": "aa",
-      "label": "Anti-Aliasing",
-      "group": "Graphics",
-      "help": "FXAA smooths edges cheaply; TAA smooths them over frames. MSAA, DLSS, FSR 3.1 and FSR 4 are in WhiteRecomp's own launcher (the upscalers need files it downloads).",
-      "choices": [
-        {
-          "label": "FXAA 4x",
-          "set": {
-            "XRC_FXAA": "4",
-            "XRC_TAA": "0",
-            "XRC_FSR": "0",
-            "XRC_DLSS": "0"
-          }
-        },
-        {
-          "label": "FXAA 2x",
-          "set": {
-            "XRC_FXAA": "2",
-            "XRC_TAA": "0",
-            "XRC_FSR": "0",
-            "XRC_DLSS": "0"
-          }
-        },
-        {
-          "label": "FXAA 8x",
-          "set": {
-            "XRC_FXAA": "8",
-            "XRC_TAA": "0",
-            "XRC_FSR": "0",
-            "XRC_DLSS": "0"
-          }
-        },
-        {
-          "label": "TAA",
-          "set": {
-            "XRC_FXAA": "0",
-            "XRC_TAA": "1",
-            "XRC_FSR": "0",
-            "XRC_DLSS": "0"
-          }
-        },
-        {
-          "label": "Off",
-          "set": {
-            "XRC_FXAA": "1",
-            "XRC_TAA": "0",
-            "XRC_FSR": "0",
-            "XRC_DLSS": "0"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_FXAA": "4",
-        "XRC_TAA": "0",
-        "XRC_FSR": "0",
-        "XRC_DLSS": "0"
-      }
-    },
-    {
-      "id": "shadows",
-      "label": "Shadows",
-      "group": "Graphics",
-      "help": "Their resolution is in WhiteRecomp's own launcher.",
-      "choices": [
-        {
-          "label": "On",
-          "set": {
-            "XRC_NO_SHADOWS": "0"
-          }
-        },
-        {
-          "label": "Off",
-          "set": {
-            "XRC_NO_SHADOWS": "1"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_NO_SHADOWS": "0"
-      }
-    },
-    {
-      "id": "fx",
-      "label": "Effects Resolution",
-      "group": "Graphics",
-      "help": "Fire, sparks and magic: Full draws them at the whole resolution (slower).",
-      "choices": [
-        {
-          "label": "Half",
-          "set": {
-            "XRC_VK_HALF_FX": "1"
-          }
-        },
-        {
-          "label": "Full",
-          "set": {
-            "XRC_VK_HALF_FX": "0"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_VK_HALF_FX": "1"
-      }
-    },
-    {
-      "id": "cutscene_blur",
-      "label": "Cutscene Blur",
-      "group": "Cutscenes",
-      "help": "The real-time cutscenes' depth of field and blur. Off keeps them sharp.",
-      "choices": [
-        {
-          "label": "On",
-          "set": {
-            "XRC_CUTSCENE_BLUR": "1"
-          }
-        },
-        {
-          "label": "Off",
-          "set": {
-            "XRC_CUTSCENE_BLUR": "0"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_CUTSCENE_BLUR": "1"
-      }
-    },
-    {
-      "id": "movie_colors",
-      "label": "Cutscene Colors",
-      "group": "Cutscenes",
-      "help": "Original is the PC release's washed-out look.",
-      "choices": [
-        {
-          "label": "Corrected",
-          "set": {
-            "XRC_MOVIE_COLORS": "corrected"
-          }
-        },
-        {
-          "label": "Original",
-          "set": {
-            "XRC_MOVIE_COLORS": "original"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_MOVIE_COLORS": "corrected"
-      }
-    },
-    {
-      "id": "sound",
-      "label": "Sound",
-      "group": "Audio & Controls",
-      "choices": [
-        {
-          "label": "On",
-          "set": {
-            "XRC_NO_AUDIO": "0"
-          }
-        },
-        {
-          "label": "Off",
-          "set": {
-            "XRC_NO_AUDIO": "1"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_NO_AUDIO": "0"
-      }
-    },
-    {
-      "id": "vol_music",
-      "label": "Music Volume",
-      "group": "Audio & Controls",
-      "slider": {
-        "key": "XRC_VOL_MUSIC",
-        "min": 0,
-        "max": 200,
-        "step": 5,
-        "format": "%d"
-      },
-      "defaults": {
-        "XRC_VOL_MUSIC": "100"
-      }
-    },
-    {
-      "id": "vol_sfx",
-      "label": "Sound Effects Volume",
-      "group": "Audio & Controls",
-      "slider": {
-        "key": "XRC_VOL_SFX",
-        "min": 0,
-        "max": 200,
-        "step": 5,
-        "format": "%d"
-      },
-      "defaults": {
-        "XRC_VOL_SFX": "100"
-      }
-    },
-    {
-      "id": "vol_voice",
-      "label": "Voice Volume",
-      "group": "Audio & Controls",
-      "slider": {
-        "key": "XRC_VOL_VOICE",
-        "min": 0,
-        "max": 200,
-        "step": 5,
-        "format": "%d"
-      },
-      "defaults": {
-        "XRC_VOL_VOICE": "100"
-      }
-    },
-    {
-      "id": "mouse_sens",
-      "label": "Mouse Sensitivity",
-      "group": "Audio & Controls",
-      "help": "100 is the game's own.",
-      "slider": {
-        "key": "XRC_MOUSE_SENS",
-        "min": 20,
-        "max": 400,
-        "step": 10,
-        "format": "%d"
-      },
-      "defaults": {
-        "XRC_MOUSE_SENS": "100"
-      }
-    },
-    {
-      "id": "vibration",
-      "label": "Vibration",
-      "group": "Audio & Controls",
-      "help": "Controller rumble.",
-      "choices": [
-        {
-          "label": "On",
-          "set": {
-            "XRC_VIBRATION": "1"
-          }
-        },
-        {
-          "label": "Off",
-          "set": {
-            "XRC_VIBRATION": "0"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_VIBRATION": "1"
-      }
-    },
-    {
-      "id": "better_camera",
-      "label": "Better Camera",
-      "group": "Audio & Controls",
-      "help": "The field camera centred behind the party leader.",
-      "choices": [
-        {
-          "label": "Off",
-          "set": {
-            "XRC_BETTER_CAMERA": "0"
-          }
-        },
-        {
-          "label": "On",
-          "set": {
-            "XRC_BETTER_CAMERA": "1"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_BETTER_CAMERA": "0"
-      }
-    },
-    {
-      "id": "camera_damping",
-      "label": "Camera Damping",
-      "group": "Audio & Controls",
-      "help": "Off: the camera follows at once, with no drift, lag or zoom.",
-      "choices": [
-        {
-          "label": "On",
-          "set": {
-            "XRC_CAMERA_DAMPING": "1"
-          }
-        },
-        {
-          "label": "Off",
-          "set": {
-            "XRC_CAMERA_DAMPING": "0"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_CAMERA_DAMPING": "1"
-      }
-    },
-    {
-      "id": "quick_shift",
-      "label": "Quick Paradigm Shift",
-      "group": "Gameplay",
-      "help": "Every paradigm shift is the short one: a battle's first no longer plays the long cinematic.",
-      "choices": [
-        {
-          "label": "Off",
-          "set": {
-            "XRC_QUICK_SHIFT": "0"
-          }
-        },
-        {
-          "label": "On",
-          "set": {
-            "XRC_QUICK_SHIFT": "1"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_QUICK_SHIFT": "0"
-      }
-    },
-    {
-      "id": "accessorize",
-      "label": "Accessorize",
-      "group": "Gameplay",
-      "help": "Up to 7 accessories: each Crystarium accessory node opens one more slot, on the Equipment screen's second page (R3 / Page Down).",
-      "choices": [
-        {
-          "label": "Off",
-          "set": {
-            "XRC_ACCESSORIZE": "0"
-          }
-        },
-        {
-          "label": "On",
-          "set": {
-            "XRC_ACCESSORIZE": "1"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_ACCESSORIZE": "0"
-      }
-    },
-    {
-      "id": "airship",
-      "label": "Airship (experimental, may crash)",
-      "group": "Gameplay",
-      "help": "Experimental, may crash. Once the Crystarium is at stage 10, Orphan's Cradle's portals take you back to earlier places and chapters; New Game Plus on the title screen (F1 in the game to return).",
-      "choices": [
-        {
-          "label": "Off",
-          "set": {
-            "XRC_AIRSHIP": "0"
-          }
-        },
-        {
-          "label": "On",
-          "set": {
-            "XRC_AIRSHIP": "1"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_AIRSHIP": "0"
-      }
-    },
-    {
-      "id": "steam",
-      "label": "Steam Integration",
-      "group": "Other",
-      "help": "Achievements and Steam Cloud saves, while Steam runs.",
-      "choices": [
-        {
-          "label": "On",
-          "set": {
-            "XRC_NO_STEAM": "0"
-          }
-        },
-        {
-          "label": "Off",
-          "set": {
-            "XRC_NO_STEAM": "1"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_NO_STEAM": "0"
-      }
-    },
-    {
-      "id": "mem",
-      "label": "Memory",
-      "group": "Other",
-      "help": "2 GB is what the original game had. Try it if something odd happens in one place.",
-      "choices": [
-        {
-          "label": "4 GB",
-          "set": {
-            "XRC_GUEST_2GB": "0"
-          }
-        },
-        {
-          "label": "2 GB",
-          "set": {
-            "XRC_GUEST_2GB": "1"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_GUEST_2GB": "0"
-      },
-      "advanced": true
-    },
-    {
-      "id": "pads",
-      "label": "Gamepad Scanning",
-      "group": "Other",
-      "help": "At Start looks for controllers once, when the game starts.",
-      "choices": [
-        {
-          "label": "Always",
-          "set": {
-            "XRC_PAD_ONCE": "0"
-          }
-        },
-        {
-          "label": "At Start",
-          "set": {
-            "XRC_PAD_ONCE": "1"
-          }
-        }
-      ],
-      "defaults": {
-        "XRC_PAD_ONCE": "0"
-      },
-      "advanced": true
-    }
-  ],
-  "system": {
-    "windows": {
-      "graphics": {
-        "vulkan": "1.0"
-      }
-    },
-    "linux": {
-      "glibc": "2.34",
-      "graphics": {
-        "vulkan": "1.0"
-      }
-    },
-    "macos": {
-      "version": "10.15"
-    }
+   ],
+   "check": {
+    "file": "FFXiiiLauncher.exe"
+   }
   }
+ ],
+ "prepare": {
+  "program": [
+   "WhiteRecompLauncher_windows.exe",
+   "WhiteRecompLauncher_linux",
+   "WhiteRecompLauncher_linux_arm64",
+   "WhiteRecomp.app"
+  ],
+  "args": [
+   "--prepare",
+   "--game={input:game}"
+  ],
+  "label": "Building the game from your copy (a few minutes)",
+  "done": [
+   "{data}/game/WhiteRecomp.build-id"
+  ],
+  "keeps_copy": true,
+  "options": [
+   {
+    "id": "compiler",
+    "label": "Install a C compiler if this PC has none (LLVM-MinGW)",
+    "note": "WhiteRecomp builds the game on your PC with Clang. LLVM-MinGW is downloaded from its GitHub release into the game's data folder, for your user only.",
+    "os": [
+     "windows"
+    ],
+    "args": [
+     "--install-compiler"
+    ],
+    "license": {
+     "name": "LLVM-MinGW license",
+     "url": "https://github.com/mstorsjo/llvm-mingw/blob/master/LICENSE.txt"
+    }
+   }
+  ]
+ },
+ "start": {
+  "program": [
+   "WhiteRecompLauncher_windows.exe",
+   "WhiteRecompLauncher_linux",
+   "WhiteRecompLauncher_linux_arm64",
+   "WhiteRecomp.app"
+  ],
+  "args": [
+   "--play"
+  ]
+ },
+ "saves": [
+  "{data}/cdrive/Users/Player/AppData/Local/SquareEnix/FinalFantasyXIII/save"
+ ],
+ "folders": {
+  "game": [
+   {
+    "path": "{data}/game"
+   }
+  ],
+  "saves": [
+   {
+    "path": "{data}/cdrive/Users/Player/AppData/Local/SquareEnix/FinalFantasyXIII/save"
+   }
+  ],
+  "logs": [
+   {
+    "path": "{data}/game"
+   }
+  ]
+ },
+ "actions": [
+  {
+   "id": "saves",
+   "label": "Open Saves Folder",
+   "open": "saves"
+  },
+  {
+   "id": "logs",
+   "label": "Open Logs Folder",
+   "open": "logs"
+  }
+ ],
+ "exit_codes": {
+  "3": "The game isn't built for this release yet. Press Set Up Again on its page.",
+  "4": "The built game couldn't be started. Press Set Up Again on its page to build it again."
+ },
+ "config": [
+  {
+   "id": "main",
+   "format": "ini",
+   "file": [
+    {
+     "path": "{data}/game/WhiteRecomp.cfg"
+    }
+   ]
+  }
+ ],
+ "settings": [
+  {
+   "id": "resolution",
+   "label": "Resolution",
+   "group": "Display",
+   "help": "What the game draws at. Wider and narrower shapes than 16:9 (21:9, 32:9, 16:10, 4:3) are supported.",
+   "choices": [
+    {
+     "label": "1280x720 (720p, the original)",
+     "set": {
+      "XRC_RESOLUTION": "1280x720"
+     }
+    },
+    {
+     "label": "1600x900",
+     "set": {
+      "XRC_RESOLUTION": "1600x900"
+     }
+    },
+    {
+     "label": "1920x1080 (1080p)",
+     "set": {
+      "XRC_RESOLUTION": "1920x1080"
+     }
+    },
+    {
+     "label": "2560x1440 (1440p)",
+     "set": {
+      "XRC_RESOLUTION": "2560x1440"
+     }
+    },
+    {
+     "label": "3200x1800",
+     "set": {
+      "XRC_RESOLUTION": "3200x1800"
+     }
+    },
+    {
+     "label": "3840x2160 (4K)",
+     "set": {
+      "XRC_RESOLUTION": "3840x2160"
+     }
+    },
+    {
+     "label": "7680x4320 (8K)",
+     "set": {
+      "XRC_RESOLUTION": "7680x4320"
+     }
+    },
+    {
+     "label": "854x480",
+     "set": {
+      "XRC_RESOLUTION": "854x480"
+     }
+    },
+    {
+     "label": "960x540",
+     "set": {
+      "XRC_RESOLUTION": "960x540"
+     }
+    },
+    {
+     "label": "2560x1080 (21:9)",
+     "set": {
+      "XRC_RESOLUTION": "2560x1080"
+     }
+    },
+    {
+     "label": "3440x1440 (21:9)",
+     "set": {
+      "XRC_RESOLUTION": "3440x1440"
+     }
+    },
+    {
+     "label": "3840x1600 (21:9)",
+     "set": {
+      "XRC_RESOLUTION": "3840x1600"
+     }
+    },
+    {
+     "label": "5120x2160 (21:9)",
+     "set": {
+      "XRC_RESOLUTION": "5120x2160"
+     }
+    },
+    {
+     "label": "3840x1080 (32:9)",
+     "set": {
+      "XRC_RESOLUTION": "3840x1080"
+     }
+    },
+    {
+     "label": "5120x1440 (32:9)",
+     "set": {
+      "XRC_RESOLUTION": "5120x1440"
+     }
+    },
+    {
+     "label": "7680x2160 (32:9)",
+     "set": {
+      "XRC_RESOLUTION": "7680x2160"
+     }
+    },
+    {
+     "label": "1440x900 (16:10)",
+     "set": {
+      "XRC_RESOLUTION": "1440x900"
+     }
+    },
+    {
+     "label": "1680x1050 (16:10)",
+     "set": {
+      "XRC_RESOLUTION": "1680x1050"
+     }
+    },
+    {
+     "label": "1920x1200 (16:10)",
+     "set": {
+      "XRC_RESOLUTION": "1920x1200"
+     }
+    },
+    {
+     "label": "2560x1600 (16:10)",
+     "set": {
+      "XRC_RESOLUTION": "2560x1600"
+     }
+    },
+    {
+     "label": "2880x1800 (16:10)",
+     "set": {
+      "XRC_RESOLUTION": "2880x1800"
+     }
+    },
+    {
+     "label": "3840x2400 (16:10)",
+     "set": {
+      "XRC_RESOLUTION": "3840x2400"
+     }
+    },
+    {
+     "label": "1024x768 (4:3)",
+     "set": {
+      "XRC_RESOLUTION": "1024x768"
+     }
+    },
+    {
+     "label": "1440x1080 (4:3)",
+     "set": {
+      "XRC_RESOLUTION": "1440x1080"
+     }
+    },
+    {
+     "label": "1600x1200 (4:3)",
+     "set": {
+      "XRC_RESOLUTION": "1600x1200"
+     }
+    },
+    {
+     "label": "1920x1440 (4:3)",
+     "set": {
+      "XRC_RESOLUTION": "1920x1440"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_RESOLUTION": "1280x720"
+   }
+  },
+  {
+   "id": "fps",
+   "label": "Frame Rate",
+   "group": "Display",
+   "help": "60 is the game's own. Over 60 and VSync: the game runs at that rate.",
+   "choices": [
+    {
+     "label": "60",
+     "set": {
+      "XRC_FPS": "60"
+     }
+    },
+    {
+     "label": "30",
+     "set": {
+      "XRC_FPS": "30"
+     }
+    },
+    {
+     "label": "VSync",
+     "set": {
+      "XRC_FPS": "vsync"
+     }
+    },
+    {
+     "label": "120",
+     "set": {
+      "XRC_FPS": "120"
+     }
+    },
+    {
+     "label": "144",
+     "set": {
+      "XRC_FPS": "144"
+     }
+    },
+    {
+     "label": "165",
+     "set": {
+      "XRC_FPS": "165"
+     }
+    },
+    {
+     "label": "240",
+     "set": {
+      "XRC_FPS": "240"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_FPS": "60"
+   }
+  },
+  {
+   "id": "fov",
+   "label": "Field of View",
+   "group": "Display",
+   "help": "The 3D view's field of view: 100 is the game's own, higher shows more, lower zooms in. F5 / F6 / F7 in the game too.",
+   "slider": {
+    "key": "XRC_FOV",
+    "min": 80,
+    "max": 150,
+    "step": 5,
+    "format": "%d"
+   },
+   "defaults": {
+    "XRC_FOV": "100"
+   }
+  },
+  {
+   "id": "fullscreen",
+   "label": "Start Fullscreen",
+   "group": "Display",
+   "help": "Opens the game full screen. F11 switches in the game too.",
+   "choices": [
+    {
+     "label": "Off",
+     "set": {
+      "XRC_FULLSCREEN": "0"
+     }
+    },
+    {
+     "label": "On",
+     "set": {
+      "XRC_FULLSCREEN": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_FULLSCREEN": "0"
+   }
+  },
+  {
+   "id": "stretch",
+   "label": "Window Scaling",
+   "group": "Display",
+   "help": "Fit keeps the picture's shape. Stretch fills the window.",
+   "choices": [
+    {
+     "label": "Fit",
+     "set": {
+      "XRC_STRETCH": "0"
+     }
+    },
+    {
+     "label": "Stretch",
+     "set": {
+      "XRC_STRETCH": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_STRETCH": "0"
+   }
+  },
+  {
+   "id": "aniso",
+   "label": "Anisotropic Filtering",
+   "group": "Display",
+   "help": "Sharper textures on the ground at an angle.",
+   "choices": [
+    {
+     "label": "16x",
+     "set": {
+      "XRC_VK_ANISO": "16"
+     }
+    },
+    {
+     "label": "Off",
+     "set": {
+      "XRC_VK_ANISO": "0"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_VK_ANISO": "16"
+   }
+  },
+  {
+   "id": "hud",
+   "label": "HUD Layout",
+   "group": "Display",
+   "help": "Ultrawide: Adjusted puts the minimap and battle HUD at the screen's edges.",
+   "choices": [
+    {
+     "label": "Normal",
+     "set": {
+      "XRC_UW_HUD": "0"
+     }
+    },
+    {
+     "label": "Adjusted",
+     "set": {
+      "XRC_UW_HUD": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_UW_HUD": "0"
+   }
+  },
+  {
+   "id": "minimap",
+   "label": "Minimap Shape",
+   "group": "Display",
+   "help": "Default is the game's own tilted oval.",
+   "choices": [
+    {
+     "label": "Default",
+     "set": {
+      "XRC_MINIMAP_CIRCLE": "0"
+     }
+    },
+    {
+     "label": "Circle",
+     "set": {
+      "XRC_MINIMAP_CIRCLE": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_MINIMAP_CIRCLE": "0"
+   }
+  },
+  {
+   "id": "gui_scale",
+   "label": "GUI Scale",
+   "group": "Display",
+   "help": "100 is the game's own. The battle HUD and menus to the corners, field menus centred.",
+   "slider": {
+    "key": "XRC_GUI_SCALE",
+    "min": 50,
+    "max": 200,
+    "step": 5,
+    "format": "%d"
+   },
+   "defaults": {
+    "XRC_GUI_SCALE": "100"
+   }
+  },
+  {
+   "id": "hdr",
+   "label": "HDR",
+   "group": "Display",
+   "help": "HDR10 output, on a display and system with HDR turned on.",
+   "choices": [
+    {
+     "label": "Off",
+     "set": {
+      "XRC_HDR": "0"
+     }
+    },
+    {
+     "label": "On",
+     "set": {
+      "XRC_HDR": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_HDR": "0"
+   }
+  },
+  {
+   "id": "hdr_peak",
+   "label": "HDR Peak Brightness",
+   "group": "Display",
+   "help": "With HDR on: your display's brightest, in nits.",
+   "slider": {
+    "key": "XRC_HDR_PEAK",
+    "min": 400,
+    "max": 4000,
+    "step": 100,
+    "format": "%d"
+   },
+   "defaults": {
+    "XRC_HDR_PEAK": "1000"
+   }
+  },
+  {
+   "id": "hdr_paper",
+   "label": "HDR Paper White",
+   "group": "Display",
+   "help": "With HDR on: how bright the game's white is, in nits (menus and text).",
+   "slider": {
+    "key": "XRC_HDR_PAPER",
+    "min": 80,
+    "max": 400,
+    "step": 10,
+    "format": "%d"
+   },
+   "defaults": {
+    "XRC_HDR_PAPER": "200"
+   }
+  },
+  {
+   "id": "aa",
+   "label": "Anti-Aliasing",
+   "group": "Graphics",
+   "help": "FXAA smooths edges cheaply; TAA smooths them over frames. MSAA, DLSS, FSR 3.1 and FSR 4 are in WhiteRecomp's own launcher (the upscalers need files it downloads).",
+   "choices": [
+    {
+     "label": "FXAA 4x",
+     "set": {
+      "XRC_FXAA": "4",
+      "XRC_TAA": "0",
+      "XRC_FSR": "0",
+      "XRC_DLSS": "0"
+     }
+    },
+    {
+     "label": "FXAA 2x",
+     "set": {
+      "XRC_FXAA": "2",
+      "XRC_TAA": "0",
+      "XRC_FSR": "0",
+      "XRC_DLSS": "0"
+     }
+    },
+    {
+     "label": "FXAA 8x",
+     "set": {
+      "XRC_FXAA": "8",
+      "XRC_TAA": "0",
+      "XRC_FSR": "0",
+      "XRC_DLSS": "0"
+     }
+    },
+    {
+     "label": "TAA",
+     "set": {
+      "XRC_FXAA": "0",
+      "XRC_TAA": "1",
+      "XRC_FSR": "0",
+      "XRC_DLSS": "0"
+     }
+    },
+    {
+     "label": "Off",
+     "set": {
+      "XRC_FXAA": "1",
+      "XRC_TAA": "0",
+      "XRC_FSR": "0",
+      "XRC_DLSS": "0"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_FXAA": "4",
+    "XRC_TAA": "0",
+    "XRC_FSR": "0",
+    "XRC_DLSS": "0"
+   }
+  },
+  {
+   "id": "shadows",
+   "label": "Shadows",
+   "group": "Graphics",
+   "help": "Their resolution is in WhiteRecomp's own launcher.",
+   "choices": [
+    {
+     "label": "On",
+     "set": {
+      "XRC_NO_SHADOWS": "0"
+     }
+    },
+    {
+     "label": "Off",
+     "set": {
+      "XRC_NO_SHADOWS": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_NO_SHADOWS": "0"
+   }
+  },
+  {
+   "id": "fx",
+   "label": "Effects Resolution",
+   "group": "Graphics",
+   "help": "Fire, sparks and magic: Full draws them at the whole resolution (slower).",
+   "choices": [
+    {
+     "label": "Half",
+     "set": {
+      "XRC_VK_HALF_FX": "1"
+     }
+    },
+    {
+     "label": "Full",
+     "set": {
+      "XRC_VK_HALF_FX": "0"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_VK_HALF_FX": "1"
+   }
+  },
+  {
+   "id": "cutscene_blur",
+   "label": "Cutscene Blur",
+   "group": "Cutscenes",
+   "help": "The real-time cutscenes' depth of field and blur. Off keeps them sharp.",
+   "choices": [
+    {
+     "label": "On",
+     "set": {
+      "XRC_CUTSCENE_BLUR": "1"
+     }
+    },
+    {
+     "label": "Off",
+     "set": {
+      "XRC_CUTSCENE_BLUR": "0"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_CUTSCENE_BLUR": "1"
+   }
+  },
+  {
+   "id": "movie_colors",
+   "label": "Cutscene Colors",
+   "group": "Cutscenes",
+   "help": "Original is the PC release's washed-out look.",
+   "choices": [
+    {
+     "label": "Corrected",
+     "set": {
+      "XRC_MOVIE_COLORS": "corrected"
+     }
+    },
+    {
+     "label": "Original",
+     "set": {
+      "XRC_MOVIE_COLORS": "original"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_MOVIE_COLORS": "corrected"
+   }
+  },
+  {
+   "id": "movie_brightness",
+   "label": "Cutscene Brightness",
+   "group": "Cutscenes",
+   "help": "100 is the movies' own; black stays black.",
+   "slider": {
+    "key": "XRC_MOVIE_BRIGHTNESS",
+    "min": 50,
+    "max": 150,
+    "step": 5,
+    "format": "%d"
+   },
+   "defaults": {
+    "XRC_MOVIE_BRIGHTNESS": "100"
+   }
+  },
+  {
+   "id": "movie_contrast",
+   "label": "Cutscene Contrast",
+   "group": "Cutscenes",
+   "help": "100 is the movies' own.",
+   "slider": {
+    "key": "XRC_MOVIE_CONTRAST",
+    "min": 50,
+    "max": 150,
+    "step": 5,
+    "format": "%d"
+   },
+   "defaults": {
+    "XRC_MOVIE_CONTRAST": "100"
+   }
+  },
+  {
+   "id": "movie_saturation",
+   "label": "Cutscene Saturation",
+   "group": "Cutscenes",
+   "help": "100 is the movies' own; 0 would be black and white.",
+   "slider": {
+    "key": "XRC_MOVIE_SATURATION",
+    "min": 50,
+    "max": 150,
+    "step": 5,
+    "format": "%d"
+   },
+   "defaults": {
+    "XRC_MOVIE_SATURATION": "100"
+   }
+  },
+  {
+   "id": "sound",
+   "label": "Sound",
+   "group": "Audio & Controls",
+   "choices": [
+    {
+     "label": "On",
+     "set": {
+      "XRC_NO_AUDIO": "0"
+     }
+    },
+    {
+     "label": "Off",
+     "set": {
+      "XRC_NO_AUDIO": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_NO_AUDIO": "0"
+   }
+  },
+  {
+   "id": "vol_music",
+   "label": "Music Volume",
+   "group": "Audio & Controls",
+   "slider": {
+    "key": "XRC_VOL_MUSIC",
+    "min": 0,
+    "max": 200,
+    "step": 5,
+    "format": "%d"
+   },
+   "defaults": {
+    "XRC_VOL_MUSIC": "100"
+   }
+  },
+  {
+   "id": "vol_sfx",
+   "label": "Sound Effects Volume",
+   "group": "Audio & Controls",
+   "slider": {
+    "key": "XRC_VOL_SFX",
+    "min": 0,
+    "max": 200,
+    "step": 5,
+    "format": "%d"
+   },
+   "defaults": {
+    "XRC_VOL_SFX": "100"
+   }
+  },
+  {
+   "id": "vol_voice",
+   "label": "Voice Volume",
+   "group": "Audio & Controls",
+   "slider": {
+    "key": "XRC_VOL_VOICE",
+    "min": 0,
+    "max": 200,
+    "step": 5,
+    "format": "%d"
+   },
+   "defaults": {
+    "XRC_VOL_VOICE": "100"
+   }
+  },
+  {
+   "id": "mouse_sens",
+   "label": "Mouse Sensitivity",
+   "group": "Audio & Controls",
+   "help": "100 is the game's own.",
+   "slider": {
+    "key": "XRC_MOUSE_SENS",
+    "min": 20,
+    "max": 400,
+    "step": 10,
+    "format": "%d"
+   },
+   "defaults": {
+    "XRC_MOUSE_SENS": "100"
+   }
+  },
+  {
+   "id": "vibration",
+   "label": "Vibration",
+   "group": "Audio & Controls",
+   "help": "Controller rumble.",
+   "choices": [
+    {
+     "label": "On",
+     "set": {
+      "XRC_VIBRATION": "1"
+     }
+    },
+    {
+     "label": "Off",
+     "set": {
+      "XRC_VIBRATION": "0"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_VIBRATION": "1"
+   }
+  },
+  {
+   "id": "better_camera",
+   "label": "Better Camera",
+   "group": "Audio & Controls",
+   "help": "The field camera centred behind the party leader.",
+   "choices": [
+    {
+     "label": "Off",
+     "set": {
+      "XRC_BETTER_CAMERA": "0"
+     }
+    },
+    {
+     "label": "On",
+     "set": {
+      "XRC_BETTER_CAMERA": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_BETTER_CAMERA": "0"
+   }
+  },
+  {
+   "id": "camera_damping",
+   "label": "Camera Damping",
+   "group": "Audio & Controls",
+   "help": "Off: the camera follows at once, with no drift, lag or zoom.",
+   "choices": [
+    {
+     "label": "On",
+     "set": {
+      "XRC_CAMERA_DAMPING": "1"
+     }
+    },
+    {
+     "label": "Off",
+     "set": {
+      "XRC_CAMERA_DAMPING": "0"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_CAMERA_DAMPING": "1"
+   }
+  },
+  {
+   "id": "quick_shift",
+   "label": "Quick Paradigm Shift",
+   "group": "Gameplay",
+   "help": "Every paradigm shift is the short one: a battle's first no longer plays the long cinematic.",
+   "choices": [
+    {
+     "label": "Off",
+     "set": {
+      "XRC_QUICK_SHIFT": "0"
+     }
+    },
+    {
+     "label": "On",
+     "set": {
+      "XRC_QUICK_SHIFT": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_QUICK_SHIFT": "0"
+   }
+  },
+  {
+   "id": "accessorize",
+   "label": "Accessorize",
+   "group": "Gameplay",
+   "help": "Up to 7 accessories: each Crystarium accessory node opens one more slot, on the Equipment screen's second page (R3 / Page Down).",
+   "choices": [
+    {
+     "label": "Off",
+     "set": {
+      "XRC_ACCESSORIZE": "0"
+     }
+    },
+    {
+     "label": "On",
+     "set": {
+      "XRC_ACCESSORIZE": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_ACCESSORIZE": "0"
+   }
+  },
+  {
+   "id": "hardcore",
+   "label": "Hardcore Mode",
+   "group": "Gameplay",
+   "help": "A Game Over (or, with Any Character, any party member KO'd) goes straight to the title, and a battle cannot be retried from the pause menu.",
+   "choices": [
+    {
+     "label": "Off",
+     "set": {
+      "XRC_HARDCORE": "0"
+     }
+    },
+    {
+     "label": "Leader Dies -> Reset",
+     "set": {
+      "XRC_HARDCORE": "1"
+     }
+    },
+    {
+     "label": "Any Character Dies -> Reset",
+     "set": {
+      "XRC_HARDCORE": "2"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_HARDCORE": "0"
+   }
+  },
+  {
+   "id": "airship",
+   "label": "Airship (experimental, may crash)",
+   "group": "Gameplay",
+   "help": "Experimental, may crash. Once the Crystarium is at stage 10, Orphan's Cradle's portals take you back to earlier places and chapters (F1 in the game to return).",
+   "choices": [
+    {
+     "label": "Off",
+     "set": {
+      "XRC_AIRSHIP": "0"
+     }
+    },
+    {
+     "label": "On",
+     "set": {
+      "XRC_AIRSHIP": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_AIRSHIP": "0"
+   }
+  },
+  {
+   "id": "steam",
+   "label": "Steam Integration",
+   "group": "Other",
+   "help": "Achievements and Steam Cloud saves, while Steam runs.",
+   "choices": [
+    {
+     "label": "On",
+     "set": {
+      "XRC_NO_STEAM": "0"
+     }
+    },
+    {
+     "label": "Off",
+     "set": {
+      "XRC_NO_STEAM": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_NO_STEAM": "0"
+   }
+  },
+  {
+   "id": "mem",
+   "label": "Memory",
+   "group": "Other",
+   "help": "2 GB is what the original game had. Try it if something odd happens in one place.",
+   "choices": [
+    {
+     "label": "4 GB",
+     "set": {
+      "XRC_GUEST_2GB": "0"
+     }
+    },
+    {
+     "label": "2 GB",
+     "set": {
+      "XRC_GUEST_2GB": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_GUEST_2GB": "0"
+   },
+   "advanced": true
+  },
+  {
+   "id": "pads",
+   "label": "Gamepad Scanning",
+   "group": "Other",
+   "help": "At Start looks for controllers once, when the game starts.",
+   "choices": [
+    {
+     "label": "Always",
+     "set": {
+      "XRC_PAD_ONCE": "0"
+     }
+    },
+    {
+     "label": "At Start",
+     "set": {
+      "XRC_PAD_ONCE": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_PAD_ONCE": "0"
+   },
+   "advanced": true
+  }
+ ],
+ "system": {
+  "windows": {
+   "graphics": {
+    "vulkan": "1.0"
+   }
+  },
+  "linux": {
+   "glibc": "2.34",
+   "graphics": {
+    "vulkan": "1.0"
+   }
+  },
+  "macos": {
+   "version": "10.15"
+  }
+ }
 }

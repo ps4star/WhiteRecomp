@@ -2295,8 +2295,8 @@ Game: %s (ready)
 	 및 모드의 ZIP
 Airship / NG+
 	비공정 / NG+
-Airship / NG+:
-	비공정 / NG+:
+Airship:
+	비공정:
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
 	크리스타리움이 10단계가 되면 오펀스 크레이들의 포털로 그랑 펄스의 모든 지역에 갈 수 있습니다. F1 메뉴로 돌아옵니다
 Off: Orphan's Cradle's portals as in the game
@@ -2479,8 +2479,8 @@ Each enemy's Magic changed by up to this much
 	각 적의 마법 공격력이 최대 이만큼 변경
 it makes Windows Store (UWP) apps, not desktop programs: choose x86_64-w64-mingw32-clang.exe in the same folder
 	데스크톱 프로그램이 아닌 Windows 스토어(UWP) 앱을 만듭니다: 같은 폴더의 x86_64-w64-mingw32-clang.exe를 선택하세요
-Airship / NG+ (EXPERIMENTAL, MAY CRASH)
-	비공정 / NG+ (실험적, 충돌할 수 있음)
+Airship (EXPERIMENTAL, MAY CRASH)
+	비공정 (실험적, 충돌할 수 있음)
 Battle
 	전투
 Quick Paradigm Shift:
@@ -2495,3 +2495,201 @@ Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipmen
 	액세서리 최대 7개: 크리스타리움의 액세서리 노드마다 장비 화면 2페이지(R3 / Page Down)에 슬롯이 하나씩 열립니다
 Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)
 	끄기: 액세서리 최대 4개, 게임 그대로 (끄면 슬롯 5-7의 장비가 인벤토리로 돌아갑니다)
+Yes
+	예
+No
+	아니요
+Cannot write %s (%s): the link needs it. Is the disk full, or the folder blocked by an antivirus?
+	%s을(를) 쓸 수 없습니다(%s): 링크에 필요합니다. 디스크가 가득 찼거나 백신 프로그램이 폴더를 차단하고 있나요?
+Beside the launcher: %s
+	런처 옆: %s
+Chosen: %s
+	선택됨: %s
+From an earlier version: %s (Change... moves it)
+	이전 버전에서: %s ([변경...]으로 옮길 수 있음)
+The launcher's folder cannot be written, so: %s
+	런처 폴더에 쓸 수 없으므로: %s
+RecompLauncher's: %s
+	RecompLauncher 지정: %s
+Move Data Folder
+	데이터 폴더 이동
+Cannot read %s (%s).
+	%s을(를) 읽을 수 없습니다(%s).
+Cannot make the link %s again (-> %s): skipped.
+	링크 %s을(를) 다시 만들 수 없습니다(-> %s): 건너뜀.
+Cannot copy %s to %s (%s).
+	%s을(를) %s에 복사할 수 없습니다(%s).
+Copying: %.1f of %.1f GB
+	복사 중: %.1f / %.1f GB
+The data folder could not be moved.
+	데이터 폴더를 옮길 수 없습니다.
+Close the game first: it uses the data folder (its saves).
+	먼저 게임을 종료하세요: 게임이 데이터 폴더(세이브)를 사용 중입니다.
+RecompLauncher chooses this folder: change it there.
+	RecompLauncher가 이 폴더를 선택합니다: 그곳에서 변경하세요.
+The data folder is already %s.
+	데이터 폴더가 이미 %s입니다.
+Nothing to move
+	옮길 항목 없음
+%s is inside the data folder itself: choose a folder outside %s.
+	%s은(는) 데이터 폴더 안에 있습니다: %s 밖의 폴더를 선택하세요.
+%s is not empty: choose an empty folder, or one to put a new %s folder in.
+	%s이(가) 비어 있지 않습니다: 빈 폴더나 새 %s 폴더를 만들 폴더를 선택하세요.
+Cannot write in %s (no permission there?).
+	%s에 쓸 수 없습니다(권한이 없나요?).
+Moving the data folder (%d files, %.1f GB) from %s to %s.
+	데이터 폴더 이동 중(파일 %d개, %.1f GB): %s -> %s.
+Moved (renamed).
+	이동됨(이름 변경).
+The data folder stays at %s.
+	데이터 폴더는 %s에 그대로 있습니다.
+Cancelled: the data folder stays at %s.
+	취소됨: 데이터 폴더는 %s에 그대로 있습니다.
+The copy does not match (%d files, %d bytes; the folder has %d, %d): the data folder stays at %s.
+	복사본이 일치하지 않습니다(파일 %d개, %d바이트, 폴더에는 %d, %d): 데이터 폴더는 %s에 그대로 있습니다.
+Copied %d files (%.1f GB) and checked them.
+	파일 %d개(%.1f GB)를 복사하고 확인했습니다.
+Could not write %s beside the launcher (or in %s): the launcher would not find the new folder. Moving back.
+	%s을(를) 런처 옆(또는 %s)에 쓸 수 없습니다: 런처가 새 폴더를 찾지 못하게 됩니다. 원래 위치로 되돌립니다.
+%d settings that named files in it now name the new place.
+	이 폴더를 가리키던 설정 %d개가 이제 새 위치를 가리킵니다.
+%s rewritten: the game finds its saves and imports in the new place.
+	%s 다시 작성됨: 게임이 새 위치에서 세이브와 가져온 파일을 찾습니다.
+Could not rewrite %s: Build once to update it.
+	%s을(를) 다시 쓸 수 없습니다: 한 번 [빌드]하면 업데이트됩니다.
+The old folder %s could not be deleted entirely (a file in use?): delete it yourself once the game runs fine. The launcher uses the new one.
+	이전 폴더 %s을(를) 완전히 삭제하지 못했습니다(사용 중인 파일?): 게임이 정상적으로 실행되면 직접 삭제하세요. 런처는 새 폴더를 사용합니다.
+The old folder %s is deleted.
+	이전 폴더 %s을(를) 삭제했습니다.
+The data folder is now %s.
+	데이터 폴더가 이제 %s입니다.
+Data folder moved
+	데이터 폴더 이동됨
+the host address 7fff0000 is taken
+	호스트 주소 7fff0000이 이미 사용 중임
+Contents
+	내용물
+Folders with save files (.dat) for the game to take in too; the newest copy of each save wins
+	게임이 함께 불러올 세이브 파일(.dat)이 있는 폴더. 각 세이브는 가장 최신 사본이 사용됩니다
+Start a NEW GAME and pick HARD on the title screen; a HARD game's saves stay HARD. These set what HARD changes
+	NEW GAME을 시작하고 타이틀 화면에서 HARD를 선택하세요. HARD 게임의 세이브는 계속 HARD입니다. 아래 설정은 HARD의 변경 사항을 정합니다
+Choose where the launcher's data folder goes (an empty folder, or one to make it in)
+	런처 데이터 폴더의 위치를 선택하세요(빈 폴더 또는 데이터 폴더를 만들 폴더)
+*|All files
+	*|모든 파일
+%s could not start: %s
+	%s을(를) 시작할 수 없습니다: %s
+This Mac/PC's graphics driver (Vulkan; on macOS MoltenVK) refused what the launcher needs. Please report it with this text (also in %s).
+	이 Mac/PC의 그래픽 드라이버(Vulkan, macOS에서는 MoltenVK)가 런처에 필요한 기능을 거부했습니다. 이 텍스트와 함께 보고해 주세요(%s에도 있음).
+Hard Mode is built in now: no files are needed. Start a NEW GAME and pick HARD on the title screen; Features & Mods > Hard Mode sets what HARD changes.
+	이제 하드 모드가 내장되어 있어 파일이 필요 없습니다. NEW GAME을 시작하고 타이틀 화면에서 HARD를 선택하세요. 기능 및 모드 > Hard Mode (하드 모드)에서 HARD의 변경 사항을 설정합니다.
+Hard Mode is built in
+	하드 모드가 내장됨
+Scan Saves
+	세이브 검색
+Import Saves
+	세이브 가져오기
+no renderer works on this computer
+	이 컴퓨터에서 작동하는 렌더러가 없음
+its fonts could not be made (the renderer makes no textures)
+	글꼴을 만들 수 없음(렌더러가 텍스처를 만들지 못함)
+Saves
+	세이브
+Original Game's Saves:
+	원래 게임의 세이브:
+Close the game first: it uses its save folder.
+	먼저 게임을 종료하세요: 게임이 세이브 폴더를 사용 중입니다.
+Scan Saves counts the saves of the original game: Steam Cloud's and those in its own save folder. Import Saves copies them into this game's save folder; the originals are not changed. A save already here with the same name and contents is skipped; a newer one replaces this game's (kept first in a backup folder).
+	[세이브 검색]은 원래 게임의 세이브(Steam Cloud 및 자체 세이브 폴더)를 셉니다. [세이브 가져오기]는 이를 이 게임의 세이브 폴더로 복사하며, 원본은 변경되지 않습니다. 이름과 내용이 같은 세이브가 이미 있으면 건너뛰고, 더 최신 세이브는 이 게임의 세이브를 대체합니다(기존 세이브는 먼저 백업 폴더에 보관).
+This Game's Saves:
+	이 게임의 세이브:
+Open Save Folder
+	세이브 폴더 열기
+1 save, in the data folder
+	세이브 1개, 데이터 폴더에 있음
+%d saves, in the data folder
+	세이브 %d개, 데이터 폴더에 있음
+The only save folder the game reads and writes (in the data folder: Options > Launcher > Data Folder).
+	게임이 읽고 쓰는 유일한 세이브 폴더(데이터 폴더 안: 옵션 > 런처 > 데이터 폴더).
+Launcher
+	런처
+Data Folder:
+	데이터 폴더:
+Change…
+	변경…
+Open
+	열기
+RecompLauncher chooses this folder.
+	RecompLauncher가 이 폴더를 선택합니다.
+Close the game first: it uses this folder (its saves).
+	먼저 게임을 종료하세요: 게임이 이 폴더(세이브)를 사용 중입니다.
+The launcher's own files: unpacked sources and compiled objects, tools, imported mods, and the game's saves and settings. Change… moves all of it to another folder.
+	런처 자체 파일: 압축 해제된 소스와 컴파일된 오브젝트, 도구, 가져온 모드, 게임 세이브와 설정. [변경…]으로 전부 다른 폴더로 옮깁니다.
+The chain gauge stops at 600% (not 999.9%); a stagger adds 60% (not 100%); enemies that stagger above 600% stagger at 550%
+	체인 게이지가 600%에서 멈춤(999.9%가 아님). 브레이크 시 60% 추가(100%가 아님). 600%를 넘어야 브레이크되는 적은 550%에서 브레이크
+the build failed
+	빌드 실패
+the launcher's default
+	런처 기본값
+what an absent key means
+	없는 키의 의미
+Not scanned yet: Scan Saves looks for the original game's saves (Steam Cloud's and its own save folder)
+	아직 검색하지 않음: [세이브 검색]으로 원래 게임의 세이브(Steam Cloud 및 자체 세이브 폴더)를 찾습니다
+No saves of the original game found (Steam Cloud's folders and its own save folder)
+	원래 게임의 세이브를 찾을 수 없음(Steam Cloud 폴더 및 자체 세이브 폴더)
+Found %d saves: %d files in Steam Cloud's folders, %d in the original game's save folder
+	세이브 %d개를 찾았습니다: Steam Cloud 폴더에 파일 %d개, 원래 게임의 세이브 폴더에 %d개
+Cannot copy %s (%s).
+	%s을(를) 복사할 수 없습니다(%s).
+The copy of %s does not match it: not imported.
+	%s의 사본이 원본과 일치하지 않습니다: 가져오지 않음.
+Cannot put %s in place (%s).
+	%s을(를) 제자리에 놓을 수 없습니다(%s).
+Cannot make the game's save folder %s.
+	게임의 세이브 폴더 %s을(를) 만들 수 없습니다.
+The game's save folder: %s
+	게임의 세이브 폴더: %s
+No saves of the original game found.
+	원래 게임의 세이브를 찾을 수 없습니다.
+No saves to import
+	가져올 세이브 없음
+No saves of the original game found
+	원래 게임의 세이브를 찾을 수 없음
+Importing saves: %d of %d
+	세이브 가져오는 중: %d / %d
+the original game's save folder
+	원래 게임의 세이브 폴더
+%s: an older copy (%s, %s) skipped: a newer one was just imported.
+	%s: 이전 사본(%s, %s) 건너뜀: 더 최신 사본을 방금 가져왔습니다.
+%s: the game's is newer than %s's (%s): kept.
+	%s: 게임 쪽이 %s의 것보다 최신입니다(%s): 유지.
+%s: cannot keep the game's copy in %s first: not replaced.
+	%s: 먼저 게임 사본을 %s에 보관할 수 없습니다: 교체하지 않음.
+%s: replaced by %s's newer one (%s); the game's earlier one kept as %s.
+	%s: %s의 최신 사본(%s)으로 교체됨. 게임의 이전 사본은 %s(으)로 보관됨.
+%s: imported from %s (%s).
+	%s: %s에서 가져옴(%s).
+%d imported, %d replaced by newer ones, %d already here, %d kept (the game's newer), %d failed.
+	%d개 가져옴, %d개 최신 사본으로 교체, %d개 이미 있음, %d개 유지(게임 쪽이 최신), %d개 실패.
+Last import: %d imported, %d replaced, %d already here, %d kept, %d failed
+	마지막 가져오기: %d개 가져옴, %d개 교체, %d개 이미 있음, %d개 유지, %d개 실패
+Some saves could not be imported
+	일부 세이브를 가져올 수 없습니다
+Saves imported
+	세이브 가져오기 완료
+%s (%d folders looked in).
+	%s(폴더 %d곳 확인).
+Saves scanned
+	세이브 검색 완료
+Saves of the original game found
+	원래 게임의 세이브를 찾았습니다
+%d saves: %d files in Steam Cloud's folders, %d in the original game's save folder.
+	세이브 %d개: Steam Cloud 폴더에 파일 %d개, 원래 게임의 세이브 폴더에 %d개.
+This game only uses its own save folder. Import copies these saves into it (the originals are not changed). You can import later too: Options > Saves.
+	이 게임은 자체 세이브 폴더만 사용합니다. [가져오기]는 이 세이브들을 그 폴더로 복사합니다(원본은 변경되지 않음). 나중에 가져올 수도 있습니다: 옵션 > 세이브.
+Not Now
+	지금은 안 함
+The data folder was not moved
+	데이터 폴더를 옮기지 않았습니다
+It stays where it was: %s
+	원래 위치에 그대로 있습니다: %s

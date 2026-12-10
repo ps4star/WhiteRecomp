@@ -11,7 +11,8 @@ the converter; it is not linked with the launcher, the converter or the game).
   2. stb_truetype and stb_rect_pack by Sean Barrett (MIT license, or public domain)
   3. The fonts Noto Sans Regular, Noto Sans JP / TC / SC / KR (cut down) and Liberation Sans Bold (SIL Open Font License 1.1)
   4. FFmpeg's libavformat, libavcodec, libswresample and libavutil (GNU Lesser General Public License 2.1 or later)
-  5. macOS only: MoltenVK (Apache License 2.0), appended at the end of this file in the macOS release
+  5. MoltenVK (Apache License 2.0): macOS, appended at the end of this file in the macOS release; every launcher, for
+     the Cross-Compile tab's iOS / iPadOS target (cross/ios_arm64/, with its license as MoltenVK-LICENSE.txt)
   6. Windows only: the FFmpeg program, ffmpeg.exe (GNU General Public License version 3), which converts the movies
   7. The Linux ARM64 system files the Cross-Compile tab links with (GNU C Library: LGPL 2.1 or later; Linux kernel
      headers: GPL 2 with the syscall note; GCC's libgcc: GPL 3 with the GCC Runtime Library Exception; OpenSSL:
@@ -111,6 +112,9 @@ Liberation Sans Bold     Digitized data copyright (c) 2010 Google Corporation.
 Noto Sans JP, TC, SC, KR Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
                          (https://github.com/notofonts/noto-cjk). Cut down to the characters the launcher's
                          translations use (tools/font_subset); the launcher's Japanese, Chinese and Korean text.
+
+The game also carries Noto Sans Regular's ASCII glyphs as outlines (src/runtime/xrc_theme_glyphs.h, from the same
+font): the in-game options page's text when no HD GUI pack is installed.
 
 All are licensed under the SIL Open Font License, Version 1.1:
 

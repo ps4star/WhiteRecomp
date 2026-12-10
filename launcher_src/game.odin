@@ -19,7 +19,6 @@ movie_dir :: proc(dir: string) -> string {return pjoin({dir, "white_data", "movi
 is_game_dir :: proc(dir: string) -> bool {return dir != "" && file_exists(game_exe(dir))}
 
 // Steam's install folders (each with steamapps/)
-@(private = "file")
 steam_roots :: proc() -> [dynamic]string {
 	r := make([dynamic]string, context.temp_allocator)
 	home := os.get_env("HOME", context.temp_allocator)
@@ -39,7 +38,6 @@ steam_roots :: proc() -> [dynamic]string {
 }
 
 // Every Steam library: the roots, and the "path" entries of their steamapps/libraryfolders.vdf.
-@(private = "file")
 steam_libraries :: proc() -> [dynamic]string {
 	libs := make([dynamic]string, context.temp_allocator)
 	for root in steam_roots() {

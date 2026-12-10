@@ -41,8 +41,7 @@
 //                             XRC_VK_HALF_FX=0 in WhiteRecomp.cfg, no Build needed
 //   Anisotropic Filtering     On (the default) or Off: 16x anisotropic filtering (at most what the GPU has) on every
 //                             filtered mipmapped texture, not only where the game asks for it: XRC_VK_ANISO=16 in
-//                             WhiteRecomp.cfg, no Build needed (vk_d3d9.c sampler_for); Off in the Android preset
-//                             (a phone's memory bandwidth)
+//                             WhiteRecomp.cfg, no Build needed (vk_d3d9.c sampler_for)
 //   Steam Integration         On (the default) or Off: achievements, cloud saves (Windows: through
 //                             tools/steamhelper.exe; Linux x86-64, macOS: the player's own steamclient.so / .dylib;
 //                             Linux ARM64: tools/steamhelper_linux_x64 through FEX / Box64) and Steam's overlay (not macOS, ARM64),
@@ -90,44 +89,8 @@ max_pipe_threads :: proc() -> int {return clamp(os.get_processor_core_count() - 
 best_pipe_threads :: proc() -> int {return clamp(os.get_processor_core_count() / 2, 1, 8)}
 pipe_threads :: proc() -> int {return settings.pipe_threads == 0 ? best_pipe_threads() : clamp(settings.pipe_threads, 1, max_pipe_threads())}
 
-// The options a Build uses: the player's, for every target (an Android build too: the Cross-Compile tab's Use Android
-// Preset sets the Options tab to a phone's, apply_android_preset)
+// The options a Build uses: the player's, for every target (an Android build too: the Options tab as set)
 build_settings :: proc(spec: Build_Spec = {}) -> Settings {return settings}
-
-// Use Android Preset (the Cross-Compile tab, Android ARM64): the Options tab set for a phone -- 960x540, 60 fps, the
-// lowest graphics but shadows kept (512 shadows, anti-aliasing off, effects at half resolution), 4 GB of memory, -O1
-// and 2 pipeline build threads. Sound, cutscenes, tools and the rest stay
-// as they are. They are the Options tab's own settings afterwards (a Build for this computer uses them too), and a
-// built game's .cfg here is rewritten as an Options change would.
-ANDROID_RESOLUTION :: 1 // (960x540: RESOLUTIONS)
-ANDROID_FPS :: 60
-ANDROID_SHADOW_RES :: 512
-ANDROID_OPT_LEVEL :: 1
-ANDROID_PIPE_THREADS :: 2
-apply_android_preset :: proc() {
-	settings.resolution = ANDROID_RESOLUTION
-	settings.fps = ANDROID_FPS
-	settings.graphics = GRAPHICS_CUSTOM
-	settings.shadow_res = ANDROID_SHADOW_RES
-	settings.aa_taa = false
-	settings.aa_fsr = false
-	settings.aa_fsr4 = false
-	settings.aa_dlss = false
-	settings.aa_fxaa = true
-	settings.aa_quality = 1
-	settings.fx_full = false
-	settings.minimap_circle = false
-	settings.hud_adjusted = false
-	settings.hdr = false
-	settings.fullscreen = false
-	settings.aniso = false
-	settings.memory_2gb = false
-	settings.opt_level = ANDROID_OPT_LEVEL
-	settings.pipe_threads = ANDROID_PIPE_THREADS
-	save_settings()
-	gdir := game_out_dir()
-	if file_exists(pjoin({gdir, GAME_NAME + ".cfg"}, context.temp_allocator)) {_ = write_cfg(gdir)}
-}
 
 // the flags of every unit (pages and runtime): the host CPU, fast math, LTO, no Linux hardening
 // (a cross build, cross.odin: the chosen CPU, and the target's no-hardening flags: ARM64 Linux has branch protection, not CET)
@@ -152,6 +115,8 @@ common_flags :: proc(spec: Build_Spec = {}) -> []string {
 	if spec.cross == nil && ODIN_ARCH == .amd64 {append(&f, "-mrecip=none")}
 	if spec.cross != nil && spec.cross.android { 	// (a shared library: position-independent, only the activity's entry exported)
 		append(&f, "-fPIC", "-fvisibility=hidden", "-mbranch-protection=none", "-fno-stack-protector")
+	} else if spec.cross != nil && spec.cross.ios { 	// (iOS: position-independent, as every iOS program)
+		append(&f, "-fno-stack-protector")
 	} else if spec.cross != nil {
 		append(&f, "-fno-pie", "-mbranch-protection=none", "-fno-stack-protector")
 	} else {
@@ -172,6 +137,11 @@ link_option_flags :: proc(spec: Build_Spec = {}) -> []string {
 		// libraries -- Clang's runtime among them, by path: build_game.odin -- named outright: no default ones)
 		append(&f, "-shared", "-fuse-ld=lld", fmt.tprintf("--ld-path=%s", spec.lld), "-Wl,-z,max-page-size=16384", "-Wl,--no-undefined",
 		       "-u", "ANativeActivity_onCreate", "-nodefaultlibs", "-s")
+		if lto_on(spec) {append(&f, lto_flag(spec), fmt.tprintf("-O%d", clamp(build_settings(spec).opt_level, 0, 3)))}
+		return f[:]
+	}
+	if spec.cross != nil && spec.cross.ios { 	// (LLVM's Mach-O linker, ld64.lld -- cross.odin; the libraries: ios_build.odin ios_link_libs)
+		append(&f, "-fuse-ld=lld", fmt.tprintf("--ld-path=%s", spec.lld), "-Wl,-S")
 		if lto_on(spec) {append(&f, lto_flag(spec), fmt.tprintf("-O%d", clamp(build_settings(spec).opt_level, 0, 3)))}
 		return f[:]
 	}
@@ -249,7 +219,8 @@ runtime_option_flags :: proc(spec: Build_Spec = {}) -> []string {
 	append(&f, "-DXRC_FRAME_LIMIT=60")
 	// (an Android build never has the Debug & Profile Tools: no tracing, profiling or test hooks on a phone, whatever
 	// this computer's own build has)
-	if !settings.tools || (spec.cross != nil && spec.cross.android) {append(&f, "-DXRC_NO_TOOLS")}
+	if !settings.tools || (spec.cross != nil && (spec.cross.android || spec.cross.ios)) {append(&f, "-DXRC_NO_TOOLS")}
+	if spec.cross != nil && spec.cross.ios {append(&f, "-DXRC_IOS", "-DXRC_NO_MOVIES")} // (src/runtime/xrc_ios.c; movies: the game's Bink2, translated)
 	if settings.experimental {append(&f, "-DXRC_EXPERIMENTAL")}
 	return f[:]
 }
@@ -415,6 +386,7 @@ cfg_import :: proc() {
 	if v, ok := kv["XRC_VIBRATION"]; ok {settings.vibration = v != "0"}
 	if v, ok := kv["XRC_BETTER_CAMERA"]; ok {settings.better_camera = flag(v)}
 	if v, ok := kv["XRC_QUICK_SHIFT"]; ok {settings.quick_shift = flag(v)}
+	if v, ok := kv["XRC_HARDCORE"]; ok {n, nok := num(v); settings.hardcore = nok && n >= 1 && n <= 2 ? n : 0}
 	if v, ok := kv["XRC_ACCESSORIZE"]; ok {settings.accessorize = flag(v)}
 	if v, ok := kv["XRC_AIRSHIP"]; ok {settings.airship = flag(v)}
 	if v, ok := kv["XRC_CAMERA_DAMPING"]; ok {settings.camera_damping = v != "0"}

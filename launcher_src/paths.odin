@@ -1,7 +1,7 @@
 // Where the launcher keeps things, its settings, and finding programs.
-//   data dir:  Windows %LOCALAPPDATA%\ff13-launcher, macOS ~/Library/Application Support/ff13-launcher,
-//              Linux $XDG_DATA_HOME/ff13-launcher (~/.local/share/ff13-launcher)
-//              RECOMPLAUNCHER_DATA instead when set (RecompLauncher's folder for the game: recomplauncher.odin)
+//   data dir:  WhiteRecomp_data beside the launcher (since 12-09; Options > Data Folder can move it; an install from
+//              before keeps %LOCALAPPDATA%\ff13-launcher / ~/Library/Application Support/ff13-launcher /
+//              ~/.local/share/ff13-launcher until moved -- datadir.odin), RECOMPLAUNCHER_DATA when set
 //     src/     the bundled sources, unpacked by Build      obj/   their objects
 //     (the built game, WhiteRecomp / WhiteRecomp.exe with its WhiteRecomp.cfg, is beside the launcher: build_game.odin)
 //     cdrive/  the game's C: drive (its saves and settings: the install itself is mapped in, XRC_GAME_DIR)
@@ -23,19 +23,10 @@ PATH_SEP :: ";" when ODIN_OS == .Windows else ":"
 
 data_dir: string
 
+OLD_DATA_NAME :: "ff13-launcher" // (the data folder's name in the OS's app-data folder, before 12-09: datadir.odin)
+
 init_paths :: proc() {
-	base := ""
-	when ODIN_OS == .Windows {
-		base = os.get_env("LOCALAPPDATA", context.allocator)
-	} else when ODIN_OS == .Darwin {
-		base = pjoin({os.get_env("HOME", context.temp_allocator), "Library", "Application Support"})
-	} else {
-		base = os.get_env("XDG_DATA_HOME", context.allocator)
-		if base == "" {base = pjoin({os.get_env("HOME", context.temp_allocator), ".local", "share"})}
-	}
-	if base == "" {base = "."}
-	data_dir = pjoin({base, "ff13-launcher"}, context.allocator)
-	if d := recomplauncher_data(); d != "" {data_dir = strings.clone(d)} // (RecompLauncher's {data} for the game: everything in it -- recomplauncher.odin)
+	data_dir = data_dir_choose() // (datadir.odin: beside the launcher by default; RecompLauncher's when it runs us)
 	_ = os.make_directory_all(data_dir)
 }
 
@@ -134,6 +125,7 @@ Settings :: struct {
 	gpu:             string, // Options > Graphics > GPU: "" Auto (the best score), else a gpu.odin Gpu.id (XRC_VK_GPU in the .cfg)
 	translation:     string, // Features & Mods > Language > Translation: an imported pack's folder (translation.odin), "" none
 	save_dirs:       [dynamic]string, // Features & Mods > Save Folders: more folders whose .dat saves the game takes in (XRC_SAVE_DIRS; host_steam.c)
+	saves_asked:     bool, // the first start's offer of the original game's saves answered (saves.odin)
 	hd_on:           bool, // Features & Mods > HD Textures: On (XRC_HD_DIR in the .cfg: hd.odin), once a ZIP has been imported
 	button_icons:    bool, // Features & Mods > Better Button Icons: On (XRC_BUTTON_ICONS in the .cfg: buttons.odin), once the mod is imported
 	force_buttons:   int,  // Features & Mods > Force Console Buttons: 0 Auto (by the controllers), 1 Keyboard, 2 Generic Buttons (the game's own), 3 PS Buttons, 4 XB Buttons (XRC_FORCE_BUTTONS; hle_d3d9.c bbi_*)
@@ -162,6 +154,7 @@ Settings :: struct {
 	hdm_hide:         bool, // its Costume Weapons answer: the costumes without the gunblade / spear
 	boost:            bool, // Features & Mods > Boosters: F1-F4, F8 in the game turn each booster on and off (XRC_BOOST=1; ovr_game.c)
 	accessorize:      bool, // Features & Mods > Accessorize: Off (default; On: XRC_ACCESSORIZE=1 -- ovr_game.c acz_*: up to 7 accessories, the Equipment screen's second page; issue #58)
+	hardcore:         int, // Features & Mods > Hardcore Mode: 0 Off (default), 1 Leader Dies -> Reset, 2 Any Character Dies -> Reset (XRC_HARDCORE=N -- ovr_game.c hc_*: the game lost goes straight to the title)
 	quick_shift:      bool, // Features & Mods > Quick Paradigm Shift: Off (default; On: XRC_QUICK_SHIFT=1 -- ovr_game.c qs_live: a battle's first shift as short as the later ones)
 	airship:          bool, // Features & Mods > Airship: Off (default; On: XRC_AIRSHIP=1 -- ovr_game.c as_*: Orphan's Cradle's portals list Gran Pulse's areas once the Crystarium is at stage 10)
 	cross_target:    string, // the Cross-Compile tab's Target (cross.odin: a Cross_Target key; "": the first)
@@ -269,6 +262,8 @@ load_settings :: proc() {
 			settings.boost = v == "1"
 		case "quick_shift":
 			settings.quick_shift = v == "1"
+		case "hardcore":
+			if n, n_ok := strconv.parse_int(v); n_ok && n >= 0 && n <= 2 {settings.hardcore = n}
 		case "accessorize":
 			settings.accessorize = v == "1"
 		case "airship":
@@ -338,6 +333,8 @@ load_settings :: proc() {
 			settings.button_icons = v == "1"
 		case "force_buttons":
 			for id, k in FORCE_BUTTON_IDS {if v == id {settings.force_buttons = k}}
+		case "saves_asked":
+			settings.saves_asked = v == "1"
 		case "save_dir":
 			if v != "" {append(&settings.save_dirs, strings.clone(v))}
 		case "cross_target":
@@ -397,6 +394,7 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "fov %d\n", settings.fov)
 	fmt.sbprintf(&b, "boost %d\n", settings.boost ? 1 : 0)
 	fmt.sbprintf(&b, "quick_shift %d\n", settings.quick_shift ? 1 : 0)
+	fmt.sbprintf(&b, "hardcore %d\n", settings.hardcore)
 	fmt.sbprintf(&b, "accessorize %d\n", settings.accessorize ? 1 : 0)
 	fmt.sbprintf(&b, "airship %d\n", settings.airship ? 1 : 0)
 	if t := pad_map_text(settings); t != "" {fmt.sbprintf(&b, "pad_map %s\n", t)}
@@ -431,6 +429,7 @@ settings_text :: proc() -> string {
 	if settings.gpu != "" {fmt.sbprintf(&b, "gpu %s\n", settings.gpu)}
 	if settings.translation != "" {fmt.sbprintf(&b, "translation %s\n", settings.translation)}
 	for d in settings.save_dirs {fmt.sbprintf(&b, "save_dir %s\n", d)}
+	if settings.saves_asked {fmt.sbprintf(&b, "saves_asked 1\n")}
 	fmt.sbprintf(&b, "hd %d\n", settings.hd_on ? 1 : 0)
 	fmt.sbprintf(&b, "hard %s\n", hard_text(settings))
 	fmt.sbprintf(&b, "rando %s\n", rando_text(settings))

@@ -254,6 +254,26 @@ main :: proc() {
 			for l in task.log {fmt.println(l)}
 			os.exit(task.failed ? 1 : 0)
 		}
+		if a == "--scan-saves" || a == "--import-saves" { 	// (Options > Saves' Scan Saves / Import Saves, without a window: saves.odin)
+			task_start(a == "--scan-saves" ? "Scan Saves" : "Import Saves", a == "--scan-saves" ? saves_scan_task : saves_import_task)
+			thread_join_task()
+			for l in task.log {fmt.println(l)}
+			os.exit(task.failed ? 1 : 0)
+		}
+		if a == "--data-folder" { 	// (--data-folder: where the data folder is and why -- datadir.odin -- without a window)
+			fmt.println(data_dir_note())
+			os.exit(0)
+		}
+		if a == "--move-data" { 	// (--move-data DIR: Options > Data Folder > Change... with DIR picked, without a window)
+			i := 0
+			for x, k in os.args {if x == "--move-data" {i = k}}
+			if i + 1 >= len(os.args) {fmt.eprintln("usage: --move-data FOLDER"); os.exit(2)}
+			data_move_start(os.args[i + 1])
+			thread_join_task()
+			for l in task.log {fmt.println(l)}
+			fmt.println(data_dir_note())
+			os.exit(task.failed ? 1 : 0)
+		}
 		if a == "--gpus" { 	// (--gpus: the GPUs Options > GPU lists, their scores and Auto's pick, without a window)
 			gpu_scan_run()
 			for gp, k in gpus {fmt.printf("%d  %-9s %-14s score %8d  %s\n", k, gp.id, gp.kind, gp.score, gp.name)}
@@ -437,7 +457,7 @@ main :: proc() {
 	for !app.window.close_requested {
 		frame_start := time.tick_now()
 		win_events := iv.pump(app, &ctx)
-		if len(app.window.input) > 0 || win_events != {} || sync.atomic_load(&task.running) || confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || release_dialog == 1 || sync.atomic_load(&install_failed_dialog) == 1 || browser_is_open() {
+		if len(app.window.input) > 0 || win_events != {} || sync.atomic_load(&task.running) || confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || release_dialog == 1 || sync.atomic_load(&install_failed_dialog) == 1 || saves_prompt == 1 || sync.atomic_load(&move_failed_dialog) == 1 || browser_is_open() {
 			last_active = frame_start
 		}
 		mx, my := input.mouse_position(&ctx)
@@ -455,7 +475,7 @@ main :: proc() {
 			no_compiler_dialog = len(compilers_get()) == 0 && sync.atomic_load(&install_failed_dialog) != 1 ? 1 : 2 // (after a failed install: its own dialog)
 		}
 		pick_poll()
-		g.modal = confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || no_compiler_dialog == 1 || release_dialog == 1 || sync.atomic_load(&install_failed_dialog) == 1 || browser_is_open()
+		g.modal = confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || no_compiler_dialog == 1 || release_dialog == 1 || sync.atomic_load(&install_failed_dialog) == 1 || saves_prompt == 1 || sync.atomic_load(&move_failed_dialog) == 1 || browser_is_open()
 		_, wy := input.wheel(&ctx)
 		frame_wheel = int(wy * 3)
 		if !g.modal {log_scroll = max(0, log_scroll + frame_wheel)}
@@ -539,9 +559,9 @@ draw_window :: proc(g: ^Gui, w: ^platform.Window) {
 	case .Home:
 		draw_home(g, w, rest)
 	case .Game_Options:
-		draw_options(g, rest, false)
+		draw_options(g, w, rest, false)
 	case .Build_Options:
-		draw_options(g, rest, true)
+		draw_options(g, w, rest, true)
 	case .Cross:
 		draw_cross(g, rest)
 	case .Features:
@@ -559,6 +579,11 @@ draw_window :: proc(g: ^Gui, w: ^platform.Window) {
 	// (a newer release on GitHub: once nothing else is asked)
 	if release_dialog != 1 && !g.modal && update_dialog != 1 && no_compiler_dialog != 1 && sync.atomic_load(&install_failed_dialog) != 1 && !confirm_discard && !confirm_hd_discard && !confirm_hd_uninstall {_ = release_dialog_wanted()}
 	if release_dialog == 1 {draw_release_dialog(g)}
+	// (the first start: the original game's saves offered -- saves.odin -- once nothing else is asked)
+	asked := update_dialog == 1 || no_compiler_dialog == 1 || sync.atomic_load(&install_failed_dialog) == 1 || confirm_discard || confirm_hd_discard || confirm_hd_uninstall || release_dialog == 1 || sync.atomic_load(&move_failed_dialog) == 1
+	if saves_prompt < 0 && !asked && !sync.atomic_load(&task.running) {saves_prompt_decide()}
+	if saves_prompt == 1 && !asked {draw_saves_prompt(g)}
+	if sync.atomic_load(&move_failed_dialog) == 1 {draw_move_failed(g)}
 	if browser_is_open() {draw_browser(g, frame_wheel)}
 }
 
@@ -789,7 +814,7 @@ opt_after_head: bool // (no line over the row right under a heading)
 opt_drag: bool
 opt_grab: int
 
-draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
+draw_options :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect, build: bool) {
 	k := build ? 1 : 0
 	running := sync.atomic_load(&task.running)
 	active := !running
@@ -859,6 +884,26 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 	}
 
 	if !build {
+		// ---- Saves (saves.odin): the game's save folder -- the only one the game reads -- and the original game's saves,
+		// brought in by Import Saves (Scan Saves: counted)
+		section(g, oi, &row, "Saves")
+		{
+			whole, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Original Game's Saves:")
+			playing := sync.atomic_load(&game_running)
+			half := (ctrl.w - px(g, 8)) / 2
+			if button(g, {ctrl.x, ctrl.y, half, ctrl.h}, "Scan Saves", active) {task_start("Scan Saves", saves_scan_task)}
+			if button(g, {ctrl.x + half + px(g, 8), ctrl.y, ctrl.w - half - px(g, 8), ctrl.h}, "Import Saves", active && !playing) {task_start("Import Saves", saves_import_task)}
+			note_text(g, saves_scan_note(), note, DIM)
+			tooltip_zone(g, "saves_import", whole, playing ? "Close the game first: it uses its save folder." : "Scan Saves counts the saves of the original game: Steam Cloud's and those in its own save folder. Import Saves copies them into this game's save folder; the originals are not changed. A save already here with the same name and contents is skipped; a newer one replaces this game's (kept first in a backup folder).")
+		}
+		{
+			whole, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "This Game's Saves:")
+			n := saves_local_count_cached()
+			if button(g, ctrl, "Open Save Folder", true) {_ = make_dirs(saves_local_dir()); open_url(saves_local_dir())}
+			last := saves_last_get()
+			note_text(g, last != "" ? last : n == 1 ? "1 save, in the data folder" : trf("%d saves, in the data folder", n), note, DIM)
+			tooltip_zone(g, "saves_local", whole, "The only save folder the game reads and writes (in the data folder: Options > Launcher > Data Folder).")
+		}
 		// ---- Display
 		section(g, oi, &row, "Display")
 		// Aspect Ratio: which group of RESOLUTIONS the Resolution dropdown below shows (not saved: the resolution's own;
@@ -1240,6 +1285,19 @@ draw_options :: proc(g: ^Gui, r: ui.Rect, build: bool) {
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Profiler:")
 			if on, ch := toggle(g, ctrl, settings.profiler, active); ch {settings.profiler = on; changed = true; game_changed = true}
 			note_text(g, settings.profiler ? "On: F12 in the game starts and stops a capture; the report is saved beside the game" : "Off: F12 does nothing", note, DIM)
+		}
+		// ---- Launcher: the Data Folder (datadir.odin): where the sources, imports, saves and settings are. Change...
+		// moves it (a folder picked: the data folder goes there, or into a new one in it); Open shows it
+		section(g, oi, &row, "Launcher")
+		{
+			whole, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Data Folder:")
+			playing := sync.atomic_load(&game_running)
+			rl := data_dir_kind == .RecompLauncher
+			half := (ctrl.w - px(g, 8)) / 2
+			if button(g, {ctrl.x, ctrl.y, half, ctrl.h}, "Change…", active && !playing && !rl) {browse_for_data(w)}
+			if button(g, {ctrl.x + half + px(g, 8), ctrl.y, ctrl.w - half - px(g, 8), ctrl.h}, "Open", true) {data_dir_open()}
+			note_text(g, data_dir_note(), note, data_dir_kind == .Old || data_dir_kind == .Fallback ? WARN : DIM)
+			tooltip_zone(g, "datadir", whole, rl ? "RecompLauncher chooses this folder." : playing ? "Close the game first: it uses this folder (its saves)." : "The launcher's own files: unpacked sources and compiled objects, tools, imported mods, and the game's saves and settings. Change… moves all of it to another folder.")
 		}
 	}
 	if build {

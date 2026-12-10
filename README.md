@@ -26,7 +26,7 @@ Get the launcher for your system from the [Releases page](https://github.com/ps4
 
 Put the launcher in a folder of its own. **Build** creates the game beside it.
 
-The `WhiteRecomp-vN-windows-x64.zip`, `-linux-x64.tar.gz` and `-linux-arm64.tar.gz` files on the same page are these launchers packed for [RecompLauncher](https://recomplauncher.com), with its `recomplauncher.json`: there you pick your FINAL FANTASY XIII folder, RecompLauncher has WhiteRecomp build the game, and Play starts it.
+The `WhiteRecomp-vN-windows-x64.zip`, `-linux-x64.tar.gz` and `-linux-arm64.tar.gz` files on the same page are these launchers packed for [RecompLauncher](https://recomplauncher.com), with its `recomplauncher.json`: there you pick your FINAL FANTASY XIII folder, RecompLauncher has WhiteRecomp build the game, and Play starts it. The game also tells RecompLauncher when you earn one of the game's achievements (the same 35 as on Steam, with the same conditions), for RecompLauncher's own achievements; with Boosters on, a game counts as casual there.
 
 ## Quick start
 
@@ -42,7 +42,7 @@ The `WhiteRecomp-vN-windows-x64.zip`, `-linux-x64.tar.gz` and `-linux-arm64.tar.
 
 **As AppImage** (Linux launchers: the switch above **Build**). When it's on, Build makes one file, `WhiteRecomp-x86_64.AppImage` (or `-aarch64` on ARM64), instead of `WhiteRecomp` and its `WhiteRecomp.cfg`: the game, its settings and an icon packed into a single program you can keep anywhere. **Run** starts it. AppImages open through FUSE (`libfuse2` / `libfuse2t64`); without it, Run has the AppImage unpack itself to a temporary folder first. With `mksquashfs` installed (`squashfs-tools`) the AppImage is compressed (about a third of the size); without it, it's packed uncompressed.
 
-A **Build** compiles only what changed since the last one, so a second Build is much quicker than the first. Files an older launcher unpacked that this one no longer has are deleted. **Clear Cache** (left of Build) deletes everything the launcher and the game have stored: the whole data folder (`%LOCALAPPDATA%\ff13-launcher` on Windows, `~/Library/Application Support/ff13-launcher` on macOS, `~/.local/share/ff13-launcher` on Linux) -- the unpacked sources, the compiled objects, the tools, imported HD textures and an FFmpeg you put in `ffmpeg/` yourself -- and, beside the launcher, the built game with its `.cfg`, logs, crash reports and pipeline caches (nothing else in that folder), so the next Build starts over and compiles everything. Use it if a Build behaves strangely. After you update the launcher (a new version, or new downloads of the same version), it notices that your game was built by the older one and asks you to **Clear Cache and Build** -- do that, or the game keeps the old code and its bugs (Run reads **Rebuild to Run** until then). Kept: your saves (`cdrive`), the Android signing key, the mods you imported (Better Button Icons, Hard Mode, Body Sculpting and HD Models+: no need to import their ZIPs again; Body Sculpting's and HD Models+'s models are made again with their Apply button), and the launcher's settings (`settings.txt`, the language) only if every one of them is a setting this version has -- a file from an older version with an option that is gone or a value it no longer takes is deleted, and every setting goes back to its default. While a task runs, **Cancel** appears left of the buttons.
+A **Build** compiles only what changed since the last one, so a second Build is much quicker than the first. Files an older launcher unpacked that this one no longer has are deleted. **Clear Cache** (left of Build) deletes everything the launcher and the game have stored: the whole data folder (`WhiteRecomp_data` beside the launcher, or the folder shown under [Options > Launcher > Data Folder](#data-folder)) -- the unpacked sources, the compiled objects, the tools, imported HD textures and an FFmpeg you put in `ffmpeg/` yourself -- and, beside the launcher, the built game with its `.cfg`, logs, crash reports and pipeline caches (nothing else in that folder), so the next Build starts over and compiles everything. Use it if a Build behaves strangely. After you update the launcher (a new version, or new downloads of the same version), it notices that your game was built by the older one and asks you to **Clear Cache and Build** -- do that, or the game keeps the old code and its bugs (Run reads **Rebuild to Run** until then). Kept: your saves (`cdrive`), the Android signing key, the mods you imported (Better Button Icons, Body Sculpting and HD Models+: no need to import their ZIPs again; Body Sculpting's and HD Models+'s models are made again with their Apply button), and the launcher's settings (`settings.txt`, the language) only if every one of them is a setting this version has -- a file from an older version with an option that is gone or a value it no longer takes is deleted, and every setting goes back to its default (the game's folder is kept). While a task runs, **Cancel** appears left of the buttons.
 
 ## Requirements
 
@@ -64,11 +64,11 @@ A **Build** compiles only what changed since the last one, so a second Build is 
 macOS support is new and has not been run on a Mac yet. Reports of what works and what doesn't are very welcome.
 
 - **The game files:** FINAL FANTASY XIII on Steam is a Windows game, so Steam for macOS won't install it. Copy the `FINAL FANTASY XIII` folder from a Windows PC (or from a CrossOver or Whisky install of Steam), then pick it with **Browse…**.
-- **What Build makes:** a native game for your Mac (ARM64 on Apple silicon, x86-64 on Intel Macs) in `~/Library/Application Support/ff13-launcher/game`, not beside the launcher (nothing may be added inside a signed app). **Run** starts it.
+- **What Build makes:** a native game for your Mac (ARM64 on Apple silicon, x86-64 on Intel Macs) in the `game` folder of the launcher's data folder (`WhiteRecomp_data` beside the app; an older install keeps `~/Library/Application Support/ff13-launcher`), not beside the launcher (nothing may be added inside a signed app). **Run** starts it.
 - **A Mac app for the game:** each Build also puts **FINAL FANTASY XIII (WhiteRecomp).app** in `~/Applications`, with the game's icon. Start the game from there, Launchpad or Spotlight without opening the launcher (with no game built, it opens the launcher instead).
-- **Saves:** besides Steam's own folder (`~/Library/Application Support/Steam/userdata/<account>/292120/remote`), the game looks in CrossOver and Whisky bottles for the original game's saves when it starts (see Steam Cloud saves).
+- **Saves:** the game keeps its own (see [Saves](#saves)). **Import Saves** brings in the original game's from Steam's folders (`~/Library/Application Support/Steam/userdata/<account>/292120/remote`); saves from a CrossOver or Whisky bottle can be added as a [Save Folder](#save-folders).
 - **Graphics, sound and controllers:** the app carries MoltenVK (Vulkan on Apple's Metal) and SDL2, so there is nothing to install. Each Build copies both next to the built game, so the game keeps working if you move, update or delete the launcher's app.
-- **Not on macOS:** the Steam overlay, and the Debug & Profile Tools' profiler. Steam achievements and Steam Cloud work with Steam for Mac running.
+- **Not on macOS:** the Steam overlay, and the Debug & Profile Tools' profiler. Steam achievements work with Steam for Mac running.
 
 ## Options
 
@@ -79,15 +79,25 @@ The options are saved between sessions, on two tabs:
 
 ### In-game options menu
 
-Press **F1** in the game to open a menu of the game options and change them while you play. (For the first 5 seconds the game is on screen, a note at the top left reminds you: **F1** opens the menu and **F11** switches fullscreen. On Android it names the **OPTIONS** button and **LB + RB**.) **Up** and **Down** choose a row, **Left** and **Right** (or **Enter** and **Space**) change it, and **Escape** or **Backspace** close the menu. While it is open the game gets no keys. Changes apply at once, except the few marked with **\***, which apply the next time you start the game: turning **HDR** on or off, and switching **Anti-Aliasing** to or from FSR 3.1, FSR 4, DLSS or MSAA. Each change is saved to the game's settings, and the launcher picks it up the next time it starts or when the game exits.
+Press **F1** in the game (or **LB and RB together** on a controller) to open a page of the game options and change them while you play. It is drawn in the game's own menu style, with its font and button icons built in: no HD mod is needed (with HD Fonts & GUI installed, its sharper pictures are used). `XRC_MENU_STYLE=plain` in `WhiteRecomp.cfg` brings back the older plain box. (For the first 5 seconds the game is on screen, a note at the top left reminds you: **F1** opens the menu and **F11** switches fullscreen. On Android it names the **OPTIONS** button and **LB + RB**.) **Up** and **Down** choose a row, **Left** and **Right** (or **Enter** and **Space**) change it, and **Escape** or **Backspace** close the menu. On a controller, the d-pad or left stick moves and changes, **A** changes, and **B** or LB and RB again close it. The mouse works too: click a row to change it, or click or drag a slider. While it is open the game gets no keys. Changes apply at once, except the few marked with **\***, which apply the next time you start the game: turning **HDR** on or off, and switching **Anti-Aliasing** to or from FSR 3.1, FSR 4, DLSS or MSAA. Each change is saved to the game's settings, and the launcher picks it up the next time it starts or when the game exits.
 
-The menu has Display (fullscreen, stretch, minimap shape, HDR brightness), Graphics (frame rate, field of view, anti-aliasing, anisotropic filtering, effects resolution, shadows, GUI scale), Audio (sound on or off, music, sound effect and voice volumes), Controls (mouse sensitivity, vibration, better camera, camera damping, gamepad scanning), Gameplay (quick paradigm shift, airship) and Cutscenes (skipping, blur, colours, brightness, contrast, saturation). With **Boosters** on, their rows are in it too, and **F1** to **F4** and **F8** to **F10** still press them while the menu is open.
+The menu has Display (fullscreen, stretch, window size, minimap shape, HDR brightness), Graphics (frame rate, field of view, anti-aliasing, anisotropic filtering, effects resolution, shadows, GUI scale), Audio (sound on or off, music, sound effect and voice volumes), Controls (mouse sensitivity, vibration, better camera, camera damping, gamepad scanning), Gameplay (quick paradigm shift, airship) and Cutscenes (skipping, blur, colours, brightness, contrast, saturation). With **Boosters** on, their rows are in it too, and **F1** to **F4** and **F8** to **F10** still press them while the menu is open.
 
 The last row, **QUIT GAME**, closes the game. To make sure you meant it, the first press only asks (**QUIT GAME? PRESS AGAIN TO QUIT**) and a second press quits. Moving to another row or closing the menu cancels it. Quitting this way is the same as closing the window: save first, as the game itself does not save when it is closed.
 
-On Android, tap the **OPTIONS** button at the bottom centre of the screen (shown with the touch controls), or press **LB and RB together** on a controller. Tap a row to change it (tap its left third to step back), drag to scroll, and tap outside the menu to close it. On a controller, the d-pad or left stick moves and changes, **A** changes, and **B**, Back, Start or LB and RB again close it.
+On Android, tap the **options** button (three bars) at the top centre of the screen (shown with the touch controls), or press **LB and RB together**, on the touch controls or a controller. Tap a row to change it (tap its left third to step back), drag to scroll, and tap outside the menu to close it. On a controller, the d-pad or left stick moves and changes, **A** changes, and **B**, Back, Start or LB and RB again close it.
 
-The options are grouped as on the tabs: Display, Graphics, Audio & Controls, Cutscenes, Steam (Windows, Linux) and Performance on Game Options; Build on Build Options.
+The options are grouped as on the tabs: Saves, Display, Graphics, Audio & Controls, Cutscenes, Steam (Windows, Linux), Performance and Launcher on Game Options; Build on Build Options.
+
+### Saves
+
+The game reads and writes only its own save folder, in the launcher's data folder (`cdrive\Users\Player\AppData\Local\SquareEnix\FinalFantasyXIII\save`; **Open Save Folder** opens it, and its note says how many saves it holds). It doesn't look in Steam Cloud or the original game's save folder when it starts, and never writes there. To play on from saves made with the original game, bring them in once:
+
+- **Scan Saves** looks for them and counts them: Steam Cloud's copies in every Steam library and account (`Steam\userdata\<account>\<app>\remote`, and the `<app>` folder itself, where FINAL FANTASY XIII keeps them), and the original game's own save folder (`%LOCALAPPDATA%\SquareEnix\FinalFantasyXIII\save` on Windows, Proton's copy of it on Linux). Its log lists every save and where it is.
+- **Import Saves** copies them into the game's save folder, the newest copy of each first. A save of the same name and the same contents is skipped. A save of the same name with other contents replaces yours only if it is newer, and yours is kept first in `save_import_backup` beside the save folder. The originals are only read, and their dates are kept.
+- The first time the launcher starts with no saves in the game's folder and finds some of the original game's, it asks whether to import them.
+
+The game can't run while saves are imported (it uses that folder). To copy in saves from another folder each time the game starts, add it under [Features & Mods > Save Folders](#save-folders).
 
 ### Display
 
@@ -259,22 +269,7 @@ Takes effect the next time the game starts, with no Build needed.
 
 #### Steam Cloud saves
 
-With Steam Integration on and Steam Cloud enabled for your account and for FINAL FANTASY XIII (Steam's settings), the game keeps its save files (`ff13-00.dat` is Save Data 01, `ff13-01.dat` Save Data 02, and so on) in step with Steam Cloud:
-
-- When the game starts, a cloud save newer than the one on your computer is copied in. Saves made with the original game, or on another computer, show up under **Load Game**. A save on your computer that is newer than the cloud's is sent to the cloud.
-- Each time you save, the save goes to the cloud.
-- Whichever copy is replaced, the computer's or the cloud's, is kept first in `save_cloud_backup`, next to the game's `save` folder (`cdrive\Users\Player\AppData\Local\SquareEnix\FinalFantasyXIII`).
-
-When the game starts it also looks for saves outside the cloud, and copies in any that are newer than yours:
-
-- Steam's own folders: `Steam\userdata\<account>\<app>\remote`, the `<app>` folder, and the account folder. It checks every account and every app ID, so the Japan/Asia edition is covered whatever its ID. This includes a save file you put there by hand, which Steam itself doesn't list until it syncs it.
-- The original game's save folder: `%LOCALAPPDATA%\SquareEnix\FinalFantasyXIII\save` on Windows, and Proton's copy of it on Linux.
-- Wine prefixes on Linux and macOS: `~/.wine`, CrossOver and Whisky bottles (macOS), Bottles (Linux): the original game's save folder in them, and a Windows Steam's `userdata` there.
-- The folders you add under **Features & Mods > Save Folders**.
-
-A file counts as a save if it is named like `ff13-00.dat`, or if it is a `.dat` file of a save's exact size (300600 bytes); a renamed one becomes Save Data 01. A copied file counts as new from the moment it was copied, even though copying keeps the old "modified" date. The game's log lists every save it found and where.
-
-If Steam isn't running, saves found this way are still copied in, and the saves you make go into Steam's `remote` folder instead (an older copy there kept first in `save_cloud_backup`); Steam sends them to the cloud when it next starts. With Steam Cloud off in Steam's settings, or Steam Integration off, nothing is sent or written to Steam's folders. Steam uploads the saves when the game ends.
+The game no longer syncs with Steam Cloud: its saves stay in its own save folder (see [Saves](#saves)), and Steam Cloud's copies come in only with **Import Saves**. Starting the game with the environment variable `XRC_STEAM_CLOUD=sync` brings back the earlier behaviour: at each start, newer saves from Steam Cloud, Steam's folders and the original game's save folder are copied in, and each save you make is sent to Steam Cloud (`XRC_STEAM_CLOUD=pull`: copied in, nothing sent).
 
 ### Performance
 
@@ -288,6 +283,17 @@ How much memory the game can address.
 
 - **4GB (Recommended)** (default): the address space a 4 GB-patched exe gets.
 - **2GB:** what the original, unpatched exe gets.
+
+### Launcher
+
+#### Data Folder
+
+Where the launcher keeps its own files: the unpacked sources and compiled objects, its tools, the mods you imported, and the game's saves and settings (`cdrive`). A new install puts it in `WhiteRecomp_data` beside the launcher (where it can write; else in the system's folder for app data). A launcher that already had a data folder from an older version (`%LOCALAPPDATA%\ff13-launcher` on Windows, `~/Library/Application Support/ff13-launcher` on macOS, `~/.local/share/ff13-launcher` on Linux) keeps using it, saves included, until you move it.
+
+- **Change…** moves the whole data folder to another folder: into the folder you pick if it's empty, else into a new folder inside it. The launcher remembers the place in `WhiteRecomp_data_folder.txt` beside itself. If the move fails, nothing is lost: the dialog says why, and the old folder stays in use.
+- **Open** shows it in your file manager.
+
+Not while the game runs (it uses the saves there), and not under RecompLauncher, which chooses the folder itself.
 
 ### Build
 
@@ -355,14 +361,16 @@ Every Build also uses these, with no option to turn them off:
 
 ## Cross-Compile
 
-The **Cross-Compile** tab builds the game for another kind of computer than the one the launcher runs on, with the Options tab's options: **Linux ARM64** (a Raspberry Pi 4 or 5, an ARM laptop, Asahi Linux on an Apple-silicon Mac) or **Android ARM64** (phones, tablets, Android handhelds). It works from the Windows and the Linux launcher.
+The **Cross-Compile** tab builds the game for another kind of computer than the one the launcher runs on, with the Options tab's options: **Linux ARM64** (a Raspberry Pi 4 or 5, an ARM laptop, Asahi Linux on an Apple-silicon Mac), **Android ARM64** (phones, tablets, Android handhelds) or **iOS / iPadOS** (iPhone, iPad; new and not yet tried on a device). It works from the Windows and the Linux launcher.
 
 - **Target:** Linux ARM64 (64-bit ARM, glibc 2.35 or newer: Debian 12, Ubuntu 22.04, Raspberry Pi OS 12 and later), or Android ARM64 (Android 10 or newer, 64-bit ARM, Vulkan graphics).
 - **CPU:** **Any ARM64 CPU** (default) runs everywhere; choosing the device's CPU (Raspberry Pi 4, Raspberry Pi 5, Apple M1/M2, ...) is faster there, but that build needs that CPU or a newer one. For Android, **Any ARM64 phone** (default) runs everywhere; Cortex-A76 and Cortex-X1 suit 2019 and 2021 or later flagships.
 - **Needs:** Clang and LLVM's linker (lld). LLVM-MinGW and MSYS2's Clang on Windows come with lld; on Linux install it, e.g. `sudo apt install lld`. Everything for the target (its system headers and libraries, its FFmpeg) is packed in the launcher.
 - **Build for Linux ARM64** builds into the folder `WhiteRecomp-linux-arm64` beside the launcher. Copy that folder to the ARM64 computer, put (or link) your `FINAL FANTASY XIII` folder inside it, and run `./WhiteRecomp` there. Its `README.txt` has the steps. That computer needs Vulkan drivers and SDL2 (e.g. `sudo apt install libsdl2-2.0-0 mesa-vulkan-drivers`). Convert the cutscenes on a Windows PC first: they travel with the game folder.
 - **As AppImage** (Linux targets: the switch above the Build button). When it's on, the Linux build is one file, `WhiteRecomp-aarch64.AppImage`, in that folder (with a `README.txt`) instead of the program, its `.cfg` and `cdrive`. Copy the AppImage to the other computer, put (or link) your `FINAL FANTASY XIII` folder next to it, `chmod +x` it and run it. Saves go in `cdrive/` next to the AppImage. It needs FUSE there to open (`sudo apt install libfuse2`, or `libfuse2t64`), or start it with `--appimage-extract-and-run`. It's compressed when this computer has `mksquashfs` (squashfs-tools; Linux and macOS), else packed uncompressed (the Windows launcher always does that).
-- **Build for Android ARM64** makes `WhiteRecomp.apk` in the folder `WhiteRecomp-android-arm64` beside the launcher. No Android SDK or Java is needed: the launcher writes and signs the APK itself, with a key it makes the first time (`android_key.bin` and `android_cert.der` in its data folder; keep them, since Android installs an update over the app only when it's signed by the same key). Install the APK on the device, copy your `FINAL FANTASY XIII` folder to the device's internal storage or to the top of a microSD card (the game looks on every card and USB drive; anywhere else, put the folder's full path, e.g. `/storage/1234-ABCD/Games/FINAL FANTASY XIII`, in `Android/data/com.whiterecomp.ff13/files/game_dir.txt`), start the app and allow access to your files. Until the game folder is found, the app shows a screen that says where the folder must go, whether it has access to your files (tap the screen to open that setting), and if a folder of that name is in the wrong place (for example one level too deep); it checks again every second and starts the game as soon as the folder is there. The folder's `README.txt` has the steps. Cutscenes play through Android's own video decoder (convert the movies on a PC first, with Convert Movies: the `.mp4` files go with the game folder). Copying the `.mp4` files without the large `.wmp` movie files works too, and so does a folder with its `.wmp` files whole and no `.mp4` files (the game then plays the `.wmp` files itself). It has **on-screen touch controls**: A, B, **0** (pause: the controller's Start) and **1** (select / skip: Back), and two analog sticks. Put a finger down anywhere else on the left half of the screen and a stick appears there, a ring with a knob that follows your finger: that's the left stick (moving). Do the same on the right half for the right stick (the camera). The controls hide as soon as you use a game controller and come back when you touch the screen. `XRC_TOUCH=0` in the device's `ff13.cfg` turns them off (a touch is then the mouse). A game controller, or a keyboard and mouse, work too. The APK is built with the Options tab's options as set, packed in it. **Use Android Preset** (on the Cross-Compile tab, with Android ARM64 chosen) sets them for a phone: 960x540, 60 fps, 512 shadows (the lowest that keeps them), anti-aliasing off, effects at half resolution, 4 GB of memory, optimization level -O1 and 2 Pipeline Build Threads; sound, cutscenes and the rest stay as they are. These become the Options tab's settings, so a Build for your PC uses them too until you change them back; an `ff13.cfg` in `Android/data/com.whiterecomp.ff13/files` on the device overrides them.
+- **Build for Android ARM64** makes `WhiteRecomp.apk` in the folder `WhiteRecomp-android-arm64` beside the launcher. No Android SDK or Java is needed: the launcher writes and signs the APK itself, with a key it makes the first time (`android_key.bin` and `android_cert.der` in its data folder; keep them, since Android installs an update over the app only when it's signed by the same key). Install the APK on the device, copy your `FINAL FANTASY XIII` folder to the device's internal storage or to the top of a microSD card (the game looks on every card and USB drive; anywhere else, put the folder's full path, e.g. `/storage/1234-ABCD/Games/FINAL FANTASY XIII`, in `Android/data/com.whiterecomp.ff13/files/game_dir.txt`), start the app and allow access to your files. Until the game folder is found, the app shows a screen that says where the folder must go, whether it has access to your files (tap the screen to open that setting), and if a folder of that name is in the wrong place (for example one level too deep); it checks again every second and starts the game as soon as the folder is there. The folder's `README.txt` has the steps. Cutscenes play through Android's own video decoder (convert the movies on a PC first, with Convert Movies: the `.mp4` files go with the game folder). Copying the `.mp4` files without the large `.wmp` movie files works too, and so does a folder with its `.wmp` files whole and no `.mp4` files (the game then plays the `.wmp` files itself). It has **on-screen touch controls**, round see-through buttons: **LB** with **LT** under it at the top left, **RB** with **RT** at the top right (LT and RT pressed fully), a top-centre row of **L3**, **1** (select / skip: Back), the **options** button (three bars: the in-game options menu), **0** (pause: Start) and **R3**, and the **Y / X / B / A** diamond at the bottom right. Put a finger down anywhere else on the left half of the screen and a stick appears there, a ring with a knob that follows your finger: that's the left stick (moving). Do the same on the right half for the right stick (the camera). They keep clear of the screen's camera cut-out and rounded corners. The controls hide as soon as you use a game controller and come back when you touch the screen. `XRC_TOUCH=0` in the device's `ff13.cfg` turns them off (a touch is then the mouse). A game controller, or a keyboard and mouse, work too. The APK is built with the Options tab's options as they are, packed in it; for a phone, lower settings suit (for example 960x540, 512 shadows, anti-aliasing off, effects at half resolution, 2 Pipeline Build Threads). An **FPS** above 60 asks a phone with a faster display for that refresh rate. An `ff13.cfg` in `Android/data/com.whiterecomp.ff13/files` on the device overrides the options.
+
+- **Build for iOS / iPadOS** (new: **not tested on an iPhone or iPad yet**; reports welcome) makes `WhiteRecomp.ipa` in the folder `WhiteRecomp-ios-arm64` beside the launcher, for iOS / iPadOS 15 or newer on a device with 4 GB of memory or more (iPhone XS / XR, iPad 8th generation and later). It needs **Apple's iPhoneOS SDK**, which may not be passed around, so the launcher doesn't carry it: put an `iPhoneOS*.sdk` folder in the data folder's `ios_sdk` folder or beside the launcher (on a Mac, Xcode's is found by itself). MoltenVK (Vulkan on Metal) comes with the launcher, and the app is signed by the launcher itself, ad hoc. Install it with a sideloading tool (AltStore, SideStore, Sideloadly, or TrollStore where it works), which signs it again with your Apple ID; keep the two entitlements it asks for (more memory, a larger address space). Open the app once, then copy your `FINAL FANTASY XIII` folder into its folder (Files app > On My iPhone / iPad > WhiteRecomp, or from a computer); the game starts by itself once it's there. Cutscenes play from the game's own movie files (Bink2), so keep them whole. Touch controls as on Android, and Xbox, PlayStation and MFi controllers work. The folder's `README.txt` has the steps.
 
 ## Features & Mods
 
@@ -394,9 +402,9 @@ The PlayStation 3 release's cutscenes are sharper than the PC's: the PC's were m
 
 ### Save Folders
 
-More folders to look for saves in, each time the game starts: the `.dat` save files directly in each folder (not its subfolders) are copied in when they are newer than yours, as Steam's are (see Steam Cloud saves). **Add Folder…** adds one; each has a remove button.
+More folders to look for saves in, each time the game starts: the `.dat` save files directly in each folder (not its subfolders) are copied in when they are newer than yours (the one replaced is kept first in `save_cloud_backup`). **Add Folder…** adds one; each has a remove button.
 
-If the game's own save folder can't be used (it can't be opened or written, or a save can't be copied into it), the game reads each save where it was found instead: the newest copy of each, from Steam's folders, these folders and the original game's folder (any that don't exist are skipped). New saves then go into the original game's save folder (`%LOCALAPPDATA%\SquareEnix\FinalFantasyXIII\save` on Windows), or else the first of these folders that isn't one of Steam's. The game's log says when this happens.
+If the game's own save folder can't be used (it can't be opened or written, or a save can't be copied into it), the game reads each save where it was found instead: the newest copy of each, from these folders (any that don't exist are skipped). New saves then go into the first of these folders that can be written and isn't one of Steam's. The game's log says when this happens.
 
 **On Android** the app's own folder (`Android/data/com.whiterecomp.ff13`) can't be written, and on newer Androids not even read, by the phone's file manager or a PC over USB. So the game also keeps a copy of every save in **`WhiteRecomp Saves`** at the top of the internal storage, updated each time you save, for copying saves off the phone. To bring saves to the phone (`ff13-00.dat`, `ff13-01.dat` ... from a PC), put them in that folder, at the top of the internal storage or in `Download`. The next time the game starts, it takes in each one that is newer than its own copy (the one it replaces is kept in `save_cloud_backup`). This needs the access to your files that the app asks for at its first start.
 
@@ -428,25 +436,33 @@ The [Console Button Prompts](https://www.nexusmods.com/finalfantasy13/mods/60) m
 
 ### Hard Mode
 
-The [Gameplay Tweaks](https://www.nexusmods.com/finalfantasy13/mods/5) mod's **Hard Mode** files (version 1.16), for harder battles. On the Features & Mods tab, under **Hard Mode**:
+Harder battles, built in: nothing to download or import. Start a **NEW GAME** and pick **HARD MODE** on the title screen, below NORMAL and EASY. A HARD game stays HARD: its saves are marked, and loading one makes battles hard again; other saves play as the game ships.
 
-- **Get** opens the mod's page on Nexus Mods (download its **Hard Mode** ZIP from the Files tab).
-- **Import ZIP…** picks the ZIP and keeps the mod's text files (a second; the mod's own tools are not run, and nothing else from Gameplay Tweaks is needed).
-- Each of the mod's options gets its own setting, **Off** by default. **Preset** sets them all at once to one of the mod's ReadMe suggestions: **Harder Normal** (Faster Enemy ATB +30%, Chain Bonus Limit 600%, Enemy HP +50%), **Easy Hard** (that plus Enemy Strength & Magic +20%), **Hard** (Faster Enemy ATB +50%, Chain Bonus Limit, Enemy HP +75%, Enemy Strength & Magic +20%, Stagger Time -25%) or **Everything** (every option at its hardest).
-  - **Faster Enemy ATB:** +30% or +50%. Enemies' ATB gauges fill faster, so they act more often.
-  - **Chain Bonus Limit:** 600%. The chain gauge stops at 600% instead of 999.9%, and a stagger adds 60% instead of 100%.
-  - **Enemy HP:** +50% (option 1) or +75% (option 2), mostly for enemies under 100,000 HP. Option 2 also gives +25% at 100,000 HP, down to +10% from 1,000,000.
-  - **Enemy Strength & Magic:** +20% (option 1) or +35% (option 2) to each enemy's favored stat. Enemies with balanced stats get +15% or +25% to both.
-  - **Enemy Stagger Gauge:** each attack fills it half as much, so staggers take longer.
-  - **Stagger Time:** a stagger lasts at most 33.75 seconds instead of 45.
-  - **Vercingetorix Poison:** Mission 64's Vercingetorix resists Poison more (it is not immune).
-  - **Fewer Character HP:** about 20% less HP from Crystarium levels 1 to 8 (about 10% less by the end of the game).
-- Changes take effect the next time the game starts; no Build needed. All Off is the game as it ships, and saves work either way.
-- Your game files are not changed. The launcher reads the battle tables from the game's archives (from the HD copies when HD Textures is on), applies the mod's changes, and keeps the changed tables in its data folder (`mods`, under a megabyte). The game reads them from there. Turning HD Textures on or off, or an update of the game, is handled by itself the next time the launcher writes the game's settings (open the launcher and change any option, or Build).
+What HARD changes is set on the Features & Mods tab, under **Hard Mode**. The options follow the [Gameplay Tweaks](https://www.nexusmods.com/finalfantasy13/mods/5) mod's Hard Mode (version 1.16); none of its files are needed. **Preset** sets them all at once to one of that mod's ReadMe suggestions: **Harder Normal** (Faster Enemy ATB +30%, Chain Bonus Limit 600%, Enemy HP +50%), **Easy Hard** (that plus Enemy Strength & Magic +20%), **Hard** (the default: Faster Enemy ATB +50%, Chain Bonus Limit, Enemy HP +75%, Enemy Strength & Magic +20%, Stagger Time -25%) or **Everything** (every option at its hardest).
+
+- **Faster Enemy ATB:** +30% or +50%. Enemies' ATB gauges fill faster, so they act more often.
+- **Chain Bonus Limit:** 600%. The chain gauge stops at 600% instead of 999.9%, and a stagger adds 60% instead of 100%; enemies whose stagger point is above 600% stagger at 550%.
+- **Enemy HP:** +50% (option 1) or +75% (option 2), mostly for enemies under 100,000 HP. Option 2 also gives +25% at 100,000 HP, down to +10% from 1,000,000.
+- **Enemy Strength & Magic:** +20% (option 1) or +35% (option 2) to each enemy's favored stat. Enemies with balanced stats get +15% or +25% to both.
+- **Enemy Stagger Gauge:** each attack fills it half as much, so staggers take longer.
+- **Stagger Time:** a stagger lasts at most 33.75 seconds instead of 45.
+- **Vercingetorix Poison:** Mission 64's Vercingetorix resists Poison more (it is not immune).
+
+The changes are made in memory while a HARD game is loaded, and undone exactly when you load a normal one; your game files are not changed. They take effect the next time the game starts. The mod's "Fewer Character HP" option is not offered. Hard Mode used to be imported from the mod's ZIP: that's no longer needed (importing it now just says it's built in).
+
+### Hardcore
+
+**Hardcore Mode** on the Features & Mods tab, for any game (NORMAL, EASY or HARD):
+
+- **Off** (default): a Game Over offers Restart, as in the game.
+- **Leader Dies -> Reset:** a Game Over goes straight to the title screen: no Restart. Your progress since your last save is lost.
+- **Any Character Dies -> Reset:** the same as soon as any party member is KO'd, even in the middle of a battle that could still be won.
+
+With either one on, the pause menu's **Retry** (restart the battle) is blocked too. Your saves are never deleted or changed: Hardcore only takes away the second chances inside a play session. It applies the next time the game starts.
 
 ### Randomizer
 
-Shuffles the game's progression, battles and economy from a **seed**, for a new playthrough every time. Nothing from outside the game is needed, and the game's files are never changed: like Hard Mode, the launcher writes changed copies of the game's tables next to its other mods each time the game's settings are saved, and the game reads those instead. Turning the Randomizer off (or every feature off) removes those copies, so the game is exactly as it ships again. On the Features & Mods tab, under **Randomizer**:
+Shuffles the game's progression, battles and economy from a **seed**, for a new playthrough every time. Nothing from outside the game is needed, and the game's files are never changed: the launcher writes changed copies of the game's tables next to its other mods each time the game's settings are saved, and the game reads those instead. Turning the Randomizer off (or every feature off) removes those copies, so the game is exactly as it ships again. On the Features & Mods tab, under **Randomizer**:
 
 - **Randomizer** turns it on (it's off by default). Its options appear below it while it's on. Start a **New Game** with it: a save made earlier still loads, but what it already has (nodes bought, treasures opened) came from the original game.
 - **Seed:** the same seed with the same options always makes the same game, so you can share both (or race). **New** makes a new seed, **Copy** puts it on the clipboard, **Paste** takes one from it (1 to 8 hexadecimal digits).
@@ -476,7 +492,7 @@ Shuffles the game's progression, battles and economy from a **seed**, for a new 
   - **Music:** the game's music tracks traded among the scenes. The victory fanfare, the results jingle and the Game Over music stay.
 - **Spoiler Log: Open Folder** opens the launcher's `mods` folder, where `randomizer_spoiler.txt` lists the seed, the features on and what moved where, by the game's internal names.
 
-The options can't change while the game runs: the game reads the changed tables, so they wait until it closes. With Hard Mode on as well, Hard Mode's changes apply first and the Randomizer works on the result. Not randomized: the order of roles and Crystarium stages (the story's scripts unlock them) and how long a stagger lasts.
+The options can't change while the game runs: the game reads the changed tables, so they wait until it closes. In a HARD game, Hard Mode changes only the battle values the Randomizer left as they were. Not randomized: the order of roles and Crystarium stages (the story's scripts unlock them) and how long a stagger lasts.
 
 ### HD Models+
 
@@ -489,7 +505,7 @@ The [FF XIII HD Models Plus](https://www.nexusmods.com/finalfantasy13/mods/11) m
 - **Costume Weapons:** On shows Lightning's gunblade and Fang's spear on their costume models, Off hides them (the mod's own question).
 - **Apply HD Models** makes the models: it runs the mod's models tool (through Wine on Linux and macOS) for the characters you set, as the mod's scripts do. It first copies the game's original character models out of the game's archives (about 100 MB in the launcher's data folder, as the mod's own setup keeps), so a game whose models another mod already changed in its files is refused: restore them first (Steam: Verify integrity of game files). After you change a choice, the note under the button says to Apply again.
 - **HD Models+ On/Off** switches between those models and the game's. It turns on by itself after an Apply. No Build needed; it takes effect the next time the game starts.
-- Your game files are not changed: the models are kept in the launcher's data folder and the game reads them from there, as with Hard Mode. With Body Sculpting on, a character it sculpted uses its sculpted models.
+- Your game files are not changed: the models are kept in the launcher's data folder and the game reads them from there. With Body Sculpting on, a character it sculpted uses its sculpted models.
 
 ### Body Sculpting
 
@@ -501,13 +517,13 @@ The [FF XIII Body Sculpting](https://www.nexusmods.com/finalfantasy13/mods/19) m
 - The mod's other choice, Lightning's HQ or normal hair, follows her HD Models+ setting: **Ultimate, Normal Hair** (or **High Quality, Normal Hair**) gives the normal hair, anything else the HQ hair.
 - **Apply Sculpting** makes the models: it runs HD Models+'s models tool (through Wine on Linux and macOS) on the shapes you picked, the same way the mod's own scripts do, and makes each sculpted character's whole Ultimate model set, as HD Models+'s Ultimate does. A character takes about a minute. A character left as is everywhere keeps its HD Models+ choice. After you change a choice (or Lightning's HD Models+ hair), the note under the button says to Apply again.
 - **Body Sculpting On/Off** switches between the sculpted models and the game's (or HD Models+'s). It turns on by itself after an Apply. No Build needed; it takes effect the next time the game starts. A sculpted character uses its sculpted models whatever its HD Models+ setting is.
-- Your game files are not changed: the sculpted models are kept in the launcher's data folder and the game reads them from there, as with Hard Mode.
+- Your game files are not changed: the sculpted models are kept in the launcher's data folder and the game reads them from there.
 
 ### Boosters
 
 For a quicker or easier playthrough. Turn on **Boosters** on the Features & Mods tab, and in the game the keys F2 to F4 and F8 to F10 switch each booster on and off. F1 opens the in-game options menu; press F1 again in it to go to the Game Speed slider (the other keys work there too). Each one starts off, and any of them can be switched back off at any time. When you press a key, the boosters' states show at the top left of the screen for a few seconds. While Boosters is on, F1 to F4 and F8 to F10 do nothing else in the game (with the launcher's Profiler on, F10 stays the profiler's key).
 
-The boosters also have rows at the bottom of the in-game options menu (**F1** opens it, and **F1** to **F4** and **F8** to **F10** still press the boosters while it is open). On Android, the **OPTIONS** button and **LB and RB together** on a controller open that menu: tap a booster's row, or choose it and press **A**, to switch it. See [In-game options menu](#in-game-options-menu).
+The boosters also have rows at the bottom of the in-game options menu (**F1** opens it, and **F1** to **F4** and **F8** to **F10** still press the boosters while it is open). On Android, the **options** button and **LB and RB together** open that menu: tap a booster's row, or choose it and press **A**, to switch it. See [In-game options menu](#in-game-options-menu).
 
 - **F1, Game Speed:** a slider from **1x** to **8x** in steps of 0.25x: in the in-game menu (F1, then F1 again), **Left** and **Right** change it. The game runs that many times as fast: battles, the field and scenes the engine plays. Movies and voices play at their usual speed, and the play time on your save counts real time.
 - **F2, Max Stats:** in battle the party has 99,999 HP and 9,999 Strength and Magic. Only the battle's copy changes: the Crystarium and the Status menu show your real stats. Switched off during a battle, the party's real stats come back at once, and their HP keep the same share of the max HP.
@@ -521,15 +537,12 @@ The boosters also have rows at the bottom of the in-game options menu (**F1** op
 
 A battle's first paradigm shift normally plays a long cinematic, one character at a time; the later shifts are short, all three at once. Turn on **Quick Paradigm Shift** on the Features & Mods tab (off by default) and every shift is the short one, the first of a battle too. No rebuild needed; also in the in-game menu (F1 > Gameplay), where it takes effect at once.
 
-### Airship and New Game Plus (experimental)
+### Airship (experimental)
 
-**Experimental: may crash.** Keep a save from before you use them. Turn on **Airship** on the Features & Mods tab (off by default; no rebuild needed).
+**Experimental: may crash.** Keep a save from before you use it. Turn on **Airship** on the Features & Mods tab (off by default; no rebuild needed).
 
-- **Airship:** after the story, once the Crystarium is at **stage 10**, the portals in **Orphan's Cradle** list places to revisit. The Narthex portal offers The Narthex, The Seventh Ark and **chapter visits** to chapters 1 to 10, the Gran Pulse portal the chapter 11 areas, and the Edenhall portal Edenhall and chapter 12's parts. Your party, stats and items are kept on a visit, and you can change the Battle Team at any time. A save made during a chapter visit holds your real post-game save.
+- After the story, once the Crystarium is at **stage 10**, the portals in **Orphan's Cradle** list places to revisit. The Narthex portal offers The Narthex, The Seventh Ark and **chapter visits** to chapters 1 to 10, the Gran Pulse portal the chapter 11 areas, and the Edenhall portal Edenhall and chapter 12's parts. Your party, stats and items are kept on a visit, and you can change the Battle Team at any time. A save made during a chapter visit holds your real post-game save.
 - **F1 > Return to Orphan's Cradle** takes you back (shown once the portals are unlocked, away from Orphan's Cradle).
-- **New Game Plus:** with Airship on, the title screen's New Game has a third choice. All six characters are in the party from chapter 1, the Battle Team can be changed from the first field, the Crystarium is at stage 10, and every shop and Eidolon is open.
-  - Any character can lead and any team can be used. When a scene needs a character who isn't on the team, they are brought in for it. Lifts, jumps and battles that a scene starts take your team along to where the story's characters went.
-  - Abilities and role levels always match the Crystarium: the story's early, pre-l'Cie abilities are removed, a role with no nodes bought stays at level 0, and a paradigm role a character can't use is switched to one they can.
 - Your save is a normal save; turning Airship off later changes nothing in it.
 
 ## Input Map
@@ -562,5 +575,5 @@ The launcher's sources are in [`launcher_src/`](launcher_src/). It's written in 
 - **killer-m** (on Nexus Mods), the creator of the FINAL FANTASY XIII Ultrawide Fix. The ultrawide support (21:9, 32:9 and wider) re-implements that mod's patches.
 - **Dendonflo** (on Nexus Mods), the creator of the HD Font & GUI mod (with **MorningSpice**), whose textures **HD Fonts & GUI** imports.
 - **Krisan Thyme** (on Nexus Mods), the creator of the Console Button Prompts mod (with **Echelo** and **Scarlet Crusade**), whose icons **Better Button Icons** imports.
-- The creator of the Gameplay Tweaks mod on Nexus Mods, whose Hard Mode changes **Hard Mode** applies.
+- The creator of the Gameplay Tweaks mod on Nexus Mods, whose Hard Mode settings **Hard Mode**'s options follow.
 - The creator of the FF XIII Body Sculpting mod on Nexus Mods, whose sculpting **Body Sculpting** applies to HD Models+'s models with its models tool.

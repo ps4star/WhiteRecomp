@@ -1,5 +1,8 @@
-// Game-data mods: Features & Mods > Hard Mode (Nexus Mods 5 "Gameplay Tweaks", its Hard Mode files: the player's own
-// ZIP, imported). The mod's way -- FFXIIIwdbMod.exe edits the game's .wdb tables (db/resident/bt_chara_spec.wdb ...)
+// Game-data mods (the Randomizer's tables, a translation, Body Sculpting / HD Models+' models, the Seventh Ark). Hard Mode
+// (until 12-09 the Nexus Mods 5 "Gameplay Tweaks" Hard Mode files, imported and applied here) is built into the game since:
+// HARD on the title's NEW GAME, the battle tables made harder in memory for a game marked so (ovr_game.c hard_frame) --
+// Features & Mods > Hard Mode only sets which changes HARD makes (XRC_HARD, the HARD_MODS options below). The way here,
+// as it was made for Hard Mode's files: -- FFXIIIwdbMod.exe edits the game's .wdb tables (db/resident/bt_chara_spec.wdb ...)
 // unpacked with ff13tool.exe, then ff13tool -i puts them back into white_img<r>.win32.bin, changing the install -- is
 // done here natively and never touches the install: for each region's archive (u: English voices, c: Japanese) the
 // tables the chosen options change are read from it (as the game would open it: HD Textures' copy, else the
@@ -26,41 +29,42 @@ import "core:strings"
 import "core:sync"
 import "core:time"
 
-HARD_URL :: "https://www.nexusmods.com/finalfantasy13/mods/5?tab=files"
-
 Hard_Mod :: struct {
 	name:    string,
 	choices: []string,
-	files:   []string, // (a file of the mod a choice, "" for Off)
 	tip:     string,
 }
-HARD_MODS := [8]Hard_Mod {
-	{"Faster Enemy ATB:", {"Off", "+30%", "+50%"}, {"", "FFXIII_Hard_ATB+30.txt", "FFXIII_Hard_ATB+50.txt"}, "Enemies' ATB gauges fill faster: they act more often"},
-	{"Chain Bonus Limit:", {"Off", "600%"}, {"", "FFXIII_Hard_Chain600.txt"}, "The chain gauge stops at 600% (not 999.9%); a stagger adds 60% (not 100%)"},
-	{"Enemy HP:", {"Off", "+50% (Option 1)", "+75% (Option 2)"}, {"", "FFXIII_Hard_EnemyHP50.txt", "FFXIII_Hard_EnemyHP75.txt"}, "Mostly weak enemies (+50% / +75% under 100,000 HP); option 2 also +25% at 100,000, +10% from 1,000,000"},
-	{"Enemy Strength & Magic:", {"Off", "+20% (Option 1)", "+35% (Option 2)"}, {"", "FFXIII_Hard_EnemyStat20.txt", "FFXIII_Hard_EnemyStat35.txt"}, "Each enemy's favored stat (balanced ones: both, +15% / +25%)"},
-	{"Enemy Stagger Gauge:", {"Off", "Half Gain"}, {"", "FFXIII_Hard_Stagger50.txt"}, "Each attack fills an enemy's stagger gauge half as much: staggers take longer"},
-	{"Stagger Time:", {"Off", "-25%"}, {"", "FFXIII_Hard_StaggerTime.txt"}, "A stagger lasts at most 33.75 s (not 45)"},
-	{"Vercingetorix Poison:", {"Off", "More Resistant"}, {"", "FFXIII_Hard_VrcngtrxPoison.txt"}, "Mission 64's Vercingetorix resists Poison more (not immune)"},
-	{"Fewer Character HP:", {"Off", "On"}, {"", "FFXIII_Hard_FewerCharHP.txt"}, "About 20% less HP from Crystarium levels 1-8 (about 10% less by the end)"},
+// what HARD (the title's difficulty) changes, in the order the runtime reads XRC_HARD (ovr_game.c hard_opts); the 8th
+// (the mod's Fewer Character HP) is not offered: the Crystarium tables are not kept in memory to change
+HARD_MODS := [7]Hard_Mod {
+	{"Faster Enemy ATB:", {"Off", "+30%", "+50%"}, "Enemies' ATB gauges fill faster: they act more often"},
+	{"Chain Bonus Limit:", {"Off", "600%"}, "The chain gauge stops at 600% (not 999.9%); a stagger adds 60% (not 100%); enemies that stagger above 600% stagger at 550%"},
+	{"Enemy HP:", {"Off", "+50% (Option 1)", "+75% (Option 2)"}, "Mostly weak enemies (+50% / +75% under 100,000 HP); option 2 also +25% at 100,000, +10% from 1,000,000"},
+	{"Enemy Strength & Magic:", {"Off", "+20% (Option 1)", "+35% (Option 2)"}, "Each enemy's favored stat (balanced ones: both, +15% / +25%)"},
+	{"Enemy Stagger Gauge:", {"Off", "Half Gain"}, "Each attack fills an enemy's stagger gauge half as much: staggers take longer"},
+	{"Stagger Time:", {"Off", "-25%"}, "A stagger lasts at most 33.75 s (not 45)"},
+	{"Vercingetorix Poison:", {"Off", "More Resistant"}, "Mission 64's Vercingetorix resists Poison more (not immune)"},
 }
 
-// the ReadMe's suggestions (Features & Mods > Hard Mode > Preset): the options above in order
+// the Nexus Mods Hard Mode ReadMe's suggestions (Features & Mods > Hard Mode > Preset): the options above in order
 HARD_PRESET_NAMES := [5]string{"Custom", "Harder Normal", "Easy Hard", "Hard", "Everything"}
 HARD_PRESETS := [5][8]u8 {
 	{},
 	{1, 1, 1, 0, 0, 0, 0, 0}, // (faster ATB +30%, chain 600, enemy HP option 1)
 	{1, 1, 1, 1, 0, 0, 0, 0}, // (that, and higher stats option 1)
 	{2, 1, 2, 1, 0, 1, 0, 0}, // (chain 600, stagger time -25%, enemy HP option 2, ATB the harder setting with stats the lower)
-	{2, 1, 2, 2, 1, 1, 1, 1},
+	{2, 1, 2, 2, 1, 1, 1, 0},
 }
-hard_preset :: proc(s: Settings) -> int {for p, k in HARD_PRESETS {if k > 0 && p == s.hard {return k}}; return 0}
-hard_src_dir :: proc() -> string {return data_path("mod_src/hardmode")}
-hard_ready :: proc() -> bool {return file_exists(pjoin({hard_src_dir(), "FFXIII_Hard_ATB+30.txt"}, context.temp_allocator))}
-hard_any_on :: proc(s: Settings) -> bool {for v in s.hard {if v != 0 {return true}}; return false}
+HARD_DEFAULT :: 3 // (all options Off is no HARD at all: taken as this preset, as the runtime does)
+hard_effective :: proc(s: Settings) -> [8]u8 {
+	h := s.hard
+	h[7] = 0
+	return h == {} ? HARD_PRESETS[HARD_DEFAULT] : h
+}
+hard_preset :: proc(s: Settings) -> int {h := hard_effective(s); for p, k in HARD_PRESETS {if k > 0 && p == h {return k}}; return 0}
 mods_dir :: proc() -> string {return data_path("mods")}
 
-// the ZIP is Hard Mode's: its files are there
+// the ZIP is the old Hard Mode files' (imported until 12-09: Import ZIP… now says it is built in)
 hard_is_mod :: proc(entries: []Zip_Entry) -> bool {
 	for e in entries {if strings.has_suffix(strings.to_lower(e.name, context.temp_allocator), "ffxiii_hard_atb+30.txt") {return true}}
 	return false
@@ -74,29 +78,6 @@ hard_is_main_file :: proc(entries: []Zip_Entry) -> bool {
 	}
 	return false
 }
-// Hard Mode's .txt files (the edits, the ReadMe) into the launcher's data folder
-hard_import :: proc(t: ^Task, path: string, f: ^os.File, entries: []Zip_Entry) {
-	set_status(t, 0, "Importing %s", filepath.base(path))
-	dest := hard_src_dir()
-	if !make_dirs(dest) {logf(t, "Cannot make %s.", dest); t.failed = true; return}
-	n := 0
-	for e in entries {
-		base := filepath.base(e.name)
-		l := strings.to_lower(base, context.temp_allocator)
-		if !strings.has_suffix(l, ".txt") || strings.has_suffix(e.name, "/") {continue}
-		if !zip_extract(f, e, pjoin({dest, base}, context.temp_allocator)) {logf(t, "Cannot unpack %s from the ZIP: %s.", e.name, zip_why()); t.failed = true; return}
-		n += 1
-	}
-	for m in HARD_MODS {
-		for file in m.files {
-			if file != "" && !file_exists(pjoin({dest, file}, context.temp_allocator)) {logf(t, "%s has no %s: not the Hard Mode version this launcher knows (1.16).", filepath.base(path), file); t.failed = true; return}
-		}
-	}
-	logf(t, "Hard Mode: %d files imported. Pick its options on Features & Mods; they apply the next time the game starts.", n)
-	gdir := game_out_dir()
-	if file_exists(pjoin({gdir, GAME_NAME + ".cfg"}, context.temp_allocator)) {_ = write_cfg(gdir)}
-	set_status(t, 1, "Hard Mode imported")
-}
 
 // ---- the .wdb edits
 Wdb_Edit :: struct {
@@ -105,32 +86,6 @@ Wdb_Edit :: struct {
 	type:  string,
 	value: string,
 	src:   string, // (the mod's file: for the log)
-}
-// the chosen options' edits, by table (filelist path: "db/resident/bt_chara_spec.wdb")
-hard_edits :: proc(s: Settings) -> (edits: map[string][dynamic]Wdb_Edit, ok: bool) {
-	edits = make(map[string][dynamic]Wdb_Edit, context.temp_allocator)
-	for m, i in HARD_MODS {
-		v := int(s.hard[i])
-		if v <= 0 || v >= len(m.files) || m.files[v] == "" {continue}
-		data, err := os.read_entire_file(pjoin({hard_src_dir(), m.files[v]}, context.temp_allocator), context.temp_allocator)
-		if err != nil {return edits, false}
-		cur := ""
-		for raw in strings.split_lines(string(data), context.temp_allocator) {
-			line := strings.trim_space(raw)
-			if line == "" || line[0] == ':' {continue} // (":\" comments; the commands -- :RENAME, :COPY -- Hard Mode has none)
-			if strings.has_suffix(strings.to_lower(line, context.temp_allocator), ".wdb") {
-				cur, _ = strings.replace_all(strings.to_lower(line, context.temp_allocator), "\\", "/", context.temp_allocator)
-				continue
-			}
-			parts := strings.split(line, ",", context.temp_allocator)
-			if len(parts) != 4 || cur == "" {continue}
-			w, wok := strconv.parse_int(parts[1])
-			if !wok {continue}
-			if cur not_in edits {edits[cur] = make([dynamic]Wdb_Edit, context.temp_allocator)}
-			append(&edits[cur], Wdb_Edit{parts[0], w, parts[2], parts[3], m.files[v]})
-		}
-	}
-	return edits, true
 }
 
 be32 :: proc(b: []u8, o: int) -> u32 {return u32(b[o]) << 24 | u32(b[o + 1]) << 16 | u32(b[o + 2]) << 8 | u32(b[o + 3])}
@@ -414,12 +369,7 @@ mods_make :: proc(log: ^strings.Builder) -> bool {
 	if sync.atomic_load(&game_running) {mods_pending = true; return file_exists(manifest)} // (in use: as it is)
 	key_path := pjoin({dir, "xrc_mods.key"}, context.temp_allocator)
 	if settings.game_dir == "" {mods_clear(dir); return false}
-	edits := make(map[string][dynamic]Wdb_Edit, context.temp_allocator)
-	if hard_ready() && hard_any_on(settings) {
-		ok: bool
-		edits, ok = hard_edits(settings)
-		if !ok {fmt.sbprintf(log, "Hard Mode: its files cannot be read: import the ZIP again\n"); edits = make(map[string][dynamic]Wdb_Edit, context.temp_allocator)}
-	}
+	edits := make(map[string][dynamic]Wdb_Edit, context.temp_allocator) // (no table edits of a file now: Hard Mode is the runtime's since 12-09)
 	files := sculpt_files(settings)
 	for k, v in hdm_files(settings) {if k not_in files {files[k] = v}} // (HD Models+: hdmodels.odin; Body Sculpting's model of a character first)
 	tl, has_tl := tl_load(log) // (Features & Mods > Language > Translation: translation.odin)
@@ -477,7 +427,7 @@ mods_files_there :: proc(dir, manifest: string) -> bool {
 }
 
 // what the mods are made from, as text: the options, the launcher (its algorithms), and the sizes and times of the
-// files read -- the game's archives and filelists, the models, Hard Mode's files, the translation pack
+// files read -- the game's archives and filelists, the models, the translation pack
 @(private = "file")
 mods_key :: proc(edits: map[string][dynamic]Wdb_Edit, files: map[string]string) -> string {
 	b := strings.builder_make(context.temp_allocator)
@@ -486,16 +436,10 @@ mods_key :: proc(edits: map[string][dynamic]Wdb_Edit, files: map[string]string) 
 			fmt.sbprintf(b, "%s %d %d\n", p, fi.size, time.to_unix_nanoseconds(fi.modification_time))
 		} else {fmt.sbprintf(b, "%s -\n", p)}
 	}
-	fmt.sbprintf(&b, "%s rando %d\n%s\nhard %s\nrando %s\nhd %v %v %s\nark %v %d\n", LAUNCHER_ID, RANDO_VERSION, settings.game_dir, hard_text(settings), rando_text(settings), settings.hd_on, hd_discarded(), hd_dir(), settings.airship, ARK_VERSION)
+	fmt.sbprintf(&b, "%s rando %d\n%s\nrando %s\nhd %v %v %s\nark %v %d\n", LAUNCHER_ID, RANDO_VERSION, settings.game_dir, rando_text(settings), settings.hd_on, hd_discarded(), hd_dir(), settings.airship, ARK_VERSION)
 	if self, e := os.get_executable_path(context.temp_allocator); e == nil {stat(&b, self)} // (another launcher: its algorithms may differ)
 	for r in ([2]string{"u", "c"}) {
 		for f in ([4]string{"sys/filelist%s.win32.bin", "sys/white_img%s.win32.bin", "sys/filelist_scr%s.win32.bin", "sys/white_scr%s.win32.bin"}) {stat(&b, game_data_file(fmt.tprintf(f, r)))}
-	}
-	if len(edits) > 0 {
-		if list, e := os.read_all_directory_by_path(hard_src_dir(), context.temp_allocator); e == nil {
-			slice.sort_by(list, proc(a, b: os.File_Info) -> bool {return a.name < b.name})
-			for x in list {stat(&b, x.fullpath)}
-		}
 	}
 	keys := make([dynamic]string, context.temp_allocator)
 	for k in files {append(&keys, k)}
@@ -640,6 +584,11 @@ mods_cfg_line :: proc(b: ^strings.Builder) {
 	if ok {fmt.sbprintf(b, "XRC_MOD_DIR=%s\n", mods_dir())}
 }
 
+hard_text_of :: proc(h: [8]u8) -> string {
+	b := strings.builder_make(context.temp_allocator)
+	for v, i in h {fmt.sbprintf(&b, "%s%d", i > 0 ? "," : "", v)}
+	return strings.to_string(b)
+}
 hard_text :: proc(s: Settings) -> string {
 	b := strings.builder_make(context.temp_allocator)
 	for v, i in s.hard {fmt.sbprintf(&b, "%s%d", i > 0 ? "," : "", v)}
@@ -648,7 +597,7 @@ hard_text :: proc(s: Settings) -> string {
 hard_parse :: proc(v: string) {
 	settings.hard = {}
 	for p, i in strings.split(v, ",", context.temp_allocator) {
-		if i >= len(settings.hard) {break}
+		if i >= len(HARD_MODS) {break}
 		if n, ok := strconv.parse_int(p); ok && n >= 0 && n < len(HARD_MODS[i].choices) {settings.hard[i] = u8(n)}
 	}
 }

@@ -1022,12 +1022,11 @@ hd_import_any :: proc(t: ^Task, path: string) {
 		return
 	}
 	if entries, ok := zip_entries(f, context.temp_allocator); ok {
-		if hard_is_mod(entries[:]) {defer os.close(f); task_rename(t, "Hard Mode"); hard_import(t, path, f, entries[:]); return} // (Hard Mode: mods.odin)
-		if hard_is_main_file(entries[:]) { 	// (#53: the same Nexus page's main file, not its Hard Mode one)
+		if hard_is_mod(entries[:]) || hard_is_main_file(entries[:]) { 	// (Hard Mode is built in since 12-09: nothing to import -- mods.odin)
 			os.close(f)
 			task_rename(t, "Hard Mode")
-			logf(t, "%s is the Gameplay Tweaks mod's main file, not its Hard Mode file. On the mod's page (Features & Mods > Hard Mode > Get), under Files, download the file named \"Hard Mode\" (Hard Mode-5-1-16-….zip) and Import that ZIP.", filepath.base(path))
-			t.failed = true
+			logf(t, "Hard Mode is built in now: no files are needed. Start a NEW GAME and pick HARD on the title screen; Features & Mods > Hard Mode sets what HARD changes.")
+			set_status(t, 1, "Hard Mode is built in")
 			return
 		}
 		if sculpt_is_mod(entries[:]) {defer os.close(f); task_rename(t, "Body Sculpting"); sculpt_import(t, path, f, entries[:]); return} // (Body Sculpting: sculpt.odin)

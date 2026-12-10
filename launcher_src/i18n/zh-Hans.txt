@@ -2339,8 +2339,8 @@ Game: %s (ready)
 	及模组的 ZIP
 Airship / NG+
 	飞空艇 / NG+
-Airship / NG+:
-	飞空艇 / NG+：
+Airship:
+	飞空艇：
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
 	水晶盘达到第10阶段后，奥芬的摇篮的传送门可前往下界的任意区域；在F1菜单中可返回
 Off: Orphan's Cradle's portals as in the game
@@ -2523,8 +2523,8 @@ Each enemy's Magic changed by up to this much
 	每个敌人的魔力最多变化此幅度
 it makes Windows Store (UWP) apps, not desktop programs: choose x86_64-w64-mingw32-clang.exe in the same folder
 	它生成的是 Windows 应用商店 (UWP) 应用，不是桌面程序：请选择同一文件夹中的 x86_64-w64-mingw32-clang.exe
-Airship / NG+ (EXPERIMENTAL, MAY CRASH)
-	飞空艇 / NG+（实验性，可能崩溃）
+Airship (EXPERIMENTAL, MAY CRASH)
+	飞空艇（实验性，可能崩溃）
 Battle
 	战斗
 Quick Paradigm Shift:
@@ -2539,3 +2539,205 @@ Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipmen
 	最多7个饰品：水晶藏的每个饰品栏节点都会在装备界面第2页（R3 / Page Down）开启一个栏位
 Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)
 	关闭：最多4个饰品，与原版相同（关闭后栏位5-7的饰品会回到物品栏）
+Yes
+	是
+No
+	否
+Cannot write %s (%s): the link needs it. Is the disk full, or the folder blocked by an antivirus?
+	无法写入 %s（%s）：链接需要它。磁盘是否已满，或文件夹被杀毒软件拦截？
+Beside the launcher: %s
+	在启动器旁边：%s
+Chosen: %s
+	已选择：%s
+From an earlier version: %s (Change... moves it)
+	来自较早的版本：%s（“更改…”可移动它）
+The launcher's folder cannot be written, so: %s
+	无法写入启动器所在的文件夹，因此：%s
+RecompLauncher's: %s
+	RecompLauncher 的：%s
+Move Data Folder
+	移动数据文件夹
+Cannot read %s (%s).
+	无法读取 %s（%s）。
+Cannot make the link %s again (-> %s): skipped.
+	无法重新创建链接 %s（-> %s）：已跳过。
+Cannot copy %s to %s (%s).
+	无法将 %s 复制到 %s（%s）。
+Copying: %.1f of %.1f GB
+	复制中：%.1f / %.1f GB
+The data folder could not be moved.
+	无法移动数据文件夹。
+Close the game first: it uses the data folder (its saves).
+	请先关闭游戏：它正在使用数据文件夹（其存档）。
+RecompLauncher chooses this folder: change it there.
+	由 RecompLauncher 选择此文件夹：请在那里更改。
+The data folder is already %s.
+	数据文件夹已经是 %s。
+Nothing to move
+	没有需要移动的内容
+%s is inside the data folder itself: choose a folder outside %s.
+	%s 位于数据文件夹内部：请选择 %s 之外的文件夹。
+%s is not empty: choose an empty folder, or one to put a new %s folder in.
+	%s 不是空的：请选择一个空文件夹，或一个可在其中新建 %s 文件夹的文件夹。
+Cannot write in %s (no permission there?).
+	无法在 %s 中写入（没有权限？）。
+Moving the data folder (%d files, %.1f GB) from %s to %s.
+	正在移动数据文件夹（%d 个文件，%.1f GB），从 %s 到 %s。
+Moved (renamed).
+	已移动（重命名）。
+The data folder stays at %s.
+	数据文件夹仍位于 %s。
+Cancelled: the data folder stays at %s.
+	已取消：数据文件夹仍位于 %s。
+The copy does not match (%d files, %d bytes; the folder has %d, %d): the data folder stays at %s.
+	副本不一致（%d 个文件，%d 字节；文件夹中为 %d、%d）：数据文件夹仍位于 %s。
+Copied %d files (%.1f GB) and checked them.
+	已复制 %d 个文件（%.1f GB）并已检查。
+Could not write %s beside the launcher (or in %s): the launcher would not find the new folder. Moving back.
+	无法写入 %s（在启动器旁边，或在 %s 中）：启动器将找不到新文件夹。正在移回。
+%d settings that named files in it now name the new place.
+	%d 个指向其中文件的设置现已指向新位置。
+%s rewritten: the game finds its saves and imports in the new place.
+	已重写 %s：游戏会在新位置找到其存档和导入内容。
+Could not rewrite %s: Build once to update it.
+	无法重写 %s：请构建一次以更新它。
+The old folder %s could not be deleted entirely (a file in use?): delete it yourself once the game runs fine. The launcher uses the new one.
+	无法完全删除旧文件夹 %s（有文件正在使用？）：请在游戏正常运行后自行删除。启动器会使用新文件夹。
+The old folder %s is deleted.
+	已删除旧文件夹 %s。
+The data folder is now %s.
+	数据文件夹现在是 %s。
+Data folder moved
+	数据文件夹已移动
+Contents
+	内容
+Folders with save files (.dat) for the game to take in too; the newest copy of each save wins
+	游戏也会读取这些包含存档（.dat）的文件夹；每个存档以最新的副本为准
+Start a NEW GAME and pick HARD on the title screen; a HARD game's saves stay HARD. These set what HARD changes
+	请开始 NEW GAME 并在标题画面选择 HARD；HARD 游戏的存档会保持 HARD。这些选项设置 HARD 改变的内容
+Choose where the launcher's data folder goes (an empty folder, or one to make it in)
+	选择启动器数据文件夹的位置（一个空文件夹，或一个可在其中创建数据文件夹的文件夹）
+*|All files
+	*|所有文件
+FSR 4 (AMD)
+	FSR 4（AMD）
+%s could not start: %s
+	%s 无法启动：%s
+This Mac/PC's graphics driver (Vulkan; on macOS MoltenVK) refused what the launcher needs. Please report it with this text (also in %s).
+	这台 Mac/PC 的图形驱动（Vulkan；macOS 上为 MoltenVK）拒绝了启动器所需的功能。请附上此文本报告此问题（也保存在 %s 中）。
+Hard Mode is built in now: no files are needed. Start a NEW GAME and pick HARD on the title screen; Features & Mods > Hard Mode sets what HARD changes.
+	困难模式现已内置：无需任何文件。请开始 NEW GAME 并在标题画面选择 HARD；“功能与模组 > 困难模式”可设置 HARD 改变的内容。
+Hard Mode is built in
+	困难模式已内置
+Scan Saves
+	扫描存档
+Import Saves
+	导入存档
+no renderer works on this computer
+	这台电脑上没有可用的渲染器
+its fonts could not be made (the renderer makes no textures)
+	无法生成其字体（渲染器无法生成纹理）
+Saves
+	存档
+Original Game's Saves:
+	原版游戏的存档：
+Close the game first: it uses its save folder.
+	请先关闭游戏：它正在使用其存档文件夹。
+Scan Saves counts the saves of the original game: Steam Cloud's and those in its own save folder. Import Saves copies them into this game's save folder; the originals are not changed. A save already here with the same name and contents is skipped; a newer one replaces this game's (kept first in a backup folder).
+	“扫描存档”会统计原版游戏的存档：Steam 云中的，以及其自身存档文件夹中的。“导入存档”会将它们复制到本游戏的存档文件夹；原始存档不会更改。已存在且名称和内容都相同的存档会被跳过；较新的存档会替换本游戏的存档（原存档会先保留在备份文件夹中）。
+This Game's Saves:
+	本游戏的存档：
+Open Save Folder
+	打开存档文件夹
+1 save, in the data folder
+	1 个存档，位于数据文件夹
+%d saves, in the data folder
+	%d 个存档，位于数据文件夹
+The only save folder the game reads and writes (in the data folder: Options > Launcher > Data Folder).
+	游戏唯一读写的存档文件夹（位于数据文件夹中：选项 > 启动器 > 数据文件夹）。
+DLSS 4.0 (NVIDIA)
+	DLSS 4.0（NVIDIA）
+Launcher
+	启动器
+Data Folder:
+	数据文件夹：
+Change…
+	更改…
+Open
+	打开
+RecompLauncher chooses this folder.
+	由 RecompLauncher 选择此文件夹。
+Close the game first: it uses this folder (its saves).
+	请先关闭游戏：它正在使用此文件夹（其存档）。
+The launcher's own files: unpacked sources and compiled objects, tools, imported mods, and the game's saves and settings. Change… moves all of it to another folder.
+	启动器自身的文件：解压的源代码和编译后的目标文件、工具、已导入的模组，以及游戏的存档和设置。“更改…”会将所有这些移动到另一个文件夹。
+LLVM-MinGW (Clang)
+	LLVM-MinGW（Clang）
+The chain gauge stops at 600% (not 999.9%); a stagger adds 60% (not 100%); enemies that stagger above 600% stagger at 550%
+	连锁槽在 600% 封顶（而不是 999.9%）；破防时增加 60%（而不是 100%）；破防值高于 600% 的敌人会改为在 550% 破防
+the build failed
+	构建失败
+Not scanned yet: Scan Saves looks for the original game's saves (Steam Cloud's and its own save folder)
+	尚未扫描：“扫描存档”会查找原版游戏的存档（Steam 云的及其自身的存档文件夹）
+No saves of the original game found (Steam Cloud's folders and its own save folder)
+	未找到原版游戏的存档（Steam 云的文件夹及其自身的存档文件夹）
+Found %d saves: %d files in Steam Cloud's folders, %d in the original game's save folder
+	找到 %d 个存档：Steam 云的文件夹中有 %d 个文件，原版游戏的存档文件夹中有 %d 个
+Cannot copy %s (%s).
+	无法复制 %s（%s）。
+The copy of %s does not match it: not imported.
+	%s 的副本与其不一致：未导入。
+Cannot put %s in place (%s).
+	无法将 %s 放到位（%s）。
+Cannot make the game's save folder %s.
+	无法创建游戏的存档文件夹 %s。
+The game's save folder: %s
+	游戏的存档文件夹：%s
+No saves of the original game found.
+	未找到原版游戏的存档。
+No saves to import
+	没有可导入的存档
+No saves of the original game found
+	未找到原版游戏的存档
+Importing saves: %d of %d
+	正在导入存档：%d / %d
+Steam Cloud
+	Steam 云
+the original game's save folder
+	原版游戏的存档文件夹
+%s: an older copy (%s, %s) skipped: a newer one was just imported.
+	%s：已跳过较旧的副本（%s，%s）：刚刚导入了较新的副本。
+%s: the game's is newer than %s's (%s): kept.
+	%s：游戏的比 %s 的更新（%s）：已保留。
+%s: cannot keep the game's copy in %s first: not replaced.
+	%s：无法先将游戏的副本保存到 %s：未替换。
+%s: replaced by %s's newer one (%s); the game's earlier one kept as %s.
+	%s：已被 %s 的较新副本替换（%s）；游戏较早的副本保留为 %s。
+%s: imported from %s (%s).
+	%s：已从 %s 导入（%s）。
+%d imported, %d replaced by newer ones, %d already here, %d kept (the game's newer), %d failed.
+	已导入 %d 个，%d 个被较新的替换，%d 个已存在，%d 个保留（游戏的较新），%d 个失败。
+Last import: %d imported, %d replaced, %d already here, %d kept, %d failed
+	上次导入：已导入 %d 个，替换 %d 个，已存在 %d 个，保留 %d 个，失败 %d 个
+Some saves could not be imported
+	部分存档无法导入
+Saves imported
+	存档已导入
+%s (%s): %s
+	%s（%s）：%s
+%s (%d folders looked in).
+	%s（查看了 %d 个文件夹）。
+Saves scanned
+	存档已扫描
+Saves of the original game found
+	已找到原版游戏的存档
+%d saves: %d files in Steam Cloud's folders, %d in the original game's save folder.
+	%d 个存档：Steam 云的文件夹中有 %d 个文件，原版游戏的存档文件夹中有 %d 个。
+This game only uses its own save folder. Import copies these saves into it (the originals are not changed). You can import later too: Options > Saves.
+	本游戏只使用自己的存档文件夹。“导入”会将这些存档复制到其中（原始存档不会更改）。你也可以稍后导入：选项 > 存档。
+Not Now
+	以后再说
+The data folder was not moved
+	数据文件夹未移动
+It stays where it was: %s
+	它仍位于原处：%s

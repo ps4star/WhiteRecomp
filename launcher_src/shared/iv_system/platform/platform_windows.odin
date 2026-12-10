@@ -790,11 +790,17 @@ ensure_class :: proc() -> bool {
 	}
 	// physical pixels everywhere, and the window is told when it moves to a monitor with another scale
 	win32.SetProcessDpiAwarenessContext(win32.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)
+	// the window's icon: the exe's icon resource 1 (an app built with one -- the launchers' launcher_icon.res); none: Windows' default
+	hinst := win32.HINSTANCE(win32.GetModuleHandleW(nil))
+	icon := win32.HICON(win32.LoadImageW(hinst, transmute(cstring16)win32.MAKEINTRESOURCEW(1), win32.IMAGE_ICON, 0, 0, win32.LR_DEFAULTCOLOR | 0x40)) // (0x40: LR_DEFAULTSIZE)
+	icon_sm := win32.HICON(win32.LoadImageW(hinst, transmute(cstring16)win32.MAKEINTRESOURCEW(1), win32.IMAGE_ICON, win32.GetSystemMetrics(win32.SM_CXSMICON), win32.GetSystemMetrics(win32.SM_CYSMICON), win32.LR_DEFAULTCOLOR))
 	wc := win32.WNDCLASSEXW {
 		cbSize        = size_of(win32.WNDCLASSEXW),
 		style         = win32.CS_HREDRAW | win32.CS_VREDRAW | win32.CS_OWNDC,
 		lpfnWndProc   = wnd_proc,
-		hInstance     = win32.HINSTANCE(win32.GetModuleHandleW(nil)),
+		hInstance     = hinst,
+		hIcon         = icon,
+		hIconSm       = icon_sm,
 		hCursor       = win32.LoadCursorW(nil, transmute(cstring16)win32.IDC_ARROW),
 		lpszClassName = win32.utf8_to_wstring(CLASS_NAME),
 	}

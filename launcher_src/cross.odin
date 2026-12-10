@@ -39,6 +39,7 @@ Cross_Target :: struct {
 	cpus:    []Cross_Cpu,
 	note:    string, // (the tab's line about it)
 	android: bool,
+	ios:     bool, // (ios_build.odin: an .ipa)
 }
 
 cross_targets := []Cross_Target {
@@ -67,11 +68,24 @@ cross_targets := []Cross_Target {
 		note = "Android 10 or newer, 64-bit ARM, Vulkan: an APK to install (no cutscenes yet)",
 		android = true,
 	},
+	{
+		key = "ios_arm64",
+		name = "iOS / iPadOS",
+		triple = "arm64-apple-ios15.0",
+		cpus = {
+			{"apple-a12", "iPhone XS / XR, iPad 8 and later (Default)"},
+			{"apple-a14", "iPhone 12, iPad Air 4 and later (A14)"},
+			{"apple-m1", "iPad Pro / Air with M1 and later"},
+		},
+		note = "iPhone / iPad, iOS 15 or newer: an .ipa to sideload (AltStore, SideStore); needs Apple's iPhoneOS SDK",
+		ios = true,
+	},
 }
 
 // what a target's Build makes in its folder: the program, or Android's APK
 cross_out_file :: proc(x: ^Cross_Target) -> string {
 	if x.android {return GAME_NAME + ".apk"}
+	if x.ios {return GAME_NAME + ".ipa"}
 	return appimage_on({cross = x}) ? appimage_file(appimage_arch({cross = x})) : GAME_NAME
 }
 
@@ -143,6 +157,14 @@ cross_build_task :: proc(t: ^Task) {
 		out_dir   = cross_out_dir(x),
 	}
 	if x.android {spec.ffdir = ""}
+	if x.ios { 	// (Apple's SDK, the player's own -- ios_build.odin; Mach-O linked by ld64.lld)
+		spec.ffdir = ""
+		sdk := ios_sdk_path()
+		if sdk == "" {log_line(t, ios_sdk_why()); t.failed = true; return}
+		spec.sysroot = sdk
+		if spec.lld = ios_ld64(t, lld); spec.lld == "" {t.failed = true; return}
+		logf(t, "iOS SDK: %s", sdk)
+	}
 	logf(t, "Target: %s, CPU %s", x.name, spec.cpu)
 	logf(t, "Linker: %s", lld)
 	build_task(t, spec)
@@ -151,6 +173,7 @@ cross_build_task :: proc(t: ^Task) {
 // the output folder's README.txt and WhiteRecomp.cfg (paths from the game's own folder); Android: the APK (from the
 // linked lib), its README
 cross_write_extras :: proc(t: ^Task, x: ^Cross_Target, dir, lib: string, appimage := false) -> bool {
+	if x.ios {return ios_write_output(t, x, dir, lib)}
 	if x.android {return android_write_output(t, x, dir, lib)}
 	if appimage {return cross_write_appimage(t, x, dir, lib)}
 	_ = os.remove(pjoin({dir, appimage_file(appimage_arch({cross = x}))}, context.temp_allocator)) // (an earlier AppImage build's)
@@ -238,7 +261,7 @@ draw_cross :: proc(g: ^Gui, r: ui.Rect) {
 	bottom, top := ui.cut_bottom(r, px(g, 44))
 	_, top = ui.cut_bottom(top, px(g, 16))
 	ai_row: ui.Rect // (a Linux target: As AppImage, above the Build button)
-	if !x.android {
+	if !x.android && !x.ios {
 		ai_row, top = ui.cut_bottom(top, px(g, 32))
 		_, top = ui.cut_bottom(top, px(g, 10))
 	}
@@ -247,7 +270,7 @@ draw_cross :: proc(g: ^Gui, r: ui.Rect) {
 	_, rest = ui.cut_top(rest, px(g, 8))
 
 	row_h := px(g, 46)
-	nrows := x.android ? 6 : 5
+	nrows := x.android || x.ios ? 6 : 5
 	oc, after := ui.cut_top(rest, nrows * row_h + px(g, 16) + px(g, 38))
 	card(g, oc)
 	oi := ui.inset_xy(oc, px(g, 20), px(g, 8))
@@ -290,13 +313,7 @@ draw_cross :: proc(g: ^Gui, r: ui.Rect) {
 		if n, ch := dropdown(g, "xcpu", ctrl, names, sel, active = active); ch {settings.cross_cpu = x.cpus[n].key; changed = true}
 		label(g, g.small, sel == 0 ? (x.android ? "Runs on every 64-bit ARM phone" : "Runs on every ARM64 CPU") : "Faster there, but only that CPU and newer ones", note, DIM)
 	}
-	// Android: built with the Options tab as set; Use Android Preset sets it for a phone (options.odin apply_android_preset)
-	if x.android {
-		ctrl, note := next(g, oi, &row, row_h, label_w, ctrl_w, "Settings:")
-		if button(g, ctrl, "Use Android Preset", active) {apply_android_preset()}
-		tooltip_zone(g, "xpreset", ctrl, "Sets the Game Options and Build Options for a phone: 960x540, 60 fps, 512 shadows, anti-aliasing off, half-resolution effects, 4 GB memory, -O1, 2 pipeline threads. Builds for this computer use them too.")
-		label(g, g.small, "Sets the options: 960x540, 60 fps, light graphics", note, DIM)
-	}
+	// (Android: built with the Options tab as set, as every target)
 	// Compiler and linker
 	{
 		ctrl, note := next(g, oi, &row, row_h, label_w, ctrl_w, "Compiler:")
@@ -320,6 +337,17 @@ draw_cross :: proc(g: ^Gui, r: ui.Rect) {
 			label(g, g.small, lld, note, DIM)
 		}
 	}
+	// (iOS: Apple's SDK, found -- ios_build.odin)
+	if x.ios {
+		ctrl, note := next(g, oi, &row, row_h, label_w, ctrl_w, "iOS SDK:")
+		if sdk := ios_sdk_path_cached(); sdk == "" {
+			label(g, g.font, "Not found", ctrl, BAD)
+			label(g, g.small, ios_sdk_why(), note, BAD)
+		} else {
+			label(g, g.font, "Found", ctrl, GOOD)
+			label(g, g.small, sdk, note, DIM)
+		}
+	}
 	// Output
 	out := cross_out_dir(x)
 	{
@@ -333,12 +361,12 @@ draw_cross :: proc(g: ^Gui, r: ui.Rect) {
 	// the button, and what is running
 	build_r, left := ui.cut_right(bottom, px(g, 220), px(g, 8))
 	build_r = ui.Rect{build_r.x, build_r.y, build_r.w, px(g, 44)}
-	can := active && gs.ok && why == "" && deps_checked
+	can := active && gs.ok && why == "" && deps_checked && (!x.ios || ios_sdk_path_cached() != "")
 	if button(g, build_r, trf("Build for %s", x.name), can, primary = true, f = g.bold) {
 		task_start(trf("Build for %s", x.name), proc(t: ^Task) {cross_build_task(t)})
 	}
-	if !x.android && appimage_switch(g, "xappimage", build_r, ai_row, &settings.cross_appimage, active) {save_settings()}
-	tip := running ? "Wait for the current task to finish." : !gs.ok ? "Needs the game (its exe is read for the build): choose its folder on the Home tab." : why != "" ? why : trf("Builds the game for %s into %s.", x.name, out)
+	if !x.android && !x.ios && appimage_switch(g, "xappimage", build_r, ai_row, &settings.cross_appimage, active) {save_settings()}
+	tip := running ? "Wait for the current task to finish." : !gs.ok ? "Needs the game (its exe is read for the build): choose its folder on the Home tab." : why != "" ? why : x.ios && ios_sdk_path_cached() == "" ? ios_sdk_why() : trf("Builds the game for %s into %s.", x.name, out)
 	tooltip_zone(g, "xbuild", build_r, tip)
 	if running {
 		cr := ui.Rect{left.x, build_r.y + px(g, 6), px(g, 100), px(g, 32)}

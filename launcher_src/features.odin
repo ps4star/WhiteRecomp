@@ -234,7 +234,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		if remove >= 0 {delete(settings.save_dirs[remove]); ordered_remove(&settings.save_dirs, remove); changed = true}
 		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, len(settings.save_dirs) == 0 ? "No folders added" : "")
 		if button(g, {ctrl.x, ctrl.y, px(g, 160), ctrl.h}, "Add Folder…", active) {browse_for_saves(w)}
-		note_text(g, "Folders with save files (.dat) for the game to take in, besides Steam's; the newest copy of each save wins", note, DIM)
+		note_text(g, "Folders with save files (.dat) for the game to take in too; the newest copy of each save wins", note, DIM)
 	}
 	section(g, oi, &row, &first, "HD Textures")
 	{ // (the FF XIII HD Project's ZIP and the HD Fonts and GUI mod's archive, imported into white_data_hd/ beside the game's white_data; one switch for both -- hd.odin)
@@ -319,24 +319,17 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		note_text(g, fnote, note, DIM)
 	}
 	section(g, oi, &row, &first, "Hard Mode")
-	{ // (the Gameplay Tweaks mod's Hard Mode files: the game's battle tables changed at each write of the .cfg, never the install -- mods.odin)
-		ready := hard_ready()
-		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Hard Mode Files:")
-		gw := px(g, 80)
-		if button(g, {ctrl.x, ctrl.y, ctrl.w - gw - px(g, 8), ctrl.h}, ready ? "Import ZIP Again…" : "Import ZIP…", active) {browse_for_hd_zip(w)}
-		if button(g, {ctrl.x + ctrl.w - gw, ctrl.y, gw, ctrl.h}, "Get") {open_url(HARD_URL)}
-		note_text(g, ready ? "Imported: the options apply the next time the game starts (saves stay compatible)" : "Get opens the mod's page (Nexus Mods: Gameplay Tweaks): download its \"Hard Mode\" file, not the main one; Import ZIP… takes it", note, DIM)
-		if ready {
-			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Preset:")
-			pn := HARD_PRESET_NAMES
-			if n, ch := dropdown(g, "hard_preset", ctrl, pn[:], hard_preset(settings), active = active); ch && n > 0 {settings.hard = HARD_PRESETS[n]; changed = true}
-			note_text(g, "The mod's ReadMe's suggestions; Everything: all at their hardest. Off everywhere: the game as it ships", note, DIM)
-			for m, i in HARD_MODS {
-				ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, m.name)
-				sel := clamp(int(settings.hard[i]), 0, len(m.choices) - 1)
-				if n, ch := dropdown(g, fmt.tprintf("hard_%d", i), ctrl, m.choices, sel, active = active); ch {settings.hard[i] = u8(n); changed = true}
-				note_text(g, m.tip, note, DIM)
-			}
+	{ // (built in since 12-09: HARD on the title's NEW GAME -- what it changes set here, XRC_HARD: ovr_game.c hard_frame)
+		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Preset:")
+		pn := HARD_PRESET_NAMES
+		if n, ch := dropdown(g, "hard_preset", ctrl, pn[:], hard_preset(settings), active = active); ch && n > 0 {settings.hard = HARD_PRESETS[n]; changed = true}
+		note_text(g, "Start a NEW GAME and pick HARD on the title screen; a HARD game's saves stay HARD. These set what HARD changes", note, DIM)
+		cur := hard_effective(settings)
+		for m, i in HARD_MODS {
+			ctrl, note = next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, m.name)
+			sel := clamp(int(cur[i]), 0, len(m.choices) - 1)
+			if n, ch := dropdown(g, fmt.tprintf("hard_%d", i), ctrl, m.choices, sel, active = active); ch {cur[i] = u8(n); settings.hard = cur; changed = true}
+			note_text(g, m.tip, note, DIM)
 		}
 	}
 	section(g, oi, &row, &first, "Randomizer")
@@ -476,9 +469,16 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		if on, ch := toggle(g, ctrl, settings.accessorize, active); ch {settings.accessorize = on; changed = true}
 		note_text(g, settings.accessorize ? "Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipment screen's 2nd page (R3 / Page Down)" : "Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)", note, DIM)
 	}
-	section(g, oi, &row, &first, "Airship / NG+ (EXPERIMENTAL, MAY CRASH)") // (12-07: the user's wording -- chapter visits / New Game Plus not proven everywhere)
+	section(g, oi, &row, &first, "Hardcore")
+	{ // (XRC_HARDCORE=1 / 2 in the .cfg: ovr_game.c hc_* -- the game lost goes straight to the title; 12-10)
+		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Hardcore Mode:")
+		modes := [3]string{tr("Off"), tr("Leader Dies -> Reset"), tr("Any Character Dies -> Reset")}
+		if n, ch := dropdown(g, "hardcore", ctrl, modes[:], clamp(settings.hardcore, 0, 2), active = active); ch {settings.hardcore = n; changed = true}
+		note_text(g, settings.hardcore == 1 ? "A Game Over goes straight to the title, and a battle cannot be retried from the pause menu" : settings.hardcore == 2 ? "Any party member KO'd goes straight to the title, even mid-battle, and a battle cannot be retried from the pause menu" : "Off: a Game Over offers Restart, as in the game", note, settings.hardcore > 0 ? TEXT : DIM)
+	}
+	section(g, oi, &row, &first, "Airship (EXPERIMENTAL, MAY CRASH)") // (12-07: the user's wording -- chapter visits not proven everywhere. 12-10: "/ NG+" dropped: the title's NEW GAME PLUS is held out of releases, ovr_game.c XRC_TITLE_PREVIEW)
 	{ // (after the game is finished: XRC_AIRSHIP=1 in the .cfg -- ovr_game.c as_*; off by default)
-		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Airship / NG+:")
+		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Airship:")
 		if on, ch := toggle(g, ctrl, settings.airship, active); ch {settings.airship = on; changed = true}
 		note_text(g, settings.airship ? "With the Crystarium at stage 10, Orphan's Cradle's portals take you to Gran Pulse's areas, Eden, the Seventh Ark or chapters 1-10 from their starts (stats kept; a save made there holds your real game); F1 > Return to Orphan's Cradle brings you back" : "Off: Orphan's Cradle's portals as in the game", note, DIM)
 	}

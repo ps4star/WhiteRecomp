@@ -95,6 +95,17 @@ for T in $TARGETS; do
 			[ -f "$f" ] || { echo "launcher: $f is missing (build it first)"; exit 1; }
 		done
 		BLK="$STAGE/bundle_blocks"
+		# (iOS, the Cross-Compile tab's iOS / iPadOS: MoltenVK and the app's icons as cross/ios_arm64/ -- launcher/ios_build.odin --
+		# when tools/ios_toolchain.sh has put MoltenVK in build/ios_tools; the icons made here once, from the game's)
+		IOSD=""
+		if [ -f build/ios_tools/MoltenVK/MoltenVK.framework/MoltenVK ]; then
+			IOSD=$(readlink -f build/ios_tools/MoltenVK)
+			mkdir -p build/ios_icons
+			for ic in 120:60x60@2x 180:60x60@3x 152:76x76@2x~ipad 167:83.5x83.5@2x~ipad; do
+				f="build/ios_icons/AppIcon${ic#*:}.png"
+				[ -f "$f" ] || convert res/whiterecomp_icon.png -resize "${ic%%:*}x${ic%%:*}" -background black -alpha remove -alpha off "PNG24:$f" || exit 1
+			done
+		fi
 		./build/bundle.exe --stage "$(M "$BLK")" \
 			"$(M $GEN/src)=gen/src" "$(M $GEN/xrc_table.c)=gen/xrc_table.c" \
 			"$(M $GEN/match)=gen/match" \
@@ -111,6 +122,7 @@ for T in $TARGETS; do
 			"$(M build/arm64_tools/sysroot_min)=cross/linux_arm64/sysroot" \
 			"$(M third_party/ffmpeg/lib/linux_arm64)=cross/linux_arm64/ffmpeg/lib" \
 			"$(M build/android_sysroot/sysroot)=cross/android_arm64/sysroot" "$(M build/android_sysroot/apk)=cross/android_arm64/apk" \
+			${IOSD:+"$(M "$IOSD/MoltenVK.framework")=cross/ios_arm64/MoltenVK.framework" "$(M "$IOSD/LICENSE")=cross/ios_arm64/MoltenVK-LICENSE.txt" "$(M build/ios_icons)=cross/ios_arm64/icons"} \
 			${FFEXE:+"$(M $FFEXE/ffmpeg.exe)=$FFDST/ffmpeg.exe" "$(M $FFEXE/LICENSE)=$FFDST/ffmpeg-LICENSE.txt" "$(M $FFEXE/README.txt)=$FFDST/ffmpeg-README.txt"} \
 			${SDLW:+"$(M $SDLW/libSDL2.a)=sdl2/libSDL2.a" "$(M $SDLW/README-SDL.txt)=sdl2/README-SDL.txt"} || exit 1
 		# each block compressed by xz (LZMA, its dictionary the whole block), cached by its contents in build/bundle_cache:
@@ -129,7 +141,7 @@ for T in $TARGETS; do
 	fi
 	case $T in
 	windows)
-		(cd "$STAGE" && "$ODIN" build launcher -out:WhiteRecompLauncher_windows.exe -collection:shared=shared -subsystem:windows -o:speed $VDEF "$@") || exit 1
+		(cd "$STAGE" && "$ODIN" build launcher -out:WhiteRecompLauncher_windows.exe -collection:shared=shared -subsystem:windows -resource:launcher/launcher_icon.res -o:speed $VDEF "$@") || exit 1
 		cp "$STAGE/WhiteRecompLauncher_windows.exe" build/WhiteRecompLauncher_windows.exe
 		ls -la build/WhiteRecompLauncher_windows.exe
 		;;

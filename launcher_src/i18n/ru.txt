@@ -2287,8 +2287,8 @@ Game: %s (ready)
 	 и ZIP-архив мода
 Airship / NG+
 	Воздушный корабль / NG+
-Airship / NG+:
-	Воздушный корабль / NG+:
+Airship:
+	Воздушный корабль:
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
 	Когда Кристариум достигнет 10-го уровня, порталы Колыбели Орфана ведут в любую область Гран-Пульса; меню F1 возвращает обратно
 Off: Orphan's Cradle's portals as in the game
@@ -2471,8 +2471,8 @@ Each enemy's Magic changed by up to this much
 	Магия каждого врага меняется не более чем на эту величину
 it makes Windows Store (UWP) apps, not desktop programs: choose x86_64-w64-mingw32-clang.exe in the same folder
 	он создаёт приложения Windows Store (UWP), а не настольные программы: выберите x86_64-w64-mingw32-clang.exe в той же папке
-Airship / NG+ (EXPERIMENTAL, MAY CRASH)
-	Воздушный корабль / NG+ (ЭКСПЕРИМЕНТАЛЬНО, ВОЗМОЖНЫ ВЫЛЕТЫ)
+Airship (EXPERIMENTAL, MAY CRASH)
+	Воздушный корабль (ЭКСПЕРИМЕНТАЛЬНО, ВОЗМОЖНЫ ВЫЛЕТЫ)
 Battle
 	Бой
 Quick Paradigm Shift:
@@ -2487,3 +2487,205 @@ Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipmen
 	До 7 аксессуаров: каждый узел аксессуара в Кристариуме открывает слот на 2-й странице экрана снаряжения (R3 / Page Down)
 Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)
 	Выкл.: не больше 4 аксессуаров, как в игре (при выключении слоты 5-7 возвращаются в инвентарь)
+Yes
+	Да
+No
+	Нет
+Cannot write %s (%s): the link needs it. Is the disk full, or the folder blocked by an antivirus?
+	Не удалось записать %s (%s): он нужен для ссылки. Диск заполнен или папка заблокирована антивирусом?
+Beside the launcher: %s
+	Рядом с лаунчером: %s
+Chosen: %s
+	Выбрано: %s
+From an earlier version: %s (Change... moves it)
+	От более ранней версии: %s («Изменить...» переместит её)
+The launcher's folder cannot be written, so: %s
+	В папку лаунчера нельзя записывать, поэтому: %s
+RecompLauncher's: %s
+	От RecompLauncher: %s
+Move Data Folder
+	Переместить папку данных
+Cannot read %s (%s).
+	Не удалось прочитать %s (%s).
+Cannot make the link %s again (-> %s): skipped.
+	Не удалось заново создать ссылку %s (-> %s): пропущено.
+Cannot copy %s to %s (%s).
+	Не удалось скопировать %s в %s (%s).
+Copying: %.1f of %.1f GB
+	Копирование: %.1f из %.1f ГБ
+The data folder could not be moved.
+	Не удалось переместить папку данных.
+Close the game first: it uses the data folder (its saves).
+	Сначала закройте игру: она использует папку данных (свои сохранения).
+RecompLauncher chooses this folder: change it there.
+	Эту папку выбирает RecompLauncher: меняйте её там.
+The data folder is already %s.
+	Папка данных уже находится в %s.
+Nothing to move
+	Нечего перемещать
+%s is inside the data folder itself: choose a folder outside %s.
+	%s находится внутри самой папки данных: выберите папку вне %s.
+%s is not empty: choose an empty folder, or one to put a new %s folder in.
+	Папка %s не пуста: выберите пустую папку или папку, в которой будет создана новая папка %s.
+Cannot write in %s (no permission there?).
+	Не удалось записать в %s (нет прав на запись?).
+Moving the data folder (%d files, %.1f GB) from %s to %s.
+	Перемещение папки данных (файлов: %d, %.1f ГБ) из %s в %s.
+Moved (renamed).
+	Перемещено (переименовано).
+The data folder stays at %s.
+	Папка данных остаётся в %s.
+Cancelled: the data folder stays at %s.
+	Отменено: папка данных остаётся в %s.
+The copy does not match (%d files, %d bytes; the folder has %d, %d): the data folder stays at %s.
+	Копия не совпадает (файлов: %d, байт: %d; в папке: %d, %d): папка данных остаётся в %s.
+Copied %d files (%.1f GB) and checked them.
+	Скопировано и проверено файлов: %d (%.1f ГБ).
+Could not write %s beside the launcher (or in %s): the launcher would not find the new folder. Moving back.
+	Не удалось записать %s рядом с лаунчером (или в %s): лаунчер не нашёл бы новую папку. Перемещение обратно.
+%d settings that named files in it now name the new place.
+	Настройки, указывавшие на файлы в ней (%d), теперь указывают на новое место.
+%s rewritten: the game finds its saves and imports in the new place.
+	%s перезаписан: игра найдёт свои сохранения и импорты в новом месте.
+Could not rewrite %s: Build once to update it.
+	Не удалось перезаписать %s: выполните сборку один раз, чтобы обновить его.
+The old folder %s could not be deleted entirely (a file in use?): delete it yourself once the game runs fine. The launcher uses the new one.
+	Старую папку %s не удалось удалить полностью (файл используется?): удалите её сами, когда убедитесь, что игра работает. Лаунчер использует новую.
+The old folder %s is deleted.
+	Старая папка %s удалена.
+The data folder is now %s.
+	Теперь папка данных: %s.
+Data folder moved
+	Папка данных перемещена
+the host address 7fff0000 is taken
+	адрес хоста 7fff0000 занят
+Contents
+	Содержимое
+Folders with save files (.dat) for the game to take in too; the newest copy of each save wins
+	Папки с файлами сохранений (.dat), которые игра тоже подхватит; побеждает самая новая копия каждого сохранения
+Start a NEW GAME and pick HARD on the title screen; a HARD game's saves stay HARD. These set what HARD changes
+	Начните NEW GAME и выберите HARD на титульном экране; сохранения игры в режиме HARD остаются HARD. Здесь задаётся, что меняет HARD
+Choose where the launcher's data folder goes (an empty folder, or one to make it in)
+	Выберите, где будет папка данных лаунчера (пустая папка или папка, в которой её создать)
+*|All files
+	*|Все файлы
+%s could not start: %s
+	Не удалось запустить %s: %s
+This Mac/PC's graphics driver (Vulkan; on macOS MoltenVK) refused what the launcher needs. Please report it with this text (also in %s).
+	Графический драйвер этого Mac/ПК (Vulkan; в macOS — MoltenVK) отказал в том, что нужно лаунчеру. Пожалуйста, сообщите об этом, приложив этот текст (он также в %s).
+cannot unpack
+	не удалось распаковать
+Hard Mode is built in now: no files are needed. Start a NEW GAME and pick HARD on the title screen; Features & Mods > Hard Mode sets what HARD changes.
+	Hard Mode теперь встроен: файлы не нужны. Начните NEW GAME и выберите HARD на титульном экране; в «Функции и моды» > Hard Mode задаётся, что меняет HARD.
+Hard Mode is built in
+	Hard Mode встроен
+Scan Saves
+	Найти сохранения
+Import Saves
+	Импортировать сохранения
+no renderer works on this computer
+	на этом компьютере не работает ни один рендерер
+its fonts could not be made (the renderer makes no textures)
+	не удалось создать его шрифты (рендерер не создаёт текстуры)
+Saves
+	Сохранения
+Original Game's Saves:
+	Сохранения оригинальной игры:
+Close the game first: it uses its save folder.
+	Сначала закройте игру: она использует свою папку сохранений.
+Scan Saves counts the saves of the original game: Steam Cloud's and those in its own save folder. Import Saves copies them into this game's save folder; the originals are not changed. A save already here with the same name and contents is skipped; a newer one replaces this game's (kept first in a backup folder).
+	«Найти сохранения» подсчитывает сохранения оригинальной игры: в Steam Cloud и в её собственной папке сохранений. «Импортировать сохранения» копирует их в папку сохранений этой игры; оригиналы не изменяются. Сохранение, которое уже есть здесь с тем же именем и содержимым, пропускается; более новое заменяет сохранение этой игры (которое сначала копируется в резервную папку).
+This Game's Saves:
+	Сохранения этой игры:
+Open Save Folder
+	Открыть папку сохранений
+1 save, in the data folder
+	1 сохранение, в папке данных
+%d saves, in the data folder
+	Сохранений: %d, в папке данных
+The only save folder the game reads and writes (in the data folder: Options > Launcher > Data Folder).
+	Единственная папка сохранений, которую игра читает и записывает (в папке данных: «Параметры» > «Лаунчер» > «Папка данных»).
+Launcher
+	Лаунчер
+Data Folder:
+	Папка данных:
+Change…
+	Изменить…
+Open
+	Открыть
+RecompLauncher chooses this folder.
+	Эту папку выбирает RecompLauncher.
+Close the game first: it uses this folder (its saves).
+	Сначала закройте игру: она использует эту папку (свои сохранения).
+The launcher's own files: unpacked sources and compiled objects, tools, imported mods, and the game's saves and settings. Change… moves all of it to another folder.
+	Собственные файлы лаунчера: распакованные исходники и объектные файлы, инструменты, импортированные моды, а также сохранения и настройки игры. «Изменить…» перемещает всё это в другую папку.
+The chain gauge stops at 600% (not 999.9%); a stagger adds 60% (not 100%); enemies that stagger above 600% stagger at 550%
+	Шкала цепи останавливается на 600% (а не на 999.9%); оглушение добавляет 60% (а не 100%); враги, оглушаемые выше 600%, оглушаются на 550%
+Ultrawide
+	Сверхширокий экран
+the build failed
+	сборка не удалась
+the launcher's default
+	значение лаунчера по умолчанию
+what an absent key means
+	что означает отсутствующий ключ
+Not scanned yet: Scan Saves looks for the original game's saves (Steam Cloud's and its own save folder)
+	Поиск ещё не выполнялся: «Найти сохранения» ищет сохранения оригинальной игры (в Steam Cloud и в её собственной папке сохранений)
+No saves of the original game found (Steam Cloud's folders and its own save folder)
+	Сохранения оригинальной игры не найдены (папки Steam Cloud и её собственная папка сохранений)
+Found %d saves: %d files in Steam Cloud's folders, %d in the original game's save folder
+	Найдено сохранений: %d: файлов в папках Steam Cloud — %d, в папке сохранений оригинальной игры — %d
+Cannot copy %s (%s).
+	Не удалось скопировать %s (%s).
+The copy of %s does not match it: not imported.
+	Копия %s не совпадает с ним: не импортировано.
+Cannot put %s in place (%s).
+	Не удалось поставить %s на место (%s).
+Cannot make the game's save folder %s.
+	Не удалось создать папку сохранений игры %s.
+The game's save folder: %s
+	Папка сохранений игры: %s
+No saves of the original game found.
+	Сохранения оригинальной игры не найдены.
+No saves to import
+	Нет сохранений для импорта
+No saves of the original game found
+	Сохранения оригинальной игры не найдены
+Importing saves: %d of %d
+	Импорт сохранений: %d из %d
+the original game's save folder
+	папка сохранений оригинальной игры
+%s: an older copy (%s, %s) skipped: a newer one was just imported.
+	%s: более старая копия (%s, %s) пропущена: только что импортирована более новая.
+%s: the game's is newer than %s's (%s): kept.
+	%s: файл игры новее, чем из %s (%s): оставлен.
+%s: cannot keep the game's copy in %s first: not replaced.
+	%s: не удалось сначала сохранить копию игры в %s: не заменено.
+%s: replaced by %s's newer one (%s); the game's earlier one kept as %s.
+	%s: заменено более новым из %s (%s); прежний файл игры сохранён как %s.
+%s: imported from %s (%s).
+	%s: импортировано из %s (%s).
+%d imported, %d replaced by newer ones, %d already here, %d kept (the game's newer), %d failed.
+	Импортировано: %d, заменено более новыми: %d, уже были здесь: %d, оставлено (у игры новее): %d, ошибок: %d.
+Last import: %d imported, %d replaced, %d already here, %d kept, %d failed
+	Последний импорт: импортировано %d, заменено %d, уже были здесь %d, оставлено %d, ошибок %d
+Some saves could not be imported
+	Некоторые сохранения не удалось импортировать
+Saves imported
+	Сохранения импортированы
+%s (%d folders looked in).
+	%s (просмотрено папок: %d).
+Saves scanned
+	Поиск сохранений выполнен
+Saves of the original game found
+	Найдены сохранения оригинальной игры
+%d saves: %d files in Steam Cloud's folders, %d in the original game's save folder.
+	Сохранений: %d: файлов в папках Steam Cloud — %d, в папке сохранений оригинальной игры — %d.
+This game only uses its own save folder. Import copies these saves into it (the originals are not changed). You can import later too: Options > Saves.
+	Эта игра использует только собственную папку сохранений. «Импортировать» копирует в неё эти сохранения (оригиналы не изменяются). Импортировать можно и позже: «Параметры» > «Сохранения».
+Not Now
+	Не сейчас
+The data folder was not moved
+	Папка данных не перемещена
+It stays where it was: %s
+	Она остаётся на прежнем месте: %s

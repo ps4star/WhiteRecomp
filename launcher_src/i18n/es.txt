@@ -2259,8 +2259,8 @@ Game: %s (ready)
 	 y el ZIP del mod
 Airship / NG+
 	Aeronave / NG+
-Airship / NG+:
-	Aeronave / NG+:
+Airship:
+	Aeronave:
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
 	Con el Cristarium en el nivel 10, los portales de la Cuna de Orphan llevan a cualquier zona de Gran Pulse; el menú F1 te trae de vuelta
 Off: Orphan's Cradle's portals as in the game
@@ -2441,8 +2441,8 @@ Each enemy's Magic changed by up to this much
 	La Magia de cada enemigo cambia hasta esta cantidad
 it makes Windows Store (UWP) apps, not desktop programs: choose x86_64-w64-mingw32-clang.exe in the same folder
 	crea aplicaciones de Microsoft Store (UWP), no programas de escritorio: elige x86_64-w64-mingw32-clang.exe en la misma carpeta
-Airship / NG+ (EXPERIMENTAL, MAY CRASH)
-	Aeronave / NG+ (EXPERIMENTAL, PUEDE FALLAR)
+Airship (EXPERIMENTAL, MAY CRASH)
+	Aeronave (EXPERIMENTAL, PUEDE FALLAR)
 Battle
 	Combate
 Quick Paradigm Shift:
@@ -2457,3 +2457,191 @@ Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipmen
 	Hasta 7 accesorios: cada nodo de accesorio del Cristarium abre una ranura en la 2.ª página de la pantalla de Equipo (R3 / Av Pág)
 Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)
 	Desactivado: 4 accesorios como máximo, como en el juego (al desactivarlo, las ranuras 5-7 vuelven al inventario)
+Yes
+	Sí
+Cannot write %s (%s): the link needs it. Is the disk full, or the folder blocked by an antivirus?
+	No se puede escribir %s (%s): el enlace lo necesita. ¿Está lleno el disco, o un antivirus bloquea la carpeta?
+Beside the launcher: %s
+	Junto al lanzador: %s
+Chosen: %s
+	Elegida: %s
+From an earlier version: %s (Change... moves it)
+	De una versión anterior: %s (Cambiar... la mueve)
+The launcher's folder cannot be written, so: %s
+	No se puede escribir en la carpeta del lanzador, así que: %s
+RecompLauncher's: %s
+	De RecompLauncher: %s
+Move Data Folder
+	Mover carpeta de datos
+Cannot read %s (%s).
+	No se puede leer %s (%s).
+Cannot make the link %s again (-> %s): skipped.
+	No se puede volver a crear el enlace %s (-> %s): se omite.
+Cannot copy %s to %s (%s).
+	No se puede copiar %s a %s (%s).
+Copying: %.1f of %.1f GB
+	Copiando: %.1f de %.1f GB
+The data folder could not be moved.
+	No se pudo mover la carpeta de datos.
+Close the game first: it uses the data folder (its saves).
+	Cierra primero el juego: usa la carpeta de datos (sus partidas).
+RecompLauncher chooses this folder: change it there.
+	RecompLauncher elige esta carpeta: cámbiala allí.
+The data folder is already %s.
+	La carpeta de datos ya es %s.
+Nothing to move
+	Nada que mover
+%s is inside the data folder itself: choose a folder outside %s.
+	%s está dentro de la propia carpeta de datos: elige una carpeta fuera de %s.
+%s is not empty: choose an empty folder, or one to put a new %s folder in.
+	%s no está vacía: elige una carpeta vacía, o una en la que crear una nueva carpeta %s.
+Cannot write in %s (no permission there?).
+	No se puede escribir en %s (¿sin permiso ahí?).
+Moving the data folder (%d files, %.1f GB) from %s to %s.
+	Moviendo la carpeta de datos (%d archivos, %.1f GB) de %s a %s.
+Moved (renamed).
+	Movida (renombrada).
+The data folder stays at %s.
+	La carpeta de datos sigue en %s.
+Cancelled: the data folder stays at %s.
+	Cancelado: la carpeta de datos sigue en %s.
+The copy does not match (%d files, %d bytes; the folder has %d, %d): the data folder stays at %s.
+	La copia no coincide (%d archivos, %d bytes; la carpeta tiene %d, %d): la carpeta de datos sigue en %s.
+Copied %d files (%.1f GB) and checked them.
+	Se copiaron %d archivos (%.1f GB) y se comprobaron.
+Could not write %s beside the launcher (or in %s): the launcher would not find the new folder. Moving back.
+	No se pudo escribir %s junto al lanzador (ni en %s): el lanzador no encontraría la nueva carpeta. Se vuelve a mover.
+%d settings that named files in it now name the new place.
+	%d ajustes que apuntaban a archivos de ella ahora apuntan a la nueva ubicación.
+%s rewritten: the game finds its saves and imports in the new place.
+	%s reescrito: el juego encuentra sus partidas e importaciones en el nuevo lugar.
+Could not rewrite %s: Build once to update it.
+	No se pudo reescribir %s: compila una vez para actualizarlo.
+The old folder %s could not be deleted entirely (a file in use?): delete it yourself once the game runs fine. The launcher uses the new one.
+	La carpeta antigua %s no se pudo eliminar por completo (¿un archivo en uso?): elimínala tú mismo cuando el juego funcione bien. El lanzador usa la nueva.
+The old folder %s is deleted.
+	La carpeta antigua %s se eliminó.
+The data folder is now %s.
+	La carpeta de datos ahora es %s.
+Data folder moved
+	Carpeta de datos movida
+Folders with save files (.dat) for the game to take in too; the newest copy of each save wins
+	Carpetas con partidas guardadas (.dat) que el juego también debe incorporar; gana la copia más reciente de cada partida
+Start a NEW GAME and pick HARD on the title screen; a HARD game's saves stay HARD. These set what HARD changes
+	Empieza una NUEVA PARTIDA y elige HARD en la pantalla de título; las partidas de un juego HARD siguen siendo HARD. Estas opciones definen lo que cambia HARD
+Choose where the launcher's data folder goes (an empty folder, or one to make it in)
+	Elige dónde va la carpeta de datos del lanzador (una carpeta vacía, o una en la que crearla)
+*|All files
+	*|Todos los archivos
+%s could not start: %s
+	%s no se pudo iniciar: %s
+This Mac/PC's graphics driver (Vulkan; on macOS MoltenVK) refused what the launcher needs. Please report it with this text (also in %s).
+	El controlador gráfico de este Mac/PC (Vulkan; en macOS MoltenVK) rechazó lo que necesita el lanzador. Infórmalo con este texto (también en %s).
+Hard Mode is built in now: no files are needed. Start a NEW GAME and pick HARD on the title screen; Features & Mods > Hard Mode sets what HARD changes.
+	El Modo Difícil ya está integrado: no hace falta ningún archivo. Empieza una NUEVA PARTIDA y elige HARD en la pantalla de título; Funciones y mods > Hard Mode (Modo Difícil) define lo que cambia HARD.
+Hard Mode is built in
+	El Modo Difícil está integrado
+Scan Saves
+	Buscar partidas
+Import Saves
+	Importar partidas
+no renderer works on this computer
+	ningún renderizador funciona en este equipo
+its fonts could not be made (the renderer makes no textures)
+	no se pudieron crear sus fuentes (el renderizador no crea texturas)
+Saves
+	Partidas
+Original Game's Saves:
+	Partidas del juego original:
+Close the game first: it uses its save folder.
+	Cierra primero el juego: usa su carpeta de partidas.
+Scan Saves counts the saves of the original game: Steam Cloud's and those in its own save folder. Import Saves copies them into this game's save folder; the originals are not changed. A save already here with the same name and contents is skipped; a newer one replaces this game's (kept first in a backup folder).
+	Buscar partidas cuenta las partidas del juego original: las de Steam Cloud y las de su propia carpeta de partidas. Importar partidas las copia en la carpeta de partidas de este juego; los originales no cambian. Una partida que ya esté aquí con el mismo nombre y contenido se omite; una más reciente reemplaza la de este juego (que antes se guarda en una carpeta de copia de seguridad).
+This Game's Saves:
+	Partidas de este juego:
+Open Save Folder
+	Abrir carpeta de partidas
+1 save, in the data folder
+	1 partida, en la carpeta de datos
+%d saves, in the data folder
+	%d partidas, en la carpeta de datos
+The only save folder the game reads and writes (in the data folder: Options > Launcher > Data Folder).
+	La única carpeta de partidas que el juego lee y escribe (en la carpeta de datos: Opciones > Lanzador > Carpeta de datos).
+Launcher
+	Lanzador
+Data Folder:
+	Carpeta de datos:
+Change…
+	Cambiar…
+Open
+	Abrir
+RecompLauncher chooses this folder.
+	RecompLauncher elige esta carpeta.
+Close the game first: it uses this folder (its saves).
+	Cierra primero el juego: usa esta carpeta (sus partidas).
+The launcher's own files: unpacked sources and compiled objects, tools, imported mods, and the game's saves and settings. Change… moves all of it to another folder.
+	Los archivos propios del lanzador: fuentes extraídas y objetos compilados, herramientas, mods importados, y las partidas y la configuración del juego. Cambiar… lo mueve todo a otra carpeta.
+The chain gauge stops at 600% (not 999.9%); a stagger adds 60% (not 100%); enemies that stagger above 600% stagger at 550%
+	La barra de cadena se detiene en 600% (no 999,9%); una brecha añade 60% (no 100%); los enemigos que entran en brecha por encima de 600% lo hacen en 550%
+the build failed
+	la compilación falló
+Not scanned yet: Scan Saves looks for the original game's saves (Steam Cloud's and its own save folder)
+	Aún sin buscar: Buscar partidas busca las partidas del juego original (las de Steam Cloud y las de su propia carpeta de partidas)
+No saves of the original game found (Steam Cloud's folders and its own save folder)
+	No se encontraron partidas del juego original (carpetas de Steam Cloud y su propia carpeta de partidas)
+Found %d saves: %d files in Steam Cloud's folders, %d in the original game's save folder
+	Se encontraron %d partidas: %d archivos en las carpetas de Steam Cloud, %d en la carpeta de partidas del juego original
+Cannot copy %s (%s).
+	No se puede copiar %s (%s).
+The copy of %s does not match it: not imported.
+	La copia de %s no coincide con él: no se importa.
+Cannot put %s in place (%s).
+	No se puede colocar %s (%s).
+Cannot make the game's save folder %s.
+	No se puede crear la carpeta de partidas del juego %s.
+The game's save folder: %s
+	La carpeta de partidas del juego: %s
+No saves of the original game found.
+	No se encontraron partidas del juego original.
+No saves to import
+	No hay partidas que importar
+No saves of the original game found
+	No se encontraron partidas del juego original
+Importing saves: %d of %d
+	Importando partidas: %d de %d
+the original game's save folder
+	la carpeta de partidas del juego original
+%s: an older copy (%s, %s) skipped: a newer one was just imported.
+	%s: se omitió una copia más antigua (%s, %s): se acaba de importar una más reciente.
+%s: the game's is newer than %s's (%s): kept.
+	%s: la del juego es más reciente que la de %s (%s): se conserva.
+%s: cannot keep the game's copy in %s first: not replaced.
+	%s: no se puede guardar antes la copia del juego en %s: no se reemplaza.
+%s: replaced by %s's newer one (%s); the game's earlier one kept as %s.
+	%s: reemplazada por la más reciente de %s (%s); la anterior del juego se conserva como %s.
+%s: imported from %s (%s).
+	%s: importada de %s (%s).
+%d imported, %d replaced by newer ones, %d already here, %d kept (the game's newer), %d failed.
+	%d importadas, %d reemplazadas por otras más recientes, %d ya estaban aquí, %d conservadas (la del juego es más reciente), %d fallidas.
+Last import: %d imported, %d replaced, %d already here, %d kept, %d failed
+	Última importación: %d importadas, %d reemplazadas, %d ya estaban aquí, %d conservadas, %d fallidas
+Some saves could not be imported
+	Algunas partidas no se pudieron importar
+Saves imported
+	Partidas importadas
+%s (%d folders looked in).
+	%s (%d carpetas revisadas).
+Saves scanned
+	Búsqueda de partidas completada
+Saves of the original game found
+	Se encontraron partidas del juego original
+%d saves: %d files in Steam Cloud's folders, %d in the original game's save folder.
+	%d partidas: %d archivos en las carpetas de Steam Cloud, %d en la carpeta de partidas del juego original.
+This game only uses its own save folder. Import copies these saves into it (the originals are not changed). You can import later too: Options > Saves.
+	Este juego solo usa su propia carpeta de partidas. Importar copia estas partidas en ella (los originales no cambian). También puedes importarlas más tarde: Opciones > Partidas.
+Not Now
+	Ahora no
+The data folder was not moved
+	La carpeta de datos no se movió
+It stays where it was: %s
+	Se queda donde estaba: %s

@@ -58,6 +58,14 @@ mtime :: proc(p: string) -> time.Time {
 
 build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	x := spec.cross
+	// (no game folder -- never found, or lost: look for it again, else say so rather than "<exe> cannot be read")
+	if !is_game_dir(settings.game_dir) {
+		if f := find_game(); f != "" {settings.game_dir = f; save_settings()} else {
+			log_line(t, settings.game_dir == "" ? tr("The game's folder is not set: press Browse… on the Home tab and choose the game's folder.") : tr("The game is not in the folder that is set: press Browse… on the Home tab and choose the game's folder."))
+			t.failed = true
+			return
+		}
+	}
 	game := settings.game_dir
 	exe := game_exe(game)
 	set_status(t, 0, "Checking the game")
@@ -88,7 +96,7 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	if x != nil { 	// (the target's system files and FFmpeg)
 		xn := bundle_extract(t, data_dir, {fmt.tprintf("cross/%s/", x.key)})
 		if xn < 0 {t.failed = true; return}
-		have := x.android ? file_exists(pjoin({spec.sysroot, "glue", "android_native_app_glue.c"}, context.temp_allocator)) : file_exists(pjoin({spec.ffdir, "lib", "libavcodec.a"}, context.temp_allocator))
+		have := x.ios ? file_exists(data_path("cross", x.key, "MoltenVK.framework", "MoltenVK")) : x.android ? file_exists(pjoin({spec.sysroot, "glue", "android_native_app_glue.c"}, context.temp_allocator)) : file_exists(pjoin({spec.ffdir, "lib", "libavcodec.a"}, context.temp_allocator))
 		if !have {
 			logf(t, "This launcher carries no files for %s.", x.name)
 			t.failed = true
@@ -278,6 +286,7 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	_ = os.make_directory_all(gdir)
 	out_exe := pjoin({gdir, strings.concatenate({GAME_NAME, x != nil ? "" : EXE_SUFFIX}, context.temp_allocator)}, context.temp_allocator)
 	if x != nil && x.android {out_exe = pjoin({obj, "libmain.so"}, context.temp_allocator)} // (packed into the APK after)
+	if x != nil && x.ios {out_exe = pjoin({obj, GAME_NAME}, context.temp_allocator)} // (packed into the .ipa after: ios_build.odin)
 	appimage := appimage_on(spec)
 	if appimage {out_exe = pjoin({obj, GAME_NAME}, context.temp_allocator)} // (packed into the AppImage after)
 	rsp := strings.builder_make(context.temp_allocator)
@@ -286,7 +295,11 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 		fmt.sbprintf(&rsp, "\"%s\"\n", p)
 	}
 	rsp_file := pjoin({obj, "link.rsp"}, context.temp_allocator)
-	_ = os.write_entire_file(rsp_file, rsp.buf[:])
+	if err := os.write_entire_file(rsp_file, rsp.buf[:]); err != nil {
+		logf(t, "Cannot write %s (%s): the link needs it. Is the disk full, or the folder blocked by an antivirus?", rsp_file, os.error_string(err))
+		t.failed = true
+		return
+	}
 	args := make([dynamic]string, context.temp_allocator)
 	append(&args, cc)
 	append(&args, ..spec_arch_flags(spec))
@@ -297,7 +310,7 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 		stale_known = -1
 	}
 	// FFmpeg (static, in dependency order), then what it needs of the system
-	if x == nil || !x.android {
+	if x == nil || (!x.android && !x.ios) {
 		for l in ([]string{"libavformat.a", "libavcodec.a", "libswresample.a", "libavutil.a"}) {
 			append(&args, pjoin({ffdir, fflib, l}, context.temp_allocator))
 		}
@@ -309,6 +322,8 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	if x != nil && x.android { 	// (Android: Clang's runtime from the bundle, then the system's libraries)
 		append(&args, pjoin({spec.sysroot, "builtins", "libclang_rt.builtins-aarch64-android.a"}, context.temp_allocator))
 		append(&args, ..CROSS_ANDROID_SYS_LIBS)
+	} else if x != nil && x.ios {
+		append(&args, ..ios_link_libs(spec)) // (the SDK's frameworks, MoltenVK: ios_build.odin)
 	} else if x != nil {
 		append(&args, ..CROSS_LINUX_SYS_LIBS)
 	} else {
@@ -329,6 +344,8 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 		if !cross_write_extras(t, x, gdir, out_exe, appimage) {logf(t, "Cannot write the output in %s.", gdir); t.failed = true; return}
 		if appimage {
 			logf(t, "Built %s: copy it to the %s computer with %s (it says how).", pjoin({gdir, cross_out_file(x)}, context.temp_allocator), x.name, pjoin({gdir, "README.txt"}, context.temp_allocator))
+		} else if x.ios {
+			logf(t, "Built %s: install it on the iPhone / iPad with a sideloading tool (AltStore, SideStore, Sideloadly); %s says how, and where the game's files go.", pjoin({gdir, cross_out_file(x)}, context.temp_allocator), pjoin({gdir, "README.txt"}, context.temp_allocator))
 		} else if x.android {
 			logf(t, "Built %s: install it on the %s device; %s says how, and where the game's files go.", pjoin({gdir, cross_out_file(x)}, context.temp_allocator), x.name, pjoin({gdir, "README.txt"}, context.temp_allocator))
 		} else {
@@ -434,6 +451,8 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if s.boost {fmt.sbprintf(b, "XRC_BOOST=1\n")} // (Boosters: F1-F4, F8 in the game, ovr_game.c)
 	if s.accessorize {fmt.sbprintf(b, "XRC_ACCESSORIZE=1\n")} // (Features & Mods > Accessorize: ovr_game.c acz_*)
 	if s.quick_shift {fmt.sbprintf(b, "XRC_QUICK_SHIFT=1\n")} // (Features & Mods > Quick Paradigm Shift: ovr_game.c qs_live)
+	if s.hardcore > 0 {fmt.sbprintf(b, "XRC_HARDCORE=%d\n", s.hardcore)} // (Features & Mods > Hardcore Mode: ovr_game.c hc_*)
+	fmt.sbprintf(b, "XRC_HARD=%s\n", hard_text_of(hard_effective(s))) // (what the title's HARD changes: ovr_game.c hard_opts -- Features & Mods > Hard Mode)
 	if s.airship {fmt.sbprintf(b, "XRC_AIRSHIP=1\n")} // (Features & Mods > Airship: ovr_game.c as_window / as_selected / as_cinema, the F1 menu's return row)
 	input_map_cfg_lines(b, s) // (Input Map: XRC_PAD_MAP / XRC_KEY_MAP -- inputmap.odin)
 	if s.fps == FPS_VSYNC {fmt.sbprintf(b, "XRC_FPS=vsync\n")} else if s.fps > 60 || s.fps == 30 {fmt.sbprintf(b, "XRC_FPS=%d\n", s.fps)} // (Options > FPS over 60: the game at that rate -- ovr_game.c fl_rate)
@@ -456,10 +475,10 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if !s.camera_damping {fmt.sbprintf(b, "XRC_CAMERA_DAMPING=0\n")} // (Options > Audio & Controls > Camera Damping: Off -- ovr_game.c cd_live)
 	if !s.cutscene_blur {fmt.sbprintf(b, "XRC_CUTSCENE_BLUR=0\n")} // (Options > Cutscenes > Cutscene Blur: Off -- ovr_game.c pfx_dof_on / pfx_blur_on)
 	if s.pad_once {fmt.sbprintf(b, "XRC_PAD_ONCE=1\n")}
-	if s.tools && s.profiler && !(spec.cross != nil && spec.cross.android) {fmt.sbprintf(b, "XRC_PROF=1\n")} // (Options > Profiler: F12 in the game -- a game built with the Debug & Profile Tools)
+	if s.tools && s.profiler && !(spec.cross != nil && (spec.cross.android || spec.cross.ios)) {fmt.sbprintf(b, "XRC_PROF=1\n")} // (Options > Profiler: F12 in the game -- a game built with the Debug & Profile Tools)
 	// (TAA / FSR never on Android: a phone build stays as v18 had it -- issue #31; FXAA as set)
-	if s.aa_dlss && DLSS_PLATFORM && spec.cross == nil {fmt.sbprintf(b, "XRC_DLSS=1\nXRC_TAA=1\n%s", s.dlss_40 ? "XRC_DLSS_PRESET=K\n" : "")} else if s.aa_fsr4 && FSR4_PLATFORM && spec.cross == nil && fsr4_have() {fmt.sbprintf(b, "XRC_FSR=4\nXRC_FSR4_DLL=%s\nXRC_FSR_DLL=%s\n", fsr4_loader(), data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && ODIN_OS == .Windows && (spec.cross == nil) {fmt.sbprintf(b, "XRC_FSR=1\nXRC_FSR_DLL=%s\n", data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && fsr_so_build(spec) {fmt.sbprintf(b, "XRC_FSR=1\n")} else if s.aa_taa && !(spec.cross != nil && spec.cross.android) {fmt.sbprintf(b, "XRC_TAA=1\n")} else if s.aa_fxaa && s.aa_quality > 1 {fmt.sbprintf(b, "XRC_FXAA=%d\n", s.aa_quality)}
-	if spec.cross != nil && spec.cross.android {
+	if s.aa_dlss && DLSS_PLATFORM && spec.cross == nil {fmt.sbprintf(b, "XRC_DLSS=1\nXRC_TAA=1\n%s", s.dlss_40 ? "XRC_DLSS_PRESET=K\n" : "")} else if s.aa_fsr4 && FSR4_PLATFORM && spec.cross == nil && fsr4_have() {fmt.sbprintf(b, "XRC_FSR=4\nXRC_FSR4_DLL=%s\nXRC_FSR_DLL=%s\n", fsr4_loader(), data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && ODIN_OS == .Windows && (spec.cross == nil) {fmt.sbprintf(b, "XRC_FSR=1\nXRC_FSR_DLL=%s\n", data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && fsr_so_build(spec) {fmt.sbprintf(b, "XRC_FSR=1\n")} else if s.aa_taa && !(spec.cross != nil && (spec.cross.android || spec.cross.ios)) {fmt.sbprintf(b, "XRC_TAA=1\n")} else if s.aa_fxaa && s.aa_quality > 1 {fmt.sbprintf(b, "XRC_FXAA=%d\n", s.aa_quality)}
+	if spec.cross != nil && (spec.cross.android || spec.cross.ios) {
 		fmt.sbprintf(b, "XRC_VK_PIPE_THREADS=%d\n", s.pipe_threads)
 		return
 	}
@@ -549,7 +568,12 @@ wipe_data_dir :: proc(t: ^Task) -> bool {
 		}
 	}
 	if !settings_ok {
+		// (12-10: the game's folder is where the player's game is, not an option of an older version: kept -- reset with
+		// the rest, "Clear Cache and Build" after an update built with no folder and failed: "<exe> cannot be used: it cannot be read")
+		gd := strings.clone(settings.game_dir)
 		settings_reset() // (what was in use came from that file: not written back by the next save)
+		if is_game_dir(gd) {settings.game_dir = gd} else if f := find_game(); f != "" {settings.game_dir = f}
+		save_settings()
 		log_line(t, "The settings were not this launcher version's own: they are back to the defaults.")
 	}
 	n += clear_beside(t, &failed)

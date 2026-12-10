@@ -48,6 +48,7 @@ Pick_Kind :: enum {
 	Zip,
 	Export,
 	Iso, // (Features & Mods > PS3 Cutscenes: a PS3 disc image, ps3movies.odin)
+	Data, // (Options > Data Folder: where the data folder goes, datadir.odin)
 }
 @(private = "file")
 pick_kind: Pick_Kind
@@ -66,6 +67,8 @@ pick_title_en :: proc() -> string {
 		return "Choose a folder for the game's text (Export Text: a translation pack to start from)"
 	case .Iso:
 		return "Choose your FINAL FANTASY XIII PS3 disc image (a decrypted .iso)"
+	case .Data:
+		return "Choose where the launcher's data folder goes (an empty folder, or one to make it in)"
 	case .Game:
 	}
 	return "Choose the FINAL FANTASY XIII folder"
@@ -76,6 +79,7 @@ browse_for_saves :: proc(w: ^platform.Window) {pick_kind = .Saves; pick_saves = 
 browse_for_hd_zip :: proc(w: ^platform.Window) {pick_kind = .Zip; pick_saves = false; browse(w)}
 browse_for_export :: proc(w: ^platform.Window) {pick_kind = .Export; pick_saves = false; browse(w)}
 browse_for_iso :: proc(w: ^platform.Window) {pick_kind = .Iso; pick_saves = false; browse(w)}
+browse_for_data :: proc(w: ^platform.Window) {pick_kind = .Data; pick_saves = false; browse(w)}
 // a file is chosen (not a folder): a mod's archive or a disc image
 @(private = "file")
 pick_file :: proc() -> bool {return pick_kind == .Zip || pick_kind == .Iso}
@@ -137,6 +141,8 @@ use_picked :: proc(p: string) {
 		tl_export_start(p) // (translation.odin)
 	case .Iso:
 		ps3_import_start(p) // (ps3movies.odin)
+	case .Data:
+		data_move_start(p) // (datadir.odin)
 	case .Game:
 		use_game_folder(p)
 	}

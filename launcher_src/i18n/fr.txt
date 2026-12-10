@@ -2255,8 +2255,8 @@ Game: %s (ready)
 	 et le ZIP du mod
 Airship / NG+
 	Aéronef / NG+
-Airship / NG+:
-	Aéronef / NG+ :
+Airship:
+	Aéronef :
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
 	Une fois le Cristarium au niveau 10, les portails du Berceau d'Orphan mènent à toute zone de Gran Pulse ; le menu F1 vous ramène
 Off: Orphan's Cradle's portals as in the game
@@ -2439,8 +2439,8 @@ Each enemy's Magic changed by up to this much
 	La Magie de chaque ennemi, modifiée jusqu'à cette valeur
 it makes Windows Store (UWP) apps, not desktop programs: choose x86_64-w64-mingw32-clang.exe in the same folder
 	il produit des applications Windows Store (UWP), pas des programmes de bureau : choisissez x86_64-w64-mingw32-clang.exe dans le même dossier
-Airship / NG+ (EXPERIMENTAL, MAY CRASH)
-	Aéronef / NG+ (EXPÉRIMENTAL, PEUT PLANTER)
+Airship (EXPERIMENTAL, MAY CRASH)
+	Aéronef (EXPÉRIMENTAL, PEUT PLANTER)
 Battle
 	Combat
 Quick Paradigm Shift:
@@ -2455,3 +2455,195 @@ Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipmen
 	Jusqu'à 7 accessoires : chaque nœud d'accessoire du Cristarium ouvre un emplacement sur la 2e page de l'écran Équipement (R3 / Page suiv.)
 Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)
 	Désactivé : 4 accessoires au maximum, comme dans le jeu (le désactiver remet les emplacements 5-7 dans l'inventaire)
+Cannot write %s (%s): the link needs it. Is the disk full, or the folder blocked by an antivirus?
+	Impossible d'écrire %s (%s) : le lien en a besoin. Le disque est-il plein, ou le dossier bloqué par un antivirus ?
+Beside the launcher: %s
+	À côté du lanceur : %s
+Chosen: %s
+	Choisi : %s
+From an earlier version: %s (Change... moves it)
+	D'une version précédente : %s (« Modifier... » le déplace)
+The launcher's folder cannot be written, so: %s
+	Le dossier du lanceur n'est pas accessible en écriture, donc : %s
+RecompLauncher's: %s
+	Celui de RecompLauncher : %s
+Move Data Folder
+	Déplacer le dossier de données
+Cannot read %s (%s).
+	Impossible de lire %s (%s).
+Cannot make the link %s again (-> %s): skipped.
+	Impossible de recréer le lien %s (-> %s) : ignoré.
+Cannot copy %s to %s (%s).
+	Impossible de copier %s vers %s (%s).
+Copying: %.1f of %.1f GB
+	Copie : %.1f sur %.1f Go
+The data folder could not be moved.
+	Le dossier de données n'a pas pu être déplacé.
+Close the game first: it uses the data folder (its saves).
+	Fermez d'abord le jeu : il utilise le dossier de données (ses sauvegardes).
+RecompLauncher chooses this folder: change it there.
+	RecompLauncher choisit ce dossier : modifiez-le là-bas.
+The data folder is already %s.
+	Le dossier de données est déjà %s.
+Nothing to move
+	Rien à déplacer
+%s is inside the data folder itself: choose a folder outside %s.
+	%s se trouve dans le dossier de données lui-même : choisissez un dossier en dehors de %s.
+%s is not empty: choose an empty folder, or one to put a new %s folder in.
+	%s n'est pas vide : choisissez un dossier vide, ou un dossier où placer un nouveau dossier %s.
+Cannot write in %s (no permission there?).
+	Impossible d'écrire dans %s (pas d'autorisation ?).
+Moving the data folder (%d files, %.1f GB) from %s to %s.
+	Déplacement du dossier de données (%d fichiers, %.1f Go) de %s vers %s.
+Moved (renamed).
+	Déplacé (renommé).
+The data folder stays at %s.
+	Le dossier de données reste dans %s.
+Cancelled: the data folder stays at %s.
+	Annulé : le dossier de données reste dans %s.
+The copy does not match (%d files, %d bytes; the folder has %d, %d): the data folder stays at %s.
+	La copie ne correspond pas (%d fichiers, %d octets ; le dossier en a %d, %d) : le dossier de données reste dans %s.
+Copied %d files (%.1f GB) and checked them.
+	%d fichiers copiés (%.1f Go) et vérifiés.
+Could not write %s beside the launcher (or in %s): the launcher would not find the new folder. Moving back.
+	Impossible d'écrire %s à côté du lanceur (ou dans %s) : le lanceur ne trouverait pas le nouveau dossier. Retour à l'emplacement d'origine.
+%d settings that named files in it now name the new place.
+	%d réglages qui désignaient des fichiers dans ce dossier désignent maintenant le nouvel emplacement.
+%s rewritten: the game finds its saves and imports in the new place.
+	%s réécrit : le jeu trouve ses sauvegardes et importations au nouvel emplacement.
+Could not rewrite %s: Build once to update it.
+	Impossible de réécrire %s : compilez une fois pour le mettre à jour.
+The old folder %s could not be deleted entirely (a file in use?): delete it yourself once the game runs fine. The launcher uses the new one.
+	L'ancien dossier %s n'a pas pu être entièrement supprimé (un fichier en cours d'utilisation ?) : supprimez-le vous-même une fois que le jeu fonctionne bien. Le lanceur utilise le nouveau.
+The old folder %s is deleted.
+	L'ancien dossier %s est supprimé.
+The data folder is now %s.
+	Le dossier de données est maintenant %s.
+Data folder moved
+	Dossier de données déplacé
+the host address 7fff0000 is taken
+	l'adresse hôte 7fff0000 est occupée
+Contents
+	Contenu
+Folders with save files (.dat) for the game to take in too; the newest copy of each save wins
+	Dossiers contenant des sauvegardes (.dat) que le jeu doit aussi reprendre ; la copie la plus récente de chaque sauvegarde l'emporte
+Start a NEW GAME and pick HARD on the title screen; a HARD game's saves stay HARD. These set what HARD changes
+	Lancez une nouvelle partie (NEW GAME) et choisissez HARD sur l'écran titre ; les sauvegardes d'une partie HARD restent en HARD. Ces réglages définissent ce que HARD modifie
+Choose where the launcher's data folder goes (an empty folder, or one to make it in)
+	Choisir l'emplacement du dossier de données du lanceur (un dossier vide, ou un dossier où le créer)
+*|All files
+	*|Tous les fichiers
+%s could not start: %s
+	%s n'a pas pu démarrer : %s
+This Mac/PC's graphics driver (Vulkan; on macOS MoltenVK) refused what the launcher needs. Please report it with this text (also in %s).
+	Le pilote graphique de ce Mac/PC (Vulkan ; sous macOS MoltenVK) a refusé ce dont le lanceur a besoin. Veuillez le signaler avec ce texte (aussi dans %s).
+Hard Mode is built in now: no files are needed. Start a NEW GAME and pick HARD on the title screen; Features & Mods > Hard Mode sets what HARD changes.
+	Hard Mode est désormais intégré : aucun fichier n'est nécessaire. Lancez une nouvelle partie (NEW GAME) et choisissez HARD sur l'écran titre ; « Fonctions et mods » > « Hard Mode » règle ce que HARD modifie.
+Hard Mode is built in
+	Hard Mode est intégré
+Scan Saves
+	Rechercher les sauvegardes
+Import Saves
+	Importer les sauvegardes
+no renderer works on this computer
+	aucun moteur de rendu ne fonctionne sur cet ordinateur
+its fonts could not be made (the renderer makes no textures)
+	ses polices n'ont pas pu être créées (le moteur de rendu ne crée aucune texture)
+Saves
+	Sauvegardes
+Original Game's Saves:
+	Sauvegardes du jeu d'origine :
+Close the game first: it uses its save folder.
+	Fermez d'abord le jeu : il utilise son dossier de sauvegarde.
+Scan Saves counts the saves of the original game: Steam Cloud's and those in its own save folder. Import Saves copies them into this game's save folder; the originals are not changed. A save already here with the same name and contents is skipped; a newer one replaces this game's (kept first in a backup folder).
+	« Rechercher les sauvegardes » compte les sauvegardes du jeu d'origine : celles de Steam Cloud et celles de son propre dossier de sauvegarde. « Importer les sauvegardes » les copie dans le dossier de sauvegarde de ce jeu ; les originaux ne sont pas modifiés. Une sauvegarde déjà présente avec le même nom et le même contenu est ignorée ; une plus récente remplace celle de ce jeu (conservée d'abord dans un dossier de secours).
+This Game's Saves:
+	Sauvegardes de ce jeu :
+Open Save Folder
+	Ouvrir le dossier de sauvegarde
+1 save, in the data folder
+	1 sauvegarde, dans le dossier de données
+%d saves, in the data folder
+	%d sauvegardes, dans le dossier de données
+The only save folder the game reads and writes (in the data folder: Options > Launcher > Data Folder).
+	Le seul dossier de sauvegarde que le jeu lit et écrit (dans le dossier de données : « Options » > « Lanceur » > « Dossier de données »).
+Launcher
+	Lanceur
+Data Folder:
+	Dossier de données :
+Change…
+	Modifier…
+Open
+	Ouvrir
+RecompLauncher chooses this folder.
+	RecompLauncher choisit ce dossier.
+Close the game first: it uses this folder (its saves).
+	Fermez d'abord le jeu : il utilise ce dossier (ses sauvegardes).
+The launcher's own files: unpacked sources and compiled objects, tools, imported mods, and the game's saves and settings. Change… moves all of it to another folder.
+	Les fichiers propres au lanceur : sources décompressées et objets compilés, outils, mods importés, ainsi que les sauvegardes et les paramètres du jeu. « Modifier… » déplace le tout vers un autre dossier.
+The chain gauge stops at 600% (not 999.9%); a stagger adds 60% (not 100%); enemies that stagger above 600% stagger at 550%
+	La jauge de chaîne s'arrête à 600% (et non 999,9%) ; un choc ajoute 60% (et non 100%) ; les ennemis qui subissent un choc au-delà de 600% le subissent à 550%
+Ultrawide
+	Ultra-large
+the build failed
+	la compilation a échoué
+Not scanned yet: Scan Saves looks for the original game's saves (Steam Cloud's and its own save folder)
+	Pas encore recherchées : « Rechercher les sauvegardes » cherche les sauvegardes du jeu d'origine (celles de Steam Cloud et de son propre dossier de sauvegarde)
+No saves of the original game found (Steam Cloud's folders and its own save folder)
+	Aucune sauvegarde du jeu d'origine trouvée (dossiers de Steam Cloud et son propre dossier de sauvegarde)
+Found %d saves: %d files in Steam Cloud's folders, %d in the original game's save folder
+	%d sauvegardes trouvées : %d fichiers dans les dossiers de Steam Cloud, %d dans le dossier de sauvegarde du jeu d'origine
+Cannot copy %s (%s).
+	Impossible de copier %s (%s).
+The copy of %s does not match it: not imported.
+	La copie de %s ne correspond pas à l'original : non importé.
+Cannot put %s in place (%s).
+	Impossible de mettre %s en place (%s).
+Cannot make the game's save folder %s.
+	Impossible de créer le dossier de sauvegarde du jeu %s.
+The game's save folder: %s
+	Le dossier de sauvegarde du jeu : %s
+No saves of the original game found.
+	Aucune sauvegarde du jeu d'origine trouvée.
+No saves to import
+	Aucune sauvegarde à importer
+No saves of the original game found
+	Aucune sauvegarde du jeu d'origine trouvée
+Importing saves: %d of %d
+	Importation des sauvegardes : %d sur %d
+the original game's save folder
+	le dossier de sauvegarde du jeu d'origine
+%s: an older copy (%s, %s) skipped: a newer one was just imported.
+	%s : une copie plus ancienne (%s, %s) ignorée : une plus récente vient d'être importée.
+%s: the game's is newer than %s's (%s): kept.
+	%s : celle du jeu est plus récente que celle de %s (%s) : conservée.
+%s: cannot keep the game's copy in %s first: not replaced.
+	%s : impossible de conserver d'abord la copie du jeu dans %s : non remplacé.
+%s: replaced by %s's newer one (%s); the game's earlier one kept as %s.
+	%s : remplacé par la version plus récente de %s (%s) ; l'ancienne version du jeu est conservée sous %s.
+%s: imported from %s (%s).
+	%s : importé depuis %s (%s).
+%d imported, %d replaced by newer ones, %d already here, %d kept (the game's newer), %d failed.
+	%d importées, %d remplacées par des plus récentes, %d déjà présentes, %d conservées (celles du jeu sont plus récentes), %d en échec.
+Last import: %d imported, %d replaced, %d already here, %d kept, %d failed
+	Dernière importation : %d importées, %d remplacées, %d déjà présentes, %d conservées, %d en échec
+Some saves could not be imported
+	Certaines sauvegardes n'ont pas pu être importées
+Saves imported
+	Sauvegardes importées
+%s (%d folders looked in).
+	%s (%d dossiers examinés).
+Saves scanned
+	Sauvegardes recherchées
+Saves of the original game found
+	Sauvegardes du jeu d'origine trouvées
+%d saves: %d files in Steam Cloud's folders, %d in the original game's save folder.
+	%d sauvegardes : %d fichiers dans les dossiers de Steam Cloud, %d dans le dossier de sauvegarde du jeu d'origine.
+This game only uses its own save folder. Import copies these saves into it (the originals are not changed). You can import later too: Options > Saves.
+	Ce jeu n'utilise que son propre dossier de sauvegarde. L'importation y copie ces sauvegardes (les originaux ne sont pas modifiés). Vous pouvez aussi importer plus tard : « Options » > « Sauvegardes ».
+Not Now
+	Plus tard
+The data folder was not moved
+	Le dossier de données n'a pas été déplacé
+It stays where it was: %s
+	Il reste à son emplacement : %s

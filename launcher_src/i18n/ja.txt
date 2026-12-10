@@ -2321,8 +2321,8 @@ Game: %s (ready)
 	 と Mod の ZIP
 Airship / NG+
 	飛空艇 / NG+
-Airship / NG+:
-	飛空艇 / NG+：
+Airship:
+	飛空艇：
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
 	クリスタリウムがステージ10になると、オーファンズ・クレイドルのゲートからグラン＝パルスの各地へ行けます。F1メニューで戻れます
 Off: Orphan's Cradle's portals as in the game
@@ -2505,8 +2505,8 @@ Each enemy's Magic changed by up to this much
 	各敵の魔法攻撃力を最大でこの幅だけ変更
 it makes Windows Store (UWP) apps, not desktop programs: choose x86_64-w64-mingw32-clang.exe in the same folder
 	Windows ストア（UWP）アプリ用で、デスクトップ プログラムを作れません：同じフォルダーの x86_64-w64-mingw32-clang.exe を選んでください
-Airship / NG+ (EXPERIMENTAL, MAY CRASH)
-	飛空艇 / NG+（実験的：クラッシュの可能性あり）
+Airship (EXPERIMENTAL, MAY CRASH)
+	飛空艇（実験的：クラッシュの可能性あり）
 Battle
 	バトル
 Quick Paradigm Shift:
@@ -2521,3 +2521,199 @@ Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipmen
 	アクセサリ最大7個：クリスタリウムのアクセサリ枠ノードごとに、装備画面の2ページ目（R3 / Page Down）に枠が1つ増えます
 Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)
 	オフ：アクセサリは最大4個（ゲーム通り）。オフにすると枠5～7の装備はアイテムに戻ります
+Yes
+	はい
+No
+	いいえ
+Cannot write %s (%s): the link needs it. Is the disk full, or the folder blocked by an antivirus?
+	%s を書き込めません（%s）：リンクに必要です。ディスクがいっぱいか、フォルダーがウイルス対策ソフトにブロックされていませんか？
+Beside the launcher: %s
+	ランチャーの隣：%s
+Chosen: %s
+	選択：%s
+From an earlier version: %s (Change... moves it)
+	以前のバージョンから：%s（「変更…」で移動します）
+The launcher's folder cannot be written, so: %s
+	ランチャーのフォルダーに書き込めないため：%s
+RecompLauncher's: %s
+	RecompLauncher のもの：%s
+Move Data Folder
+	データフォルダーを移動
+Cannot read %s (%s).
+	%s を読み込めません（%s）。
+Cannot make the link %s again (-> %s): skipped.
+	リンク %s を再作成できません（-> %s）：スキップ。
+Cannot copy %s to %s (%s).
+	%s を %s にコピーできません（%s）。
+Copying: %.1f of %.1f GB
+	コピー中：%.1f / %.1f GB
+The data folder could not be moved.
+	データフォルダーを移動できませんでした。
+Close the game first: it uses the data folder (its saves).
+	先にゲームを終了してください：ゲームがデータフォルダー（セーブ）を使用しています。
+RecompLauncher chooses this folder: change it there.
+	このフォルダーは RecompLauncher が選択します：変更はそちらで行ってください。
+The data folder is already %s.
+	データフォルダーはすでに %s です。
+Nothing to move
+	移動するものはありません
+%s is inside the data folder itself: choose a folder outside %s.
+	%s はデータフォルダー自体の中にあります：%s の外にあるフォルダーを選択してください。
+%s is not empty: choose an empty folder, or one to put a new %s folder in.
+	%s は空ではありません：空のフォルダーか、新しい %s フォルダーを作成するフォルダーを選択してください。
+Cannot write in %s (no permission there?).
+	%s に書き込めません（権限がありませんか？）。
+Moving the data folder (%d files, %.1f GB) from %s to %s.
+	データフォルダー（%d ファイル、%.1f GB）を %s から %s に移動中。
+Moved (renamed).
+	移動しました（名前の変更）。
+The data folder stays at %s.
+	データフォルダーは %s のままです。
+Cancelled: the data folder stays at %s.
+	キャンセルしました：データフォルダーは %s のままです。
+The copy does not match (%d files, %d bytes; the folder has %d, %d): the data folder stays at %s.
+	コピーが一致しません（%d ファイル、%d バイト。フォルダーは %d、%d）：データフォルダーは %s のままです。
+Copied %d files (%.1f GB) and checked them.
+	%d ファイル（%.1f GB）をコピーして確認しました。
+Could not write %s beside the launcher (or in %s): the launcher would not find the new folder. Moving back.
+	%s をランチャーの隣（または %s 内）に書き込めませんでした：ランチャーが新しいフォルダーを見つけられなくなるため、元に戻します。
+%d settings that named files in it now name the new place.
+	その中のファイルを指していた設定 %d 件を、新しい場所を指すように変更しました。
+%s rewritten: the game finds its saves and imports in the new place.
+	%s を書き換えました：ゲームは新しい場所でセーブとインポートしたファイルを見つけます。
+Could not rewrite %s: Build once to update it.
+	%s を書き換えられませんでした：更新するには一度ビルドしてください。
+The old folder %s could not be deleted entirely (a file in use?): delete it yourself once the game runs fine. The launcher uses the new one.
+	古いフォルダー %s を完全には削除できませんでした（使用中のファイル？）：ゲームが正常に動作したら手動で削除してください。ランチャーは新しいフォルダーを使用します。
+The old folder %s is deleted.
+	古いフォルダー %s を削除しました。
+The data folder is now %s.
+	データフォルダーは %s になりました。
+Data folder moved
+	データフォルダーを移動しました
+the host address 7fff0000 is taken
+	ホストアドレス 7fff0000 は使用中です
+Contents
+	中身
+Folders with save files (.dat) for the game to take in too; the newest copy of each save wins
+	ゲームが取り込むセーブファイル（.dat）のあるフォルダー。各セーブは最も新しいコピーが優先されます
+Start a NEW GAME and pick HARD on the title screen; a HARD game's saves stay HARD. These set what HARD changes
+	NEW GAME を始めてタイトル画面で HARD を選んでください。HARD のゲームのセーブは HARD のままです。以下で HARD の変更内容を設定します
+Choose where the launcher's data folder goes (an empty folder, or one to make it in)
+	ランチャーのデータフォルダーの場所を選択（空のフォルダー、またはその中に作成するフォルダー）
+*|All files
+	*|すべてのファイル
+%s could not start: %s
+	%s を起動できませんでした：%s
+This Mac/PC's graphics driver (Vulkan; on macOS MoltenVK) refused what the launcher needs. Please report it with this text (also in %s).
+	この Mac/PC のグラフィックドライバー（Vulkan、macOS では MoltenVK）が、ランチャーに必要な機能を拒否しました。このテキスト（%s にもあります）を添えて報告してください。
+%s(exit %d)
+	%s（終了コード %d）
+Hard Mode is built in now: no files are needed. Start a NEW GAME and pick HARD on the title screen; Features & Mods > Hard Mode sets what HARD changes.
+	Hard Mode はゲームに組み込まれました：ファイルは不要です。NEW GAME を始めてタイトル画面で HARD を選んでください。機能と Mod > Hard Mode で HARD の変更内容を設定します。
+Hard Mode is built in
+	Hard Mode は組み込み済み
+Scan Saves
+	セーブをスキャン
+Import Saves
+	セーブをインポート
+no renderer works on this computer
+	このコンピューターで動作するレンダラーがありません
+its fonts could not be made (the renderer makes no textures)
+	フォントを作成できませんでした（レンダラーがテクスチャを作成しません）
+Saves
+	セーブ
+Original Game's Saves:
+	元のゲームのセーブ：
+Close the game first: it uses its save folder.
+	先にゲームを終了してください：ゲームがセーブフォルダーを使用しています。
+Scan Saves counts the saves of the original game: Steam Cloud's and those in its own save folder. Import Saves copies them into this game's save folder; the originals are not changed. A save already here with the same name and contents is skipped; a newer one replaces this game's (kept first in a backup folder).
+	「セーブをスキャン」は元のゲームのセーブ（Steam Cloud のものと本来のセーブフォルダーにあるもの）を数えます。「セーブをインポート」はそれらをこのゲームのセーブフォルダーにコピーします。元のファイルは変更されません。名前と内容が同じセーブがすでにある場合はスキップし、新しいものはこのゲームのセーブを置き換えます（先にバックアップフォルダーに保存）。
+This Game's Saves:
+	このゲームのセーブ：
+Open Save Folder
+	セーブフォルダーを開く
+1 save, in the data folder
+	セーブ 1 件（データフォルダー内）
+%d saves, in the data folder
+	セーブ %d 件（データフォルダー内）
+The only save folder the game reads and writes (in the data folder: Options > Launcher > Data Folder).
+	ゲームが読み書きする唯一のセーブフォルダー（データフォルダー内：オプション > ランチャー > データフォルダー）。
+Launcher
+	ランチャー
+Data Folder:
+	データフォルダー：
+Change…
+	変更…
+Open
+	開く
+RecompLauncher chooses this folder.
+	このフォルダーは RecompLauncher が選択します。
+Close the game first: it uses this folder (its saves).
+	先にゲームを終了してください：ゲームがこのフォルダー（セーブ）を使用しています。
+The launcher's own files: unpacked sources and compiled objects, tools, imported mods, and the game's saves and settings. Change… moves all of it to another folder.
+	ランチャー自身のファイル：展開したソースとコンパイル済みオブジェクト、ツール、インポートした Mod、ゲームのセーブと設定。「変更…」でこれらすべてを別のフォルダーに移動します。
+The chain gauge stops at 600% (not 999.9%); a stagger adds 60% (not 100%); enemies that stagger above 600% stagger at 550%
+	チェーンゲージの上限は 600%（999.9% ではなく）。ブレイク時の加算は 60%（100% ではなく）。600% を超えてブレイクする敵は 550% でブレイク
+the build failed
+	ビルドに失敗しました
+Not scanned yet: Scan Saves looks for the original game's saves (Steam Cloud's and its own save folder)
+	未スキャン：「セーブをスキャン」で元のゲームのセーブ（Steam Cloud のものと本来のセーブフォルダーのもの）を探します
+No saves of the original game found (Steam Cloud's folders and its own save folder)
+	元のゲームのセーブが見つかりません（Steam Cloud のフォルダーと本来のセーブフォルダー）
+Found %d saves: %d files in Steam Cloud's folders, %d in the original game's save folder
+	セーブが %d 件見つかりました：Steam Cloud のフォルダーに %d ファイル、元のゲームのセーブフォルダーに %d ファイル
+Cannot copy %s (%s).
+	%s をコピーできません（%s）。
+The copy of %s does not match it: not imported.
+	%s のコピーが元と一致しません：インポートしませんでした。
+Cannot put %s in place (%s).
+	%s を配置できません（%s）。
+Cannot make the game's save folder %s.
+	ゲームのセーブフォルダー %s を作成できません。
+The game's save folder: %s
+	ゲームのセーブフォルダー：%s
+No saves of the original game found.
+	元のゲームのセーブが見つかりません。
+No saves to import
+	インポートするセーブがありません
+No saves of the original game found
+	元のゲームのセーブが見つかりません
+Importing saves: %d of %d
+	セーブをインポート中：%d / %d
+the original game's save folder
+	元のゲームのセーブフォルダー
+%s: an older copy (%s, %s) skipped: a newer one was just imported.
+	%s：古いコピー（%s、%s）をスキップ：新しいものをインポートしたばかりです。
+%s: the game's is newer than %s's (%s): kept.
+	%s：ゲームのものが %s のもの（%s）より新しいため保持。
+%s: cannot keep the game's copy in %s first: not replaced.
+	%s：先にゲームのコピーを %s に保存できません：置き換えません。
+%s: replaced by %s's newer one (%s); the game's earlier one kept as %s.
+	%s：%s の新しいもの（%s）で置き換えました。ゲームの以前のものは %s として保持。
+%s: imported from %s (%s).
+	%s：%s からインポート（%s）。
+%d imported, %d replaced by newer ones, %d already here, %d kept (the game's newer), %d failed.
+	インポート %d 件、新しいもので置き換え %d 件、既存 %d 件、保持 %d 件（ゲーム側が新しい）、失敗 %d 件。
+Last import: %d imported, %d replaced, %d already here, %d kept, %d failed
+	前回のインポート：インポート %d、置き換え %d、既存 %d、保持 %d、失敗 %d
+Some saves could not be imported
+	一部のセーブをインポートできませんでした
+Saves imported
+	セーブをインポートしました
+%s (%d folders looked in).
+	%s（%d 個のフォルダーを検索）。
+Saves scanned
+	セーブをスキャンしました
+Saves of the original game found
+	元のゲームのセーブが見つかりました
+%d saves: %d files in Steam Cloud's folders, %d in the original game's save folder.
+	セーブ %d 件：Steam Cloud のフォルダーに %d ファイル、元のゲームのセーブフォルダーに %d ファイル。
+This game only uses its own save folder. Import copies these saves into it (the originals are not changed). You can import later too: Options > Saves.
+	このゲームは自身のセーブフォルダーのみを使用します。インポートすると、これらのセーブがそこにコピーされます（元のファイルは変更されません）。後でインポートすることもできます：オプション > セーブ。
+Not Now
+	後で
+The data folder was not moved
+	データフォルダーは移動されませんでした
+It stays where it was: %s
+	元の場所のままです：%s

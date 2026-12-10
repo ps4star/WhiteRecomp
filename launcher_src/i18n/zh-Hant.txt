@@ -2331,8 +2331,8 @@ Game: %s (ready)
 	及模組的 ZIP
 Airship / NG+
 	飛空艇 / NG+
-Airship / NG+:
-	飛空艇 / NG+：
+Airship:
+	飛空艇：
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
 	水晶之路達到第10階段後，奧芬的搖籃的傳送門可前往下界的任何區域；在F1選單中可返回
 Off: Orphan's Cradle's portals as in the game
@@ -2515,8 +2515,8 @@ Each enemy's Magic changed by up to this much
 	每個敵人的魔力最多變動此幅度
 it makes Windows Store (UWP) apps, not desktop programs: choose x86_64-w64-mingw32-clang.exe in the same folder
 	它產生的是 Windows 市集 (UWP) 應用程式，不是桌面程式：請選擇同一資料夾中的 x86_64-w64-mingw32-clang.exe
-Airship / NG+ (EXPERIMENTAL, MAY CRASH)
-	飛空艇 / NG+（實驗性，可能當機）
+Airship (EXPERIMENTAL, MAY CRASH)
+	飛空艇（實驗性，可能當機）
 Battle
 	戰鬥
 Quick Paradigm Shift:
@@ -2531,3 +2531,189 @@ Up to 7 accessories: each Crystarium accessory node opens a slot on the Equipmen
 	最多7個飾品：水晶藏的每個飾品欄節點都會在裝備畫面第2頁（R3 / Page Down）開啟一個欄位
 Off: 4 accessories at most, as in the game (turning it off puts slots 5-7 back in the inventory)
 	關閉：最多4個飾品，與原版相同（關閉後欄位5-7的飾品會回到物品欄）
+Cannot write %s (%s): the link needs it. Is the disk full, or the folder blocked by an antivirus?
+	無法寫入 %s（%s）：連結需要它。磁碟是否已滿，或資料夾被防毒軟體封鎖？
+Beside the launcher: %s
+	啟動器旁邊：%s
+Chosen: %s
+	已選擇：%s
+From an earlier version: %s (Change... moves it)
+	來自先前版本：%s（「變更...」可移動它）
+The launcher's folder cannot be written, so: %s
+	無法寫入啟動器的資料夾，因此：%s
+RecompLauncher's: %s
+	RecompLauncher 的：%s
+Move Data Folder
+	移動資料資料夾
+Cannot read %s (%s).
+	無法讀取 %s（%s）。
+Cannot make the link %s again (-> %s): skipped.
+	無法重新建立連結 %s（-> %s）：已略過。
+Cannot copy %s to %s (%s).
+	無法將 %s 複製到 %s（%s）。
+Copying: %.1f of %.1f GB
+	複製中：%.1f / %.1f GB
+The data folder could not be moved.
+	無法移動資料資料夾。
+Close the game first: it uses the data folder (its saves).
+	請先關閉遊戲：它正在使用資料資料夾（其存檔）。
+RecompLauncher chooses this folder: change it there.
+	此資料夾由 RecompLauncher 選擇：請在那裡變更。
+The data folder is already %s.
+	資料資料夾已經是 %s。
+Nothing to move
+	沒有可移動的內容
+%s is inside the data folder itself: choose a folder outside %s.
+	%s 位於資料資料夾內：請選擇 %s 以外的資料夾。
+%s is not empty: choose an empty folder, or one to put a new %s folder in.
+	%s 不是空的：請選擇空資料夾，或要在其中建立新 %s 資料夾的資料夾。
+Cannot write in %s (no permission there?).
+	無法在 %s 中寫入（沒有權限？）。
+Moving the data folder (%d files, %.1f GB) from %s to %s.
+	正在移動資料資料夾（%d 個檔案，%.1f GB），從 %s 到 %s。
+Moved (renamed).
+	已移動（重新命名）。
+The data folder stays at %s.
+	資料資料夾仍位於 %s。
+Cancelled: the data folder stays at %s.
+	已取消：資料資料夾仍位於 %s。
+The copy does not match (%d files, %d bytes; the folder has %d, %d): the data folder stays at %s.
+	副本不相符（%d 個檔案，%d 位元組；資料夾有 %d、%d）：資料資料夾仍位於 %s。
+Copied %d files (%.1f GB) and checked them.
+	已複製 %d 個檔案（%.1f GB）並完成檢查。
+Could not write %s beside the launcher (or in %s): the launcher would not find the new folder. Moving back.
+	無法寫入 %s 到啟動器旁邊（或 %s 中）：啟動器將找不到新資料夾。正在移回。
+%d settings that named files in it now name the new place.
+	有 %d 個原本指向其中檔案的設定，現已改為指向新位置。
+%s rewritten: the game finds its saves and imports in the new place.
+	已改寫 %s：遊戲會在新位置找到其存檔與匯入內容。
+Could not rewrite %s: Build once to update it.
+	無法改寫 %s：請「建置」一次以更新它。
+The old folder %s could not be deleted entirely (a file in use?): delete it yourself once the game runs fine. The launcher uses the new one.
+	舊資料夾 %s 無法完全刪除（有檔案正在使用中？）：遊戲正常執行後請自行刪除。啟動器會使用新的資料夾。
+The old folder %s is deleted.
+	舊資料夾 %s 已刪除。
+The data folder is now %s.
+	資料資料夾現在是 %s。
+Data folder moved
+	資料資料夾已移動
+Folders with save files (.dat) for the game to take in too; the newest copy of each save wins
+	遊戲也會讀取這些含有存檔（.dat）的資料夾；每個存檔以最新的副本為準
+Start a NEW GAME and pick HARD on the title screen; a HARD game's saves stay HARD. These set what HARD changes
+	請開始「NEW GAME」並在標題畫面選擇「HARD」；HARD 遊戲的存檔會一直是 HARD。這些設定決定 HARD 會改變哪些內容
+Choose where the launcher's data folder goes (an empty folder, or one to make it in)
+	選擇啟動器資料資料夾的位置（空資料夾，或要在其中建立它的資料夾）
+*|All files
+	*|所有檔案
+%s could not start: %s
+	%s 無法啟動：%s
+This Mac/PC's graphics driver (Vulkan; on macOS MoltenVK) refused what the launcher needs. Please report it with this text (also in %s).
+	這台 Mac/PC 的顯示驅動程式（Vulkan；macOS 上為 MoltenVK）拒絕了啟動器所需的功能。請附上此文字回報（也在 %s 中）。
+Hard Mode is built in now: no files are needed. Start a NEW GAME and pick HARD on the title screen; Features & Mods > Hard Mode sets what HARD changes.
+	困難模式現已內建：不需要任何檔案。請開始「NEW GAME」並在標題畫面選擇「HARD」；「功能與模組 > 困難模式」可設定 HARD 會改變哪些內容。
+Hard Mode is built in
+	困難模式已內建
+Scan Saves
+	掃描存檔
+Import Saves
+	匯入存檔
+no renderer works on this computer
+	此電腦上沒有可用的渲染器
+its fonts could not be made (the renderer makes no textures)
+	無法建立其字型（渲染器無法產生材質）
+Saves
+	存檔
+Original Game's Saves:
+	原版遊戲的存檔：
+Close the game first: it uses its save folder.
+	請先關閉遊戲：它正在使用其存檔資料夾。
+Scan Saves counts the saves of the original game: Steam Cloud's and those in its own save folder. Import Saves copies them into this game's save folder; the originals are not changed. A save already here with the same name and contents is skipped; a newer one replaces this game's (kept first in a backup folder).
+	「掃描存檔」會計算原版遊戲的存檔數：Steam Cloud 的及其本身存檔資料夾中的。「匯入存檔」會將它們複製到此遊戲的存檔資料夾；原始檔案不會變更。已存在且名稱與內容都相同的存檔會略過；較新的存檔會取代此遊戲的存檔（先保留在備份資料夾中）。
+This Game's Saves:
+	此遊戲的存檔：
+Open Save Folder
+	開啟存檔資料夾
+1 save, in the data folder
+	1 個存檔，位於資料資料夾中
+%d saves, in the data folder
+	%d 個存檔，位於資料資料夾中
+The only save folder the game reads and writes (in the data folder: Options > Launcher > Data Folder).
+	遊戲唯一讀寫的存檔資料夾（位於資料資料夾中：選項 > 啟動器 > 資料資料夾）。
+Launcher
+	啟動器
+Data Folder:
+	資料資料夾：
+Change…
+	變更…
+Open
+	開啟
+RecompLauncher chooses this folder.
+	此資料夾由 RecompLauncher 選擇。
+Close the game first: it uses this folder (its saves).
+	請先關閉遊戲：它正在使用此資料夾（其存檔）。
+The launcher's own files: unpacked sources and compiled objects, tools, imported mods, and the game's saves and settings. Change… moves all of it to another folder.
+	啟動器本身的檔案：解壓縮的原始碼與編譯後的目的檔、工具、已匯入的模組，以及遊戲的存檔與設定。「變更…」會將這些全部移到另一個資料夾。
+The chain gauge stops at 600% (not 999.9%); a stagger adds 60% (not 100%); enemies that stagger above 600% stagger at 550%
+	連鎖量表上限為 600%（而非 999.9%）；崩潰時增加 60%（而非 100%）；崩潰值高於 600% 的敵人改為在 550% 崩潰
+the build failed
+	建置失敗
+Not scanned yet: Scan Saves looks for the original game's saves (Steam Cloud's and its own save folder)
+	尚未掃描：「掃描存檔」會尋找原版遊戲的存檔（Steam Cloud 的及其本身的存檔資料夾）
+No saves of the original game found (Steam Cloud's folders and its own save folder)
+	找不到原版遊戲的存檔（Steam Cloud 的資料夾及其本身的存檔資料夾）
+Found %d saves: %d files in Steam Cloud's folders, %d in the original game's save folder
+	找到 %d 個存檔：%d 個檔案在 Steam Cloud 的資料夾中，%d 個在原版遊戲的存檔資料夾中
+Cannot copy %s (%s).
+	無法複製 %s（%s）。
+The copy of %s does not match it: not imported.
+	%s 的副本與其不相符：未匯入。
+Cannot put %s in place (%s).
+	無法將 %s 放到位（%s）。
+Cannot make the game's save folder %s.
+	無法建立遊戲的存檔資料夾 %s。
+The game's save folder: %s
+	遊戲的存檔資料夾：%s
+No saves of the original game found.
+	找不到原版遊戲的存檔。
+No saves to import
+	沒有可匯入的存檔
+No saves of the original game found
+	找不到原版遊戲的存檔
+Importing saves: %d of %d
+	正在匯入存檔：%d / %d
+the original game's save folder
+	原版遊戲的存檔資料夾
+%s: an older copy (%s, %s) skipped: a newer one was just imported.
+	%s：已略過較舊的副本（%s，%s）：剛匯入了較新的副本。
+%s: the game's is newer than %s's (%s): kept.
+	%s：遊戲的版本比 %s 的新（%s）：保留。
+%s: cannot keep the game's copy in %s first: not replaced.
+	%s：無法先將遊戲的副本保存在 %s：未取代。
+%s: replaced by %s's newer one (%s); the game's earlier one kept as %s.
+	%s：已被 %s 的較新版本取代（%s）；遊戲原本的版本保留為 %s。
+%s: imported from %s (%s).
+	%s：已從 %s 匯入（%s）。
+%d imported, %d replaced by newer ones, %d already here, %d kept (the game's newer), %d failed.
+	已匯入 %d 個，%d 個被較新的取代，%d 個已存在，%d 個保留（遊戲的較新），%d 個失敗。
+Last import: %d imported, %d replaced, %d already here, %d kept, %d failed
+	上次匯入：%d 個已匯入，%d 個已取代，%d 個已存在，%d 個保留，%d 個失敗
+Some saves could not be imported
+	部分存檔無法匯入
+Saves imported
+	已匯入存檔
+%s (%d folders looked in).
+	%s（已查看 %d 個資料夾）。
+Saves scanned
+	已掃描存檔
+Saves of the original game found
+	找到原版遊戲的存檔
+%d saves: %d files in Steam Cloud's folders, %d in the original game's save folder.
+	%d 個存檔：%d 個檔案在 Steam Cloud 的資料夾中，%d 個在原版遊戲的存檔資料夾中。
+This game only uses its own save folder. Import copies these saves into it (the originals are not changed). You can import later too: Options > Saves.
+	此遊戲只使用其本身的存檔資料夾。「匯入」會將這些存檔複製到其中（原始檔案不會變更）。你也可以稍後再匯入：選項 > 存檔。
+Not Now
+	以後再說
+The data folder was not moved
+	資料資料夾未移動
+It stays where it was: %s
+	它仍位於原處：%s

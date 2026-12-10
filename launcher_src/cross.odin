@@ -21,6 +21,7 @@ package launcher
 import "base:runtime"
 import "core:fmt"
 import "core:os"
+import "core:path/filepath"
 import "core:strings"
 import "core:sync"
 import "core:time"
@@ -116,8 +117,15 @@ cross_toolchain :: proc() -> (cc, lld, why: string) {
 	lld = lld_beside(cc)
 	if lld == "" {lld = find_program("ld.lld")}
 	if lld == "" {for v := 30; v >= 10 && lld == ""; v -= 1 {lld = find_program(fmt.tprintf("ld.lld-%d", v))}}
+	if lld == "" {lld = find_program("lld")} // (the generic driver alone: used as a copy named for the kind of file, lld_flavor)
 	if lld == "" {
-		when ODIN_OS == .Windows {why = "Needs LLVM's linker (ld.lld.exe) beside Clang: LLVM-MinGW and MSYS2's Clang have it."} else {why = "Needs LLVM's linker, lld (e.g. sudo apt install lld)."}
+		when ODIN_OS == .Windows {
+			why = "Needs LLVM's linker (ld.lld.exe) beside Clang: LLVM-MinGW and MSYS2's Clang have it."
+		} else when ODIN_OS == .Darwin {
+			why = "Needs LLVM's linker, lld (e.g. brew install lld)."
+		} else {
+			why = "Needs LLVM's linker, lld (e.g. sudo apt install lld)."
+		}
 	}
 	return
 }
@@ -165,8 +173,9 @@ cross_build_task :: proc(t: ^Task) {
 		if spec.lld = ios_ld64(t, lld); spec.lld == "" {t.failed = true; return}
 		logf(t, "iOS SDK: %s", sdk)
 	}
+	if b := filepath.base(lld); !x.ios && (b == "lld" || b == "lld.exe") {if spec.lld = lld_flavor(t, lld, "ld.lld"); spec.lld == "" {t.failed = true; return}} // (the generic driver links nothing by itself)
 	logf(t, "Target: %s, CPU %s", x.name, spec.cpu)
-	logf(t, "Linker: %s", lld)
+	logf(t, "Linker: %s", spec.lld)
 	build_task(t, spec)
 }
 

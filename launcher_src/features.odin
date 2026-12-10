@@ -464,6 +464,11 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		if on, ch := toggle(g, ctrl, settings.quick_shift, active); ch {settings.quick_shift = on; changed = true}
 		note_text(g, settings.quick_shift ? "Every paradigm shift is the short one, the first of a battle too" : "Off: a battle's first paradigm shift plays the long cinematic, as in the game", note, DIM)
 	}
+	{ // (XRC_PARADIGM_TUNE=1 in the .cfg: ovr_game.c px_* -- XIII-2's Normal / Cross / Wide paradigms; live, also in the F1 menu)
+		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "13-2 Paradigms:")
+		if on, ch := toggle(g, ctrl, settings.paradigm_tune, active); ch {settings.paradigm_tune = on; changed = true}
+		note_text(g, settings.paradigm_tune ? "Paradigms can be tuned as in XIII-2: Cross (-X, all on the leader's target) or Wide (-W, spread over the enemies). Main menu > Paradigms, customizing a paradigm: R3 / Page Down steps its tune" : "Off: the party's targeting as in the game", note, DIM)
+	}
 	{ // (XRC_ACCESSORIZE=1 in the .cfg: ovr_game.c acz_* -- live, also in the F1 menu; issue #58)
 		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Accessorize:")
 		if on, ch := toggle(g, ctrl, settings.accessorize, active); ch {settings.accessorize = on; changed = true}

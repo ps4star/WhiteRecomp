@@ -908,6 +908,29 @@
    }
   },
   {
+   "id": "paradigm_tune",
+   "label": "13-2 Paradigms",
+   "group": "Gameplay",
+   "help": "Paradigms tuned as in XIII-2: Cross (-X, the AI party attacks the leader's target) or Wide (-W, spread over the enemies). Set while customizing a paradigm in the main menu's Paradigms screen: R3 / Page Down.",
+   "choices": [
+    {
+     "label": "Off",
+     "set": {
+      "XRC_PARADIGM_TUNE": "0"
+     }
+    },
+    {
+     "label": "On",
+     "set": {
+      "XRC_PARADIGM_TUNE": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_PARADIGM_TUNE": "0"
+   }
+  },
+  {
    "id": "accessorize",
    "label": "Accessorize",
    "group": "Gameplay",

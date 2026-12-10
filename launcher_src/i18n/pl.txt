@@ -2631,3 +2631,53 @@ The data folder was not moved
 	Folder danych nie został przeniesiony
 It stays where it was: %s
 	Pozostaje tam, gdzie był: %s
+13-2 Paradigms:
+	Paradygmaty z 13-2:
+Paradigms can be tuned as in XIII-2: Cross (-X, all on the leader's target) or Wide (-W, spread over the enemies). Main menu > Paradigms, customizing a paradigm: R3 / Page Down steps its tune
+	Paradygmaty można dostroić jak w XIII-2: Cross (-X, wszyscy na cel lidera) lub Wide (-W, rozproszeni po wrogach). Menu główne > Paradygmaty, podczas edycji paradygmatu: R3 / Page Down zmienia ustawienie
+Off: the party's targeting as in the game
+	Wył.: drużyna wybiera cele jak w grze
+Hardcore Mode:
+	Tryb Hardcore:
+Leader Dies -> Reset
+	Śmierć lidera -> Reset
+Any Character Dies -> Reset
+	Śmierć dowolnej postaci -> Reset
+A Game Over goes straight to the title, and a battle cannot be retried from the pause menu
+	Game Over prowadzi prosto do ekranu tytułowego, a walki nie można powtórzyć z menu pauzy
+Any party member KO'd goes straight to the title, even mid-battle, and a battle cannot be retried from the pause menu
+	Nokaut dowolnego członka drużyny prowadzi prosto do ekranu tytułowego, nawet w trakcie walki, a walki nie można powtórzyć z menu pauzy
+Off: a Game Over offers Restart, as in the game
+	Wył.: Game Over oferuje Restart, jak w grze
+The game's folder is not set: press Browse… on the Home tab and choose the game's folder.
+	Folder gry nie jest ustawiony: kliknij Przeglądaj… na karcie Start i wybierz folder gry.
+The game is not in the folder that is set: press Browse… on the Home tab and choose the game's folder.
+	Gry nie ma w ustawionym folderze: kliknij Przeglądaj… na karcie Start i wybierz folder gry.
+Built %s: install it on the iPhone / iPad with a sideloading tool (AltStore, SideStore, Sideloadly); %s says how, and where the game's files go.
+	Zbudowano %s: zainstaluj na iPhonie / iPadzie narzędziem do sideloadingu (AltStore, SideStore, Sideloadly); %s opisuje jak i gdzie trafiają pliki gry.
+Cannot copy %s into the app.
+	Nie można skopiować %s do aplikacji.
+Cannot sign the app: %s
+	Nie można podpisać aplikacji: %s
+Cannot write %s: %s
+	Nie można zapisać %s: %s
+Needs Apple's iPhoneOS SDK (iPhoneOS<version>.sdk: from Xcode on a Mac -- xcrun --sdk iphoneos --show-sdk-path) in %s or beside the launcher.
+	Wymaga SDK iPhoneOS od Apple (iPhoneOS<version>.sdk: z Xcode na Macu -- xcrun --sdk iphoneos --show-sdk-path) w %s lub obok launchera.
+This launcher carries no MoltenVK for iOS (%s).
+	Ten launcher nie zawiera MoltenVK dla iOS (%s).
+iOS SDK:
+	SDK iOS:
+iOS SDK: %s
+	SDK iOS: %s
+iPad Pro / Air with M1 and later
+	iPad Pro / Air z M1 i nowsze
+iPhone 12, iPad Air 4 and later (A14)
+	iPhone 12, iPad Air 4 i nowsze (A14)
+iPhone XS / XR, iPad 8 and later (Default)
+	iPhone XS / XR, iPad 8 i nowsze (domyślnie)
+iPhone / iPad, iOS 15 or newer: an .ipa to sideload (AltStore, SideStore); needs Apple's iPhoneOS SDK
+	iPhone / iPad, iOS 15 lub nowszy: plik .ipa do sideloadingu (AltStore, SideStore); wymaga SDK iPhoneOS od Apple
+Found
+	Znaleziono
+Needs LLVM's linker, lld (e.g. brew install lld).
+	Wymaga linkera LLVM, lld (np. brew install lld).

@@ -388,6 +388,7 @@ cfg_import :: proc() {
 	if v, ok := kv["XRC_QUICK_SHIFT"]; ok {settings.quick_shift = flag(v)}
 	if v, ok := kv["XRC_HARDCORE"]; ok {n, nok := num(v); settings.hardcore = nok && n >= 1 && n <= 2 ? n : 0}
 	if v, ok := kv["XRC_ACCESSORIZE"]; ok {settings.accessorize = flag(v)}
+	if v, ok := kv["XRC_PARADIGM_TUNE"]; ok {settings.paradigm_tune = flag(v)}
 	if v, ok := kv["XRC_AIRSHIP"]; ok {settings.airship = flag(v)}
 	if v, ok := kv["XRC_CAMERA_DAMPING"]; ok {settings.camera_damping = v != "0"}
 	if v, ok := kv["XRC_CUTSCENE_BLUR"]; ok {settings.cutscene_blur = v != "0"}

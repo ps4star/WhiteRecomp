@@ -75,7 +75,48 @@ find_program :: proc(name: string) -> string {
 		p := pjoin({strings.trim(dir, "\""), exe}, context.temp_allocator)
 		if file_exists(p) {return strings.clone(p)}
 	}
+	for dir in program_extra_dirs() {
+		if p := pjoin({dir, exe}, context.temp_allocator); file_exists(p) {return strings.clone(p)}
+	}
 	return ""
+}
+
+// where package managers put programs that a PATH may not list: an app opened from macOS's Finder (or Dock) gets only
+// /usr/bin:/bin:/usr/sbin:/sbin, so Homebrew's (/opt/homebrew on Apple silicon, /usr/local on Intel -- lld, the keg-only
+// llvm) and MacPorts' (/opt/local, its LLVM in libexec/llvm-N) are not in it; on Linux Linuxbrew's, and Debian's LLVM
+// (/usr/lib/llvm-N/bin: ld.lld there, only ld.lld-N in /usr/bin). Newest LLVM first.
+program_extra_dirs :: proc() -> []string {
+	d := make([dynamic]string, context.temp_allocator)
+	llvm_dirs :: proc(d: ^[dynamic]string, root: string) { 	// (root/llvm-N/bin, N descending)
+		list, err := os.read_all_directory_by_path(root, context.temp_allocator)
+		if err != nil {return}
+		found := make([dynamic]struct {
+				v:   int,
+				dir: string,
+			}, context.temp_allocator)
+		for e in list {
+			if !strings.has_prefix(e.name, "llvm-") {continue}
+			v, ok := strconv.parse_int(e.name[5:])
+			if !ok {continue}
+			append(&found, struct {
+					v:   int,
+					dir: string,
+				}{v, pjoin({root, e.name, "bin"}, context.temp_allocator)})
+		}
+		slice.sort_by(found[:], proc(a, b: struct {
+				v:   int,
+				dir: string,
+			}) -> bool {return a.v > b.v})
+		for f in found {append(d, f.dir)}
+	}
+	when ODIN_OS == .Darwin {
+		append(&d, "/opt/homebrew/bin", "/opt/homebrew/opt/lld/bin", "/opt/homebrew/opt/llvm/bin", "/usr/local/bin", "/usr/local/opt/lld/bin", "/usr/local/opt/llvm/bin", "/opt/local/bin")
+		llvm_dirs(&d, "/opt/local/libexec")
+	} else when ODIN_OS == .Linux {
+		append(&d, "/home/linuxbrew/.linuxbrew/bin")
+		llvm_dirs(&d, "/usr/lib")
+	}
+	return d[:]
 }
 
 // ---------------------------------------------------------------------------------------------- settings
@@ -153,6 +194,7 @@ Settings :: struct {
 	hdm_on:           bool, // its switch (the models Apply HD Models made: XRC_MOD_DIR, mods.odin)
 	hdm_hide:         bool, // its Costume Weapons answer: the costumes without the gunblade / spear
 	boost:            bool, // Features & Mods > Boosters: F1-F4, F8 in the game turn each booster on and off (XRC_BOOST=1; ovr_game.c)
+	paradigm_tune:    bool, // Features & Mods > Battle > 13-2 Paradigms: Off (default; On: XRC_PARADIGM_TUNE=1 -- ovr_game.c px_*: XIII-2's Normal / Cross / Wide paradigms)
 	accessorize:      bool, // Features & Mods > Accessorize: Off (default; On: XRC_ACCESSORIZE=1 -- ovr_game.c acz_*: up to 7 accessories, the Equipment screen's second page; issue #58)
 	hardcore:         int, // Features & Mods > Hardcore Mode: 0 Off (default), 1 Leader Dies -> Reset, 2 Any Character Dies -> Reset (XRC_HARDCORE=N -- ovr_game.c hc_*: the game lost goes straight to the title)
 	quick_shift:      bool, // Features & Mods > Quick Paradigm Shift: Off (default; On: XRC_QUICK_SHIFT=1 -- ovr_game.c qs_live: a battle's first shift as short as the later ones)
@@ -264,6 +306,8 @@ load_settings :: proc() {
 			settings.quick_shift = v == "1"
 		case "hardcore":
 			if n, n_ok := strconv.parse_int(v); n_ok && n >= 0 && n <= 2 {settings.hardcore = n}
+		case "paradigm_tune":
+			settings.paradigm_tune = v == "1"
 		case "accessorize":
 			settings.accessorize = v == "1"
 		case "airship":
@@ -395,6 +439,7 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "boost %d\n", settings.boost ? 1 : 0)
 	fmt.sbprintf(&b, "quick_shift %d\n", settings.quick_shift ? 1 : 0)
 	fmt.sbprintf(&b, "hardcore %d\n", settings.hardcore)
+	fmt.sbprintf(&b, "paradigm_tune %d\n", settings.paradigm_tune ? 1 : 0)
 	fmt.sbprintf(&b, "accessorize %d\n", settings.accessorize ? 1 : 0)
 	fmt.sbprintf(&b, "airship %d\n", settings.airship ? 1 : 0)
 	if t := pad_map_text(settings); t != "" {fmt.sbprintf(&b, "pad_map %s\n", t)}

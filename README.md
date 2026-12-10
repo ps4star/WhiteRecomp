@@ -537,6 +537,16 @@ The boosters also have rows at the bottom of the in-game options menu (**F1** op
 
 A battle's first paradigm shift normally plays a long cinematic, one character at a time; the later shifts are short, all three at once. Turn on **Quick Paradigm Shift** on the Features & Mods tab (off by default) and every shift is the short one, the first of a battle too. No rebuild needed; also in the in-game menu (F1 > Gameplay), where it takes effect at once.
 
+### 13-2 Paradigms
+
+Final Fantasy XIII-2 lets you tune each paradigm. Turn on **13-2 Paradigms** on the Features & Mods tab (off by default) and XIII's paradigms get a tune too:
+
+- **Normal** (no suffix): the party picks its targets as in the game. Every paradigm starts as Normal.
+- **Cross** (name ends in **-X**): the AI party members attack the leader's target.
+- **Wide** (name ends in **-W**): the AI party members spread out, each picking an enemy that nobody else is attacking where it can.
+
+To set a tune, open the main menu's **Paradigms** screen and pick a paradigm in the deck to customize it. While you customize it, press **R3** (or **Page Down** on the keyboard): each press steps its tune Normal, Cross, Wide, Normal. A message at the top left shows the tune, and the paradigm's name gets its suffix. The tunes are kept in your save. Only the attack targets change: heals and buffs go where they always do, and the leader is yours to control. No rebuild needed; also in the in-game menu (F1 > Gameplay). Turned off, every paradigm plays as Normal (the tunes are kept for when you turn it on again).
+
 ### Airship (experimental)
 
 **Experimental: may crash.** Keep a save from before you use it. Turn on **Airship** on the Features & Mods tab (off by default; no rebuild needed).

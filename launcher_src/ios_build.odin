@@ -53,17 +53,23 @@ ios_sdk_path :: proc() -> string {
 
 // why there is no SDK (the tab's line, the build's log)
 ios_sdk_why :: proc() -> string {
-	return fmt.tprintf("Needs Apple's iPhoneOS SDK (iPhoneOS<version>.sdk: from Xcode on a Mac -- xcrun --sdk iphoneos --show-sdk-path) in %s or beside the launcher.", data_path("ios_sdk"))
+	return trf("Needs Apple's iPhoneOS SDK (iPhoneOS<version>.sdk: from Xcode on a Mac -- xcrun --sdk iphoneos --show-sdk-path) in %s or beside the launcher.", data_path("ios_sdk"))
 }
 
-// LLVM's Mach-O linker: ld64.lld beside lld, else a copy of lld named so in the data folder (lld links the kind of
-// file its own name says: ld.lld ELF, ld64.lld Mach-O)
-ios_ld64 :: proc(t: ^Task, lld: string) -> string {
+// LLVM's Mach-O linker (lld_flavor)
+ios_ld64 :: proc(t: ^Task, lld: string) -> string {return lld_flavor(t, lld, "ld64.lld")}
+
+// LLVM's linker for one kind of file -- lld links the kind its own name says (ld.lld ELF, ld64.lld Mach-O; the generic
+// "lld" none): lld itself if so named, else name beside it, else name in PATH (or a package manager's folder), else a
+// copy of lld named so in the data folder
+lld_flavor :: proc(t: ^Task, lld, name: string) -> string {
 	exe := ODIN_OS == .Windows ? ".exe" : ""
-	beside := pjoin({filepath.dir(lld), strings.concatenate({"ld64.lld", exe}, context.temp_allocator)}, context.temp_allocator)
+	nm := strings.concatenate({name, exe}, context.temp_allocator)
+	if filepath.base(lld) == nm {return lld}
+	beside := pjoin({filepath.dir(lld), nm}, context.temp_allocator)
 	if file_exists(beside) {return beside}
-	if p := find_program("ld64.lld"); p != "" {return p}
-	dst := data_path("tools", strings.concatenate({"ld64.lld", exe}, context.temp_allocator))
+	if p := find_program(name); p != "" {return p}
+	dst := data_path("tools", nm)
 	src_fi, serr := os.stat(lld, context.temp_allocator)
 	dst_fi, derr := os.stat(dst, context.temp_allocator)
 	if serr == nil && derr == nil && src_fi.size == dst_fi.size {return dst}

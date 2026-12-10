@@ -184,6 +184,7 @@ rl_cfg_fill :: proc(b: ^strings.Builder, s: Settings) {
 		put(b, "XRC_QUICK_SHIFT", "0")
 		put(b, "XRC_HARDCORE", "0")
 		put(b, "XRC_ACCESSORIZE", "0")
+		put(b, "XRC_PARADIGM_TUNE", "0")
 		put(b, "XRC_AIRSHIP", "0")
 	}
 	put(b, "XRC_FOV", "100")

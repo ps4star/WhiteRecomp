@@ -2693,3 +2693,51 @@ The data folder was not moved
 	데이터 폴더를 옮기지 않았습니다
 It stays where it was: %s
 	원래 위치에 그대로 있습니다: %s
+13-2 Paradigms:
+	13-2 옵티마:
+Paradigms can be tuned as in XIII-2: Cross (-X, all on the leader's target) or Wide (-W, spread over the enemies). Main menu > Paradigms, customizing a paradigm: R3 / Page Down steps its tune
+	XIII-2처럼 옵티마를 튠할 수 있습니다: 크로스(-X, 모두 리더의 목표 공격) 또는 와이드(-W, 적에게 분산). 메인 메뉴 > 옵티마, 옵티마 커스터마이즈 중: R3 / Page Down으로 전환
+Off: the party's targeting as in the game
+	끔: 파티의 목표 선택은 게임 그대로
+Hardcore
+	하드코어
+Hardcore Mode:
+	하드코어 모드:
+Leader Dies -> Reset
+	리더 사망 -> 리셋
+Any Character Dies -> Reset
+	아무 캐릭터 사망 -> 리셋
+A Game Over goes straight to the title, and a battle cannot be retried from the pause menu
+	게임 오버 시 바로 타이틀 화면으로 가며, 일시 정지 메뉴에서 전투를 다시 할 수 없습니다
+Any party member KO'd goes straight to the title, even mid-battle, and a battle cannot be retried from the pause menu
+	파티원이 한 명이라도 전투 불능이 되면 전투 중이라도 바로 타이틀 화면으로 가며, 일시 정지 메뉴에서 전투를 다시 할 수 없습니다
+Off: a Game Over offers Restart, as in the game
+	끔: 게임 오버 시 게임처럼 재시작을 선택할 수 있습니다
+The game's folder is not set: press Browse… on the Home tab and choose the game's folder.
+	게임 폴더가 설정되지 않았습니다: 홈 탭에서 찾아보기…를 눌러 게임 폴더를 선택하세요.
+The game is not in the folder that is set: press Browse… on the Home tab and choose the game's folder.
+	설정된 폴더에 게임이 없습니다: 홈 탭에서 찾아보기…를 눌러 게임 폴더를 선택하세요.
+Built %s: install it on the iPhone / iPad with a sideloading tool (AltStore, SideStore, Sideloadly); %s says how, and where the game's files go.
+	%s 빌드 완료: 사이드로딩 도구(AltStore, SideStore, Sideloadly)로 iPhone / iPad에 설치하세요. 방법과 게임 파일 위치는 %s에 있습니다.
+Cannot copy %s into the app.
+	%s을(를) 앱에 복사할 수 없습니다.
+Cannot sign the app: %s
+	앱에 서명할 수 없습니다: %s
+Cannot write %s: %s
+	%s을(를) 쓸 수 없습니다: %s
+Needs Apple's iPhoneOS SDK (iPhoneOS<version>.sdk: from Xcode on a Mac -- xcrun --sdk iphoneos --show-sdk-path) in %s or beside the launcher.
+	Apple의 iPhoneOS SDK(iPhoneOS<version>.sdk: Mac의 Xcode에서 -- xcrun --sdk iphoneos --show-sdk-path)가 %s 또는 런처 옆에 필요합니다.
+This launcher carries no MoltenVK for iOS (%s).
+	이 런처에는 iOS용 MoltenVK가 없습니다(%s).
+iPad Pro / Air with M1 and later
+	M1 이후의 iPad Pro / Air
+iPhone 12, iPad Air 4 and later (A14)
+	iPhone 12, iPad Air 4 이후(A14)
+iPhone XS / XR, iPad 8 and later (Default)
+	iPhone XS / XR, iPad 8 이후(기본값)
+iPhone / iPad, iOS 15 or newer: an .ipa to sideload (AltStore, SideStore); needs Apple's iPhoneOS SDK
+	iPhone / iPad, iOS 15 이상: 사이드로드용 .ipa(AltStore, SideStore); Apple의 iPhoneOS SDK 필요
+Found
+	찾음
+Needs LLVM's linker, lld (e.g. brew install lld).
+	LLVM 링커 lld가 필요합니다(예: brew install lld).

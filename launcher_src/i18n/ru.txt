@@ -2689,3 +2689,51 @@ The data folder was not moved
 	Папка данных не перемещена
 It stays where it was: %s
 	Она остаётся на прежнем месте: %s
+13-2 Paradigms:
+	Парадигмы 13-2:
+Paradigms can be tuned as in XIII-2: Cross (-X, all on the leader's target) or Wide (-W, spread over the enemies). Main menu > Paradigms, customizing a paradigm: R3 / Page Down steps its tune
+	Парадигмы настраиваются как в XIII-2: Cross (-X, все бьют цель лидера) или Wide (-W, распределяются по врагам). Главное меню > Парадигмы, при настройке парадигмы: R3 / Page Down переключает режим
+Off: the party's targeting as in the game
+	Выкл.: выбор целей отрядом как в игре
+Hardcore
+	Хардкор
+Hardcore Mode:
+	Режим хардкора:
+Leader Dies -> Reset
+	Смерть лидера -> Сброс
+Any Character Dies -> Reset
+	Смерть любого персонажа -> Сброс
+A Game Over goes straight to the title, and a battle cannot be retried from the pause menu
+	Game Over сразу ведёт на титульный экран, а бой нельзя переиграть из меню паузы
+Any party member KO'd goes straight to the title, even mid-battle, and a battle cannot be retried from the pause menu
+	Нокаут любого члена отряда сразу ведёт на титульный экран, даже посреди боя, а бой нельзя переиграть из меню паузы
+Off: a Game Over offers Restart, as in the game
+	Выкл.: при Game Over можно начать заново, как в игре
+The game's folder is not set: press Browse… on the Home tab and choose the game's folder.
+	Папка игры не задана: нажмите «Обзор…» на вкладке «Главная» и выберите папку игры.
+The game is not in the folder that is set: press Browse… on the Home tab and choose the game's folder.
+	Игры нет в заданной папке: нажмите «Обзор…» на вкладке «Главная» и выберите папку игры.
+Built %s: install it on the iPhone / iPad with a sideloading tool (AltStore, SideStore, Sideloadly); %s says how, and where the game's files go.
+	Собрано: %s. Установите на iPhone / iPad с помощью инструмента для sideloading (AltStore, SideStore, Sideloadly); в %s сказано, как это сделать и куда положить файлы игры.
+Cannot copy %s into the app.
+	Не удалось скопировать %s в приложение.
+Cannot sign the app: %s
+	Не удалось подписать приложение: %s
+Cannot write %s: %s
+	Не удалось записать %s: %s
+Needs Apple's iPhoneOS SDK (iPhoneOS<version>.sdk: from Xcode on a Mac -- xcrun --sdk iphoneos --show-sdk-path) in %s or beside the launcher.
+	Нужен iPhoneOS SDK от Apple (iPhoneOS<version>.sdk: из Xcode на Mac -- xcrun --sdk iphoneos --show-sdk-path) в %s или рядом с лаунчером.
+This launcher carries no MoltenVK for iOS (%s).
+	В этом лаунчере нет MoltenVK для iOS (%s).
+iPad Pro / Air with M1 and later
+	iPad Pro / Air с M1 и новее
+iPhone 12, iPad Air 4 and later (A14)
+	iPhone 12, iPad Air 4 и новее (A14)
+iPhone XS / XR, iPad 8 and later (Default)
+	iPhone XS / XR, iPad 8 и новее (по умолчанию)
+iPhone / iPad, iOS 15 or newer: an .ipa to sideload (AltStore, SideStore); needs Apple's iPhoneOS SDK
+	iPhone / iPad, iOS 15 или новее: .ipa для sideloading (AltStore, SideStore); нужен iPhoneOS SDK от Apple
+Found
+	Найден
+Needs LLVM's linker, lld (e.g. brew install lld).
+	Нужен компоновщик LLVM, lld (например, brew install lld).

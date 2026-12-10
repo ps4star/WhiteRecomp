@@ -2717,3 +2717,55 @@ The data folder was not moved
 	データフォルダーは移動されませんでした
 It stays where it was: %s
 	元の場所のままです：%s
+13-2 Paradigms:
+	13-2のオプティマ：
+Paradigms can be tuned as in XIII-2: Cross (-X, all on the leader's target) or Wide (-W, spread over the enemies). Main menu > Paradigms, customizing a paradigm: R3 / Page Down steps its tune
+	XIII-2のようにオプティマをチューンできます：クロス（-X、全員がリーダーの標的を攻撃）またはワイド（-W、敵に分散）。メインメニュー > オプティマ、オプティマのカスタマイズ中：R3 / Page Downで切り替え
+Off: the party's targeting as in the game
+	オフ：パーティの標的選びはゲームどおり
+Hardcore
+	ハードコア
+Hardcore Mode:
+	ハードコアモード：
+Leader Dies -> Reset
+	リーダー戦闘不能 -> リセット
+Any Character Dies -> Reset
+	誰かが戦闘不能 -> リセット
+A Game Over goes straight to the title, and a battle cannot be retried from the pause menu
+	ゲームオーバーでタイトル画面に直行し、ポーズメニューからバトルをやり直せません
+Any party member KO'd goes straight to the title, even mid-battle, and a battle cannot be retried from the pause menu
+	パーティの誰かが戦闘不能になるとバトル中でもタイトル画面に直行し、ポーズメニューからバトルをやり直せません
+Off: a Game Over offers Restart, as in the game
+	オフ：ゲームオーバーでリスタートを選べます（ゲームどおり）
+The game's folder is not set: press Browse… on the Home tab and choose the game's folder.
+	ゲームのフォルダーが設定されていません：ホームタブの「参照…」を押してゲームのフォルダーを選んでください。
+The game is not in the folder that is set: press Browse… on the Home tab and choose the game's folder.
+	設定されたフォルダーにゲームがありません：ホームタブの「参照…」を押してゲームのフォルダーを選んでください。
+Built %s: install it on the iPhone / iPad with a sideloading tool (AltStore, SideStore, Sideloadly); %s says how, and where the game's files go.
+	%s をビルドしました：サイドロードツール（AltStore、SideStore、Sideloadly）でiPhone / iPadにインストールしてください。方法とゲームファイルの置き場所は %s にあります。
+Cannot copy %s into the app.
+	%s をアプリにコピーできません。
+Cannot sign the app: %s
+	アプリに署名できません：%s
+Cannot write %s: %s
+	%s に書き込めません：%s
+Needs Apple's iPhoneOS SDK (iPhoneOS<version>.sdk: from Xcode on a Mac -- xcrun --sdk iphoneos --show-sdk-path) in %s or beside the launcher.
+	AppleのiPhoneOS SDK（iPhoneOS<version>.sdk：MacのXcodeから -- xcrun --sdk iphoneos --show-sdk-path）が %s またはランチャーの横に必要です。
+This launcher carries no MoltenVK for iOS (%s).
+	このランチャーにはiOS用のMoltenVKがありません（%s）。
+iOS SDK:
+	iOS SDK：
+iOS SDK: %s
+	iOS SDK：%s
+iPad Pro / Air with M1 and later
+	M1以降のiPad Pro / Air
+iPhone 12, iPad Air 4 and later (A14)
+	iPhone 12、iPad Air 4以降（A14）
+iPhone XS / XR, iPad 8 and later (Default)
+	iPhone XS / XR、iPad 8以降（デフォルト）
+iPhone / iPad, iOS 15 or newer: an .ipa to sideload (AltStore, SideStore); needs Apple's iPhoneOS SDK
+	iPhone / iPad、iOS 15以降：サイドロード用の.ipa（AltStore、SideStore）。AppleのiPhoneOS SDKが必要
+Found
+	見つかりました
+Needs LLVM's linker, lld (e.g. brew install lld).
+	LLVM のリンカー lld が必要です（例：brew install lld）。

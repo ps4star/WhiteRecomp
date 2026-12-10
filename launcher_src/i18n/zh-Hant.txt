@@ -2717,3 +2717,57 @@ The data folder was not moved
 	資料資料夾未移動
 It stays where it was: %s
 	它仍位於原處：%s
+13-2 Paradigms:
+	13-2戰術：
+Paradigms can be tuned as in XIII-2: Cross (-X, all on the leader's target) or Wide (-W, spread over the enemies). Main menu > Paradigms, customizing a paradigm: R3 / Page Down steps its tune
+	可像XIII-2一樣調整戰術：交叉（-X，全員攻擊隊長的目標）或廣域（-W，分散攻擊敵人）。主選單 > 戰術，自訂戰術時：R3 / Page Down 切換
+Off: the party's targeting as in the game
+	關：隊伍的目標選擇與遊戲相同
+Hardcore
+	硬核
+Hardcore Mode:
+	硬核模式：
+Leader Dies -> Reset
+	隊長倒下 -> 重置
+Any Character Dies -> Reset
+	任何角色倒下 -> 重置
+A Game Over goes straight to the title, and a battle cannot be retried from the pause menu
+	遊戲結束後直接回到標題畫面，且無法在暫停選單中重試戰鬥
+Any party member KO'd goes straight to the title, even mid-battle, and a battle cannot be retried from the pause menu
+	任何隊員戰鬥不能都會直接回到標題畫面（即使在戰鬥中），且無法在暫停選單中重試戰鬥
+Off: a Game Over offers Restart, as in the game
+	關：遊戲結束時可選擇重新開始，與遊戲相同
+The game's folder is not set: press Browse… on the Home tab and choose the game's folder.
+	尚未設定遊戲資料夾：請在首頁分頁按「瀏覽…」並選擇遊戲資料夾。
+The game is not in the folder that is set: press Browse… on the Home tab and choose the game's folder.
+	所設定的資料夾中沒有遊戲：請在首頁分頁按「瀏覽…」並選擇遊戲資料夾。
+Built %s: install it on the iPhone / iPad with a sideloading tool (AltStore, SideStore, Sideloadly); %s says how, and where the game's files go.
+	已建置 %s：請使用側載工具（AltStore、SideStore、Sideloadly）安裝到 iPhone / iPad；%s 說明了方法以及遊戲檔案的存放位置。
+Cannot copy %s into the app.
+	無法將 %s 複製到 App 中。
+Cannot sign the app: %s
+	無法簽署 App：%s
+Cannot write %s: %s
+	無法寫入 %s：%s
+Needs Apple's iPhoneOS SDK (iPhoneOS<version>.sdk: from Xcode on a Mac -- xcrun --sdk iphoneos --show-sdk-path) in %s or beside the launcher.
+	需要 Apple 的 iPhoneOS SDK（iPhoneOS<version>.sdk：來自 Mac 上的 Xcode -- xcrun --sdk iphoneos --show-sdk-path），放在 %s 或啟動器旁邊。
+This launcher carries no MoltenVK for iOS (%s).
+	此啟動器未包含 iOS 版 MoltenVK（%s）。
+iOS SDK:
+	iOS SDK：
+iOS SDK: %s
+	iOS SDK：%s
+iPad Pro / Air with M1 and later
+	搭載 M1 及更新晶片的 iPad Pro / Air
+iPhone 12, iPad Air 4 and later (A14)
+	iPhone 12、iPad Air 4 及更新機型（A14）
+iPhone XS / XR, iPad 8 and later (Default)
+	iPhone XS / XR、iPad 8 及更新機型（預設）
+iPhone / iPad, iOS 15 or newer: an .ipa to sideload (AltStore, SideStore); needs Apple's iPhoneOS SDK
+	iPhone / iPad，iOS 15 或更新版本：用於側載的 .ipa（AltStore、SideStore）；需要 Apple 的 iPhoneOS SDK
+Found
+	已找到
+Better Button Icons
+	更佳的按鍵圖示
+Needs LLVM's linker, lld (e.g. brew install lld).
+	需要 LLVM 的連結器 lld（例如 brew install lld）。

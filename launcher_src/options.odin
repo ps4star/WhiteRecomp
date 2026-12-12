@@ -36,9 +36,12 @@
 //                             settings: Method MSAA (the game's -MSAA=Quality) or FXAA (the default: -MSAA=0 and
 //                             XRC_FXAA=Quality, a filter on the 3D image before the HUD -- vk_d3d9.c), Quality 1x (off),
 //                             2x, 4x (the default), 8x
-//   Effects Resolution        Half (the default) or Full: the blended effects that add light (fire, sparks, magic)
-//                             drawn into a half-size image and added to the 3D image (vk_d3d9.c, Vulkan only); Full:
-//                             XRC_VK_HALF_FX=0 in WhiteRecomp.cfg, no Build needed
+//   Effects Resolution        Full (the default since 12-10), Half or Quarter: the blended effects that add light (fire,
+//                             sparks, magic) drawn into a half- / quarter-size image and added to the 3D image (vk_d3d9.c,
+//                             Vulkan only); XRC_VK_HALF_FX=0 / 1 / 2 in WhiteRecomp.cfg, no Build needed
+//   Interlaced 3D             Off (the default) or On: the 3D drawn in alternate rows a frame, the others from the
+//                             frame before (vk_il.h) -- for weak GPUs, a little softer;
+//                             XRC_INTERLACE=1 in WhiteRecomp.cfg, no Build needed; not with TAA / FSR / DLSS / MSAA
 //   Anisotropic Filtering     On (the default) or Off: 16x anisotropic filtering (at most what the GPU has) on every
 //                             filtered mipmapped texture, not only where the game asks for it: XRC_VK_ANISO=16 in
 //                             WhiteRecomp.cfg, no Build needed (vk_d3d9.c sampler_for)
@@ -226,8 +229,8 @@ runtime_option_flags :: proc(spec: Build_Spec = {}) -> []string {
 }
 
 // Resolution: the game's own -Width= / -Height= (what it renders at: its back buffer and full-screen targets; the
-// window is resizable and the picture scaled to fit it). 1280x720 (RES_DEFAULT) passes neither, as before; 854x480 and
-// 960x540 below it for slow GPUs. Then the ultrawide ones (21:9, 32:9; RES_ULTRAWIDE on): the runtime draws the 3D across
+// window is resizable and the picture scaled to fit it). 1280x720 (RES_DEFAULT) passes neither, as before; 640x360,
+// 854x480 and 960x540 below it for slow GPUs (with Interlaced 3D for the slowest). Then the ultrawide ones (21:9, 32:9; RES_ULTRAWIDE on): the runtime draws the 3D across
 // the whole width instead of the game's 16:9 pillarbox (xrc_widescreen, hle_d3d9.c: the 13UW mod's patches, Hor+, the HUD
 // centred; F5 / F6 / F7 the field of view). 1280x540 first: an ultrawide picture with fewer pixels than 720p (691,200), for
 // trying ultrawide on a slow machine. Then 16:10 (RES_16_10 on): the runtime fills them (xrc_widescreen, narrower than 16:9: the 3D Vert+, the HUD
@@ -238,14 +241,21 @@ Resolution :: struct {w, h: int}
 // 6K and 8K (2026-12-01): 16:9 5760x3240 / 7680x4320; ultrawide, 16:10 at the same widths (21:9 5760x2400 / 7680x3200,
 // 32:9 5760x1620 / 7680x2160, 16:10 5760x3600 / 7680x4800); 4:3 at the same heights (4320x3240 / 5760x4320) -- none
 // wider than 8192, the most the game is told a texture can be (hle_d3d9.c's caps)
-RESOLUTIONS :: [38]Resolution{{854, 480}, {960, 540}, {1280, 720}, {1600, 900}, {1920, 1080}, {2560, 1440}, {3200, 1800}, {3840, 2160}, {5760, 3240}, {7680, 4320},
-	{1280, 540}, {2560, 1080}, {3440, 1440}, {3840, 1600}, {5120, 2160}, {5760, 2400}, {7680, 3200}, {3840, 1080}, {5120, 1440}, {5760, 1620}, {7680, 2160},
-	{1200, 750}, {1440, 900}, {1680, 1050}, {1920, 1200}, {2560, 1600}, {2880, 1800}, {3840, 2400}, {5760, 3600}, {7680, 4800},
-	{960, 720}, {1024, 768}, {1440, 1080}, {1600, 1200}, {1920, 1440}, {2880, 2160}, {4320, 3240}, {5760, 4320}}
-RES_ULTRAWIDE :: 10 // (the first ultrawide one)
-RES_16_10 :: 21 // (the first 16:10 one)
-RES_4_3 :: 30 // (the first 4:3 one: as 16:10, the runtime's "narrower than 16:9" -- 3D Vert+, the HUD 16:9 centred, movies letterboxed)
-RES_DEFAULT :: 2 // (1280x720)
+// 2026-12-11 (WhiteRecomp #69, and the user's "lower resolutions for every non-16:9 aspect"): 48:9 (triple monitors:
+// 1920 x 360 .. 7680 x 1440) with the ultrawide ones, and every shape down to the pixels of 640 x 360 (230,400): 21:9 740 x
+// 312, 32:9 904 x 254, 48:9 1108 x 208, 16:10 608 x 380, 4:3 554 x 416 -- even sizes, all taken by the game (headless:
+// the back buffer and the runtime's ultrawide / narrower-than-16:9 setup; the runtime's floor is 200 lines). 1280 x 800
+// (the Steam Deck's) too: the game no longer falls back to 1280 x 720 for it.
+RESOLUTIONS :: [61]Resolution{{640, 360}, {854, 480}, {960, 540}, {1280, 720}, {1600, 900}, {1920, 1080}, {2560, 1440}, {3200, 1800}, {3840, 2160}, {5760, 3240}, {7680, 4320},
+	{740, 312}, {854, 360}, {1024, 432}, {1280, 540}, {2560, 1080}, {3440, 1440}, {3840, 1600}, {5120, 2160}, {5760, 2400}, {7680, 3200},
+	{904, 254}, {1280, 360}, {1920, 540}, {2560, 720}, {3840, 1080}, {5120, 1440}, {5760, 1620}, {7680, 2160},
+	{1108, 208}, {1920, 360}, {2880, 540}, {3840, 720}, {5760, 1080}, {7680, 1440},
+	{608, 380}, {768, 480}, {960, 600}, {1024, 640}, {1152, 720}, {1200, 750}, {1280, 800}, {1440, 900}, {1680, 1050}, {1920, 1200}, {2560, 1600}, {2880, 1800}, {3840, 2400}, {5760, 3600}, {7680, 4800},
+	{554, 416}, {640, 480}, {800, 600}, {960, 720}, {1024, 768}, {1440, 1080}, {1600, 1200}, {1920, 1440}, {2880, 2160}, {4320, 3240}, {5760, 4320}}
+RES_ULTRAWIDE :: 11 // (the first ultrawide one: 21:9, then 32:9, then 48:9)
+RES_16_10 :: 35 // (the first 16:10 one)
+RES_4_3 :: 50 // (the first 4:3 one: as 16:10, the runtime's "narrower than 16:9" -- 3D Vert+, the HUD 16:9 centred, movies letterboxed)
+RES_DEFAULT :: 3 // (1280x720)
 
 // Aspect Ratio: the groups of RESOLUTIONS (not saved: the resolution decides it)
 ASPECT_16_9 :: 0
@@ -263,11 +273,17 @@ res_for_aspect :: proc(a, cur: int) -> int {
 	best, bd := -1, max(int)
 	for r, i in res {
 		if res_aspect(i) != a {continue}
+		if a == ASPECT_ULTRAWIDE && res_aspect(cur) != a && res_wide_name(r) != "21:9" {continue} // (into ultrawide: a 21:9 one)
 		d := abs(r.h - c.h)
 		if d < bd {best, bd = i, d}
 	}
 	if a == ASPECT_16_9 && res[best].h < res[RES_DEFAULT].h {best = RES_DEFAULT}
 	return best < 0 ? RES_DEFAULT : best
+}
+// an ultrawide resolution's shape, for the dropdown: 21:9 (2.33..2.5), 32:9, 48:9
+res_wide_name :: proc(r: Resolution) -> string {
+	a := f32(r.w) / f32(r.h)
+	return a < 2.9 ? "21:9" : a < 4.4 ? "32:9" : "48:9"
 }
 SHADOW_CHOICES :: [6]int{0, 512, 1024, 2048, 4096, 8192} // (8192: the most the retail launcher offers)
 AA_QUALITIES :: [4]int{1, 2, 4, 8}
@@ -364,6 +380,10 @@ cfg_import :: proc() {
 	num :: proc(v: string) -> (int, bool) {return strconv.parse_int(strings.trim_space(v))}
 	flag :: proc(v: string) -> bool {s := strings.trim_space(v); return len(s) > 0 && s != "0"}
 	if v, ok := kv["XRC_FULLSCREEN"]; ok {settings.fullscreen = flag(v)}
+	if v, ok := kv["XRC_DISPLAY"]; ok {
+		if v == "last" {settings.display = 5} else if n, nok := strconv.parse_int(v); nok && n >= 0 && n <= 4 {settings.display = n}
+	}
+	if v, ok := kv["XRC_MOUSE_CONFINE"]; ok {settings.mouse_confine = flag(v)}
 	if v, ok := kv["XRC_STRETCH"]; ok {settings.stretch = flag(v)}
 	if v, ok := kv["XRC_MINIMAP_CIRCLE"]; ok {settings.minimap_circle = strings.trim_space(v) == "1"}
 	if v, ok := kv["XRC_UW_HUD"]; ok {settings.hud_adjusted = flag(v)}
@@ -379,8 +399,10 @@ cfg_import :: proc() {
 		w, wok := num(ws); h, hok := num(hs)
 		if wok && hok {rr := RESOLUTIONS; for r, i in rr {if r.w == w && r.h == h {settings.resolution = i}}}
 	}
+	if v, ok := kv["XRC_INTERNAL_RES"]; ok {if n, nok := num(v); nok && n >= 0 && n <= 8640 {settings.internal_res = n}}
 	if v, ok := kv["XRC_VK_ANISO"]; ok {n, _ := num(v); settings.aniso = n >= 2}
-	if v, ok := kv["XRC_VK_HALF_FX"]; ok {n, nok := num(v); settings.fx_full = nok && n == 0}
+	if v, ok := kv["XRC_VK_HALF_FX"]; ok {n, nok := num(v); settings.fx_res = nok ? clamp(n, 0, 2) : 0}
+	if v, ok := kv["XRC_INTERLACE"]; ok {settings.interlace = flag(v)}
 	if v, ok := kv["XRC_NO_SHADOWS"]; ok {if flag(v) {settings.shadow_res = 0} else if settings.shadow_res == 0 {settings.shadow_res = 512}} // (Off's maps were 512: game_args)
 	if v, ok := kv["XRC_NO_AUDIO"]; ok {settings.audio = !flag(v)}
 	if v, ok := kv["XRC_VIBRATION"]; ok {settings.vibration = v != "0"}
@@ -393,6 +415,7 @@ cfg_import :: proc() {
 	if v, ok := kv["XRC_CAMERA_DAMPING"]; ok {settings.camera_damping = v != "0"}
 	if v, ok := kv["XRC_CUTSCENE_BLUR"]; ok {settings.cutscene_blur = v != "0"}
 	if v, ok := kv["XRC_PAD_ONCE"]; ok {settings.pad_once = flag(v)}
+	if v, ok := kv["XRC_SAVE_PER_ACCOUNT"]; ok {settings.saves_per_account = flag(v)}
 	if v, ok := kv["XRC_NO_STEAM"]; ok {settings.steam_off = flag(v)} // (these two: RecompLauncher's game page only)
 	if v, ok := kv["XRC_GUEST_2GB"]; ok {settings.memory_2gb = flag(v)}
 	if v, ok := kv["XRC_MOVIE_COLORS"]; ok {s := strings.trim_space(v); settings.movie_colors_orig = s == "original" || s == "0"}
@@ -406,6 +429,9 @@ cfg_import :: proc() {
 	pct(kv, "XRC_MOVIE_BRIGHTNESS", 0, 200, &settings.movie_brightness)
 	pct(kv, "XRC_MOVIE_CONTRAST", 0, 200, &settings.movie_contrast)
 	pct(kv, "XRC_MOVIE_SATURATION", 0, 200, &settings.movie_saturation)
+	pct(kv, "XRC_GAME_BRIGHTNESS", 50, 150, &settings.game_brightness)
+	pct(kv, "XRC_GAME_CONTRAST", 50, 150, &settings.game_contrast)
+	pct(kv, "XRC_GAME_SATURATION", 0, 200, &settings.game_saturation)
 	{ // (anti-aliasing: XRC_DLSS / XRC_FSR / XRC_TAA / XRC_FXAA, any there -- the menu writes all four; XRC_FXAA empty: the game's MSAA)
 		dl, dok := kv["XRC_DLSS"]; fs, fok := kv["XRC_FSR"]; ta, tok := kv["XRC_TAA"]; fx, xok := kv["XRC_FXAA"]
 		if dok || fok || tok || xok {
@@ -416,7 +442,14 @@ cfg_import :: proc() {
 			if m == .FXAA && qok {settings.aa_quality = q >= 8 ? 8 : q >= 4 ? 4 : q >= 2 ? 2 : 1}
 			if m != .MSAA || xok {
 				settings.aa_fxaa = m >= .FXAA; settings.aa_taa = m >= .TAA; settings.aa_fsr = m == .FSR || m == .FSR4; settings.aa_fsr4 = m == .FSR4; settings.aa_dlss = m == .DLSS
-				if m == .DLSS {pr := strings.trim_space(kv["XRC_DLSS_PRESET"] or_else ""); settings.dlss_40 = pr == "K" || pr == "k"} // (DLSS 4.0: preset K)
+				if m == .DLSS {if pr, ok := kv["XRC_DLSS_PRESET"]; ok { // (only when the key is there: not reset by a .cfg without it)
+					switch strings.trim_space(pr) {
+					case "J", "j": settings.dlss_preset = 'J'
+					case "K", "k": settings.dlss_preset = 'K'
+					case "L", "l": settings.dlss_preset = 'L'
+					case "M", "m": settings.dlss_preset = 'M'
+					}
+				}}
 			}
 		}
 	}

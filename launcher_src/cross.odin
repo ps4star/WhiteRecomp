@@ -169,6 +169,7 @@ cross_build_task :: proc(t: ^Task) {
 		spec.ffdir = ""
 		sdk := ios_sdk_path()
 		if sdk == "" {log_line(t, ios_sdk_why()); t.failed = true; return}
+		if !ios_sdk_repair(t, sdk) {t.failed = true; return} // (an SDK copied without its symlinks: ios_sdk_fix.odin)
 		spec.sysroot = sdk
 		if spec.lld = ios_ld64(t, lld); spec.lld == "" {t.failed = true; return}
 		logf(t, "iOS SDK: %s", sdk)

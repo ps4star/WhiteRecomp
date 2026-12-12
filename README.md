@@ -81,7 +81,7 @@ The options are saved between sessions, on two tabs:
 
 Press **F1** in the game (or **LB and RB together** on a controller) to open a page of the game options and change them while you play. It is drawn in the game's own menu style, with its font and button icons built in: no HD mod is needed (with HD Fonts & GUI installed, its sharper pictures are used). `XRC_MENU_STYLE=plain` in `WhiteRecomp.cfg` brings back the older plain box. (For the first 5 seconds the game is on screen, a note at the top left reminds you: **F1** opens the menu and **F11** switches fullscreen. On Android it names the **OPTIONS** button and **LB + RB**.) **Up** and **Down** choose a row, **Left** and **Right** (or **Enter** and **Space**) change it, and **Escape** or **Backspace** close the menu. On a controller, the d-pad or left stick moves and changes, **A** changes, and **B** or LB and RB again close it. The mouse works too: click a row to change it, or click or drag a slider. While it is open the game gets no keys. Changes apply at once, except the few marked with **\***, which apply the next time you start the game: turning **HDR** on or off, and switching **Anti-Aliasing** to or from FSR 3.1, FSR 4, DLSS or MSAA. Each change is saved to the game's settings, and the launcher picks it up the next time it starts or when the game exits.
 
-The menu has Display (fullscreen, stretch, window size, minimap shape, HDR brightness), Graphics (frame rate, field of view, anti-aliasing, anisotropic filtering, effects resolution, shadows, GUI scale), Audio (sound on or off, music, sound effect and voice volumes), Controls (mouse sensitivity, vibration, better camera, camera damping, gamepad scanning), Gameplay (quick paradigm shift, airship) and Cutscenes (skipping, blur, colours, brightness, contrast, saturation). With **Boosters** on, their rows are in it too, and **F1** to **F4** and **F8** to **F10** still press them while the menu is open.
+The menu has Display (fullscreen, stretch, window size, minimap shape, HDR brightness), Graphics (frame rate, field of view, anti-aliasing, anisotropic filtering, effects resolution, shadows, GUI scale), Audio (sound on or off, music, sound effect and voice volumes), Controls (mouse sensitivity, vibration, better camera, camera damping, gamepad scanning), Gameplay (quick paradigm shift, accessorize, airship), Photo Mode (free camera, cinematography) and Cutscenes (skipping, blur, colours, brightness, contrast, saturation). With **Boosters** on, their rows are in it too, and **F1** to **F4** and **F8** to **F10** still press them while the menu is open.
 
 The last row, **QUIT GAME**, closes the game. To make sure you meant it, the first press only asks (**QUIT GAME? PRESS AGAIN TO QUIT**) and a second press quits. Moving to another row or closing the menu cancels it. Quitting this way is the same as closing the window: save first, as the game itself does not save when it is closed.
 
@@ -99,11 +99,22 @@ The game reads and writes only its own save folder, in the launcher's data folde
 
 The game can't run while saves are imported (it uses that folder). To copy in saves from another folder each time the game starts, add it under [Features & Mods > Save Folders](#save-folders).
 
+#### Saves per Steam Account
+
+For a computer shared by more than one Steam account. With **On**, each Steam account keeps its own saves, in its own folder inside the save folder (`save\steam_<account number>`). The note beside the option shows which account that is now.
+
+- **Which account:** the one signed in to Steam when the game starts. With Steam not running, the last account that signed in on this computer is used. If no Steam account is found, the game uses the shared save folder as with **Off**, and its log says so.
+- **The first account's folder** starts with a copy of the saves already in the save folder, so turning this on loses nothing. The saves in the shared folder are kept as they are. Every account after that starts with no saves.
+- **Import Saves** puts each account's Steam Cloud saves into that account's own folder. **Open Save Folder** opens the current account's folder.
+- **Off** (default): every account shares the one save folder, as before. The account folders stay where they are, unused, until it is turned on again.
+
+It can't be changed while the game is running. Takes effect the next time the game starts, with no Build needed.
+
 ### Display
 
 #### Aspect Ratio
 
-The picture's shape, which chooses the resolutions **Resolution** offers: **16:9** (default), **16:10** or **Ultrawide** (21:9 and 32:9). It is not a setting of its own: it follows the resolution chosen.
+The picture's shape, which chooses the resolutions **Resolution** offers: **16:9** (default), **16:10**, **Ultrawide** (21:9, 32:9 and 48:9, for three screens side by side) or **4:3**. It is not a setting of its own: it follows the resolution chosen.
 
 - **16:10** fills a 16:10 screen at its own resolution (sharp, no scaling, nothing stretched): the view keeps 16:9's width and shows more above and below, and the menus and HUD keep their 16:9 layout in the middle. Only the prerendered movies, made for 16:9, have thin black bars above and below.
 - **Ultrawide** widens the view with the Ultrawide Fix's patches (see Thanks): the menus stay 16:9 in the middle. In battle the HUD's panels move out toward the screen's left and right edges, and the field minimap moves to the right edge, so they sit where they do at 16:9. The prerendered movies get black bars at the sides instead of stretching into them (the real-time cutscenes still fill the screen).
@@ -112,10 +123,10 @@ The picture's shape, which chooses the resolutions **Resolution** offers: **16:9
 
 The resolution the game renders at, passed to the game as `-Width=W -Height=H`, from the list for the chosen **Aspect Ratio**:
 
-- **16:9:** 854 x 480, 960 x 540, **1280 x 720** (default), 1600 x 900, 1920 x 1080, 2560 x 1440, 3200 x 1800, 3840 x 2160 (4K), 5760 x 3240 (6K) or 7680 x 4320 (8K). 480 and 540 are for slow GPUs.
-- **16:10:** 1200 x 750 (about as many pixels as 1280 x 720), 1440 x 900, 1680 x 1050, 1920 x 1200, 2560 x 1600, 2880 x 1800, 3840 x 2400, 5760 x 3600 (6K) or 7680 x 4800 (8K).
-- **Ultrawide:** 1280 x 540, 2560 x 1080, 3440 x 1440, 3840 x 1600, 5120 x 2160, 5760 x 2400 (6K) or 7680 x 3200 (8K) (21:9); 3840 x 1080, 5120 x 1440, 5760 x 1620 (6K) or 7680 x 2160 (8K) (32:9).
-- **4:3:** 960 x 720, 1024 x 768, 1440 x 1080, 1600 x 1200, 1920 x 1440, 2880 x 2160, 4320 x 3240 (6K) or 5760 x 4320 (8K).
+- **16:9:** 640 x 360, 854 x 480, 960 x 540, **1280 x 720** (default), 1600 x 900, 1920 x 1080, 2560 x 1440, 3200 x 1800, 3840 x 2160 (4K), 5760 x 3240 (6K) or 7680 x 4320 (8K). 360, 480 and 540 are for slow GPUs.
+- **16:10:** 608 x 380, 768 x 480, 960 x 600, 1024 x 640, 1152 x 720, 1200 x 750 (about as many pixels as 1280 x 720), 1280 x 800 (Steam Deck), 1440 x 900, 1680 x 1050, 1920 x 1200, 2560 x 1600, 2880 x 1800, 3840 x 2400, 5760 x 3600 (6K) or 7680 x 4800 (8K).
+- **Ultrawide:** 740 x 312, 854 x 360, 1024 x 432, 1280 x 540, 2560 x 1080, 3440 x 1440, 3840 x 1600, 5120 x 2160, 5760 x 2400 (6K) or 7680 x 3200 (8K) (21:9); 904 x 254, 1280 x 360, 1920 x 540, 2560 x 720, 3840 x 1080, 5120 x 1440, 5760 x 1620 (6K) or 7680 x 2160 (8K) (32:9); 1108 x 208, 1920 x 360, 2880 x 540, 3840 x 720, 5760 x 1080 or 7680 x 1440 (48:9).
+- **4:3:** 554 x 416, 640 x 480, 800 x 600, 960 x 720, 1024 x 768, 1440 x 1080, 1600 x 1200, 1920 x 1440, 2880 x 2160, 4320 x 3240 (6K) or 5760 x 4320 (8K).
 
 Higher is sharper and costs more GPU time. Takes effect the next time the game starts, with no Build needed.
 
@@ -187,8 +198,9 @@ A preset for shadows and anti-aliasing. Takes effect the next time the game star
 
 How the game's glowing effects (fire, sparks, magic, most of a battle's spell effects) are drawn. Vulkan only; takes effect the next time the game starts, with no Build needed.
 
-- **Half (Default):** the effects that add light are drawn at half the resolution and then added to the picture. They cost about a quarter of the GPU time, which matters in effect-heavy battles on integrated GPUs. They look a little softer, and an effect just behind the edge of a character can show slightly past it.
-- **Full:** every effect at full resolution, as the original game draws them.
+- **Full (Default):** every effect at full resolution, as the original game draws them.
+- **Half:** the effects that add light are drawn at half the resolution and then added to the picture. They cost about a quarter of the GPU time, which matters in effect-heavy battles on integrated GPUs. They look a little softer, and an effect just behind the edge of a character can show slightly past it.
+- **Quarter:** the same at a quarter of the resolution: about a sixteenth of the GPU time, for the weakest GPUs. The effects look visibly softer, and spill a little further past edges.
 
 #### GUI Scale
 
@@ -537,16 +549,6 @@ The boosters also have rows at the bottom of the in-game options menu (**F1** op
 
 A battle's first paradigm shift normally plays a long cinematic, one character at a time; the later shifts are short, all three at once. Turn on **Quick Paradigm Shift** on the Features & Mods tab (off by default) and every shift is the short one, the first of a battle too. No rebuild needed; also in the in-game menu (F1 > Gameplay), where it takes effect at once.
 
-### 13-2 Paradigms
-
-Final Fantasy XIII-2 lets you tune each paradigm. Turn on **13-2 Paradigms** on the Features & Mods tab (off by default) and XIII's paradigms get a tune too:
-
-- **Normal** (no suffix): the party picks its targets as in the game. Every paradigm starts as Normal.
-- **Cross** (name ends in **-X**): the AI party members attack the leader's target.
-- **Wide** (name ends in **-W**): the AI party members spread out, each picking an enemy that nobody else is attacking where it can.
-
-To set a tune, open the main menu's **Paradigms** screen and pick a paradigm in the deck to customize it. While you customize it, press **R3** (or **Page Down** on the keyboard): each press steps its tune Normal, Cross, Wide, Normal. A message at the top left shows the tune, and the paradigm's name gets its suffix. The tunes are kept in your save. Only the attack targets change: heals and buffs go where they always do, and the leader is yours to control. No rebuild needed; also in the in-game menu (F1 > Gameplay). Turned off, every paradigm plays as Normal (the tunes are kept for when you turn it on again).
-
 ### Airship (experimental)
 
 **Experimental: may crash.** Keep a save from before you use it. Turn on **Airship** on the Features & Mods tab (off by default; no rebuild needed).
@@ -554,6 +556,16 @@ To set a tune, open the main menu's **Paradigms** screen and pick a paradigm in 
 - After the story, once the Crystarium is at **stage 10**, the portals in **Orphan's Cradle** list places to revisit. The Narthex portal offers The Narthex, The Seventh Ark and **chapter visits** to chapters 1 to 10, the Gran Pulse portal the chapter 11 areas, and the Edenhall portal Edenhall and chapter 12's parts. Your party, stats and items are kept on a visit, and you can change the Battle Team at any time. A save made during a chapter visit holds your real post-game save.
 - **F1 > Return to Orphan's Cradle** takes you back (shown once the portals are unlocked, away from Orphan's Cradle).
 - Your save is a normal save; turning Airship off later changes nothing in it.
+
+### Photo Mode
+
+The in-game menu (**F1**) has a **Photo Mode** section with two switches. Both are off each time the game starts.
+
+- **Free Camera:** the view leaves the game's camera and you fly it. Keyboard: **W A S D** move, **Q** / **E** (or **Ctrl** / **Space**) down and up, **Shift** faster, **Alt** slower, the mouse or the arrow keys look, **R** back to the game's camera. Controller: left stick move, right stick look, **LT** / **RT** down and up, **LS** (click) faster, **Y** back to the game's camera. Meanwhile the game gets no input, so the party stands still.
+- **Cinematography:** the world holds still: the party, enemies, effects and the game's camera keep their pose and animation frame. **Period** (D-pad right) steps one frame on, **Slash** held (D-pad up) plays at a quarter speed and **Comma** held (D-pad down) at full speed.
+- **Per character**, with Cinematography on: **Semicolon** (D-pad left) picks the next party member (named at the top left), **Apostrophe** (X) holds that character's pose or lets it go. A held character keeps its frame while the rest of the world plays. **[** and **]** (LB / RB) held move a held character's animation back or forward one frame at a time (with **Shift**, five), so you can pick the exact moment of the move it is in. **Backslash** lets everyone go. Turning Cinematography off lets everyone go too.
+
+Use both together to hold a moment and frame it from anywhere. Photo Mode changes nothing in your save.
 
 ## Input Map
 

@@ -2737,3 +2737,133 @@ Found
 	Найден
 Needs LLVM's linker, lld (e.g. brew install lld).
 	Нужен компоновщик LLVM, lld (например, brew install lld).
+Interlaced 3D:
+	Чересстрочное 3D:
+The 3D draws alternate rows a frame: for weak GPUs, a little softer; not with TAA / FSR / DLSS / MSAA
+	3D рисует через строку в каждом кадре: для слабых GPU, чуть мягче; не с TAA / FSR / DLSS / MSAA
+Every row drawn every frame; On helps weak GPUs at any resolution; no Build needed
+	Каждая строка рисуется в каждом кадре; Вкл. помогает слабым GPU при любом разрешении; Build не нужен
+Full (Default)
+	Полное (по умолчанию)
+Half
+	Половинное
+Quarter
+	Четверть
+Battle effects cost about a sixteenth of the GPU time, visibly softer; for the weakest GPUs
+	Боевые эффекты занимают около 1/16 времени GPU, заметно мягче; для самых слабых GPU
+The game's brightness, not the cutscenes' (a gain: black stays black); no Build needed
+	Яркость самой игры, не роликов (усиление: чёрное остаётся чёрным); сборка не нужна
+The game's contrast about mid-gray; no Build needed
+	Контраст самой игры относительно среднего серого; сборка не нужна
+The game's color strength: above 100% for richer colors; no Build needed
+	Насыщенность цветов игры: выше 100% — более сочные цвета; сборка не нужна
+Output Resolution:
+	Выходное разрешение:
+Internal Resolution:
+	Внутреннее разрешение:
+Native (the Output Resolution)
+	Родное (выходное разрешение)
+The game drawn at %d x %d, upscaled by %s to %d x %d: faster, a little softer; no Build needed
+	Игра рисуется в %d x %d, %s масштабирует до %d x %d: быстрее, чуть мягче; сборка не нужна
+DLSS / FSR at the Output Resolution: anti-aliasing only; lower is faster; no Build needed
+	DLSS / FSR в выходном разрешении: только сглаживание; ниже — быстрее; сборка не нужна
+AMD FSR 4.1 on Radeon RX 6000 / 7000 / 9000, FSR 4.1 Lite on Ryzen AI 300 / 400 and Z2 handhelds (AMD's DLL picks the model by GPU; files downloaded once; FSR 3.1 on other GPUs)
+	AMD FSR 4.1 на Radeon RX 6000 / 7000 / 9000, FSR 4.1 Lite на Ryzen AI 300 / 400 и портативах Z2 (модель выбирает DLL AMD по GPU; файлы скачиваются один раз; на других GPU — FSR 3.1)
+AMD FSR 3.1 (temporal; AMD's DLL)
+	AMD FSR 3.1 (временной; DLL AMD)
+AMD FSR 3.1 (temporal)
+	AMD FSR 3.1 (временной)
+NVIDIA DLSS 4, preset J: the same cost as K, less ghosting in some scenes
+	NVIDIA DLSS 4, пресет J: та же нагрузка, что у K, меньше шлейфов в некоторых сценах
+NVIDIA DLSS 4, preset K: the default DLSS 4, lighter on RTX 20 and 30 GPUs
+	NVIDIA DLSS 4, пресет K: DLSS 4 по умолчанию, легче для GPU RTX 20 и 30
+NVIDIA DLSS 4.5, preset L: the best quality, a little costlier than M
+	NVIDIA DLSS 4.5, пресет L: лучшее качество, чуть тяжелее, чем M
+NVIDIA DLSS 4.5, preset M: close to L for less, may shimmer in foliage
+	NVIDIA DLSS 4.5, пресет M: близко к L при меньшей нагрузке, возможно мерцание листвы
+cannot read %s
+	не удалось прочитать %s
+Display:
+	Экран:
+Primary (Default)
+	Основной (по умолчанию)
+Display 1
+	Экран 1
+Display 2
+	Экран 2
+Display 3
+	Экран 3
+Display 4
+	Экран 4
+Last Used
+	Последний
+Opens where the window was when the game last closed
+	Открывается там, где было окно при последнем закрытии игры
+Opens on that display (the primary if it is not connected); fullscreen there too
+	Открывается на этом экране (на основном, если он не подключён); полноэкранный режим тоже там
+Opens on the system's main display
+	Открывается на основном экране системы
+Keep Mouse in Window:
+	Удерживать мышь в окне:
+The pointer cannot leave the game's window while it has the focus (Alt+Tab still works)
+	Указатель не может покинуть окно игры, пока оно активно (Alt+Tab по-прежнему работает)
+The pointer moves freely to other displays
+	Указатель свободно переходит на другие экраны
+Compiling %d of %d files, %d at a time (%d cores, but %d MB of memory free)
+	Компиляция %d из %d файлов, по %d одновременно (%d ядер, но свободно только %d МБ памяти)
+Files that stopped compiling without a message: %d -- compiling them again, one at a time
+	Файлы, компиляция которых прервалась без сообщения: %d -- компилируем их снова, по одному
+Compiling again: %d of %d (%s)
+	Повторная компиляция: %d из %d (%s)
+The computer ran out of memory: close other programs, or make the page file larger, and Build again.
+	Компьютеру не хватило памяти: закройте другие программы или увеличьте файл подкачки и снова нажмите «Собрать».
+The compiler crashed: Build again; if it keeps happening, Clear Cache and Build (it then installs the compiler again if needed).
+	Компилятор аварийно завершился: соберите снова; если это повторяется, очистите кэш и соберите (при необходимости компилятор будет установлен заново).
+A file the compiler needs is missing (a security program may have removed it): Clear Cache, then Build.
+	Не хватает файла, нужного компилятору (его могла удалить программа защиты): очистите кэш и соберите.
+It was stopped (or could not be waited for). A security program may have stopped it: allow the launcher's folder, then Build again.
+	Процесс был остановлен (или его не удалось дождаться). Возможно, его остановила программа защиты: разрешите папку лаунчера и соберите снова.
+Most likely the computer ran out of memory, or a security program stopped it: close other programs and Build again.
+	Скорее всего, не хватило памяти или его остановила программа защиты: закройте другие программы и соберите снова.
+FFmpeg: unpacked the launcher's own again (%s): it was missing or changed
+	FFmpeg: встроенный в лаунчер заново распакован (%s): он отсутствовал или был изменён
+FFmpeg: the launcher's own could not be written to %s. Is the disk full, or did a security program block it? Allow that folder in it, then try again.
+	FFmpeg: не удалось записать встроенный в лаунчер в %s. Диск заполнен или его заблокировала программа защиты? Разрешите эту папку в ней и попробуйте снова.
+FFmpeg: %s cannot do this (it lacks an encoder or decoder needed)
+	FFmpeg: %s не подходит (нет нужного кодировщика или декодера)
+FFmpeg: using %s instead
+	FFmpeg: вместо него используется %s
+FFmpeg: none found. Install FFmpeg (Home > Requirements), then try again.
+	FFmpeg: не найден. Установите FFmpeg («Главная» > «Требования») и попробуйте снова.
+FFmpeg: none of these could be used: %s. Install FFmpeg (Home > Requirements: Install it for me), or allow the launcher's folder in your security program, then try again.
+	FFmpeg: ни один из них не подошёл: %s. Установите FFmpeg («Главная» > «Требования»: «Установить автоматически») или разрешите папку лаунчера в программе защиты и попробуйте снова.
+FFmpeg could not be started: %s%s. If a security program (antivirus) blocked or removed it, allow that file or the launcher's folder, then try again.
+	Не удалось запустить FFmpeg: %s%s. Если его заблокировала или удалила программа защиты (антивирус), разрешите этот файл или папку лаунчера и попробуйте снова.
+FFmpeg (%s) stopped at once (exit code %d).
+	FFmpeg (%s) сразу завершился (код выхода %d).
+FFmpeg (%s) stopped at once under Wine (exit code %d).
+	FFmpeg (%s) сразу завершился под Wine (код выхода %d).
+FFmpeg ready: %s
+	FFmpeg готов: %s
+Needs FFmpeg with the ATRAC3plus decoder: install FFmpeg (Home > Requirements) and try again (the reason is above).
+	Нужен FFmpeg с декодером ATRAC3plus: установите FFmpeg («Главная» > «Требования») и попробуйте снова (причина указана выше).
+%s: FFmpeg could not be started (%s%s): left as the PC's
+	%s: не удалось запустить FFmpeg (%s%s): оставлено как в версии для ПК
+Wine cannot run FFmpeg (%s; exit code %d).
+	Wine не может запустить FFmpeg (%s; код выхода %d).
+Saves per Steam Account:
+	Сохранения для каждого аккаунта Steam:
+Off (One Save Folder)
+	Выкл. (одна папка сохранений)
+Every Steam account that plays here shares the same saves
+	Все аккаунты Steam, играющие здесь, используют одни и те же сохранения
+This Steam account's own saves (account %d): its folder steam_%d
+	Собственные сохранения этого аккаунта Steam (аккаунт %d): папка steam_%d
+No Steam account found: the shared save folder is used
+	Аккаунт Steam не найден: используется общая папка сохранений
+On: each Steam account that plays on this computer keeps its own saves, in its own folder inside the save folder (the account signed in to Steam when the game starts, else the last one signed in). The first account's folder starts with a copy of the saves there now; Import Saves brings each account's Steam Cloud saves into its own folder.
+	Вкл.: у каждого аккаунта Steam, играющего на этом компьютере, свои сохранения в отдельной папке внутри папки сохранений (аккаунт, вошедший в Steam при запуске игры, иначе последний вошедший). Папка первого аккаунта начинается с копии текущих сохранений; «Импортировать сохранения» переносит облачные сохранения Steam каждого аккаунта в его собственную папку.
+Saves per Steam Account: each account's Steam Cloud saves go into its own folder (steam_<account>) in %s
+	Сохранения для каждого аккаунта Steam: облачные сохранения Steam каждого аккаунта попадают в его папку (steam_<аккаунт>) в %s
+21:9, 32:9 and 48:9: the 3D drawn across the whole width
+	21:9, 32:9 и 48:9: 3D на всю ширину

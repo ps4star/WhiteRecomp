@@ -50,6 +50,14 @@ registry_steam_path :: proc() -> string {
 	return s
 }
 
+// the Steam account signed in now (HKCU\Software\Valve\Steam\ActiveProcess ActiveUser; 0: none -- Steam not running)
+registry_steam_active_user :: proc() -> u32 {
+	v: win.DWORD
+	size := win.DWORD(size_of(v))
+	if win.RegGetValueW(win.HKEY_CURRENT_USER, win.L(`Software\Valve\Steam\ActiveProcess`), win.L("ActiveUser"), win.RRF_RT_REG_DWORD, nil, &v, &size) != 0 {return 0}
+	return u32(v)
+}
+
 // a web page in the player's browser
 open_url :: proc(url: string) {
 	win.ShellExecuteW(nil, win.L("open"), win.utf8_to_wstring(url, context.temp_allocator), nil, nil, win.SW_SHOWNORMAL)

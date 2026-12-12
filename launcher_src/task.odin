@@ -157,6 +157,9 @@ Output_Mode :: enum {
 // idle > 0: a program that prints nothing for that long is stopped too (stalled); note > 0: every `note` the log says
 // it is still running, so a slow step does not look like a frozen launcher. timed_out: set when it was stopped for a
 // timeout (not for Cancel).
+// why the last child_start of this thread failed ("": not known) -- the build's message for a compiler that cannot start
+@(thread_local)
+child_start_err: string
 RUN_DRAIN :: 2 * time.Second
 KILL_GRACE :: 10 * time.Second
 run :: proc(

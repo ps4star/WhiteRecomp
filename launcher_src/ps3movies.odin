@@ -417,16 +417,27 @@ ps3_list_add :: proc(dir, kind, file: string) -> bool {
 @(private = "file")
 ps3_ffmpeg :: proc(t: ^Task) -> (ff, wine: string) {
 	when ODIN_OS == .Windows {
-		return dep_get(.FFmpeg).path, ""
+		return ffmpeg_ready(t, ps3_ffmpeg_can), "" // (the launcher's own, unpacked again if gone; else another with ATRAC3plus)
 	} else {
 		if p := find_program("ffmpeg"); p != "" {
 			out := strings.builder_make(context.temp_allocator)
 			if code, started := run(t, {p, "-hide_banner", "-decoders"}, mode = .Quiet, capture = &out); started && code == 0 && strings.contains(strings.to_string(out), "atrac3p") {return p, ""}
 		}
 		d := dep_get(.FFmpeg)
-		if strings.has_suffix(d.path, ".exe") && dep_get(.Wine).path != "" {return d.path, dep_get(.Wine).path}
+		if strings.has_suffix(d.path, ".exe") && dep_get(.Wine).path != "" {
+			w := dep_get(.Wine).path
+			if ff := ffmpeg_ready(t, nil, w); ff != "" {return ff, w}
+		}
 		return "", ""
 	}
+}
+// (a found FFmpeg: has the ATRAC3plus decoder and the AAC encoder)
+@(private = "file")
+ps3_ffmpeg_can :: proc(t: ^Task, ff: string) -> bool {
+	out := strings.builder_make(context.temp_allocator)
+	code, started := run(t, {ff, "-hide_banner", "-codecs"}, mode = .Quiet, capture = &out)
+	s := strings.to_string(out)
+	return started && code == 0 && strings.contains(s, "atrac3p") && strings.contains(s, " aac ")
 }
 
 // one PAMF stream: its sound into an OMA file at oma (false: none), the first sound and picture times (90 kHz)
@@ -604,7 +615,7 @@ ps3_import_task :: proc(t: ^Task, path: string) {
 	}
 	ff, wine := ps3_ffmpeg(t)
 	if ff == "" {
-		log_line(t, tr("Needs FFmpeg with the ATRAC3plus decoder: install FFmpeg (Home > Requirements) and try again."))
+		log_line(t, tr("Needs FFmpeg with the ATRAC3plus decoder: install FFmpeg (Home > Requirements) and try again (the reason is above)."))
 		t.failed = true
 		return
 	}
@@ -888,7 +899,7 @@ ps3_import_task :: proc(t: ^Task, path: string) {
 			})
 			if cancelled(t) {_ = os.remove(tmp); return}
 			if !started || code != 0 || !file_exists(tmp) {
-				if !started {logf(t, "%s: FFmpeg could not be started (%s): left as the PC's", base, ff)} else {logf(t, "%s: FFmpeg failed (exit code %d; its messages above): left as the PC's", base, code)}
+				if !started {logf(t, "%s: FFmpeg could not be started (%s%s): left as the PC's", base, ff, child_start_err != "" ? fmt.tprintf(": %s", child_start_err) : "")} else {logf(t, "%s: FFmpeg failed (exit code %d; its messages above): left as the PC's", base, code)}
 				_ = os.remove(tmp)
 				failed += 1; all = false
 				continue

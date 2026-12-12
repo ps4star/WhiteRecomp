@@ -141,12 +141,21 @@ convert_task :: proc(t: ^Task) {
 		return
 	}
 	if bundle_extract(t, data_dir, {"tools/"}) < 0 {t.failed = true; return}
+	ffp := ff.path
+	when ODIN_OS == .Windows { 	// (started once first: a security program's block named with its path -- ffmpeg_ready)
+		ffp = ffmpeg_ready(t, proc(t: ^Task, p: string) -> bool {
+			out := strings.builder_make(context.temp_allocator)
+			code, started := run(t, {p, "-hide_banner", "-encoders"}, mode = .Quiet, capture = &out)
+			return started && code == 0 && strings.contains(strings.to_string(out), " libx264 ") && strings.contains(strings.to_string(out), " aac ")
+		})
+		if ffp == "" {t.failed = true; return}
+	}
 	tool := data_path("tools", "bink2mp4.exe")
 	dll := pjoin({game, "white_data", "prog", "win", "bin", "bink2w32.dll"}, context.temp_allocator)
 	dir := movie_dir(game)
 	// as many encoder threads as the CPU has threads, less one (options.odin convert_threads)
 	threads := fmt.tprintf("%d", convert_threads())
-	args := []string{"--dll", win_path(dll), "--ffmpeg", win_path(ff.path), "--threads", threads, "all", win_path(dir), win_path(dir)}
+	args := []string{"--dll", win_path(dll), "--ffmpeg", win_path(ffp), "--threads", threads, "all", win_path(dir), win_path(dir)}
 	cmd: []string
 	wine := ""
 	when ODIN_OS == .Windows {

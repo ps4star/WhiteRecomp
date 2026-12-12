@@ -2649,3 +2649,133 @@ Found
 	Gefunden
 Needs LLVM's linker, lld (e.g. brew install lld).
 	Benötigt den LLVM-Linker lld (z. B. brew install lld).
+Interlaced 3D:
+	Interlaced-3D:
+The 3D draws alternate rows a frame: for weak GPUs, a little softer; not with TAA / FSR / DLSS / MSAA
+	Die 3D-Grafik zeichnet pro Frame jede zweite Zeile: für schwache GPUs, etwas weicher; nicht mit TAA / FSR / DLSS / MSAA
+Every row drawn every frame; On helps weak GPUs at any resolution; no Build needed
+	Jede Zeile in jedem Frame gezeichnet; An hilft schwachen GPUs bei jeder Auflösung; kein Build nötig
+Full (Default)
+	Voll (Standard)
+Half
+	Halb
+Quarter
+	Viertel
+Battle effects cost about a sixteenth of the GPU time, visibly softer; for the weakest GPUs
+	Kampfeffekte kosten etwa ein Sechzehntel der GPU-Zeit, sichtbar weicher; für die schwächsten GPUs
+The game's brightness, not the cutscenes' (a gain: black stays black); no Build needed
+	Helligkeit des Spiels, nicht der Zwischensequenzen (eine Verstärkung: Schwarz bleibt Schwarz); kein Build nötig
+The game's contrast about mid-gray; no Build needed
+	Kontrast des Spiels, um Mittelgrau; kein Build nötig
+The game's color strength: above 100% for richer colors; no Build needed
+	Farbstärke des Spiels: über 100 % für kräftigere Farben; kein Build nötig
+Output Resolution:
+	Ausgabeauflösung:
+Internal Resolution:
+	Interne Auflösung:
+Native (the Output Resolution)
+	Nativ (die Ausgabeauflösung)
+The game drawn at %d x %d, upscaled by %s to %d x %d: faster, a little softer; no Build needed
+	Das Spiel wird in %d x %d gezeichnet und von %s auf %d x %d hochskaliert: schneller, etwas weicher; kein Build nötig
+DLSS / FSR at the Output Resolution: anti-aliasing only; lower is faster; no Build needed
+	DLSS / FSR in der Ausgabeauflösung: nur Kantenglättung; niedriger ist schneller; kein Build nötig
+AMD FSR 4.1 on Radeon RX 6000 / 7000 / 9000, FSR 4.1 Lite on Ryzen AI 300 / 400 and Z2 handhelds (AMD's DLL picks the model by GPU; files downloaded once; FSR 3.1 on other GPUs)
+	AMD FSR 4.1 auf Radeon RX 6000 / 7000 / 9000, FSR 4.1 Lite auf Ryzen AI 300 / 400 und Z2-Handhelds (AMDs DLL wählt das Modell je nach GPU; Dateien werden einmal heruntergeladen; sonst FSR 3.1)
+AMD FSR 3.1 (temporal; AMD's DLL)
+	AMD FSR 3.1 (temporal; AMDs DLL)
+AMD FSR 3.1 (temporal)
+	AMD FSR 3.1 (temporal)
+NVIDIA DLSS 4, preset J: the same cost as K, less ghosting in some scenes
+	NVIDIA DLSS 4, Preset J: gleicher Aufwand wie K, weniger Ghosting in manchen Szenen
+NVIDIA DLSS 4, preset K: the default DLSS 4, lighter on RTX 20 and 30 GPUs
+	NVIDIA DLSS 4, Preset K: das Standard-DLSS 4, leichter auf GPUs der RTX 20 und 30
+NVIDIA DLSS 4.5, preset L: the best quality, a little costlier than M
+	NVIDIA DLSS 4.5, Preset L: die beste Qualität, etwas aufwendiger als M
+NVIDIA DLSS 4.5, preset M: close to L for less, may shimmer in foliage
+	NVIDIA DLSS 4.5, Preset M: nahe an L bei weniger Aufwand, kann bei Vegetation flimmern
+cannot read %s
+	%s kann nicht gelesen werden
+Display:
+	Bildschirm:
+Primary (Default)
+	Hauptbildschirm (Standard)
+Display 1
+	Bildschirm 1
+Display 2
+	Bildschirm 2
+Display 3
+	Bildschirm 3
+Display 4
+	Bildschirm 4
+Last Used
+	Zuletzt verwendet
+Opens where the window was when the game last closed
+	Öffnet dort, wo das Fenster beim letzten Beenden des Spiels war
+Opens on that display (the primary if it is not connected); fullscreen there too
+	Öffnet auf diesem Bildschirm (auf dem Hauptbildschirm, wenn er nicht angeschlossen ist); auch der Vollbildmodus dort
+Opens on the system's main display
+	Öffnet auf dem Hauptbildschirm des Systems
+Keep Mouse in Window:
+	Maus im Fenster halten:
+The pointer cannot leave the game's window while it has the focus (Alt+Tab still works)
+	Der Mauszeiger kann das Spielfenster nicht verlassen, solange es den Fokus hat (Alt+Tab funktioniert weiterhin)
+The pointer moves freely to other displays
+	Der Mauszeiger bewegt sich frei auf andere Bildschirme
+Compiling %d of %d files, %d at a time (%d cores, but %d MB of memory free)
+	Kompiliere %d von %d Dateien, %d gleichzeitig (%d Kerne, aber nur %d MB Speicher frei)
+Files that stopped compiling without a message: %d -- compiling them again, one at a time
+	Dateien, deren Kompilierung ohne Meldung abbrach: %d -- sie werden einzeln erneut kompiliert
+Compiling again: %d of %d (%s)
+	Erneut kompilieren: %d von %d (%s)
+The computer ran out of memory: close other programs, or make the page file larger, and Build again.
+	Der Arbeitsspeicher ist ausgegangen: Schließen Sie andere Programme oder vergrößern Sie die Auslagerungsdatei und bauen Sie erneut.
+The compiler crashed: Build again; if it keeps happening, Clear Cache and Build (it then installs the compiler again if needed).
+	Der Compiler ist abgestürzt: Bauen Sie erneut; passiert es wieder, leeren Sie den Cache und bauen Sie (der Compiler wird dann bei Bedarf neu installiert).
+A file the compiler needs is missing (a security program may have removed it): Clear Cache, then Build.
+	Eine Datei, die der Compiler braucht, fehlt (ein Sicherheitsprogramm hat sie vielleicht entfernt): Cache leeren, dann bauen.
+It was stopped (or could not be waited for). A security program may have stopped it: allow the launcher's folder, then Build again.
+	Er wurde beendet (oder es konnte nicht auf ihn gewartet werden). Vielleicht hat ihn ein Sicherheitsprogramm gestoppt: Erlauben Sie den Ordner des Launchers und bauen Sie erneut.
+Most likely the computer ran out of memory, or a security program stopped it: close other programs and Build again.
+	Wahrscheinlich war der Speicher voll oder ein Sicherheitsprogramm hat ihn gestoppt: Schließen Sie andere Programme und bauen Sie erneut.
+FFmpeg: unpacked the launcher's own again (%s): it was missing or changed
+	FFmpeg: das mitgelieferte erneut entpackt (%s): es fehlte oder war verändert
+FFmpeg: the launcher's own could not be written to %s. Is the disk full, or did a security program block it? Allow that folder in it, then try again.
+	FFmpeg: das mitgelieferte konnte nicht nach %s geschrieben werden. Ist die Festplatte voll oder hat ein Sicherheitsprogramm es blockiert? Erlauben Sie dort diesen Ordner und versuchen Sie es erneut.
+FFmpeg: %s cannot do this (it lacks an encoder or decoder needed)
+	FFmpeg: %s kann das nicht (ihm fehlt ein nötiger Encoder oder Decoder)
+FFmpeg: using %s instead
+	FFmpeg: stattdessen wird %s verwendet
+FFmpeg: none found. Install FFmpeg (Home > Requirements), then try again.
+	FFmpeg: keins gefunden. Installieren Sie FFmpeg (Start > Voraussetzungen) und versuchen Sie es erneut.
+FFmpeg: none of these could be used: %s. Install FFmpeg (Home > Requirements: Install it for me), or allow the launcher's folder in your security program, then try again.
+	FFmpeg: keines davon war verwendbar: %s. Installieren Sie FFmpeg (Start > Voraussetzungen: Für mich installieren) oder erlauben Sie den Ordner des Launchers in Ihrem Sicherheitsprogramm und versuchen Sie es erneut.
+FFmpeg could not be started: %s%s. If a security program (antivirus) blocked or removed it, allow that file or the launcher's folder, then try again.
+	FFmpeg konnte nicht gestartet werden: %s%s. Hat ein Sicherheitsprogramm (Virenschutz) es blockiert oder entfernt, erlauben Sie diese Datei oder den Ordner des Launchers und versuchen Sie es erneut.
+FFmpeg (%s) stopped at once (exit code %d).
+	FFmpeg (%s) hat sich sofort beendet (Exit-Code %d).
+FFmpeg (%s) stopped at once under Wine (exit code %d).
+	FFmpeg (%s) hat sich unter Wine sofort beendet (Exit-Code %d).
+FFmpeg ready: %s
+	FFmpeg bereit: %s
+Needs FFmpeg with the ATRAC3plus decoder: install FFmpeg (Home > Requirements) and try again (the reason is above).
+	Benötigt FFmpeg mit ATRAC3plus-Decoder: Installieren Sie FFmpeg (Start > Voraussetzungen) und versuchen Sie es erneut (der Grund steht oben).
+%s: FFmpeg could not be started (%s%s): left as the PC's
+	%s: FFmpeg konnte nicht gestartet werden (%s%s): bleibt wie in der PC-Fassung
+Wine cannot run FFmpeg (%s; exit code %d).
+	Wine kann FFmpeg nicht ausführen (%s; Exit-Code %d).
+Saves per Steam Account:
+	Spielstände pro Steam-Konto:
+Off (One Save Folder)
+	Aus (ein Spielstand-Ordner)
+Every Steam account that plays here shares the same saves
+	Alle Steam-Konten, die hier spielen, teilen dieselben Spielstände
+This Steam account's own saves (account %d): its folder steam_%d
+	Eigene Spielstände dieses Steam-Kontos (Konto %d): Ordner steam_%d
+No Steam account found: the shared save folder is used
+	Kein Steam-Konto gefunden: der gemeinsame Spielstand-Ordner wird verwendet
+On: each Steam account that plays on this computer keeps its own saves, in its own folder inside the save folder (the account signed in to Steam when the game starts, else the last one signed in). The first account's folder starts with a copy of the saves there now; Import Saves brings each account's Steam Cloud saves into its own folder.
+	An: Jedes Steam-Konto, das auf diesem Computer spielt, hat eigene Spielstände in einem eigenen Ordner im Spielstand-Ordner (das beim Spielstart in Steam angemeldete Konto, sonst das zuletzt angemeldete). Der Ordner des ersten Kontos beginnt mit einer Kopie der jetzigen Spielstände; Spielstände importieren holt die Steam-Cloud-Spielstände jedes Kontos in dessen eigenen Ordner.
+Saves per Steam Account: each account's Steam Cloud saves go into its own folder (steam_<account>) in %s
+	Spielstände pro Steam-Konto: die Steam-Cloud-Spielstände jedes Kontos kommen in dessen eigenen Ordner (steam_<Konto>) in %s
+21:9, 32:9 and 48:9: the 3D drawn across the whole width
+	21:9, 32:9 und 48:9: das 3D über die ganze Breite

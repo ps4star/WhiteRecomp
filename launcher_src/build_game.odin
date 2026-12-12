@@ -131,6 +131,9 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 		logf(t, "FFmpeg: your own build in %s", own)
 	}
 	append(&rt_flags, "-I", inc, "-I", rt, "-I", pjoin({src, "ffmpeg", "include"}, context.temp_allocator)) // (the headers: the same for every target)
+	// (mimalloc: the runtime's own malloc / free -- runtime/xrc_alloc.h first in every runtime unit, the library itself
+	// runtime/host_mimalloc.c with its headers runtime/mimalloc/include)
+	append(&rt_flags, "-I", pjoin({rt, "mimalloc", "include"}, context.temp_allocator), "-include", pjoin({rt, "xrc_alloc.h"}, context.temp_allocator))
 	if own := data_path("ffmpeg"); x == nil && ffdir == own {append(&rt_flags, "-I", pjoin({own, "include"}, context.temp_allocator))}
 	append(&rt_flags, "-DXRC_VULKAN", "-I", pjoin({src, "vulkan", "include"}, context.temp_allocator))
 	if x != nil && x.android {append(&rt_flags, "-I", pjoin({spec.sysroot, "glue"}, context.temp_allocator))} // (android_native_app_glue.h)
@@ -229,7 +232,16 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	if !same_page {_ = os.remove(page_stamp_file)}
 	if !same_rt {_ = os.remove(rt_stamp_file)}
 	_ = os.remove(pjoin({obj, "build.stamp"}, context.temp_allocator)) // (the old single stamp)
-	logf(t, "Compiling %d of %d files on %d cores", len(todo), len(units), os.get_processor_core_count())
+	// (how many at once: one per core, but no more than the memory free holds -- a page takes ~200-400 MB to compile, and a
+	// player whose every compile stopped at once without a word (WhiteRecomp #70: "page_0046.c does not compile:" and
+	// nothing more, 5 of them together) most likely ran out: Windows then fails to start a program, or one dies, silently)
+	cores := max(1, os.get_processor_core_count())
+	jobs := cores
+	if avail, ok := mem_available(); ok {
+		jobs = clamp(int(avail / (512 * 1024 * 1024)), 1, cores)
+		if jobs < cores {logf(t, "Compiling %d of %d files, %d at a time (%d cores, but %d MB of memory free)", len(todo), len(units), jobs, cores, int(avail / (1024 * 1024)))}
+	}
+	if jobs == cores {logf(t, "Compiling %d of %d files on %d cores", len(todo), len(units), cores)}
 	Job :: struct {
 		t:      ^Task,
 		cc:     string,
@@ -237,38 +249,61 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 		next:   int,
 		done:   int,
 		failed: bool,
+		retry_m: sync.Mutex,
+		retry:  [dynamic]int, // (stopped without a word: compiled again after, one at a time)
 	}
 	job := Job{t = t, cc = cc, list = todo[:]}
+	job.retry = make([dynamic]int, context.allocator)
+	defer delete(job.retry)
+	// one file: (true: made) -- quiet: a failure without a message only noted (out: its output, for the caller)
+	compile_one :: proc(j: ^Job, k: int, quiet: bool) -> bool {
+		u := j.list[k]
+		args := make([dynamic]string, context.temp_allocator)
+		append(&args, j.cc)
+		append(&args, ..u.flags)
+		if is_cxx_driver(j.cc) {append(&args, "-x", "c")} // (a C++ driver with no C one beside it: the sources are C -- c_driver)
+		append(&args, "-c", u.src, "-o", u.obj)
+		out := strings.builder_make(context.temp_allocator)
+		_ = os.remove(u.obj)
+		child_start_err = ""
+		code, started := run(j.t, args[:], mode = .Quiet, capture = &out)
+		if cancelled(j.t) || (started && code == 0) {return true}
+		text := strings.trim_space(strings.to_string(out))
+		if quiet && text == "" { 	// (nothing said: tried again after the others -- see the Job's retry)
+			sync.mutex_lock(&j.retry_m)
+			append(&j.retry, k)
+			sync.mutex_unlock(&j.retry_m)
+			return true
+		}
+		logf(j.t, "%s does not compile:", filepath.base(u.src))
+		if text == "" {
+			if !started {
+				logf(j.t, "  The compiler (%s) could not be started%s. Is it still there, or did a security program block or remove it? Check again (Home) re-checks it.", j.cc, child_start_err != "" ? fmt.tprintf(" (%s)", child_start_err) : "")
+			} else {
+				logf(j.t, "  The compiler stopped without a message (exit code %s). %s", exit_code_text(code), exit_code_hint(code))
+			}
+			return false
+		}
+		lines := strings.split_lines(text, context.temp_allocator)
+		for l, i in lines {
+			if i >= 30 {log_line(j.t, "  ..."); break}
+			log_line(j.t, l)
+		}
+		return false
+	}
 	worker :: proc(th: ^thread.Thread) {
 		j := (^Job)(th.data)
 		for !cancelled(j.t) && !sync.atomic_load(&j.failed) {
 			k := sync.atomic_add(&j.next, 1)
 			if k >= len(j.list) {return}
-			u := j.list[k]
-			args := make([dynamic]string, context.temp_allocator)
-			append(&args, j.cc)
-			append(&args, ..u.flags)
-			if is_cxx_driver(j.cc) {append(&args, "-x", "c")} // (a C++ driver with no C one beside it: the sources are C -- c_driver)
-			append(&args, "-c", u.src, "-o", u.obj)
-			out := strings.builder_make(context.temp_allocator)
-			_ = os.remove(u.obj)
-			code, started := run(j.t, args[:], mode = .Quiet, capture = &out)
-			if !cancelled(j.t) && (!started || code != 0) {
-				sync.atomic_store(&j.failed, true)
-				logf(j.t, "%s does not compile:", filepath.base(u.src))
-				lines := strings.split_lines(strings.to_string(out), context.temp_allocator)
-				for l, i in lines {
-					if i >= 30 {log_line(j.t, "  ..."); break}
-					log_line(j.t, l)
-				}
-			}
+			if !compile_one(j, k, true) {sync.atomic_store(&j.failed, true)}
 			d := sync.atomic_add(&j.done, 1) + 1
-			set_status(j.t, 0.1 + 0.8 * f32(d) / f32(len(j.list)), "Compiling: %d of %d (%s)", d, len(j.list), filepath.base(u.src))
+			set_status(j.t, 0.1 + 0.8 * f32(d) / f32(len(j.list)), "Compiling: %d of %d (%s)", d, len(j.list), filepath.base(j.list[k].src))
 			free_all(context.temp_allocator)
 		}
 	}
 	threads := make([dynamic]^thread.Thread, context.temp_allocator)
-	for _ in 0 ..< max(1, os.get_processor_core_count()) {
+	for _ in 0 ..< jobs {
 		th := thread.create(worker)
 		th.data = &job
 		thread.start(th)
@@ -276,6 +311,16 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	}
 	for th in threads {thread.join(th); thread.destroy(th)}
 	if cancelled(t) {return}
+	// (those that stopped without a message: again, one at a time -- with all the memory and nothing beside them)
+	if !job.failed && len(job.retry) > 0 {
+		logf(t, "Files that stopped compiling without a message: %d -- compiling them again, one at a time", len(job.retry))
+		for k, n in job.retry {
+			if cancelled(t) {return}
+			set_status(t, 0.9, "Compiling again: %d of %d (%s)", n + 1, len(job.retry), filepath.base(job.list[k].src))
+			if !compile_one(&job, k, false) {job.failed = true; break}
+		}
+		if !job.failed {logf(t, "  ... all compiled this time (the first try most likely ran out of memory, or a security program held the files)")}
+	}
 	if job.failed {t.failed = true; return}
 	_ = os.write_entire_file(page_stamp_file, transmute([]u8)page_stamp)
 	_ = os.write_entire_file(rt_stamp_file, transmute([]u8)rt_stamp)
@@ -430,6 +475,7 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	s := build_settings(spec)
 	fmt.sbprintf(b, "XRC_GAME_ARGS=%s\n", game_args(s))
 	{rr := RESOLUTIONS; r := rr[clamp(s.resolution, 0, len(rr) - 1)]; fmt.sbprintf(b, "XRC_RESOLUTION=%dx%d\n", r.w, r.h)} // (the same again, alone: RecompLauncher's game page sets it -- the runtime takes it over the -Width= / -Height= above, hle_kernel32.c)
+	fmt.sbprintf(b, "%s", internal_res_cfg(s)) // (Display > Internal Resolution, with DLSS / FSR: the game drawn at that height, upscaled -- hle_kernel32.c)
 	fmt.sbprintf(b, "XRC_LANGUAGE=%s\n", tl_language(s, subtitle_for_game(s.subs))) // (the text language: Features & Mods > Subtitles & UI, or the Translation's -- translation.odin)
 	if len(s.save_dirs) > 0 {fmt.sbprintf(b, "XRC_SAVE_DIRS=%s\n", strings.join(s.save_dirs[:], "|", context.temp_allocator))} // (Features & Mods > Save Folders; "|": in no Windows path)
 	if spec.cross == nil {hd_cfg_line(b)} // (Features & Mods > HD Textures: this computer's folder)
@@ -447,9 +493,12 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if s.movie_brightness != 100 {fmt.sbprintf(b, "XRC_MOVIE_BRIGHTNESS=%d\n", s.movie_brightness)} // (Features & Mods > Cutscenes: the picture, percent)
 	if s.movie_contrast != 100 {fmt.sbprintf(b, "XRC_MOVIE_CONTRAST=%d\n", s.movie_contrast)}
 	if s.movie_saturation != 100 {fmt.sbprintf(b, "XRC_MOVIE_SATURATION=%d\n", s.movie_saturation)}
+	if s.game_brightness != 100 {fmt.sbprintf(b, "XRC_GAME_BRIGHTNESS=%d\n", s.game_brightness)} // (Options > Graphics: the game's own picture, percent -- vk_d3d9.c pic_adjust)
+	if s.game_contrast != 100 {fmt.sbprintf(b, "XRC_GAME_CONTRAST=%d\n", s.game_contrast)}
+	if s.game_saturation != 100 {fmt.sbprintf(b, "XRC_GAME_SATURATION=%d\n", s.game_saturation)}
 	// (Features & Mods > Boosters: read by the game at start -- ovr_game.c)
 	if s.boost {fmt.sbprintf(b, "XRC_BOOST=1\n")} // (Boosters: F1-F4, F8 in the game, ovr_game.c)
-	if s.paradigm_tune {fmt.sbprintf(b, "XRC_PARADIGM_TUNE=1\n")} // (Features & Mods > Battle > 13-2 Paradigms: ovr_game.c px_*)
+	if PREVIEW && s.paradigm_tune {fmt.sbprintf(b, "XRC_PARADIGM_TUNE=1\n")} // (Features & Mods > Battle > 13-2 Paradigms: ovr_game.c px_*)
 	if s.accessorize {fmt.sbprintf(b, "XRC_ACCESSORIZE=1\n")} // (Features & Mods > Accessorize: ovr_game.c acz_*)
 	if s.quick_shift {fmt.sbprintf(b, "XRC_QUICK_SHIFT=1\n")} // (Features & Mods > Quick Paradigm Shift: ovr_game.c qs_live)
 	if s.hardcore > 0 {fmt.sbprintf(b, "XRC_HARDCORE=%d\n", s.hardcore)} // (Features & Mods > Hardcore Mode: ovr_game.c hc_*)
@@ -460,10 +509,13 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if s.shadow_res == 0 {fmt.sbprintf(b, "XRC_NO_SHADOWS=1\n")}
 	if s.memory_2gb {fmt.sbprintf(b, "XRC_GUEST_2GB=1\n")}
 	if s.stretch {fmt.sbprintf(b, "XRC_STRETCH=1\n")}
-	if s.fx_full {fmt.sbprintf(b, "XRC_VK_HALF_FX=0\n")}
+	fmt.sbprintf(b, "XRC_VK_HALF_FX=%d\n", clamp(s.fx_res, 0, 2)) // (Effects Resolution: 0 Full, 1 Half, 2 Quarter -- vk_d3d9.c)
+	fmt.sbprintf(b, "XRC_INTERLACE=%d\n", s.interlace ? 1 : 0) // (Options > Graphics > Interlaced 3D: vk_il.h -- written either way, as the F1 menu's row is live)
 	if s.minimap_circle {fmt.sbprintf(b, "XRC_MINIMAP_CIRCLE=1\n")} // (Minimap Shape: Circle)
 	if s.hud_adjusted {fmt.sbprintf(b, "XRC_UW_HUD=1\n")} // (HUD Layout: Adjusted -- the ultrawide HUD at the edges)
 	if s.fullscreen {fmt.sbprintf(b, "XRC_FULLSCREEN=1\n")} // (Options > Display > Start Fullscreen)
+	if s.display == 5 {fmt.sbprintf(b, "XRC_DISPLAY=last\n")} else if s.display > 0 {fmt.sbprintf(b, "XRC_DISPLAY=%d\n", s.display)} // (Options > Display > Display)
+	if s.mouse_confine {fmt.sbprintf(b, "XRC_MOUSE_CONFINE=1\n")}
 	if s.hdr {fmt.sbprintf(b, "XRC_HDR=1\nXRC_HDR_PEAK=%d\nXRC_HDR_PAPER=%d\n", s.hdr_peak, s.hdr_paper)} // (Options > Display > HDR: vk_hdr.h)
 	if s.gpu != "" {fmt.sbprintf(b, "XRC_VK_GPU=%s\n", s.gpu)} // (Options > GPU: that one, whatever the scores -- vk_d3d9.c vk_pick_gpu)
 	if s.aniso {fmt.sbprintf(b, "XRC_VK_ANISO=16\n")} // (Anisotropic Filtering: On -- up to what the GPU has)
@@ -476,9 +528,10 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if !s.camera_damping {fmt.sbprintf(b, "XRC_CAMERA_DAMPING=0\n")} // (Options > Audio & Controls > Camera Damping: Off -- ovr_game.c cd_live)
 	if !s.cutscene_blur {fmt.sbprintf(b, "XRC_CUTSCENE_BLUR=0\n")} // (Options > Cutscenes > Cutscene Blur: Off -- ovr_game.c pfx_dof_on / pfx_blur_on)
 	if s.pad_once {fmt.sbprintf(b, "XRC_PAD_ONCE=1\n")}
+	if s.saves_per_account {fmt.sbprintf(b, "XRC_SAVE_PER_ACCOUNT=1\n")} // (Options > Saves > Saves per Steam Account: host_steam.c -- WhiteRecomp #68)
 	if s.tools && s.profiler && !(spec.cross != nil && (spec.cross.android || spec.cross.ios)) {fmt.sbprintf(b, "XRC_PROF=1\n")} // (Options > Profiler: F12 in the game -- a game built with the Debug & Profile Tools)
 	// (TAA / FSR never on Android: a phone build stays as v18 had it -- issue #31; FXAA as set)
-	if s.aa_dlss && DLSS_PLATFORM && spec.cross == nil {fmt.sbprintf(b, "XRC_DLSS=1\nXRC_TAA=1\n%s", s.dlss_40 ? "XRC_DLSS_PRESET=K\n" : "")} else if s.aa_fsr4 && FSR4_PLATFORM && spec.cross == nil && fsr4_have() {fmt.sbprintf(b, "XRC_FSR=4\nXRC_FSR4_DLL=%s\nXRC_FSR_DLL=%s\n", fsr4_loader(), data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && ODIN_OS == .Windows && (spec.cross == nil) {fmt.sbprintf(b, "XRC_FSR=1\nXRC_FSR_DLL=%s\n", data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && fsr_so_build(spec) {fmt.sbprintf(b, "XRC_FSR=1\n")} else if s.aa_taa && !(spec.cross != nil && (spec.cross.android || spec.cross.ios)) {fmt.sbprintf(b, "XRC_TAA=1\n")} else if s.aa_fxaa && s.aa_quality > 1 {fmt.sbprintf(b, "XRC_FXAA=%d\n", s.aa_quality)}
+	if s.aa_dlss && DLSS_PLATFORM && spec.cross == nil {fmt.sbprintf(b, "XRC_DLSS=1\nXRC_TAA=1\n%s", dlss_preset_cfg(s))} else if s.aa_fsr4 && FSR4_PLATFORM && spec.cross == nil && fsr4_have() {fmt.sbprintf(b, "XRC_FSR=4\nXRC_FSR4_DLL=%s\nXRC_FSR_DLL=%s\n", fsr4_loader(), data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && ODIN_OS == .Windows && (spec.cross == nil) {fmt.sbprintf(b, "XRC_FSR=1\nXRC_FSR_DLL=%s\n", data_path("tools", "amd_fidelityfx_vk.dll"))} else if s.aa_fsr && fsr_so_build(spec) {fmt.sbprintf(b, "XRC_FSR=1\n")} else if s.aa_taa && !(spec.cross != nil && (spec.cross.android || spec.cross.ios)) {fmt.sbprintf(b, "XRC_TAA=1\n")} else if s.aa_fxaa && s.aa_quality > 1 {fmt.sbprintf(b, "XRC_FXAA=%d\n", s.aa_quality)}
 	if spec.cross != nil && (spec.cross.android || spec.cross.ios) {
 		fmt.sbprintf(b, "XRC_VK_PIPE_THREADS=%d\n", s.pipe_threads)
 		return
@@ -628,4 +681,25 @@ fsr_so_build :: proc(spec: Build_Spec = {}) -> bool {
 }
 fsr_so_write :: proc(dir, arch: string) {
 	if so, ok := bundle_read(fsr_so_bundle(arch), context.temp_allocator); ok {_ = os.write_entire_file(pjoin({dir, FSR_SO}, context.temp_allocator), so)}
+}
+
+// a compiler's exit code for the log: Windows' crash codes (NTSTATUS) in hex, others as they are
+exit_code_text :: proc(code: int) -> string {
+	if code < 0 && code >= -0x7fffffff - 1 && u32(i32(code)) >= 0xC0000000 {return fmt.tprintf("0x%08X", u32(i32(code)))}
+	if code > 0xffff {return fmt.tprintf("0x%08X", u32(code))}
+	return fmt.tprintf("%d", code)
+}
+// what that exit code most likely means (WhiteRecomp #70: compiles that stopped without a word)
+exit_code_hint :: proc(code: int) -> string {
+	switch u32(i32(code)) {
+	case 0xC0000017, 0xC000012D, 0xC00000A0, 0xC0000142:
+		return tr("The computer ran out of memory: close other programs, or make the page file larger, and Build again.")
+	case 0xC0000005, 0xC0000409, 0xC00000FD, 0xC000001D:
+		return tr("The compiler crashed: Build again; if it keeps happening, Clear Cache and Build (it then installs the compiler again if needed).")
+	case 0xC0000135, 0xC000007B:
+		return tr("A file the compiler needs is missing (a security program may have removed it): Clear Cache, then Build.")
+	case 0xFFFFFFFF:
+		return tr("It was stopped (or could not be waited for). A security program may have stopped it: allow the launcher's folder, then Build again.")
+	}
+	return tr("Most likely the computer ran out of memory, or a security program stopped it: close other programs and Build again.")
 }

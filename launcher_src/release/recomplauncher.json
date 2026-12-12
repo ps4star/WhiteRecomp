@@ -115,7 +115,7 @@
    "id": "resolution",
    "label": "Resolution",
    "group": "Display",
-   "help": "What the game draws at. Wider and narrower shapes than 16:9 (21:9, 32:9, 16:10, 4:3) are supported.",
+   "help": "What the game draws at. Wider and narrower shapes than 16:9 (21:9, 32:9, 48:9, 16:10, 4:3) are supported.",
    "choices": [
     {
      "label": "1280x720 (720p, the original)",
@@ -160,6 +160,12 @@
      }
     },
     {
+     "label": "640x360",
+     "set": {
+      "XRC_RESOLUTION": "640x360"
+     }
+    },
+    {
      "label": "854x480",
      "set": {
       "XRC_RESOLUTION": "854x480"
@@ -169,6 +175,30 @@
      "label": "960x540",
      "set": {
       "XRC_RESOLUTION": "960x540"
+     }
+    },
+    {
+     "label": "740x312 (21:9)",
+     "set": {
+      "XRC_RESOLUTION": "740x312"
+     }
+    },
+    {
+     "label": "854x360 (21:9)",
+     "set": {
+      "XRC_RESOLUTION": "854x360"
+     }
+    },
+    {
+     "label": "1024x432 (21:9)",
+     "set": {
+      "XRC_RESOLUTION": "1024x432"
+     }
+    },
+    {
+     "label": "1280x540 (21:9)",
+     "set": {
+      "XRC_RESOLUTION": "1280x540"
      }
     },
     {
@@ -196,6 +226,30 @@
      }
     },
     {
+     "label": "904x254 (32:9)",
+     "set": {
+      "XRC_RESOLUTION": "904x254"
+     }
+    },
+    {
+     "label": "1280x360 (32:9)",
+     "set": {
+      "XRC_RESOLUTION": "1280x360"
+     }
+    },
+    {
+     "label": "1920x540 (32:9)",
+     "set": {
+      "XRC_RESOLUTION": "1920x540"
+     }
+    },
+    {
+     "label": "2560x720 (32:9)",
+     "set": {
+      "XRC_RESOLUTION": "2560x720"
+     }
+    },
+    {
      "label": "3840x1080 (32:9)",
      "set": {
       "XRC_RESOLUTION": "3840x1080"
@@ -211,6 +265,84 @@
      "label": "7680x2160 (32:9)",
      "set": {
       "XRC_RESOLUTION": "7680x2160"
+     }
+    },
+    {
+     "label": "1108x208 (48:9)",
+     "set": {
+      "XRC_RESOLUTION": "1108x208"
+     }
+    },
+    {
+     "label": "1920x360 (48:9)",
+     "set": {
+      "XRC_RESOLUTION": "1920x360"
+     }
+    },
+    {
+     "label": "2880x540 (48:9)",
+     "set": {
+      "XRC_RESOLUTION": "2880x540"
+     }
+    },
+    {
+     "label": "3840x720 (48:9)",
+     "set": {
+      "XRC_RESOLUTION": "3840x720"
+     }
+    },
+    {
+     "label": "5760x1080 (48:9)",
+     "set": {
+      "XRC_RESOLUTION": "5760x1080"
+     }
+    },
+    {
+     "label": "7680x1440 (48:9)",
+     "set": {
+      "XRC_RESOLUTION": "7680x1440"
+     }
+    },
+    {
+     "label": "608x380 (16:10)",
+     "set": {
+      "XRC_RESOLUTION": "608x380"
+     }
+    },
+    {
+     "label": "768x480 (16:10)",
+     "set": {
+      "XRC_RESOLUTION": "768x480"
+     }
+    },
+    {
+     "label": "960x600 (16:10)",
+     "set": {
+      "XRC_RESOLUTION": "960x600"
+     }
+    },
+    {
+     "label": "1024x640 (16:10)",
+     "set": {
+      "XRC_RESOLUTION": "1024x640"
+     }
+    },
+    {
+     "label": "1152x720 (16:10)",
+     "set": {
+      "XRC_RESOLUTION": "1152x720"
+     }
+    },
+    {
+     "label": "1200x750 (16:10)",
+     "set": {
+      "XRC_RESOLUTION": "1200x750"
+     }
+    },
+    {
+     "label": "1280x800 (16:10)",
+     "set": {
+      "XRC_RESOLUTION": "1280x800"
      }
     },
     {
@@ -247,6 +379,30 @@
      "label": "3840x2400 (16:10)",
      "set": {
       "XRC_RESOLUTION": "3840x2400"
+     }
+    },
+    {
+     "label": "554x416 (4:3)",
+     "set": {
+      "XRC_RESOLUTION": "554x416"
+     }
+    },
+    {
+     "label": "640x480 (4:3)",
+     "set": {
+      "XRC_RESOLUTION": "640x480"
+     }
+    },
+    {
+     "label": "800x600 (4:3)",
+     "set": {
+      "XRC_RESOLUTION": "800x600"
+     }
+    },
+    {
+     "label": "960x720 (4:3)",
+     "set": {
+      "XRC_RESOLUTION": "960x720"
      }
     },
     {
@@ -619,8 +775,14 @@
    "id": "fx",
    "label": "Effects Resolution",
    "group": "Graphics",
-   "help": "Fire, sparks and magic: Full draws them at the whole resolution (slower).",
+   "help": "Fire, sparks and magic: Full draws them at the whole resolution; Half and Quarter draw them smaller (faster, softer).",
    "choices": [
+    {
+     "label": "Full",
+     "set": {
+      "XRC_VK_HALF_FX": "0"
+     }
+    },
     {
      "label": "Half",
      "set": {
@@ -628,14 +790,37 @@
      }
     },
     {
-     "label": "Full",
+     "label": "Quarter",
      "set": {
-      "XRC_VK_HALF_FX": "0"
+      "XRC_VK_HALF_FX": "2"
      }
     }
    ],
    "defaults": {
-    "XRC_VK_HALF_FX": "1"
+    "XRC_VK_HALF_FX": "0"
+   }
+  },
+  {
+   "id": "checkerboard",
+   "label": "Checkerboard Interlacing (C.I.)",
+   "group": "Graphics",
+   "help": "For weak GPUs: the 3D shades half its pixels each frame in a checkerboard, the other half from the frame before. Any resolution. Not with TAA, FSR, DLSS or MSAA.",
+   "choices": [
+    {
+     "label": "Off",
+     "set": {
+      "XRC_CHECKERBOARD": "0"
+     }
+    },
+    {
+     "label": "On",
+     "set": {
+      "XRC_CHECKERBOARD": "1"
+     }
+    }
+   ],
+   "defaults": {
+    "XRC_CHECKERBOARD": "0"
    }
   },
   {
@@ -905,29 +1090,6 @@
    ],
    "defaults": {
     "XRC_QUICK_SHIFT": "0"
-   }
-  },
-  {
-   "id": "paradigm_tune",
-   "label": "13-2 Paradigms",
-   "group": "Gameplay",
-   "help": "Paradigms tuned as in XIII-2: Cross (-X, the AI party attacks the leader's target) or Wide (-W, spread over the enemies). Set while customizing a paradigm in the main menu's Paradigms screen: R3 / Page Down.",
-   "choices": [
-    {
-     "label": "Off",
-     "set": {
-      "XRC_PARADIGM_TUNE": "0"
-     }
-    },
-    {
-     "label": "On",
-     "set": {
-      "XRC_PARADIGM_TUNE": "1"
-     }
-    }
-   ],
-   "defaults": {
-    "XRC_PARADIGM_TUNE": "0"
    }
   },
   {

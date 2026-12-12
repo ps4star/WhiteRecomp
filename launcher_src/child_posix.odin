@@ -19,6 +19,7 @@ child_start :: proc(cmd: []string, dir: string) -> (c: Child, r: Child_Pipe, ok:
 	p, perr := os.process_start({command = cmd, working_dir = dir, stdout = wr, stderr = wr})
 	os.close(wr)
 	if perr != nil {
+		child_start_err = os.error_string(perr)
 		os.close(rd)
 		return
 	}

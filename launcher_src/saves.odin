@@ -15,6 +15,7 @@ package launcher
 import "core:fmt"
 import "core:os"
 import "core:slice"
+import "core:strconv"
 import "core:strings"
 import "core:sync"
 import "core:time"
@@ -27,18 +28,21 @@ when GAME_NAME == "WhiteRecomp" {
 	SAVE_APP :: "292120"
 	SAVE_SE_FOLDERS :: [?]string{"FinalFantasyXIII/save", "FINAL FANTASY XIII/save"} // (under %LOCALAPPDATA%\SquareEnix)
 	SAVE_LOCAL :: "SquareEnix/FinalFantasyXIII/save" // (under the game's C:\Users\Player\AppData\Local -- hle_system.c)
+	SAVE_PER_ACCOUNT :: true // (Saves per Steam Account: the game knows it -- host_steam.c host_save_account_sub)
 } else when GAME_NAME == "AlbaRecomp" {
 	SAVE_PREFIX :: "ff13_2-"
 	SAVE_SIZE :: 23014096
 	SAVE_APP :: "292140"
 	SAVE_SE_FOLDERS :: [?]string{"FinalFantasyXIII-2/save", "FINAL FANTASY XIII-2/save"}
 	SAVE_LOCAL :: "SquareEnix/FinalFantasyXIII-2/save"
+	SAVE_PER_ACCOUNT :: false
 } else {
 	SAVE_PREFIX :: "lrff13-" // (LIGHTNING RETURNS: its saves are Steam Cloud files only -- ISteamRemoteStorage, hle_steam_api.c)
 	SAVE_SIZE :: 548000
 	SAVE_APP :: "345350"
 	SAVE_SE_FOLDERS :: [?]string{"LightningReturnsFinalFantasyXIII", "LightningReturnsFinalFantasyXIII/save"}
 	SAVE_LOCAL :: "SquareEnix/LightningReturnsFinalFantasyXIII/steam_remote"
+	SAVE_PER_ACCOUNT :: false
 }
 
 Save_Src :: enum {
@@ -50,6 +54,7 @@ Save_Found :: struct {
 	size:       i64,
 	mtime:      time.Time,
 	src:        Save_Src,
+	acct:       u32, // (Steam Cloud's: the account's id, its userdata/<id>; 0 the original game's folder)
 }
 saves_mutex: sync.Mutex
 saves_found: [dynamic]Save_Found // (the last scan's; under saves_mutex, its strings on the heap)
@@ -58,8 +63,79 @@ saves_dirs_looked: int // (the folders that were there)
 saves_last: string // (the last Import's result, for its note)
 saves_prompt: int = -1 // the first-start offer: -1 not decided yet, 1 showing, 0 not shown
 
-// The game's save folder (in the data folder)
-saves_local_dir :: proc() -> string {return data_path("cdrive", "Users", "Player", "AppData", "Local", SAVE_LOCAL)}
+// The game's save folder (in the data folder): the shared one, or with Saves per Steam Account the account's own in it
+saves_shared_dir :: proc() -> string {return data_path("cdrive", "Users", "Player", "AppData", "Local", SAVE_LOCAL)}
+saves_local_dir :: proc() -> string {
+	if id := saves_account(); id != 0 {return pjoin({saves_shared_dir(), saves_account_folder(id)})}
+	return saves_shared_dir()
+}
+
+// Saves per Steam Account (WhiteRecomp #68; XIII only -- SAVE_PER_ACCOUNT): each Steam account that plays here keeps its
+// own saves, in steam_<account id> inside the game's save folder. The account: the one signed in to Steam now, else the
+// one that signed in last -- the game decides the same way when it starts (host_steam.c host_steam_account). 0: the
+// switch off, or no account found (the shared folder then, as the game does)
+saves_account_folder :: proc(id: u32) -> string {return fmt.tprintf("steam_%d", id)}
+saves_account :: proc() -> u32 {
+	when SAVE_PER_ACCOUNT {
+		if !settings.saves_per_account {return 0}
+		@(static) id: u32
+		@(static) at: time.Tick
+		if at == {} || time.tick_since(at) > 2 * time.Second {id = steam_account_now(); at = time.tick_now()}
+		return id
+	} else {
+		return 0
+	}
+}
+steam_account_now :: proc() -> u32 {
+	when !SAVE_PER_ACCOUNT {return 0} else { 	// (the other games' launchers: no registry_steam_active_user there)
+	if v := registry_steam_active_user(); v != 0 {return v}
+	quoted_after :: proc(d, key: string) -> string { 	// (the first "value" after a "key" in a .vdf)
+		i := strings.index(d, key)
+		if i < 0 {return ""}
+		r := d[i + len(key):]
+		a := strings.index_byte(r, '"')
+		if a < 0 {return ""}
+		b := strings.index_byte(r[a + 1:], '"')
+		return b < 0 ? "" : r[a + 1:a + 1 + b]
+	}
+	when ODIN_OS != .Windows { 	// (registry.vdf: Linux's ~/.steam/registry.vdf, beside ~/.steam/steam)
+		for root in steam_roots() {
+			for p in ([]string{pjoin({root, "registry.vdf"}, context.temp_allocator), pjoin({root, "..", "registry.vdf"}, context.temp_allocator)}) {
+				d, err := os.read_entire_file(p, context.temp_allocator)
+				if err != nil {continue}
+				if n, ok := strconv.parse_u64(quoted_after(string(d), "\"ActiveUser\"")); ok && n != 0 && n < 1 << 32 {return u32(n)}
+			}
+		}
+	}
+	// (config/loginusers.vdf: the account whose block has "MostRecent" "1" -- its 64-bit id less 76561197960265728)
+	for root in steam_roots() {
+		d, err := os.read_entire_file(pjoin({root, "config", "loginusers.vdf"}, context.temp_allocator), context.temp_allocator)
+		if err != nil {continue}
+		t := string(d)
+		for {
+			i := strings.index(t, "\"7656119")
+			if i < 0 {break}
+			t = t[i + 1:]
+			e := strings.index_byte(t, '"')
+			if e < 0 {break}
+			id, ok := strconv.parse_u64(t[:e])
+			end := strings.index_byte(t, '}')
+			blk := end < 0 ? t : t[:end]
+			if ok && quoted_after(blk, "\"MostRecent\"") == "1" && id > 76561197960265728 {return u32(id - 76561197960265728)}
+		}
+	}
+	return 0
+	}
+}
+// where Import puts a save: with Saves per Steam Account, Steam Cloud's into its own account's folder, the original
+// game's into the account playing now
+@(private = "file")
+saves_import_dir :: proc(f: Save_Found) -> string {
+	when SAVE_PER_ACCOUNT {
+		if settings.saves_per_account && f.acct != 0 {return pjoin({saves_shared_dir(), saves_account_folder(f.acct)})}
+	}
+	return saves_local_dir()
+}
 
 // A save's name: <prefix>NN.dat
 save_name_ok :: proc(n: string) -> bool {
@@ -93,7 +169,7 @@ is_digits :: proc(s: string) -> bool {
 // One folder's saves (its own files, not its subfolders'): a save's name -- of the game's app, any size; another app's
 // (a regional edition's ID), only of a save's size
 @(private = "file")
-scan_one :: proc(out: ^[dynamic]Save_Found, dir: string, src: Save_Src, known: bool) {
+scan_one :: proc(out: ^[dynamic]Save_Found, dir: string, src: Save_Src, known: bool, acct: u32 = 0) {
 	list, err := os.read_all_directory_by_path(dir, context.temp_allocator)
 	if err != nil {return}
 	saves_dirs_looked += 1
@@ -104,7 +180,7 @@ scan_one :: proc(out: ^[dynamic]Save_Found, dir: string, src: Save_Src, known: b
 		dup := false
 		for f in out {if strings.equal_fold(f.name, e.name) && f.size == e.size && f.mtime == e.modification_time {dup = true}}
 		if dup {continue}
-		append(out, Save_Found{strings.clone(e.fullpath), strings.clone(e.name), e.size, e.modification_time, src})
+		append(out, Save_Found{strings.clone(e.fullpath), strings.clone(e.name), e.size, e.modification_time, src, acct})
 	}
 }
 
@@ -130,8 +206,9 @@ saves_scan :: proc() {
 			for ap in apps {
 				if ap.type != .Directory || !is_digits(ap.name) {continue}
 				known := ap.name == SAVE_APP
-				scan_one(&found, pjoin({ap.fullpath, "remote"}), .Cloud, known)
-				scan_one(&found, ap.fullpath, .Cloud, known)
+				acct, _ := strconv.parse_u64(a.name)
+				scan_one(&found, pjoin({ap.fullpath, "remote"}), .Cloud, known, u32(acct))
+				scan_one(&found, ap.fullpath, .Cloud, known, u32(acct))
 			}
 		}
 	}
@@ -208,20 +285,23 @@ copy_save :: proc(t: ^Task, src, dst: string, mtime: time.Time) -> bool {
 saves_import_task :: proc(t: ^Task) {
 	if sync.atomic_load(&game_running) {logf(t, "Close the game first: it uses its save folder."); t.failed = true; return}
 	saves_scan()
-	dir := saves_local_dir()
-	if !make_dirs(dir) {logf(t, "Cannot make the game's save folder %s.", dir); t.failed = true; return}
-	logf(t, "The game's save folder: %s", dir)
+	dir0 := saves_local_dir()
+	if !make_dirs(dir0) {logf(t, "Cannot make the game's save folder %s.", dir0); t.failed = true; return}
+	logf(t, "The game's save folder: %s", dir0)
+	when SAVE_PER_ACCOUNT {if settings.saves_per_account {logf(t, "Saves per Steam Account: each account's Steam Cloud saves go into its own folder (steam_<account>) in %s", saves_shared_dir())}}
 	sync.mutex_lock(&saves_mutex)
 	list := slice.clone(saves_found[:], context.temp_allocator)
 	sync.mutex_unlock(&saves_mutex)
 	if len(list) == 0 {logf(t, "No saves of the original game found."); set_status(t, 1, "No saves to import"); saves_set_last(tr("No saves of the original game found")); return}
 	stamp := time_stamp()
-	took := make(map[string]bool, context.temp_allocator)
+	took := make(map[string]bool, context.temp_allocator) // (folder + name)
 	added, replaced, same, kept, failed := 0, 0, 0, 0, 0
 	for f, i in list {
 		set_status(t, f32(i) / f32(len(list)), "Importing saves: %d of %d", i + 1, len(list))
 		where_ := f.src == .Cloud ? tr("Steam Cloud") : tr("the original game's save folder")
-		key := strings.to_lower(f.name, context.temp_allocator)
+		dir := saves_import_dir(f)
+		if dir != dir0 && !make_dirs(dir) {logf(t, "Cannot make the game's save folder %s.", dir); failed += 1; continue}
+		key := strings.to_lower(pjoin({dir, f.name}, context.temp_allocator), context.temp_allocator)
 		dst := pjoin({dir, f.name})
 		// (the save folder's own copy, whatever its letters' case)
 		if l, err := os.read_all_directory_by_path(dir, context.temp_allocator); err == nil {

@@ -3,6 +3,7 @@
 // runs: ShellExecuteExW "runas", the system's own UAC prompt, once per program that needs it.
 package launcher
 
+import "core:fmt"
 import "core:strings"
 import "core:sync"
 import win "core:sys/windows"
@@ -178,6 +179,7 @@ child_start :: proc(cmd: []string, dir: string) -> (c: Child, r: Child_Pipe, ok:
 	win.CloseHandle(wr) // (the child has its copy: the pipe ends when it exits)
 	if nul != win.INVALID_HANDLE_VALUE {win.CloseHandle(nul)}
 	if !made {
+		child_start_err = win_error_text(win.GetLastError())
 		win.CloseHandle(rd)
 		return
 	}
@@ -288,4 +290,13 @@ run_elevated :: proc(t: ^Task, cmd: []string, timeout: time.Duration = 0, timed_
 	win.GetExitCodeProcess(info.hProcess, &ec)
 	win.CloseHandle(info.hProcess)
 	return int(ec), true
+}
+
+// a Windows error code as the system words it (its number when it has no text)
+win_error_text :: proc(e: win.DWORD) -> string {
+	buf: [512]u16
+	n := win.FormatMessageW(win.FORMAT_MESSAGE_FROM_SYSTEM | win.FORMAT_MESSAGE_IGNORE_INSERTS, nil, e, 0, &buf[0], len(buf), nil)
+	if n == 0 {return fmt.tprintf("error %d", e)}
+	t, _ := win.wstring_to_utf8(win.wstring(&buf[0]), int(n), context.temp_allocator)
+	return fmt.tprintf("%s, error %d", strings.trim_space(t), e)
 }

@@ -2771,3 +2771,133 @@ Better Button Icons
 	更佳的按鍵圖示
 Needs LLVM's linker, lld (e.g. brew install lld).
 	需要 LLVM 的連結器 lld（例如 brew install lld）。
+Interlaced 3D:
+	隔行3D：
+The 3D draws alternate rows a frame: for weak GPUs, a little softer; not with TAA / FSR / DLSS / MSAA
+	3D每幀隔行繪製：適合效能較弱的GPU，畫面略柔和；不能與TAA / FSR / DLSS / MSAA同時使用
+Every row drawn every frame; On helps weak GPUs at any resolution; no Build needed
+	每幀繪製所有行；開啟後在任何解析度下都能減輕弱GPU的負擔；無需重新建置
+Full (Default)
+	完整（預設）
+Half
+	一半
+Quarter
+	四分之一
+Battle effects cost about a sixteenth of the GPU time, visibly softer; for the weakest GPUs
+	戰鬥特效只需約十六分之一的 GPU 時間，明顯更柔和；適合最弱的 GPU
+The game's brightness, not the cutscenes' (a gain: black stays black); no Build needed
+	遊戲本體的亮度，不含過場動畫（增益：黑色保持黑色）；不需要「建置」
+The game's contrast about mid-gray; no Build needed
+	遊戲本體的對比度，以中灰為基準；不需要「建置」
+The game's color strength: above 100% for richer colors; no Build needed
+	遊戲本體的色彩濃度：高於 100% 色彩更鮮豔；不需要「建置」
+Output Resolution:
+	輸出解析度：
+Internal Resolution:
+	內部解析度：
+Native (the Output Resolution)
+	原生（輸出解析度）
+The game drawn at %d x %d, upscaled by %s to %d x %d: faster, a little softer; no Build needed
+	遊戲以 %d x %d 繪製，由 %s 放大到 %d x %d：更快，略柔和；不需要「建置」
+DLSS / FSR at the Output Resolution: anti-aliasing only; lower is faster; no Build needed
+	輸出解析度下的 DLSS / FSR：僅反鋸齒；越低越快；不需要「建置」
+AMD FSR 4.1 on Radeon RX 6000 / 7000 / 9000, FSR 4.1 Lite on Ryzen AI 300 / 400 and Z2 handhelds (AMD's DLL picks the model by GPU; files downloaded once; FSR 3.1 on other GPUs)
+	Radeon RX 6000 / 7000 / 9000 上為 AMD FSR 4.1，Ryzen AI 300 / 400 與 Z2 掌機上為 FSR 4.1 Lite（由 AMD 的 DLL 依 GPU 選擇模型；檔案只下載一次；其他 GPU 使用 FSR 3.1）
+AMD FSR 3.1 (temporal; AMD's DLL)
+	AMD FSR 3.1（時間性；AMD 的 DLL）
+AMD FSR 3.1 (temporal)
+	AMD FSR 3.1（時間性）
+NVIDIA DLSS 4, preset J: the same cost as K, less ghosting in some scenes
+	NVIDIA DLSS 4，預設 J：與 K 負擔相同，部分場景殘影較少
+NVIDIA DLSS 4, preset K: the default DLSS 4, lighter on RTX 20 and 30 GPUs
+	NVIDIA DLSS 4，預設 K：預設的 DLSS 4，在 RTX 20 / 30 上較輕
+NVIDIA DLSS 4.5, preset L: the best quality, a little costlier than M
+	NVIDIA DLSS 4.5，預設 L：最佳畫質，比 M 稍重
+NVIDIA DLSS 4.5, preset M: close to L for less, may shimmer in foliage
+	NVIDIA DLSS 4.5，預設 M：接近 L 但負擔較輕，植被可能閃爍
+cannot read %s
+	無法讀取 %s
+Display:
+	顯示器：
+Primary (Default)
+	主顯示器（預設）
+Display 1
+	顯示器 1
+Display 2
+	顯示器 2
+Display 3
+	顯示器 3
+Display 4
+	顯示器 4
+Last Used
+	上次使用
+Opens where the window was when the game last closed
+	在上次關閉遊戲時視窗所在的位置開啟
+Opens on that display (the primary if it is not connected); fullscreen there too
+	在該顯示器上開啟（未連接時使用主顯示器）；全螢幕也在那裡
+Opens on the system's main display
+	在系統的主顯示器上開啟
+Keep Mouse in Window:
+	將滑鼠限制在視窗內：
+The pointer cannot leave the game's window while it has the focus (Alt+Tab still works)
+	遊戲視窗取得焦點時，指標無法離開視窗（Alt+Tab 仍可使用）
+The pointer moves freely to other displays
+	指標可以自由移動到其他顯示器
+Compiling %d of %d files, %d at a time (%d cores, but %d MB of memory free)
+	正在編譯 %d / %d 個檔案，每次 %d 個（%d 個核心，但可用記憶體只有 %d MB）
+Files that stopped compiling without a message: %d -- compiling them again, one at a time
+	未顯示訊息就停止編譯的檔案：%d -- 逐一重新編譯
+Compiling again: %d of %d (%s)
+	重新編譯：%d / %d（%s）
+The computer ran out of memory: close other programs, or make the page file larger, and Build again.
+	電腦記憶體不足：請關閉其他程式，或加大分頁檔，然後再次建置。
+The compiler crashed: Build again; if it keeps happening, Clear Cache and Build (it then installs the compiler again if needed).
+	編譯器當機：請再次建置；若持續發生，請清除快取後建置（必要時會重新安裝編譯器）。
+A file the compiler needs is missing (a security program may have removed it): Clear Cache, then Build.
+	缺少編譯器需要的檔案（可能被安全軟體移除）：請清除快取，然後建置。
+It was stopped (or could not be waited for). A security program may have stopped it: allow the launcher's folder, then Build again.
+	它被停止了（或無法等待其結束）。可能是安全軟體停止了它：請允許啟動器的資料夾，然後再次建置。
+Most likely the computer ran out of memory, or a security program stopped it: close other programs and Build again.
+	很可能是記憶體不足，或被安全軟體停止：請關閉其他程式後再次建置。
+FFmpeg: unpacked the launcher's own again (%s): it was missing or changed
+	FFmpeg：已重新解壓啟動器內建的版本（%s）：它不見了或被更改
+FFmpeg: the launcher's own could not be written to %s. Is the disk full, or did a security program block it? Allow that folder in it, then try again.
+	FFmpeg：無法將啟動器內建的版本寫入 %s。磁碟已滿，或被安全軟體封鎖？請在其中允許該資料夾，然後再試一次。
+FFmpeg: %s cannot do this (it lacks an encoder or decoder needed)
+	FFmpeg：%s 無法執行（缺少所需的編碼器或解碼器）
+FFmpeg: using %s instead
+	FFmpeg：改用 %s
+FFmpeg: none found. Install FFmpeg (Home > Requirements), then try again.
+	FFmpeg：找不到。請安裝 FFmpeg（首頁 > 需求），然後再試一次。
+FFmpeg: none of these could be used: %s. Install FFmpeg (Home > Requirements: Install it for me), or allow the launcher's folder in your security program, then try again.
+	FFmpeg：以下都無法使用：%s。請安裝 FFmpeg（首頁 > 需求：幫我安裝），或在安全軟體中允許啟動器的資料夾，然後再試一次。
+FFmpeg could not be started: %s%s. If a security program (antivirus) blocked or removed it, allow that file or the launcher's folder, then try again.
+	無法啟動 FFmpeg：%s%s。若是安全軟體（防毒）封鎖或移除了它，請允許該檔案或啟動器的資料夾，然後再試一次。
+FFmpeg (%s) stopped at once (exit code %d).
+	FFmpeg（%s）立即結束了（結束代碼 %d）。
+FFmpeg (%s) stopped at once under Wine (exit code %d).
+	FFmpeg（%s）在 Wine 下立即結束了（結束代碼 %d）。
+FFmpeg ready: %s
+	FFmpeg 已就緒：%s
+Needs FFmpeg with the ATRAC3plus decoder: install FFmpeg (Home > Requirements) and try again (the reason is above).
+	需要具備 ATRAC3plus 解碼器的 FFmpeg：請安裝 FFmpeg（首頁 > 需求）後再試一次（原因見上方）。
+%s: FFmpeg could not be started (%s%s): left as the PC's
+	%s：無法啟動 FFmpeg（%s%s）：保留 PC 版
+Wine cannot run FFmpeg (%s; exit code %d).
+	Wine 無法執行 FFmpeg（%s；結束代碼 %d）。
+Saves per Steam Account:
+	依 Steam 帳號分開存檔：
+Off (One Save Folder)
+	關閉（單一存檔資料夾）
+Every Steam account that plays here shares the same saves
+	在此遊玩的所有 Steam 帳號共用相同的存檔
+This Steam account's own saves (account %d): its folder steam_%d
+	此 Steam 帳號自己的存檔（帳號 %d）：資料夾 steam_%d
+No Steam account found: the shared save folder is used
+	找不到 Steam 帳號：使用共用的存檔資料夾
+On: each Steam account that plays on this computer keeps its own saves, in its own folder inside the save folder (the account signed in to Steam when the game starts, else the last one signed in). The first account's folder starts with a copy of the saves there now; Import Saves brings each account's Steam Cloud saves into its own folder.
+	開啟：在這台電腦上遊玩的每個 Steam 帳號都有自己的存檔，放在存檔資料夾內各自的資料夾（遊戲啟動時登入 Steam 的帳號，否則為最後登入的帳號）。第一個帳號的資料夾會從目前存檔的副本開始；「匯入存檔」會把每個帳號的 Steam 雲端存檔匯入各自的資料夾。
+Saves per Steam Account: each account's Steam Cloud saves go into its own folder (steam_<account>) in %s
+	依 Steam 帳號分開存檔：每個帳號的 Steam 雲端存檔會放到 %s 中各自的資料夾（steam_<帳號>）
+21:9, 32:9 and 48:9: the 3D drawn across the whole width
+	21:9、32:9 與 48:9：3D 畫面橫跨整個寬度

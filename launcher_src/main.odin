@@ -260,6 +260,15 @@ main :: proc() {
 			for l in task.log {fmt.println(l)}
 			os.exit(task.failed ? 1 : 0)
 		}
+		if a == "--list-resolutions" { 	// (the Output Resolution dropdown's choices, per Aspect Ratio, without a window -- a check of RESOLUTIONS)
+			an := ASPECT_NAMES
+			for g in 0 ..< len(an) {
+				fmt.printf("%s:", an[g])
+				for r, i in RESOLUTIONS {if res_aspect(i) == g {fmt.printf(" %dx%d%s", r.w, r.h, g == ASPECT_ULTRAWIDE ? fmt.tprintf("(%s)", res_wide_name(r)) : "")}}
+				fmt.println()
+			}
+			os.exit(0)
+		}
 		if a == "--data-folder" { 	// (--data-folder: where the data folder is and why -- datadir.odin -- without a window)
 			fmt.println(data_dir_note())
 			os.exit(0)
@@ -373,6 +382,16 @@ main :: proc() {
 			for l in t.log {fmt.println(l)}
 			fmt.printfln("%d files", n)
 			os.exit(n < 0 || t.failed ? 1 : 0)
+		}
+		if a == "--ffmpeg" { 	// (--ffmpeg: the FFmpeg Convert Movies / PS3 Cutscenes would run -- unpacked again if missing, started once -- without a window)
+			task_start("Checking", check_all_task)
+			thread_join_task()
+			task_start("FFmpeg", proc(t: ^Task) {
+				if p := ffmpeg_ready(t); p != "" {logf(t, "FFmpeg ready: %s", p)} else {t.failed = true}
+			})
+			thread_join_task()
+			for l in task.log {fmt.println(l)}
+			os.exit(task.failed ? 1 : 0)
 		}
 		if a == "--check" {
 			task_start("Checking", check_all_task)
@@ -904,6 +923,17 @@ draw_options :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect, build: bool) {
 			note_text(g, last != "" ? last : n == 1 ? "1 save, in the data folder" : trf("%d saves, in the data folder", n), note, DIM)
 			tooltip_zone(g, "saves_local", whole, "The only save folder the game reads and writes (in the data folder: Options > Launcher > Data Folder).")
 		}
+		// Saves per Steam Account (WhiteRecomp #68): each Steam account its own save folder (saves.odin saves_account; the
+		// game: XRC_SAVE_PER_ACCOUNT, host_steam.c). No Build needed
+		when SAVE_PER_ACCOUNT {
+			whole, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Saves per Steam Account:")
+			names := []string{tr("Off (One Save Folder)"), tr("On")}
+			playing := sync.atomic_load(&game_running)
+			if n, ch := dropdown(g, "saves_per_account", ctrl, names, settings.saves_per_account ? 1 : 0, active = active && !playing); ch {settings.saves_per_account = n == 1; changed = true; game_changed = true}
+			id := saves_account()
+			note_text(g, !settings.saves_per_account ? "Every Steam account that plays here shares the same saves" : id != 0 ? trf("This Steam account's own saves (account %d): its folder steam_%d", id, id) : "No Steam account found: the shared save folder is used", note, DIM)
+			tooltip_zone(g, "saves_per_account", whole, "On: each Steam account that plays on this computer keeps its own saves, in its own folder inside the save folder (the account signed in to Steam when the game starts, else the last one signed in). The first account's folder starts with a copy of the saves there now; Import Saves brings each account's Steam Cloud saves into its own folder.")
+		}
 		// ---- Display
 		section(g, oi, &row, "Display")
 		// Aspect Ratio: which group of RESOLUTIONS the Resolution dropdown below shows (not saved: the resolution's own;
@@ -913,11 +943,11 @@ draw_options :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect, build: bool) {
 			asp := res_aspect(clamp(settings.resolution, 0, len(RESOLUTIONS) - 1))
 			an := ASPECT_NAMES
 			if n, ch := dropdown(g, "aspect", ctrl, an[:], asp, active = active); ch && n != asp {settings.resolution = res_for_aspect(n, settings.resolution); changed = true; game_changed = true}
-			note_text(g, asp == ASPECT_4_3 ? "4:3: the whole screen, the view taller than at 16:9 (the HUD keeps its 16:9 shape; movies letterboxed)" : asp == ASPECT_16_10 ? "16:10: the whole screen, the view taller than at 16:9 (movies keep thin bars)" : asp == ASPECT_ULTRAWIDE ? "21:9 and 32:9: the 3D drawn across the whole width" : "The game's own shape", note, DIM)
+			note_text(g, asp == ASPECT_4_3 ? "4:3: the whole screen, the view taller than at 16:9 (the HUD keeps its 16:9 shape; movies letterboxed)" : asp == ASPECT_16_10 ? "16:10: the whole screen, the view taller than at 16:9 (movies keep thin bars)" : asp == ASPECT_ULTRAWIDE ? "21:9, 32:9 and 48:9: the 3D drawn across the whole width" : "The game's own shape", note, DIM)
 		}
 		// Resolution: the game's -Width= / -Height= (in its .cfg: no Build needed) -- those of the aspect ratio above
 		{
-			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Resolution:")
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Output Resolution:")
 			res := RESOLUTIONS
 			cur := clamp(settings.resolution, 0, len(res) - 1)
 			asp := res_aspect(cur)
@@ -928,10 +958,33 @@ draw_options :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect, build: bool) {
 				if res_aspect(i) != asp {continue}
 				if i == cur {sel = len(idx)}
 				append(&idx, i)
-				append(&names, i == RES_DEFAULT ? trf("%d x %d (Default)", r.w, r.h) : fmt.tprintf("%d x %d", r.w, r.h))
+				append(&names, i == RES_DEFAULT ? trf("%d x %d (Default)", r.w, r.h) : asp == ASPECT_ULTRAWIDE ? fmt.tprintf("%d x %d (%s)", r.w, r.h, res_wide_name(r)) : fmt.tprintf("%d x %d", r.w, r.h))
 			}
 			if n, ch := dropdown(g, "resolution", ctrl, names[:], sel, active = active); ch {settings.resolution = idx[n]; changed = true; game_changed = true}
 			note_text(g, asp == ASPECT_ULTRAWIDE ? "Ultrawide: in the game, F5 / F6 widen / narrow the field of view, F7 resets it; no Build needed" : cur == RES_DEFAULT ? "What the game renders at; the window can be resized; no Build needed" : cur < RES_DEFAULT ? "Lower is faster on the GPU, less sharp; the window can be resized; no Build needed" : "Higher costs GPU time; the window can be resized; no Build needed", note, DIM)
+		}
+		// Internal Resolution (with DLSS / FSR only, 2026-12-09): the height the game draws at -- the Output Resolution's shape
+		// -- that DLSS / FSR upscale to the output (XRC_INTERNAL_RES: paths.odin internal_res_cfg); Native: the output's
+		if upscaler_chosen(settings) {
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Internal Resolution:")
+			rr := RESOLUTIONS
+			out := rr[clamp(settings.resolution, 0, len(rr) - 1)]
+			hs := INTERNAL_HEIGHTS
+			names := make([dynamic]string, 0, len(hs) + 1, context.temp_allocator)
+			vals := make([dynamic]int, 0, len(hs) + 1, context.temp_allocator)
+			append(&names, tr("Native (the Output Resolution)")); append(&vals, 0)
+			cur := internal_res_height(settings)
+			sel := 0
+			for h in hs {
+				if h >= out.h {break}
+				if h == cur {sel = len(vals)}
+				append(&names, fmt.tprintf("%dp (%d%%)", h, h * 100 / out.h)); append(&vals, h)
+			}
+			if n, ch := dropdown(g, "internal_res", ctrl, names[:], sel, active = active); ch {settings.internal_res = vals[n]; changed = true; game_changed = true}
+			if cur > 0 {
+				iw := (out.w * cur + out.h / 2) / out.h &~ 1
+				note_text(g, trf("The game drawn at %d x %d, upscaled by %s to %d x %d: faster, a little softer; no Build needed", iw, cur, settings.aa_dlss && DLSS_PLATFORM ? "DLSS" : "FSR", out.w, out.h), note, DIM)
+			} else {note_text(g, "DLSS / FSR at the Output Resolution: anti-aliasing only; lower is faster; no Build needed", note, DIM)}
 		}
 		// Field of View: every 3D camera's own fov scaled, percent 80..150 (100: the game's own). No Build needed: the game
 		// reads XRC_FOV live (hle_d3d9.c fov_frame -> ultrawide.s c_fovv); F5 / F6 / F7 in the game, the F1 menu too
@@ -949,6 +1002,31 @@ draw_options :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect, build: bool) {
 			}
 			note_text(g, "The 3D view's field of view, 100% being the game's own: higher shows more, lower zooms in", {bx, n2.y, n2.x + n2.w - bx, n2.h}, DIM)
 		}
+		// Brightness / Contrast / Saturation: the game's own picture, percent (100 = as is), the HUD in it -- the cutscenes keep
+		// their own (Features & Mods > Cutscenes). No Build needed: the game reads them live (vk_d3d9.c pic_adjust), the F1
+		// menu's GAME BRIGHTNESS... too
+		{
+			Pic :: struct {name, id, tip: string, v: ^int, lo, hi: int}
+			pics := [3]Pic{
+				{"Brightness:", "game_brightness", "The game's brightness, not the cutscenes' (a gain: black stays black); no Build needed", &settings.game_brightness, 50, 150},
+				{"Contrast:", "game_contrast", "The game's contrast about mid-gray; no Build needed", &settings.game_contrast, 50, 150},
+				{"Saturation:", "game_saturation", "The game's color strength: above 100% for richer colors; no Build needed", &settings.game_saturation, 0, 200},
+			}
+			for pc in pics {
+				_, c2, n2 := next_row(g, oi, &row, row_h, label_w, ctrl_w, pc.name)
+				v, _, done := slider(g, pc.id, c2, pc.v^, pc.lo, pc.hi, active)
+				v = (v + 2) / 5 * 5 // (steps of 5 %, as the F1 menu's)
+				pc.v^ = v
+				if done {changed = true; game_changed = true}
+				label(g, g.font, fmt.tprintf("%d%%", v), {n2.x, n2.y, px(g, 56), n2.h}, active ? TEXT : FAINT)
+				bx := n2.x + px(g, 60)
+				if v != 100 {
+					if button(g, {bx, n2.y + (n2.h - px(g, 28)) / 2, px(g, 80), px(g, 28)}, "Reset", active) {pc.v^ = 100; changed = true; game_changed = true}
+					bx += px(g, 92)
+				}
+				note_text(g, pc.tip, {bx, n2.y, n2.x + n2.w - bx, n2.h}, DIM)
+			}
+		}
 		// Window Scaling: the picture in a window of another shape than 16:9 (XRC_STRETCH in its .cfg: no Build needed)
 		{
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Window Scaling:")
@@ -961,6 +1039,18 @@ draw_options :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect, build: bool) {
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Start Fullscreen:")
 			if on, ch := toggle(g, ctrl, settings.fullscreen, active); ch {settings.fullscreen = on; changed = true; game_changed = true}
 			note_text(g, settings.fullscreen ? "Borderless fullscreen from the start; F11 in the game switches to a window; no Build needed" : "A window to begin with; F11 in the game switches to fullscreen", note, DIM)
+		}
+		// Display: the display the game opens on (several displays; XRC_DISPLAY in its .cfg: no Build needed -- the in-game
+		// menu's DISPLAY moves it live); Keep Mouse in Window: the pointer stays in the game's window while it has the focus
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Display:")
+			if n, ch := dropdown(g, "display", ctrl, {"Primary (Default)", "Display 1", "Display 2", "Display 3", "Display 4", "Last Used"}, settings.display, active = active); ch {settings.display = n; changed = true; game_changed = true}
+			note_text(g, settings.display == 5 ? "Opens where the window was when the game last closed" : settings.display > 0 ? "Opens on that display (the primary if it is not connected); fullscreen there too" : "Opens on the system's main display", note, DIM)
+		}
+		if ODIN_OS != .Darwin {
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Keep Mouse in Window:")
+			if on, ch := toggle(g, ctrl, settings.mouse_confine, active); ch {settings.mouse_confine = on; changed = true; game_changed = true}
+			note_text(g, settings.mouse_confine ? "The pointer cannot leave the game's window while it has the focus (Alt+Tab still works)" : "The pointer moves freely to other displays", note, DIM)
 		}
 		// HDR: On -- an HDR10 picture where the system's display is in HDR (XRC_HDR=1 and its Peak / Paper White in the .cfg:
 		// no Build needed; vk_hdr.h): the SDR picture kept at Paper White, the 3D image's highlights spread up to Peak, the HUD
@@ -1067,24 +1157,36 @@ draw_options :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect, build: bool) {
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Anti-alias Method:", IND)
 			// (FSR off Windows: build_game.odin fsr_so_build; DLSS: dlss.odin, Windows / Linux x86-64)
 			// (FSR 4: fsr4.odin, Windows)
-			Aa_M :: enum {MSAA, FXAA, TAA, FSR, FSR4, DLSS, DLSS40}
-			AA_NAMES := [Aa_M]string{.MSAA = "MSAA", .FXAA = "FXAA (Default)", .TAA = "TAA", .FSR = "FSR 3.1", .FSR4 = "FSR 4.1 (AMD)", .DLSS = "DLSS 4.5 (NVIDIA)", .DLSS40 = "DLSS 4.0 (NVIDIA)"}
+			Aa_M :: enum {MSAA, FXAA, TAA, FSR, FSR4, DLSS4J, DLSS4K, DLSS45L, DLSS45M}
+			AA_NAMES := [Aa_M]string{.MSAA = "MSAA", .FXAA = "FXAA (Default)", .TAA = "TAA", .FSR = "FSR 3.1", .FSR4 = "FSR 4.1 / Lite (AMD)", .DLSS4J = "DLSS 4 (J)", .DLSS4K = "DLSS 4 (K)", .DLSS45L = "DLSS 4.5 (L)", .DLSS45M = "DLSS 4.5 (M)"}
 			ms := make([dynamic]Aa_M, context.temp_allocator)
 			append(&ms, Aa_M.MSAA, Aa_M.FXAA, Aa_M.TAA)
 			if ODIN_OS == .Windows || ODIN_OS == .Linux {append(&ms, Aa_M.FSR)}
 			if FSR4_PLATFORM {append(&ms, Aa_M.FSR4)}
-			if DLSS_PLATFORM {append(&ms, Aa_M.DLSS, Aa_M.DLSS40)} // (one build for both: only the .cfg's preset differs)
+			if DLSS_PLATFORM {append(&ms, Aa_M.DLSS4J, Aa_M.DLSS4K, Aa_M.DLSS45L, Aa_M.DLSS45M)} // (one build for all: only the .cfg's preset differs)
+			dl_m := settings.dlss_preset == 'J' ? Aa_M.DLSS4J : settings.dlss_preset == 'K' ? Aa_M.DLSS4K : settings.dlss_preset == 'L' ? Aa_M.DLSS45L : Aa_M.DLSS45M
 			names := make([]string, len(ms), context.temp_allocator)
-			cur := settings.aa_dlss && DLSS_PLATFORM ? (settings.dlss_40 ? Aa_M.DLSS40 : Aa_M.DLSS) : settings.aa_fsr4 && FSR4_PLATFORM ? Aa_M.FSR4 : settings.aa_fsr && (ODIN_OS == .Windows || ODIN_OS == .Linux) ? Aa_M.FSR : settings.aa_taa ? Aa_M.TAA : settings.aa_fxaa ? Aa_M.FXAA : Aa_M.MSAA
+			cur := settings.aa_dlss && DLSS_PLATFORM ? dl_m : settings.aa_fsr4 && FSR4_PLATFORM ? Aa_M.FSR4 : settings.aa_fsr && (ODIN_OS == .Windows || ODIN_OS == .Linux) ? Aa_M.FSR : settings.aa_taa ? Aa_M.TAA : settings.aa_fxaa ? Aa_M.FXAA : Aa_M.MSAA
 			sel := 0
 			for m, i in ms {names[i] = AA_NAMES[m]; if m == cur {sel = i}}
 			if n, ch := dropdown(g, "aa_method", ctrl, names, sel, active = active); ch {
 				m := ms[n]
-				settings.aa_fxaa = m >= .FXAA; settings.aa_taa = m >= .TAA; settings.aa_fsr = m == .FSR || m == .FSR4; settings.aa_fsr4 = m == .FSR4; settings.aa_dlss = m == .DLSS || m == .DLSS40; settings.dlss_40 = m == .DLSS40
+				settings.aa_fxaa = m >= .FXAA; settings.aa_taa = m >= .TAA; settings.aa_fsr = m == .FSR || m == .FSR4; settings.aa_fsr4 = m == .FSR4; settings.aa_dlss = m >= .DLSS4J
+				if m >= .DLSS4J {settings.dlss_preset = m == .DLSS4J ? 'J' : m == .DLSS4K ? 'K' : m == .DLSS45L ? 'L' : 'M'}
 				changed = true; game_changed = true
 				if m == .FSR4 && FSR4_PLATFORM && !fsr4_have() {fsr4_fetch_start()} // (AMD's files now, not at a Build)
 			}
-			note_text(g, settings.aa_dlss && DLSS_PLATFORM && settings.dlss_40 ? "NVIDIA DLSS 4.0 (its first transformer model, lighter on RTX 20 and 30 GPUs) at native resolution; the same files as DLSS 4.5" : settings.aa_dlss && DLSS_PLATFORM ? "NVIDIA DLSS 4.5 at native resolution (RTX GPUs; compiled in: the next Build downloads NVIDIA's files; TAA elsewhere)" : settings.aa_fsr4 && FSR4_PLATFORM ? "AMD FSR 4.1 at native resolution (Radeon RX 6000 / 7000 / 9000; FSR 4.1 Lite on Ryzen AI and handheld APUs; AMD's files downloaded once; FSR 3.1 on other GPUs)" : settings.aa_fsr && ODIN_OS == .Windows ? "AMD FSR 3.1 at native resolution (temporal; AMD's DLL)" : settings.aa_fsr && ODIN_OS == .Linux ? "AMD FSR 3.1 at native resolution (temporal)" : settings.aa_taa ? "Temporal: smooth edges and less shimmer, a little softer" : settings.aa_fxaa ? "A cheap filter on the 3D image (not the HUD)" : "Multisampling: costly on integrated GPUs", note, DIM)
+			DLSS_TAIL :: " (RTX GPUs; the next Build downloads NVIDIA's files; TAA elsewhere)"
+			aa_note := ""
+			if settings.aa_dlss && DLSS_PLATFORM {
+				#partial switch dl_m {
+				case .DLSS4J: aa_note = "NVIDIA DLSS 4, preset J: the same cost as K, less ghosting in some scenes" + DLSS_TAIL
+				case .DLSS4K: aa_note = "NVIDIA DLSS 4, preset K: the default DLSS 4, lighter on RTX 20 and 30 GPUs" + DLSS_TAIL
+				case .DLSS45L: aa_note = "NVIDIA DLSS 4.5, preset L: the best quality, a little costlier than M" + DLSS_TAIL
+				case: aa_note = "NVIDIA DLSS 4.5, preset M: close to L for less, may shimmer in foliage" + DLSS_TAIL
+				}
+			} else {aa_note = settings.aa_fsr4 && FSR4_PLATFORM ? "AMD FSR 4.1 on Radeon RX 6000 / 7000 / 9000, FSR 4.1 Lite on Ryzen AI 300 / 400 and Z2 handhelds (AMD's DLL picks the model by GPU; files downloaded once; FSR 3.1 on other GPUs)" : settings.aa_fsr && ODIN_OS == .Windows ? "AMD FSR 3.1 (temporal; AMD's DLL)" : settings.aa_fsr && ODIN_OS == .Linux ? "AMD FSR 3.1 (temporal)" : settings.aa_taa ? "Temporal: smooth edges and less shimmer, a little softer" : settings.aa_fxaa ? "A cheap filter on the 3D image (not the HUD)" : "Multisampling: costly on integrated GPUs"}
+			note_text(g, aa_note, note, DIM)
 		}
 		if custom && !settings.aa_taa {
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Anti-alias Quality:", IND)
@@ -1095,12 +1197,19 @@ draw_options :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect, build: bool) {
 			if n, ch := dropdown(g, "aa_quality", ctrl, names, sel, active = active); ch {settings.aa_quality = qs[n]; changed = true; game_changed = true}
 			note_text(g, settings.aa_fxaa ? "FXAA strength: higher smooths longer edges" : "Samples per pixel (up to what the GPU has)", note, DIM)
 		}
-		// Effects Resolution: the blended effects (fire, sparks, magic) drawn at half resolution (XRC_VK_HALF_FX in its .cfg:
+		// Effects Resolution: the blended effects (fire, sparks, magic) drawn at full, half or quarter resolution (XRC_VK_HALF_FX 0 / 1 / 2 in its .cfg:
 		// no Build needed; Vulkan only)
 		{
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Effects Resolution:")
-			if n, ch := dropdown(g, "fx_res", ctrl, {"Half (Default)", "Full"}, settings.fx_full ? 1 : 0, active = active); ch {settings.fx_full = n == 1; changed = true; game_changed = true}
-			note_text(g, settings.fx_full ? "Effects as sharp as the rest; costly in battle on integrated GPUs" : "Battle effects cost a quarter of the GPU time, a little softer; no Build needed", note, DIM)
+			if n, ch := dropdown(g, "fx_res", ctrl, {"Full (Default)", "Half", "Quarter"}, clamp(settings.fx_res, 0, 2), active = active); ch {settings.fx_res = n; changed = true; game_changed = true}
+			note_text(g, settings.fx_res == 2 ? "Battle effects cost about a sixteenth of the GPU time, visibly softer; for the weakest GPUs" : settings.fx_res == 1 ? "Battle effects cost a quarter of the GPU time, a little softer; no Build needed" : "Effects as sharp as the rest; costly in battle on integrated GPUs", note, DIM)
+		}
+		// Interlaced 3D: the 3D drawn in alternate rows a frame, the others woven in from the frame before (XRC_INTERLACE in
+		// its .cfg: no Build needed; any resolution; Vulkan only -- vk_il.h; it replaced the checkerboard 12-11)
+		{
+			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "Interlaced 3D:")
+			if on, ch := toggle(g, ctrl, settings.interlace, active); ch {settings.interlace = on; changed = true; game_changed = true}
+			note_text(g, settings.interlace ? "The 3D draws alternate rows a frame: for weak GPUs, a little softer; not with TAA / FSR / DLSS / MSAA" : "Every row drawn every frame; On helps weak GPUs at any resolution; no Build needed", note, DIM)
 		}
 		// Anisotropic Filtering: On -- 16x on every mipmapped texture (XRC_VK_ANISO in its .cfg: no Build needed)
 		{

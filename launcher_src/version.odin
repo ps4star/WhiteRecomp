@@ -9,6 +9,9 @@ import "core:strings"
 // Without them (a launcher built by hand): "dev".
 LAUNCHER_VERSION :: #config(LAUNCHER_VERSION, "dev")
 LAUNCHER_COMMIT :: #config(LAUNCHER_COMMIT, "")
+// unreleased features' launcher rows (13-2 Paradigms, 12-11: experimental) -- a dev launcher: -define:PREVIEW=true (its
+// builds then need -DXRC_TITLE_PREVIEW in the game too: the runtime ignores them otherwise)
+PREVIEW :: #config(PREVIEW, false)
 LAUNCHER_ID :: "launcher-release " + LAUNCHER_VERSION + " " + LAUNCHER_COMMIT
 
 // "<app> <version> (<commit>)" (kept: the window holds it)

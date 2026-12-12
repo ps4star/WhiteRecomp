@@ -188,7 +188,7 @@ bundle_extract :: proc(t: ^Task, dir: string, prefixes: []string) -> int {
 	}
 	for th in threads {thread.join(th); thread.destroy(th)}
 	if job.failed {
-		logf(t, "Could not unpack %s into %s", job.err_path, dir)
+		logf(t, "Could not unpack %s into %s (is the disk full, the folder read-only, or the file held or blocked by a security program?)", job.err_path, dir)
 		return -1
 	}
 	return job.written

@@ -63,6 +63,13 @@ wine_ready :: proc(t: ^Task, wine, tool: string) -> bool {
 		}
 	}
 	out := strings.builder_make(context.temp_allocator)
+	if strings.has_suffix(strings.to_lower(any_base(tool), context.temp_allocator), "ffmpeg.exe") { 	// (PS3 Cutscenes: FFmpeg, a 64-bit one)
+		code, started := run(t, wine_cmd(wine, {tool, "-hide_banner", "-version"}), mode = .Quiet, capture = &out)
+		if started && code == 0 {return true}
+		logf(t, "Wine cannot run FFmpeg (%s; exit code %d).", tool, code)
+		if s := strings.trim_space(strings.to_string(out)); s != "" {logf(t, "Wine said: %s", s)}
+		return false
+	}
 	code, started := run(t, wine_cmd(wine, {tool}), mode = .Quiet, capture = &out)
 	if started && code == 2 && strings.contains(strings.to_string(out), "usage: bink2mp4") {return true}
 	log_line(t, "Wine cannot run the converter, a 32-bit Windows program.")

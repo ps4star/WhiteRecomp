@@ -2741,3 +2741,133 @@ Found
 	찾음
 Needs LLVM's linker, lld (e.g. brew install lld).
 	LLVM 링커 lld가 필요합니다(예: brew install lld).
+Interlaced 3D:
+	인터레이스 3D:
+The 3D draws alternate rows a frame: for weak GPUs, a little softer; not with TAA / FSR / DLSS / MSAA
+	3D를 프레임마다 한 줄씩 건너 그립니다: 약한 GPU용, 약간 부드러움; TAA / FSR / DLSS / MSAA와 함께 사용 불가
+Every row drawn every frame; On helps weak GPUs at any resolution; no Build needed
+	매 프레임 모든 줄을 그립니다; 켜면 어떤 해상도에서도 약한 GPU에 도움이 됩니다; 빌드 불필요
+Full (Default)
+	전체(기본값)
+Half
+	절반
+Quarter
+	4분의 1
+Battle effects cost about a sixteenth of the GPU time, visibly softer; for the weakest GPUs
+	전투 효과의 GPU 부담이 약 16분의 1로 줄고 눈에 띄게 부드럽게 표시. 가장 약한 GPU용
+The game's brightness, not the cutscenes' (a gain: black stays black); no Build needed
+	게임 본편의 밝기(컷신은 별도). 게인 방식이라 검은색은 그대로. 빌드 필요 없음
+The game's contrast about mid-gray; no Build needed
+	게임 본편의 대비(중간 회색 기준). 빌드 필요 없음
+The game's color strength: above 100% for richer colors; no Build needed
+	게임 본편의 색 농도: 100% 초과 시 더 풍부한 색. 빌드 필요 없음
+Output Resolution:
+	출력 해상도:
+Internal Resolution:
+	내부 해상도:
+Native (the Output Resolution)
+	네이티브 (출력 해상도)
+The game drawn at %d x %d, upscaled by %s to %d x %d: faster, a little softer; no Build needed
+	게임을 %d x %d로 그린 뒤 %s가 %d x %d로 업스케일. 더 빠르고 약간 부드러움. 빌드 필요 없음
+DLSS / FSR at the Output Resolution: anti-aliasing only; lower is faster; no Build needed
+	출력 해상도에서 DLSS / FSR: 안티앨리어싱만. 낮을수록 빠름. 빌드 필요 없음
+AMD FSR 4.1 on Radeon RX 6000 / 7000 / 9000, FSR 4.1 Lite on Ryzen AI 300 / 400 and Z2 handhelds (AMD's DLL picks the model by GPU; files downloaded once; FSR 3.1 on other GPUs)
+	Radeon RX 6000 / 7000 / 9000에서는 AMD FSR 4.1, Ryzen AI 300 / 400과 Z2 휴대용 기기에서는 FSR 4.1 Lite (모델은 AMD DLL이 GPU에 따라 선택, 파일은 한 번만 내려받음, 다른 GPU는 FSR 3.1)
+AMD FSR 3.1 (temporal; AMD's DLL)
+	AMD FSR 3.1 (템포럴, AMD DLL)
+AMD FSR 3.1 (temporal)
+	AMD FSR 3.1 (템포럴)
+NVIDIA DLSS 4, preset J: the same cost as K, less ghosting in some scenes
+	NVIDIA DLSS 4, 프리셋 J: K와 같은 부담, 일부 장면에서 잔상이 적음
+NVIDIA DLSS 4, preset K: the default DLSS 4, lighter on RTX 20 and 30 GPUs
+	NVIDIA DLSS 4, 프리셋 K: 기본 DLSS 4, RTX 20 및 30 GPU에서 더 가벼움
+NVIDIA DLSS 4.5, preset L: the best quality, a little costlier than M
+	NVIDIA DLSS 4.5, 프리셋 L: 최고 품질, M보다 약간 무거움
+NVIDIA DLSS 4.5, preset M: close to L for less, may shimmer in foliage
+	NVIDIA DLSS 4.5, 프리셋 M: 더 적은 부담으로 L에 가까움, 수풀에서 깜빡일 수 있음
+cannot read %s
+	%s을(를) 읽을 수 없음
+Display:
+	디스플레이:
+Primary (Default)
+	주 디스플레이(기본값)
+Display 1
+	디스플레이 1
+Display 2
+	디스플레이 2
+Display 3
+	디스플레이 3
+Display 4
+	디스플레이 4
+Last Used
+	마지막 사용
+Opens where the window was when the game last closed
+	게임을 마지막으로 종료했을 때 창이 있던 곳에서 열립니다
+Opens on that display (the primary if it is not connected); fullscreen there too
+	그 디스플레이에서 열립니다(연결되어 있지 않으면 주 디스플레이). 전체 화면도 그곳에서
+Opens on the system's main display
+	시스템의 주 디스플레이에서 열립니다
+Keep Mouse in Window:
+	마우스를 창 안에 유지:
+The pointer cannot leave the game's window while it has the focus (Alt+Tab still works)
+	게임 창이 포커스를 가진 동안 포인터가 창 밖으로 나가지 않습니다(Alt+Tab은 계속 작동)
+The pointer moves freely to other displays
+	포인터가 다른 디스플레이로 자유롭게 이동합니다
+Compiling %d of %d files, %d at a time (%d cores, but %d MB of memory free)
+	%d / %d 파일 컴파일 중, 동시에 %d개 (%d 코어, 하지만 여유 메모리 %d MB)
+Files that stopped compiling without a message: %d -- compiling them again, one at a time
+	메시지 없이 컴파일이 멈춘 파일: %d -- 하나씩 다시 컴파일합니다
+Compiling again: %d of %d (%s)
+	다시 컴파일 중: %d / %d (%s)
+The computer ran out of memory: close other programs, or make the page file larger, and Build again.
+	메모리가 부족합니다: 다른 프로그램을 닫거나 페이지 파일을 늘린 뒤 다시 빌드하세요.
+The compiler crashed: Build again; if it keeps happening, Clear Cache and Build (it then installs the compiler again if needed).
+	컴파일러가 충돌했습니다: 다시 빌드하세요. 계속되면 캐시를 지우고 빌드하세요 (필요하면 컴파일러를 다시 설치합니다).
+A file the compiler needs is missing (a security program may have removed it): Clear Cache, then Build.
+	컴파일러에 필요한 파일이 없습니다 (보안 프로그램이 삭제했을 수 있습니다): 캐시를 지운 뒤 빌드하세요.
+It was stopped (or could not be waited for). A security program may have stopped it: allow the launcher's folder, then Build again.
+	중지되었습니다 (또는 종료를 기다릴 수 없었습니다). 보안 프로그램이 중지했을 수 있습니다: 런처 폴더를 허용한 뒤 다시 빌드하세요.
+Most likely the computer ran out of memory, or a security program stopped it: close other programs and Build again.
+	메모리가 부족했거나 보안 프로그램이 중지했을 가능성이 큽니다: 다른 프로그램을 닫고 다시 빌드하세요.
+FFmpeg: unpacked the launcher's own again (%s): it was missing or changed
+	FFmpeg: 런처에 포함된 것을 다시 풀었습니다 (%s): 없거나 바뀌어 있었습니다
+FFmpeg: the launcher's own could not be written to %s. Is the disk full, or did a security program block it? Allow that folder in it, then try again.
+	FFmpeg: 런처에 포함된 것을 %s에 쓸 수 없습니다. 디스크가 가득 찼거나 보안 프로그램이 막았나요? 거기서 그 폴더를 허용한 뒤 다시 시도하세요.
+FFmpeg: %s cannot do this (it lacks an encoder or decoder needed)
+	FFmpeg: %s(으)로는 할 수 없습니다 (필요한 인코더나 디코더가 없습니다)
+FFmpeg: using %s instead
+	FFmpeg: 대신 %s을(를) 사용합니다
+FFmpeg: none found. Install FFmpeg (Home > Requirements), then try again.
+	FFmpeg: 찾을 수 없습니다. FFmpeg를 설치한 뒤 (홈 > 요구 사항) 다시 시도하세요.
+FFmpeg: none of these could be used: %s. Install FFmpeg (Home > Requirements: Install it for me), or allow the launcher's folder in your security program, then try again.
+	FFmpeg: 다음 중 어느 것도 사용할 수 없습니다: %s. FFmpeg를 설치하거나 (홈 > 요구 사항: 자동 설치) 보안 프로그램에서 런처 폴더를 허용한 뒤 다시 시도하세요.
+FFmpeg could not be started: %s%s. If a security program (antivirus) blocked or removed it, allow that file or the launcher's folder, then try again.
+	FFmpeg를 시작할 수 없습니다: %s%s. 보안 프로그램(백신)이 막거나 삭제했다면 그 파일이나 런처 폴더를 허용한 뒤 다시 시도하세요.
+FFmpeg (%s) stopped at once (exit code %d).
+	FFmpeg(%s)가 바로 종료되었습니다 (종료 코드 %d).
+FFmpeg (%s) stopped at once under Wine (exit code %d).
+	FFmpeg(%s)가 Wine에서 바로 종료되었습니다 (종료 코드 %d).
+FFmpeg ready: %s
+	FFmpeg 준비됨: %s
+Needs FFmpeg with the ATRAC3plus decoder: install FFmpeg (Home > Requirements) and try again (the reason is above).
+	ATRAC3plus 디코더가 있는 FFmpeg가 필요합니다: FFmpeg를 설치하고 (홈 > 요구 사항) 다시 시도하세요 (이유는 위에 있습니다).
+%s: FFmpeg could not be started (%s%s): left as the PC's
+	%s: FFmpeg를 시작할 수 없습니다 (%s%s): PC 버전 그대로 둡니다
+Wine cannot run FFmpeg (%s; exit code %d).
+	Wine에서 FFmpeg를 실행할 수 없습니다 (%s, 종료 코드 %d).
+Saves per Steam Account:
+	Steam 계정별 세이브:
+Off (One Save Folder)
+	끔 (세이브 폴더 하나)
+Every Steam account that plays here shares the same saves
+	여기서 플레이하는 모든 Steam 계정이 같은 세이브를 공유합니다
+This Steam account's own saves (account %d): its folder steam_%d
+	이 Steam 계정 전용 세이브 (계정 %d): 폴더 steam_%d
+No Steam account found: the shared save folder is used
+	Steam 계정을 찾을 수 없습니다: 공유 세이브 폴더를 사용합니다
+On: each Steam account that plays on this computer keeps its own saves, in its own folder inside the save folder (the account signed in to Steam when the game starts, else the last one signed in). The first account's folder starts with a copy of the saves there now; Import Saves brings each account's Steam Cloud saves into its own folder.
+	켬: 이 컴퓨터에서 플레이하는 Steam 계정마다 세이브 폴더 안의 자기 폴더에 세이브를 따로 둡니다 (게임 시작 시 Steam에 로그인된 계정, 없으면 마지막으로 로그인한 계정). 첫 계정의 폴더는 지금 있는 세이브의 복사본으로 시작하고, 세이브 가져오기는 각 계정의 Steam 클라우드 세이브를 그 계정의 폴더로 가져옵니다.
+Saves per Steam Account: each account's Steam Cloud saves go into its own folder (steam_<account>) in %s
+	Steam 계정별 세이브: 각 계정의 Steam 클라우드 세이브는 %s 안의 자기 폴더(steam_<계정>)로 들어갑니다
+21:9, 32:9 and 48:9: the 3D drawn across the whole width
+	21:9, 32:9, 48:9: 3D를 가로 전체에 그립니다

@@ -2793,3 +2793,145 @@ Found
 	已找到
 Needs LLVM's linker, lld (e.g. brew install lld).
 	需要 LLVM 的链接器 lld（例如 brew install lld）。
+Interlaced 3D:
+	隔行3D：
+The 3D draws alternate rows a frame: for weak GPUs, a little softer; not with TAA / FSR / DLSS / MSAA
+	3D每帧隔行绘制：适合性能较弱的GPU，画面略柔和；不能与TAA / FSR / DLSS / MSAA同时使用
+Every row drawn every frame; On helps weak GPUs at any resolution; no Build needed
+	每帧绘制所有行；开启后在任何分辨率下都能减轻弱GPU的负担；无需重新构建
+Full (Default)
+	完整（默认）
+Half
+	一半
+Quarter
+	四分之一
+Battle effects cost about a sixteenth of the GPU time, visibly softer; for the weakest GPUs
+	战斗特效只需约十六分之一的 GPU 时间，明显更柔和；适合最弱的 GPU
+The game's brightness, not the cutscenes' (a gain: black stays black); no Build needed
+	游戏本体的亮度，不含过场动画（增益：黑色保持黑色）；无需“构建”
+The game's contrast about mid-gray; no Build needed
+	游戏本体的对比度，以中灰为基准；无需“构建”
+The game's color strength: above 100% for richer colors; no Build needed
+	游戏本体的色彩浓度：高于 100% 色彩更鲜艳；无需“构建”
+Output Resolution:
+	输出分辨率：
+Internal Resolution:
+	内部分辨率：
+Native (the Output Resolution)
+	原生（输出分辨率）
+The game drawn at %d x %d, upscaled by %s to %d x %d: faster, a little softer; no Build needed
+	游戏以 %d x %d 绘制，由 %s 放大到 %d x %d：更快，略柔和；无需“构建”
+DLSS / FSR at the Output Resolution: anti-aliasing only; lower is faster; no Build needed
+	输出分辨率下的 DLSS / FSR：仅抗锯齿；越低越快；无需“构建”
+AMD FSR 4.1 on Radeon RX 6000 / 7000 / 9000, FSR 4.1 Lite on Ryzen AI 300 / 400 and Z2 handhelds (AMD's DLL picks the model by GPU; files downloaded once; FSR 3.1 on other GPUs)
+	Radeon RX 6000 / 7000 / 9000 上为 AMD FSR 4.1，Ryzen AI 300 / 400 与 Z2 掌机上为 FSR 4.1 Lite（由 AMD 的 DLL 按 GPU 选择模型；文件只下载一次；其他 GPU 使用 FSR 3.1）
+AMD FSR 3.1 (temporal; AMD's DLL)
+	AMD FSR 3.1（时间性；AMD 的 DLL）
+AMD FSR 3.1 (temporal)
+	AMD FSR 3.1（时间性）
+%dp (%d%%)
+	%dp（%d%%）
+FSR 4.1 / Lite (AMD)
+	FSR 4.1 / Lite（AMD）
+DLSS 4 (J)
+	DLSS 4（J）
+DLSS 4 (K)
+	DLSS 4（K）
+DLSS 4.5 (L)
+	DLSS 4.5（L）
+DLSS 4.5 (M)
+	DLSS 4.5（M）
+NVIDIA DLSS 4, preset J: the same cost as K, less ghosting in some scenes
+	NVIDIA DLSS 4，预设 J：开销与 K 相同，某些场景中拖影更少
+NVIDIA DLSS 4, preset K: the default DLSS 4, lighter on RTX 20 and 30 GPUs
+	NVIDIA DLSS 4，预设 K：默认的 DLSS 4，在 RTX 20 和 30 系列 GPU 上更轻量
+NVIDIA DLSS 4.5, preset L: the best quality, a little costlier than M
+	NVIDIA DLSS 4.5，预设 L：画质最佳，开销比 M 略高
+NVIDIA DLSS 4.5, preset M: close to L for less, may shimmer in foliage
+	NVIDIA DLSS 4.5，预设 M：接近 L 但开销更低，植被可能闪烁
+cannot read %s
+	无法读取 %s
+Display:
+	显示器：
+Primary (Default)
+	主显示器（默认）
+Display 1
+	显示器 1
+Display 2
+	显示器 2
+Display 3
+	显示器 3
+Display 4
+	显示器 4
+Last Used
+	上次使用
+Opens where the window was when the game last closed
+	在上次关闭游戏时窗口所在的位置打开
+Opens on that display (the primary if it is not connected); fullscreen there too
+	在该显示器上打开（未连接时使用主显示器）；全屏也在那里
+Opens on the system's main display
+	在系统的主显示器上打开
+Keep Mouse in Window:
+	将鼠标限制在窗口内：
+The pointer cannot leave the game's window while it has the focus (Alt+Tab still works)
+	游戏窗口获得焦点时，指针无法离开窗口（Alt+Tab 仍然可用）
+The pointer moves freely to other displays
+	指针可以自由移动到其他显示器
+Compiling %d of %d files, %d at a time (%d cores, but %d MB of memory free)
+	正在编译 %d / %d 个文件，每次 %d 个（%d 个核心，但可用内存只有 %d MB）
+Files that stopped compiling without a message: %d -- compiling them again, one at a time
+	未显示消息就停止编译的文件：%d -- 逐个重新编译
+Compiling again: %d of %d (%s)
+	重新编译：%d / %d（%s）
+The computer ran out of memory: close other programs, or make the page file larger, and Build again.
+	电脑内存不足：请关闭其他程序，或加大页面文件，然后再次构建。
+The compiler crashed: Build again; if it keeps happening, Clear Cache and Build (it then installs the compiler again if needed).
+	编译器崩溃：请再次构建；若持续发生，请清除缓存后构建（必要时会重新安装编译器）。
+A file the compiler needs is missing (a security program may have removed it): Clear Cache, then Build.
+	缺少编译器需要的文件（可能被安全软件移除）：请清除缓存，然后构建。
+It was stopped (or could not be waited for). A security program may have stopped it: allow the launcher's folder, then Build again.
+	它被停止了（或无法等待其结束）。可能是安全软件停止了它：请允许启动器的文件夹，然后再次构建。
+Most likely the computer ran out of memory, or a security program stopped it: close other programs and Build again.
+	很可能是内存不足，或被安全软件停止：请关闭其他程序后再次构建。
+FFmpeg: unpacked the launcher's own again (%s): it was missing or changed
+	FFmpeg：已重新解压启动器自带的版本（%s）：它不见了或被更改
+FFmpeg: the launcher's own could not be written to %s. Is the disk full, or did a security program block it? Allow that folder in it, then try again.
+	FFmpeg：无法将启动器自带的版本写入 %s。磁盘已满，或被安全软件拦截？请在其中允许该文件夹，然后再试一次。
+FFmpeg: %s cannot do this (it lacks an encoder or decoder needed)
+	FFmpeg：%s 无法执行（缺少所需的编码器或解码器）
+FFmpeg: using %s instead
+	FFmpeg：改用 %s
+FFmpeg: none found. Install FFmpeg (Home > Requirements), then try again.
+	FFmpeg：找不到。请安装 FFmpeg（主页 > 需求），然后再试一次。
+FFmpeg: none of these could be used: %s. Install FFmpeg (Home > Requirements: Install it for me), or allow the launcher's folder in your security program, then try again.
+	FFmpeg：以下都无法使用：%s。请安装 FFmpeg（主页 > 需求：帮我安装），或在安全软件中允许启动器的文件夹，然后再试一次。
+FFmpeg could not be started: %s%s. If a security program (antivirus) blocked or removed it, allow that file or the launcher's folder, then try again.
+	无法启动 FFmpeg：%s%s。若是安全软件（杀毒）拦截或移除了它，请允许该文件或启动器的文件夹，然后再试一次。
+FFmpeg (%s) stopped at once (exit code %d).
+	FFmpeg（%s）立即退出了（退出代码 %d）。
+FFmpeg (%s) stopped at once under Wine (exit code %d).
+	FFmpeg（%s）在 Wine 下立即退出了（退出代码 %d）。
+FFmpeg ready: %s
+	FFmpeg 已就绪：%s
+Needs FFmpeg with the ATRAC3plus decoder: install FFmpeg (Home > Requirements) and try again (the reason is above).
+	需要带 ATRAC3plus 解码器的 FFmpeg：请安装 FFmpeg（主页 > 需求）后再试一次（原因见上方）。
+%s: FFmpeg could not be started (%s%s): left as the PC's
+	%s：无法启动 FFmpeg（%s%s）：保留 PC 版
+Wine cannot run FFmpeg (%s; exit code %d).
+	Wine 无法运行 FFmpeg（%s；退出代码 %d）。
+Saves per Steam Account:
+	按 Steam 账号分开存档：
+Off (One Save Folder)
+	关闭（单一存档文件夹）
+Every Steam account that plays here shares the same saves
+	在此游玩的所有 Steam 账号共用相同的存档
+This Steam account's own saves (account %d): its folder steam_%d
+	此 Steam 账号自己的存档（账号 %d）：文件夹 steam_%d
+No Steam account found: the shared save folder is used
+	找不到 Steam 账号：使用共用的存档文件夹
+On: each Steam account that plays on this computer keeps its own saves, in its own folder inside the save folder (the account signed in to Steam when the game starts, else the last one signed in). The first account's folder starts with a copy of the saves there now; Import Saves brings each account's Steam Cloud saves into its own folder.
+	开启：在这台电脑上游玩的每个 Steam 账号都有自己的存档，放在存档文件夹内各自的文件夹（游戏启动时登录 Steam 的账号，否则为最后登录的账号）。第一个账号的文件夹会从当前存档的副本开始；“导入存档”会把每个账号的 Steam 云存档导入各自的文件夹。
+Saves per Steam Account: each account's Steam Cloud saves go into its own folder (steam_<account>) in %s
+	按 Steam 账号分开存档：每个账号的 Steam 云存档会放到 %s 中各自的文件夹（steam_<账号>）
+21:9, 32:9 and 48:9: the 3D drawn across the whole width
+	21:9、32:9 和 48:9：3D 画面横跨整个宽度

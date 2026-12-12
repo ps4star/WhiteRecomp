@@ -139,6 +139,11 @@ for T in $TARGETS; do
 			cp "$c" "${r%.raw}.lzma"' _ || { echo "launcher: compressing the bundle failed"; exit 1; }
 		./build/bundle.exe --pack "$(M "$BLK")" --out "$(M "$STAGE/launcher/bundle.bin")" || exit 1
 	fi
+	# the bundle must hold its FFmpeg program (Convert Movies, PS3 Cutscenes: tools/ffmpeg.exe, or tools/wine/ under
+	# Wine; none for linux_arm64) -- tools/bundle_verify, built if missing (2026-12-11)
+	[ -x build/bundle_verify.exe ] || sh tools/bundle_verify/build.sh || exit 1
+	NOFF=--no-ffmpeg; [ -n "$FFEXE" ] && NOFF=""
+	./build/bundle_verify.exe "$(M "$STAGE/launcher/bundle.bin")" ${FFEXE:+--require "$FFDST/ffmpeg.exe"} $NOFF || { echo "launcher: the bundle is incomplete (above)"; exit 1; }
 	case $T in
 	windows)
 		(cd "$STAGE" && "$ODIN" build launcher -out:WhiteRecompLauncher_windows.exe -collection:shared=shared -subsystem:windows -resource:launcher/launcher_icon.res -o:speed $VDEF "$@") || exit 1

@@ -387,6 +387,70 @@ ffmpeg_candidates :: proc() -> [dynamic]string {
 	return c
 }
 
+// The FFmpeg program to run now (Convert Movies, PS3 Cutscenes), made sure of first -- WhiteRecomp: a player (a launcher
+// installed by Quiver Launcher) got "FFmpeg could not be started" from PS3 Cutscenes, which ran the launcher's own
+// tools/ffmpeg.exe without unpacking it (only Build and Convert Movies did; Clear Cache, a new data folder or a security
+// program leaves none). Now:
+//   1. the launcher's own is unpacked again when missing or not the bundle's bytes (bundle_extract compares them all);
+//   2. it is started once (-version) and, if that fails, why is logged with its path (Windows' own error text: "Access
+//      is denied" / "Operation did not complete successfully because the file contains a virus" ... is a security
+//      program; "The system cannot find the file" is one that removed it);
+//   3. then the other FFmpegs found (PATH, winget's, Chocolatey's, Scoop's, Homebrew's) that have what want needs.
+// "" when none can run (logged). want: whether a found FFmpeg can do the job (nil: any); wine: the Wine to start a
+// Windows FFmpeg with on Linux / macOS ("": a native one).
+ffmpeg_ready :: proc(t: ^Task, want: proc(t: ^Task, ff: string) -> bool = nil, wine := "") -> string {
+	d := dep_get(.FFmpeg)
+	tried := make([dynamic]string, context.temp_allocator)
+	own := bundle_has("tools/ffmpeg.exe") ? "tools/ffmpeg" : bundle_has("tools/wine/ffmpeg.exe") ? "tools/wine/ffmpeg" : ""
+	if own != "" {
+		path := data_path(own == "tools/ffmpeg" ? "tools" : "tools/wine", "ffmpeg.exe")
+		append(&tried, path)
+		n := bundle_extract(t, data_dir, {own})
+		if n > 0 {logf(t, "FFmpeg: unpacked the launcher's own again (%s): it was missing or changed", path)}
+		if n < 0 || !file_exists(path) {
+			logf(t, "FFmpeg: the launcher's own could not be written to %s. Is the disk full, or did a security program block it? Allow that folder in it, then try again.", path)
+		} else if ffmpeg_starts(t, path, wine) {
+			return path
+		}
+	} else if d.path != "" {
+		append(&tried, d.path)
+		if ffmpeg_starts(t, d.path, wine) && (want == nil || want(t, d.path)) {return d.path}
+	}
+	// (another FFmpeg on this computer: native ones only -- the Windows ones on Windows)
+	if wine == "" {
+		for p in ffmpeg_candidates() {
+			if slice.contains(tried[:], p) {continue}
+			append(&tried, p)
+			if !ffmpeg_starts(t, p, "", quiet = true) {continue}
+			if want != nil && !want(t, p) {logf(t, "FFmpeg: %s cannot do this (it lacks an encoder or decoder needed)", p); continue}
+			logf(t, "FFmpeg: using %s instead", p)
+			return strings.clone(p)
+		}
+	}
+	if len(tried) == 0 {
+		log_line(t, "FFmpeg: none found. Install FFmpeg (Home > Requirements), then try again.")
+	} else {
+		logf(t, "FFmpeg: none of these could be used: %s. Install FFmpeg (Home > Requirements: Install it for me), or allow the launcher's folder in your security program, then try again.", strings.join(tried[:], ", ", context.temp_allocator))
+	}
+	return ""
+}
+
+// whether the FFmpeg at path starts (-version: exit 0); if not, why is logged (unless quiet)
+ffmpeg_starts :: proc(t: ^Task, path: string, wine := "", quiet := false) -> bool {
+	cmd := []string{path, "-hide_banner", "-version"}
+	when ODIN_OS != .Windows {if wine != "" {cmd = wine_cmd(wine, cmd)}}
+	child_start_err = ""
+	code, started := run(t, cmd, mode = .Quiet, timeout = 60 * time.Second)
+	if started && code == 0 {return true}
+	if quiet {return false}
+	if !started {
+		logf(t, "FFmpeg could not be started: %s%s. If a security program (antivirus) blocked or removed it, allow that file or the launcher's folder, then try again.", path, child_start_err != "" ? fmt.tprintf(" (%s)", child_start_err) : "")
+	} else {
+		if wine != "" {logf(t, "FFmpeg (%s) stopped at once under Wine (exit code %d).", path, code)} else {logf(t, "FFmpeg (%s) stopped at once (exit code %d).", path, code)}
+	}
+	return false
+}
+
 @(private = "file")
 check_ffmpeg :: proc(t: ^Task) -> Dep {
 	d := Dep{name = "FFmpeg", purpose = "converts the movies (the game plays them without it)"}

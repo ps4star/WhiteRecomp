@@ -138,7 +138,7 @@ jobs:
             for f in "$S"/runtime/*.c "$S"/gen/xrc_table.c "$S"/gen/src/overrides/*.c; do
               [ -f "$f" ] || continue
               clang $A -fsyntax-only -O2 -w -ffast-math -fno-associative-math -fno-reciprocal-math -fsigned-zeros -fno-finite-math-only -ffp-contract=off \
-                -DXRC_FRAME_LIMIT=60 -DXRC_NO_TOOLS -DXRC_VULKAN -I "$S/include" -I "$S/runtime" -I "$S/ffmpeg/include" -I "$S/vulkan/include" "$f" || { echo "::error::$f ($A)"; bad=1; }
+                -DXRC_FRAME_LIMIT=60 -DXRC_NO_TOOLS -DXRC_VULKAN -I "$S/include" -I "$S/runtime" -I "$S/runtime/mimalloc/include" -include "$S/runtime/xrc_alloc.h" -I "$S/ffmpeg/include" -I "$S/vulkan/include" "$f" || { echo "::error::$f ($A)"; bad=1; }
             done
           done
           exit $bad

@@ -3,8 +3,9 @@
 // then plays the MP4s (src/runtime/hle_bink.c). A .wmp holds one Bink stream or several, one after the other
 // (z016_us: 8 cutscenes); the game seeks to the one it plays. Each stream gets its own MP4: the first <name>.mp4,
 // the one at byte offset N <name>_N.mp4. A movie whose streams all have their MP4 is skipped, so it can be cancelled
-// and run again. The converter is a 32-bit Windows program around the game's Windows DLL: on Linux and macOS it runs
-// through Wine (wine.odin).
+// and run again. The converter
+// (utilities.odin) is made from the player's own bink2w32.dll the first time it is needed, a program of this computer's
+// own system.
 //
 // Discard Old Movies: frees the space of the .wmp files (about 40 GB) once all their MP4s exist. Each .wmp is cut
 // down to its first 4 KB instead of deleted: the game still opens the .wmp to find a movie. Its streams' headers
@@ -141,8 +142,10 @@ convert_task :: proc(t: ^Task) {
 		return
 	}
 	if bundle_extract(t, data_dir, {"tools/"}) < 0 {t.failed = true; return}
+	tool := bink2mp4_ready(t)
+	if tool == "" {t.failed = !cancelled(t); return}
 	ffp := ff.path
-	when ODIN_OS == .Windows { 	// (started once first: a security program's block named with its path -- ffmpeg_ready)
+	{ 	// (started once first: a security program's block named with its path -- ffmpeg_ready)
 		ffp = ffmpeg_ready(t, proc(t: ^Task, p: string) -> bool {
 			out := strings.builder_make(context.temp_allocator)
 			code, started := run(t, {p, "-hide_banner", "-encoders"}, mode = .Quiet, capture = &out)
@@ -150,23 +153,12 @@ convert_task :: proc(t: ^Task) {
 		})
 		if ffp == "" {t.failed = true; return}
 	}
-	tool := data_path("tools", "bink2mp4.exe")
 	dll := pjoin({game, "white_data", "prog", "win", "bin", "bink2w32.dll"}, context.temp_allocator)
 	dir := movie_dir(game)
 	// as many encoder threads as the CPU has threads, less one (options.odin convert_threads)
 	threads := fmt.tprintf("%d", convert_threads())
-	args := []string{"--dll", win_path(dll), "--ffmpeg", win_path(ffp), "--threads", threads, "all", win_path(dir), win_path(dir)}
-	cmd: []string
-	wine := ""
-	when ODIN_OS == .Windows {
-		cmd = slice.concatenate([][]string{{tool}, args}, context.temp_allocator)
-	} else {
-		// (Linux, macOS: through Wine, wine.odin)
-		wine = dep_get(.Wine).path
-		if !wine_ready(t, wine, tool) {t.failed = true; return}
-		cmd = wine_cmd(wine, slice.concatenate([][]string{{tool}, args}, context.temp_allocator))
-		logf(t, "Converting through %s", wine)
-	}
+	args := []string{"--dll", (dll), "--ffmpeg", (ffp), "--threads", threads, "all", (dir), (dir)}
+	cmd := slice.concatenate([][]string{{tool}, args}, context.temp_allocator)
 	conv = {total = todo}
 	logf(t, "Converting %d cutscenes (all of them: about 7 hours of video, English and Japanese; it can be cancelled and continued later)", todo)
 	set_status(t, 0, "Converting: 0 of %d", todo)
@@ -193,7 +185,11 @@ convert_task :: proc(t: ^Task) {
 			}
 		}
 	})
-	if wine != "" {wine_stop(t, wine, dir, cancelled(t))} // (a cancel leaves the converter's FFmpeg running under Wine)
+	if cancelled(t) { 	// (the converter was stopped: FFmpeg ends with it; its unfinished files)
+		if list, err := os.read_all_directory_by_path(dir, context.temp_allocator); err == nil {
+			for e in list {if strings.contains(e.name, ".mp4.") && strings.contains(e.name, ".tmp.") {_ = os.remove(e.fullpath)}}
+		}
+	}
 	if cancelled(t) {return}
 	if !started || code != 0 {
 		log_line(t, "The converter failed.")

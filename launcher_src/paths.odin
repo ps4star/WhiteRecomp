@@ -155,6 +155,7 @@ Settings :: struct {
 	stretch:         bool, // Window Scaling: Stretch -- the picture fills the window, proportions not kept (XRC_STRETCH=1 in the .cfg); else Fit
 	memory_2gb:      bool, // Memory: 2 GB, as the original exe gets (XRC_GUEST_2GB=1 in the .cfg); else 4 GB
 	fx_res:          int, // Effects Resolution: 0 Full (the default since 12-10), 1 Half, 2 Quarter -- XRC_VK_HALF_FX=N in the .cfg (vk_d3d9.c; the old "fx_full" key is not read: Half was its default)
+	voice_far:       bool, // the F1 menu's DISTANT VOICES: LOUDER (XRC_VOICE_FAR=1 in the .cfg: hle_xaudio2.c voice_near), read back from there
 	interlace:       bool, // Interlaced 3D: On (XRC_INTERLACE=1 in the .cfg) -- the 3D alternate rows a frame (vk_il.h); else Off, the default
 	minimap_circle:  bool, // Minimap Shape: Circle (XRC_MINIMAP_CIRCLE=1 in the .cfg); else Default, the game's own tilted oval (hle_d3d9.c)
 	hud_adjusted:    bool, // HUD Layout: Adjusted (XRC_UW_HUD=1 in the .cfg) -- at an ultrawide the battle HUD at the screen's edges, the minimap at its right edge; else Normal, the default: the HUD where it is at 16:9 (hle_d3d9.c xrc_uw_hud_on; issue #60)
@@ -208,7 +209,6 @@ Settings :: struct {
 	hdm_on:           bool, // its switch (the models Apply HD Models made: XRC_MOD_DIR, mods.odin)
 	hdm_hide:         bool, // its Costume Weapons answer: the costumes without the gunblade / spear
 	boost:            bool, // Features & Mods > Boosters: the F1 menu's rows turn each booster on and off (XRC_BOOST=1; ovr_game.c)
-	paradigm_tune:    bool, // Features & Mods > Battle > 13-2 Paradigms: Off (default; On: XRC_PARADIGM_TUNE=1 -- ovr_game.c px_*: XIII-2's Normal / Cross / Wide paradigms)
 	accessorize:      bool, // Features & Mods > Accessorize: Off (default; On: XRC_ACCESSORIZE=1 -- ovr_game.c acz_*: up to 7 accessories, the Equipment screen's second page; issue #58)
 	hardcore:         int, // Features & Mods > Hardcore Mode: 0 Off (default), 1 Leader Dies -> Reset, 2 Any Character Dies -> Reset (XRC_HARDCORE=N -- ovr_game.c hc_*: the game lost goes straight to the title)
 	quick_shift:      bool, // Features & Mods > Quick Paradigm Shift: Off (default; On: XRC_QUICK_SHIFT=1 -- ovr_game.c qs_live: a battle's first shift as short as the later ones)
@@ -346,8 +346,6 @@ load_settings :: proc() {
 			settings.quick_shift = v == "1"
 		case "hardcore":
 			if n, n_ok := strconv.parse_int(v); n_ok && n >= 0 && n <= 2 {settings.hardcore = n}
-		case "paradigm_tune":
-			settings.paradigm_tune = v == "1"
 		case "accessorize":
 			settings.accessorize = v == "1"
 		case "airship":
@@ -374,6 +372,8 @@ load_settings :: proc() {
 			settings.stretch = v == "1"
 		case "fx_res":
 			if n, ok := strconv.parse_int(v); ok {settings.fx_res = clamp(n, 0, 2)}
+		case "voice_far":
+			settings.voice_far = v == "1"
 		case "interlace":
 			settings.interlace = v == "1"
 		case "fullscreen":
@@ -512,7 +512,6 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "boost %d\n", settings.boost ? 1 : 0)
 	fmt.sbprintf(&b, "quick_shift %d\n", settings.quick_shift ? 1 : 0)
 	fmt.sbprintf(&b, "hardcore %d\n", settings.hardcore)
-	fmt.sbprintf(&b, "paradigm_tune %d\n", settings.paradigm_tune ? 1 : 0)
 	fmt.sbprintf(&b, "accessorize %d\n", settings.accessorize ? 1 : 0)
 	fmt.sbprintf(&b, "airship %d\n", settings.airship ? 1 : 0)
 	if settings.menu_combo != 0 {fmt.sbprintf(&b, "menu_combo %d\n", settings.menu_combo)}
@@ -542,6 +541,7 @@ settings_text :: proc() -> string {
 	fmt.sbprintf(&b, "stretch %d\n", settings.stretch ? 1 : 0)
 	fmt.sbprintf(&b, "fx_res %d\n", settings.fx_res)
 	fmt.sbprintf(&b, "interlace %d\n", settings.interlace ? 1 : 0)
+	fmt.sbprintf(&b, "voice_far %d\n", settings.voice_far ? 1 : 0)
 	fmt.sbprintf(&b, "minimap_circle %d\n", settings.minimap_circle ? 1 : 0)
 	fmt.sbprintf(&b, "hud_adjusted %d\n", settings.hud_adjusted ? 1 : 0)
 	fmt.sbprintf(&b, "fullscreen %d\n", settings.fullscreen ? 1 : 0)

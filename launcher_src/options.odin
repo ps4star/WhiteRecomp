@@ -436,7 +436,6 @@ cfg_import :: proc() {
 	if v, ok := kv["XRC_QUICK_SHIFT"]; ok {settings.quick_shift = flag(v)}
 	if v, ok := kv["XRC_HARDCORE"]; ok {n, nok := num(v); settings.hardcore = nok && n >= 1 && n <= 2 ? n : 0}
 	if v, ok := kv["XRC_ACCESSORIZE"]; ok {settings.accessorize = flag(v)}
-	if v, ok := kv["XRC_PARADIGM_TUNE"]; ok {settings.paradigm_tune = flag(v)}
 	if v, ok := kv["XRC_AIRSHIP"]; ok {settings.airship = flag(v)}
 	if v, ok := kv["XRC_CAMERA_DAMPING"]; ok {settings.camera_damping = v != "0"}
 	if v, ok := kv["XRC_CUTSCENE_BLUR"]; ok {settings.cutscene_blur = v != "0"}
@@ -469,6 +468,7 @@ cfg_import :: proc() {
 	pct(kv, "XRC_VOL_MUSIC", 0, 200, &settings.vol_music)
 	pct(kv, "XRC_VOL_SFX", 0, 200, &settings.vol_sfx)
 	pct(kv, "XRC_VOL_VOICE", 0, 200, &settings.vol_voice)
+	if v, ok := kv["XRC_VOICE_FAR"]; ok {settings.voice_far = flag(v)}
 	pct(kv, "XRC_MOUSE_SENS", 20, 400, &settings.mouse_sens)
 	pct(kv, "XRC_GUI_SCALE", 50, 200, &settings.gui_scale)
 	pct(kv, "XRC_FOV", 80, 150, &settings.fov)

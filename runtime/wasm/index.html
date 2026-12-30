@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<!-- index.html - WhiteRecomp in a web browser (tools/xrc_build.sh wasm; served with tools/webserve: the page needs its
+     cross-origin isolation headers for threads, and the game's folder under game/). Options as the page's query:
+     ?XRC_GAME_ARGS=-Width=960%20-Height=540 and any other variable of the .cfg. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WhiteRecomp</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #ccc; font: 14px system-ui, sans-serif; overflow: hidden; }
+  #view { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { max-width: 100vw; max-height: 100vh; width: 100vw; height: 56.25vw; object-fit: contain; image-rendering: auto; outline: none; }
+  #status { position: absolute; left: 12px; bottom: 10px; white-space: pre; text-shadow: 0 0 3px #000; pointer-events: none; }
+  #fs { position: absolute; right: 10px; top: 10px; opacity: .35; background: #222; color: #ddd; border: 1px solid #555; padding: 4px 9px; cursor: pointer; }
+  #fs:hover, #saves:hover { opacity: 1; }
+  #saves { position: absolute; right: 52px; top: 10px; opacity: .35; background: #222; color: #ddd; border: 1px solid #555; padding: 4px 9px; cursor: pointer; }
+  #savebox { position: absolute; right: 10px; top: 44px; background: #1b1b1b; border: 1px solid #555; padding: 10px 12px; display: none; max-width: 360px; line-height: 1.5; }
+  #savebox button { margin: 4px 6px 0 0; }
+</style>
+</head>
+<body>
+<div id="view"><canvas id="screen" width="1280" height="720" tabindex="0"></canvas></div>
+<div id="status">Loading WhiteRecomp…</div>
+<button id="fs" title="Full screen">⛶</button>
+<button id="saves" title="Saves">Saves</button>
+<div id="savebox">
+  The saves stay in this browser (its storage for this site).<br>
+  <button id="imp">Import saves…</button><button id="exp">Export saves</button>
+  <div style="font-size:12px;opacity:.7">Import: your ff13-NN.dat files (from the game's save folder); the page reloads.</div>
+  <input id="impfile" type="file" multiple accept=".dat" style="display:none">
+</div>
+<script>
+'use strict';
+const canvas = document.getElementById('screen'), statusEl = document.getElementById('status');
+let ctx2d = null, gpu = null; // (the canvas's context: WebGPU's (xrc_wgpu.js) or, for the software renderer, a 2D one)
+let image = null, frames = 0, shown = 0, lastFps = performance.now(), log = [];
+const setStatus = (t) => { statusEl.textContent = t; };
+if (!self.crossOriginIsolated) setStatus('This page needs to be served with cross-origin isolation (tools/webserve does it).');
+// KeyboardEvent.code -> USB usage ids (SDL scancodes), what hle_dinput.c takes
+const SC = {};
+'abcdefghijklmnopqrstuvwxyz'.split('').forEach((c, i) => SC['Key' + c.toUpperCase()] = 4 + i);
+'1234567890'.split('').forEach((c, i) => SC['Digit' + c] = 30 + i);
+Object.assign(SC, { Enter: 40, Escape: 41, Backspace: 42, Tab: 43, Space: 44, Minus: 45, Equal: 46, BracketLeft: 47, BracketRight: 48,
+  Backslash: 49, Semicolon: 51, Quote: 52, Backquote: 53, Comma: 54, Period: 55, Slash: 56, CapsLock: 57,
+  F1: 58, F2: 59, F3: 60, F4: 61, F5: 62, F6: 63, F7: 64, F8: 65, F9: 66, F10: 67, F11: 68, F12: 69,
+  PrintScreen: 70, ScrollLock: 71, Pause: 72, Insert: 73, Home: 74, PageUp: 75, Delete: 76, End: 77, PageDown: 78,
+  ArrowRight: 79, ArrowLeft: 80, ArrowDown: 81, ArrowUp: 82, NumLock: 83, NumpadDivide: 84, NumpadMultiply: 85,
+  NumpadSubtract: 86, NumpadAdd: 87, NumpadEnter: 88, Numpad1: 89, Numpad2: 90, Numpad3: 91, Numpad4: 92, Numpad5: 93,
+  Numpad6: 94, Numpad7: 95, Numpad8: 96, Numpad9: 97, Numpad0: 98, NumpadDecimal: 99,
+  ControlLeft: 224, ShiftLeft: 225, AltLeft: 226, MetaLeft: 227, ControlRight: 228, ShiftRight: 229, AltRight: 230, MetaRight: 231 });
+const key = (e, down) => {
+  const sc = SC[e.code];
+  if (sc === undefined || !Module.calledRun) return;
+  if (e.code === 'F11') return; // (the browser's full screen)
+  e.preventDefault();
+  Module._xrc_wasm_key(sc, down ? 1 : 0, down && e.repeat ? 1 : 0); // (F1: the in-game menu; repeats only for it)
+};
+window.addEventListener('keydown', (e) => key(e, true));
+window.addEventListener('keyup', (e) => key(e, false));
+window.addEventListener('blur', () => { if (Module.calledRun) Module._xrc_wasm_keys_up(); });
+// the mouse over the picture, for the in-game menu (F1) only: where in the drawn picture (object-fit: contain -- the
+// bars around it left out), phase 0 moved, 1 left click, 2 right click, 4 let go (src/runtime/xrc_wasm.c xrc_wasm_mouse)
+const menuMouse = (e, phase) => {
+  if (!Module.calledRun || !Module._xrc_wasm_mouse) return false;
+  const r = canvas.getBoundingClientRect(), s = Math.min(r.width / canvas.width, r.height / canvas.height);
+  const cw = canvas.width * s, ch = canvas.height * s, x = e.clientX - r.left - (r.width - cw) / 2, y = e.clientY - r.top - (r.height - ch) / 2;
+  return Module._xrc_wasm_mouse(phase, x, y, cw, ch) !== 0;
+};
+canvas.addEventListener('mousemove', (e) => menuMouse(e, 0));
+canvas.addEventListener('mousedown', (e) => { if (e.button === 0 || e.button === 2) { if (menuMouse(e, e.button === 0 ? 1 : 2)) e.preventDefault(); } });
+canvas.addEventListener('mouseup', (e) => menuMouse(e, 4));
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+// the first gamepad (standard mapping) -> xrc_wasm_pad, in SDL's numbering: buttons 0 A 1 B 2 X 3 Y 4 Back 5 Guide
+// 6 Start 7/8 the sticks' clicks 9/10 LB/RB 11-14 d-pad up down left right; axes -32767..32767, triggers 0..32767
+const SDLBTN = [[0, 0], [1, 1], [2, 2], [3, 3], [8, 4], [16, 5], [9, 6], [10, 7], [11, 8], [4, 9], [5, 10], [12, 11], [13, 12], [14, 13], [15, 14]];
+let padWas = false;
+const pollPad = () => {
+  requestAnimationFrame(pollPad);
+  if (!Module.calledRun || !navigator.getGamepads) return;
+  const p = [...navigator.getGamepads()].find((g) => g && g.connected);
+  if (!p) { if (padWas) { Module._xrc_wasm_pad(0, 0, 0, 0, 0, 0, 0, 0); padWas = false; } return; }
+  const ax = (i) => Math.round(Math.max(-1, Math.min(1, p.axes[i] || 0)) * 32767);
+  const bv = (i) => (p.buttons[i] ? p.buttons[i].value : 0);
+  let bits = 0;
+  for (const [w, s] of SDLBTN) if (p.buttons[w] && p.buttons[w].pressed) bits |= 1 << s;
+  Module._xrc_wasm_pad(1, ax(0), ax(1), ax(2), ax(3), Math.round(bv(6) * 32767), Math.round(bv(7) * 32767), bits >>> 0);
+  padWas = true;
+};
+requestAnimationFrame(pollPad);
+// the display's refreshes for the game's frame limiter (vblank.c: Module.xrcVb, two shared words -- [0] the count, each
+// one notified, [1] the rate in mHz, the median of the last 15 intervals): a worker's timed waits end on the system's
+// timer tick, these at once (2026-12-20)
+let vbT = 0;
+const vbIv = [];
+const vbTick = (ts) => {
+  requestAnimationFrame(vbTick);
+  if (!Module.xrcVb) return;
+  const a = new Int32Array(wasmMemory.buffer, Module.xrcVb, 2);
+  let k = 1;
+  if (vbT && ts > vbT) {
+    const dt = ts - vbT;
+    if (dt >= 2 && dt <= 50) { vbIv.push(dt); if (vbIv.length > 15) vbIv.shift(); }
+    if (vbIv.length >= 5) {
+      const per = [...vbIv].sort((x, y) => x - y)[vbIv.length >> 1];
+      Atomics.store(a, 1, Math.round(1e6 / per));
+      if (dt / per >= 1.5) k = Math.round(dt / per);
+    }
+  }
+  vbT = ts;
+  Atomics.add(a, 0, k);
+  Atomics.notify(a, 0);
+};
+requestAnimationFrame(vbTick);
+// the saves: the player's folder is the root of this site's Origin Private File System (xrc_wasm.c)
+const SAVE_DIR = ['cdrive', 'Users', 'Player', 'AppData', 'Local', 'SquareEnix', 'FinalFantasyXIII', 'save'];
+const saveDir = async () => { let d = await navigator.storage.getDirectory(); for (const n of SAVE_DIR) d = await d.getDirectoryHandle(n, { create: true }); return d; };
+document.getElementById('saves').onclick = () => { const b = document.getElementById('savebox'); b.style.display = b.style.display === 'block' ? 'none' : 'block'; };
+document.getElementById('imp').onclick = () => document.getElementById('impfile').click();
+document.getElementById('impfile').onchange = async (e) => {
+  try {
+    const d = await saveDir();
+    let n = 0;
+    for (const f of e.target.files) {
+      if (!/^ff13-\d+\.dat$/i.test(f.name)) continue;
+      const w = await (await d.getFileHandle(f.name.toLowerCase(), { create: true })).createWritable();
+      await w.write(await f.arrayBuffer()); await w.close(); n++;
+    }
+    alert(`${n} save${n === 1 ? '' : 's'} imported: the page reloads now.`);
+    location.reload();
+  } catch (err) { alert('Import failed: ' + err); }
+};
+document.getElementById('exp').onclick = async () => {
+  try {
+    const d = await saveDir();
+    let n = 0;
+    for await (const [name, h] of d.entries()) {
+      if (h.kind !== 'file' || !/\.dat$/i.test(name)) continue;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(await h.getFile()); a.download = name; a.click(); n++;
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    if (!n) alert('No saves yet.');
+  } catch (err) { alert('Export failed: ' + err); }
+};
+document.getElementById('fs').onclick = () => { document.documentElement.requestFullscreen?.(); canvas.focus(); };
+// Sound (host_audio.c, the browser's part): an AudioWorklet reads each output's ring straight out of the shared wasm
+// memory -- stereo 16-bit frames; control words [0] written, [1] read, [2] heartbeat, [3] paused, [4] stopped. The
+// context starts with the player's first click or key (the browser's autoplay rule); until then the game lets its
+// sound go at the pace it would play.
+const AUDIO_WORKLET = `
+class XrcOut extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.outs = new Map();
+    this.port.onmessage = (e) => {
+      const m = e.data;
+      if (m.open) this.outs.set(m.id, { s: new Int16Array(m.buf, m.ring, m.cap * 2), c: new Int32Array(m.buf, m.ctl, 8),
+        mute: new Int32Array(m.buf, m.mute, 1), mask: m.cap - 1, step: m.rate / sampleRate, pos: 0 });
+      else this.outs.delete(m.id);
+    };
+  }
+  process(inputs, outputs) {
+    const L = outputs[0][0], R = outputs[0][1] || L, n = L.length;
+    L.fill(0); if (R !== L) R.fill(0);
+    for (const o of this.outs.values()) {
+      const c = o.c, s = o.s, mask = o.mask;
+      Atomics.add(c, 2, 1);
+      if (c[3] || c[4]) continue;
+      const w = Atomics.load(c, 0) >>> 0, r = Atomics.load(c, 1) >>> 0, avail = (w - r) >>> 0;
+      const vol = Atomics.load(o.mute, 0) ? 0 : 1 / 32768;
+      let pos = o.pos;
+      for (let i = 0; i < n; i++) {
+        const k = pos | 0;
+        if (k + 1 >= avail) break; // (an underrun: silence for the rest)
+        const f = pos - k, a = ((r + k) & mask) * 2, b = ((r + k + 1) & mask) * 2;
+        L[i] += (s[a] + (s[b] - s[a]) * f) * vol;
+        R[i] += (s[a + 1] + (s[b + 1] - s[a + 1]) * f) * vol;
+        pos += o.step;
+      }
+      const used = pos | 0;
+      o.pos = pos - used;
+      Atomics.store(c, 1, (r + used) | 0);
+    }
+    for (let i = 0; i < n; i++) { L[i] = Math.max(-1, Math.min(1, L[i])); if (R !== L) R[i] = Math.max(-1, Math.min(1, R[i])); }
+    return true;
+  }
+}
+registerProcessor('xrc-out', XrcOut);`;
+let audioCtx = null, audioNode = null, audioReady = null;
+function audioStart() {
+  if (audioCtx) return audioReady;
+  try {
+    audioCtx = new AudioContext({ latencyHint: 'interactive' });
+    const url = URL.createObjectURL(new Blob([AUDIO_WORKLET], { type: 'text/javascript' }));
+    audioReady = audioCtx.audioWorklet.addModule(url).then(() => {
+      audioNode = new AudioWorkletNode(audioCtx, 'xrc-out', { numberOfInputs: 0, outputChannelCount: [2] });
+      audioNode.connect(audioCtx.destination);
+    }).catch((err) => { console.log('xrc: page: no sound (' + err + ')'); audioNode = null; });
+  } catch (err) { console.log('xrc: page: no sound (' + err + ')'); audioReady = Promise.resolve(); }
+  return audioReady;
+}
+function audioResume() { if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {}); }
+for (const ev of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(ev, audioResume, { capture: true });
+var Module = {
+  preRun: [() => {
+    const E = Module.ENV;
+    E.XRC_GAME_DIR = '/game';
+    E.XRC_EXE = '/game/white_data/prog/win/bin/ffxiiiimg.exe';
+    E.XRC_CDRIVE = '/WhiteRecomp/cdrive';
+    E.XRC_NO_STEAM = '1';
+    E.XRC_GAME_ARGS = '-Width=960 -Height=540';
+    if (gpu) { E.XRC_GAME_ARGS = '-Width=1280 -Height=720'; E.XRC_GPU = 'webgpu'; E.XRC_WGPU_BC = gpu.bc ? '1' : '0'; E.XRC_WGPU_F32BLEND = gpu.f32blend ? '1' : '0'; E.XRC_WGPU_D32S8 = gpu.d32s8 ? '1' : '0'; }
+    for (const [k, v] of new URLSearchParams(location.search)) if (/^[A-Z0-9_]+$/.test(k)) E[k] = v;
+  }],
+  print: (t) => console.log(t),
+  printErr: (t) => { console.log(t); log.push(t); if (log.length > 6) log.shift(); if (!frames) setStatus(log.join('\n')); },
+  // a frame (xrc_wasm.c xrc_sw_show): RGBA at p, w x h; the flag at busy cleared once it is on the canvas
+  xrcPresent: (p, w, h, busy) => {
+    if (!ctx2d) ctx2d = canvas.getContext('2d', { alpha: false });
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; image = null; }
+    if (!image) image = new ImageData(w, h);
+    const buf = wasmMemory.buffer; // (the memory as it is now: it grows)
+    image.data.set(new Uint8Array(buf, p, w * h * 4));
+    ctx2d.putImageData(image, 0, 0);
+    Atomics.store(new Int32Array(buf), busy / 4, 0);
+    countFrame();
+  },
+  // a batch of the WebGPU renderer's commands (src/runtime/wg_d3d9.c -> xrc_wgpu.js)
+  xrcGpuRun: (...a) => XrcGpu.run(...a),
+  // an output of the game's sound opened (host_audio.c): its ring and control words in the shared memory
+  xrcAudioOpen: (buf, id, ring, cap, ctl, mute, rate) => {
+    audioStart().then(() => { if (audioNode) audioNode.port.postMessage({ open: 1, id, buf, ring, cap, ctl, mute, rate }); });
+    audioResume();
+  },
+  xrcAudioClose: (id) => { if (audioNode) audioNode.port.postMessage({ open: 0, id }); },
+  // (the runtime is up: keys, the pad and the Saves box may call into it -- Emscripten keeps its own calledRun private)
+  onRuntimeInitialized: () => { Module.calledRun = true; },
+  onAbort: (w) => setStatus('Stopped: ' + w + '\n' + log.join('\n')),
+};
+</script>
+<script src="xrc_wgpu.js"></script>
+<script>
+// the renderer: WebGPU when the browser has it (?XRC_GPU=sw: the software one), then the game
+function countFrame() {
+  frames++;
+  const t = performance.now();
+  if (t - lastFps > 1000) { setStatus(frames > 1 ? `${((frames - shown) * 1000 / (t - lastFps)).toFixed(1)} fps${gpu ? '' : ' (software)'}` : ''); shown = frames; lastFps = t; }
+}
+(async () => {
+  if (new URLSearchParams(location.search).get('XRC_GPU') !== 'sw') {
+    try { gpu = await XrcGpu.init(canvas, countFrame); } catch (err) { console.log('xrc: webgpu: not available (' + err + ')'); gpu = null; }
+  }
+  if (!gpu) console.log('xrc: page: the software renderer');
+  const s = document.createElement('script');
+  s.src = 'ff13.js';
+  document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>

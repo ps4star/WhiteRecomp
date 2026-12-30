@@ -945,10 +945,10 @@ Always these, whatever is plugged in
 	接続機器にかかわらず常にこれ
 Import the mod above for these icons (else the game's own)
 	このアイコンには上のMODをインポートしてください（なければゲーム本来のもの）
-Uncapped (VSync)
-	上限なし（VSync）
-The display's refresh rate (VSync on)
-	ディスプレイのリフレッシュレート（VSync オン）
+Match display
+	ディスプレイに合わせる
+The display's refresh rate, with VSync on or off
+	ディスプレイのリフレッシュレート（VSync オン・オフとも）
 Needs a display at least that fast (VSync on)
 	少なくともその速さのディスプレイが必要（VSync オン）
 Game Options
@@ -1721,8 +1721,6 @@ Speech: battle calls, field talk and cutscene dialogue
 	1. ダウンロードページ（下記）を開き、Assets の下にある llvm-mingw-<date>-ucrt-x86_64.zip をダウンロードします。
 2. Unzip it to a folder of your own, for example C:\llvm-mingw.
 	2. 任意のフォルダー（例：C:\llvm-mingw）に展開します。
-3. Press Choose clang.exe… and pick bin\clang.exe in that folder (clang.exe, not clang++.exe).
-	3. 「clang.exe を選択…」を押し、そのフォルダー内の bin\clang.exe を選びます（clang++.exe ではなく clang.exe）。
 Open Terminal and run:  xcode-select --install  and follow Apple's installer. Or download "Command Line Tools for Xcode" from Apple's page (below; it needs an Apple account) and install it. Then press Check again.
 	ターミナルを開いて  xcode-select --install  を実行し、Apple のインストーラーに従ってください。または Apple のページ（下記。Apple アカウントが必要）から "Command Line Tools for Xcode" をダウンロードしてインストールしてください。その後「再確認」を押してください。
 Install it in a terminal, then press Check again:
@@ -2319,8 +2317,6 @@ Game: %s (ready)
 	%d / %d
  and the mod's ZIP
 	 と Mod の ZIP
-Airship / NG+
-	飛空艇 / NG+
 Airship:
 	飛空艇：
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
@@ -2717,10 +2713,6 @@ The data folder was not moved
 	データフォルダーは移動されませんでした
 It stays where it was: %s
 	元の場所のままです：%s
-13-2 Paradigms:
-	13-2のオプティマ：
-Paradigms can be tuned as in XIII-2: Cross (-X, all on the leader's target) or Wide (-W, spread over the enemies). Main menu > Paradigms, customizing a paradigm: R3 / Page Down steps its tune
-	XIII-2のようにオプティマをチューンできます：クロス（-X、全員がリーダーの標的を攻撃）またはワイド（-W、敵に分散）。メインメニュー > オプティマ、オプティマのカスタマイズ中：R3 / Page Downで切り替え
 Off: the party's targeting as in the game
 	オフ：パーティの標的選びはゲームどおり
 Hardcore
@@ -3129,18 +3121,6 @@ The game's threads on the core sharing the fastest core's clock (the Snapdragon 
 	ゲームのスレッドを最速コアとクロックを共有するコア（Snapdragon 8 Eliteの2つ目のプライムコア）で動かします。なければ共有
 No cores chosen: Android places every thread itself
 	コアを指定しません：すべてのスレッドの配置をAndroidに任せます
-Data Packs
-	データパック
-Data Pack
-	データパック
-This is not a data pack.
-	データパックではありません。
-This data pack was made by a newer launcher: update this one.
-	このデータパックは新しいランチャーで作られています。このランチャーを更新してください。
-This data pack is for %s.
-	このデータパックは %s 用です。
-This data pack is damaged (cut short, or changed by something else).
-	このデータパックは壊れています (途中で切れているか、ほかのものに変更されています)。
 %d changed records are not in this game's data: kept at the end of their files.
 	変更された %d 件のレコードはこのゲームのデータにないため、各ファイルの末尾に残しました。
 Reading the game's battle data…
@@ -3155,28 +3135,18 @@ Could not write %s
 	%s を書き込めませんでした
 %s opened: %d files changed.
 	%s を開きました: 変更されたファイル %d 個。
-The data pack %s is gone.
-	データパック %s がなくなっています。
-Compiling the data pack…
-	データパックをコンパイル中…
-The data pack could not be compiled.
-	データパックをコンパイルできませんでした。
 The game uses its own data.
 	ゲームは元のデータを使います。
 The running game takes it at its next start.
 	実行中のゲームには次回の起動時に反映されます。
 Ready for the next start.
 	次回の起動から使えます。
-%s: a new, empty data pack. Edit a file and save it.
-	%s: 新しい空のデータパックです。ファイルを編集して保存してください。
 Saved. Compiling…
 	保存しました。コンパイル中…
 Saved in %s. Turn on Use in Game to play with it.
 	%s に保存しました。使うには「ゲームで使用」をオンにしてください。
 Saved.
 	保存しました。
-Save the data pack as
-	データパックに名前を付けて保存
 Saved as %s.
 	%s として保存しました。
 Reading the folder…
@@ -3219,42 +3189,22 @@ Compiling…
 	コンパイル中…
 Turning it off…
 	オフにしています…
-On: the game plays with this data pack from its next start. Off: with its own data.
-	オン: 次回の起動からこのデータパックでプレイします。オフ: 元のデータでプレイします。
 Open…
 	開く…
 Save As…
 	名前を付けて保存…
 Import Folder…
 	フォルダーをインポート…
-A new, empty data pack
-	新しい空のデータパック
-Open a data pack file
-	データパックのファイルを開く
-Choose a data pack
-	データパックを選択
-Save this data pack under another name
-	このデータパックを別の名前で保存
-Take over a folder of text files: the changed ones are put in this data pack
-	テキストファイルのフォルダーを取り込みます。変更されたものがこのデータパックに入ります
-Choose a folder of text files for the data pack
-	データパック用のテキストファイルのフォルダーを選択
 (Vanilla)
 	(Vanilla)
-Open a data pack to play with it: this is the game's own data.
-	データパックを開くとゲームで使用できます。これはゲームの元のデータです。
 %s (used in the game)
 	%s (ゲームで使用)
-The game's own data, read only. New or Save As… makes a data pack to edit.
-	ゲームの元のデータです (読み取り専用)。新規または名前を付けて保存…で、編集できるデータパックを作ります。
 Search the files
 	ファイルを検索
 Nothing found
 	見つかりません
 Save
 	保存
-Save this file in the data pack (Ctrl+S; Ctrl+Shift+S: every edited file)
-	このファイルをデータパックに保存 (Ctrl+S、Ctrl+Shift+S: 編集したすべてのファイル)
 New File…
 	新規ファイル…
 A file of your own beside the game's, for new battles, groups or records
@@ -3263,8 +3213,6 @@ Delete File
 	ファイルを削除
 Undo Changes
 	変更を元に戻す
-Take this file out of the data pack
-	このファイルをデータパックから取り除く
 Put the game's own text back in this file
 	このファイルをゲーム本来のテキストに戻す
 Find in this file
@@ -3283,22 +3231,16 @@ Enemy Formations: which enemies a battle has and where they stand, which battle 
 	敵の編成: バトルに出る敵とその位置、フィールドのグループが始めるバトル、フィールドの敵の位置。新しいバトル、グループ、敵を追加できます。
 Enemy Data: the enemies' stats, abilities, damage, statuses and AI.
 	敵データ: 敵の能力値、アビリティ、ダメージ、状態変化、AI。
-Save (Ctrl+S) keeps the file in the data pack and, with Use in Game on, compiles it for the game. The game's own files never change.
-	保存 (Ctrl+S) するとファイルがデータパックに入り、「ゲームで使用」がオンならゲーム用にコンパイルされます。ゲーム本来のファイルは変わりません。
 Each file starts with what its words mean. Lines from # on are comments.
 	各ファイルの先頭に語の意味があります。# 以降はコメントです。
 Save the edited files?
 	編集したファイルを保存しますか？
-%d files have changes that are not in the data pack yet.
-	%d 個のファイルに、まだデータパックに入っていない変更があります。
 Don't Save
 	保存しない
 Delete this file?
 	このファイルを削除しますか？
 Put the game's own text back?
 	ゲーム本来のテキストに戻しますか？
-%s is taken out of the data pack.
-	%s をデータパックから取り除きます。
 Every change in %s is undone.
 	%s の変更をすべて元に戻します。
 New file
@@ -3317,10 +3259,6 @@ Give it a name.
 	名前を入力してください。
 Create
 	作成
-(no folders or data packs here)
-	(ここにフォルダーやデータパックはありません)
-Click a data pack to open it.
-	データパックをクリックして開きます。
 %d battles and %d fields changed.
 	バトル %d 件、フィールド %d 件を変更しました。
 %d formation tables changed.
@@ -3357,3 +3295,105 @@ These buttons, whatever is connected: your imported icons go into the app
 	何を接続していてもこのボタン: インポートしたアイコンがアプリに入ります
 Import the icons first (Features & Mods > Better Button Icons); until then the game's own
 	先にアイコンをインポートしてください(機能と Mod > ボタンアイコン改善)。それまではゲーム本来のもの
+Translate
+	変換
+Translating the game's code
+	ゲームのコードを変換しています
+Translating the game's code (once for each game and launcher version; about 1 GB of memory) ...
+	ゲームのコードを変換しています(ゲームとランチャーのバージョンごとに1回。メモリを約1 GB使います) ...
+The game's code: translated already.
+	ゲームのコード: 変換済みです。
+The game's code: translated (%d files, %d changed)
+	ゲームのコード: 変換しました(%d個のファイル、変更%d個)
+The C code: %s
+	Cのコード: %s
+The launcher's own path is not known.
+	ランチャー自身の場所がわかりません。
+The translation of bink2w32.dll has no table.
+	bink2w32.dllの変換結果に表がありません。
+The translation's %s stopped (%s %d).
+	%sの変換が止まりました(%s %d)。
+%s cannot be read: in Steam, Verify integrity of game files.
+	%sを読めません。Steamで「ゲームファイルの整合性を確認」を実行してください。
+Cannot write %s (is the disk full?).
+	%sに書き込めません(ディスクがいっぱいではありませんか?)。
+The game's program has other code than this launcher's tables are for (.text SHA-256 %s, expected %s).
+	ゲームのプログラムのコードが、このランチャーの表の対象と違います(.text SHA-256 %s、必要なもの %s)。
+The game's bink2w32.dll is not the one this launcher's tables are for (SHA-256 %s, expected %s).
+	ゲームのbink2w32.dllが、このランチャーの表の対象と違います(SHA-256 %s、必要なもの %s)。
+%s cannot be read.
+	%sを読めません。
+takes Steam's DRM wrapper off a copy of the game's program, to translate its code
+	ゲームのプログラムのコピーからSteamのDRMを外し、コードを変換できるようにします
+not here yet: the first Build downloads it
+	まだありません。最初のビルドでダウンロードします
+Download Steamless
+	Steamlessをダウンロード
+Downloading Steamless
+	Steamlessをダウンロードしています
+Downloading Steamless %s (atom0s's, its license: CC BY-NC-ND 4.0) from %s
+	Steamless %s(atom0s作、ライセンス: CC BY-NC-ND 4.0)をダウンロードしています: %s
+Downloading Steamless failed (curl code %d): no internet connection, or a firewall, proxy or antivirus blocked it.
+	Steamlessをダウンロードできませんでした(curlのコード %d)。インターネットに接続されていないか、ファイアウォール、プロキシ、ウイルス対策ソフトに止められました。
+The download is not the Steamless release expected (its SHA-256 differs): it was not used.
+	ダウンロードしたファイルは、必要なSteamlessのバージョンではありません(SHA-256が違います)。使いませんでした。
+Steamless's ZIP cannot be read: it was deleted. Try again.
+	SteamlessのZIPを読めないので削除しました。もう一度試してください。
+Steamless's ZIP holds an unexpected path (%s): not unpacked.
+	SteamlessのZIPに不明なパスがあります(%s)。展開しませんでした。
+Steamless's ZIP has no Steamless.CLI.exe.
+	SteamlessのZIPにSteamless.CLI.exeがありません。
+There is no curl on this computer to download Steamless with. Download it yourself, and unpack its ZIP into the folder named in the log.
+	このコンピューターにはSteamlessをダウンロードするためのcurlがありません。自分でダウンロードし、ZIPをログにあるフォルダーに展開してください。
+Taking Steam's DRM wrapper off a copy of the program
+	プログラムのコピーからSteamのDRMを外しています
+Steam's DRM wrapper: taken off a copy (deleted again after the translation).
+	SteamのDRM: コピーから外しました(コピーは変換の後で削除します)。
+Steamless made no unwrapped program (%s %d).
+	SteamlessはDRMを外したプログラムを作れませんでした(%s %d)。
+(It needs the .NET Framework 4.5.2 or later: Windows 10 and 11 have it. An antivirus may also have stopped it.)
+	(.NET Framework 4.5.2以降が必要です。Windows 10と11には入っています。ウイルス対策ソフトに止められた可能性もあります。)
+it runs with Mono, which is not installed: needed for Build
+	Monoで動きますが、Monoがインストールされていません。ビルドに必要です
+Steamless runs with Mono here, and Mono is not installed: Home > Steamless installs it. Then Build again.
+	ここではSteamlessはMonoで動きますが、Monoがインストールされていません。ホーム > Steamlessでインストールしてから、もう一度ビルドしてください。
+Install Mono (%s)
+	Monoをインストール(%s)
+Install Mono (Homebrew)
+	Monoをインストール(Homebrew)
+Install Mono (www.mono-project.com)
+	Monoをインストール(www.mono-project.com)
+Download Steamless %s from the page below and unzip it into this folder, then add an empty text file named unpacked.txt there and press Check again:
+	Steamless %sを下のページからダウンロードし、このフォルダーに展開してください。次に、そこにunpacked.txtという名前の空のテキストファイルを作り、「もう一度確認」を押してください:
+Not enough room: the translation and the Build need about %.1f GB free on the disk of %s, and there are %.1f GB. Free some space and Build again.
+	空き容量が足りません：翻訳とビルドには約 %.1f GB の空きが %s のディスクに必要ですが、%.1f GB しかありません。空き容量を確保して、もう一度ビルドしてください。
+Compiling the movie converter (once)
+	ムービー変換ツールをコンパイル中（初回のみ）
+The movie converter: compiled (%s)
+	ムービー変換ツール：コンパイルしました（%s）
+The movie converter could not be compiled; the game is not affected. Convert Movies tries again.
+	ムービー変換ツールをコンパイルできませんでした。ゲームはそのまま使用できます。「ムービーを変換」でもう一度試みます。
+runs the Windows tools some mods need (HD textures, HD models)
+	一部の Mod に必要な Windows ツールを実行します（HD テクスチャ、HD モデル）
+not found (only some mods need it)
+	見つかりません（一部の Mod でのみ必要）
+not found: install Proton in Steam (only some mods need it)
+	見つかりません：Steam で Proton をインストールしてください（一部の Mod でのみ必要）
+Install Wine from your system's package manager or the page below, then press Check again. (Only some mods need it.)
+	システムのパッケージマネージャーまたは下のページから Wine をインストールしてから、「再確認」を押してください。（一部の Mod でのみ必要です。）
+Downloading the files for %s (%d MB)
+	%s用のファイルをダウンロード中 (%d MB)
+Downloading the files for %s (%d MB, only the first time) from %s
+	%s用のファイルをダウンロード中 (%d MB、最初の1回のみ): %s
+Downloading the files for %s failed (curl code %d): no internet connection, or a firewall, proxy or antivirus blocked it. You can also download %s from the releases page yourself and put it beside the launcher.
+	%s用のファイルのダウンロードに失敗しました (curlコード %d): インターネットに接続していないか、ファイアウォール、プロキシ、またはウイルス対策ソフトにブロックされました。リリースページから %s をダウンロードして、ランチャーと同じフォルダに置くこともできます。
+There is no curl on this computer to download the files for %s with. Download %s from the releases page yourself and put it beside the launcher.
+	このコンピューターには、%s用のファイルをダウンロードするためのcurlがありません。リリースページから %s をダウンロードして、ランチャーと同じフォルダに置いてください。
+The download is not the file expected (its SHA-256 differs): it was not used. Try again.
+	ダウンロードしたファイルは正しいファイルではありません (SHA-256が異なります)。使用していません。もう一度お試しください。
+The files for %s could not be unpacked: %s
+	%s用のファイルを展開できませんでした: %s
+Unpacking the files (%d of %d)
+	ファイルを展開中 (%d / %d)
+Cannot delete the old files in %s.
+	%s の古いファイルを削除できません。

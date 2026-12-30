@@ -955,10 +955,10 @@ Always these, whatever is plugged in
 	無論連接什麼都一律使用這些
 Import the mod above for these icons (else the game's own)
 	請先在上方匯入該模組以使用這些圖示（否則使用遊戲內建圖示）
-Uncapped (VSync)
-	不限幀（垂直同步）
-The display's refresh rate (VSync on)
-	顯示器的更新率（垂直同步開啟）
+Match display
+	與顯示器相同
+The display's refresh rate, with VSync on or off
+	顯示器的更新率（垂直同步開啟或關閉都一樣）
 Needs a display at least that fast (VSync on)
 	需要至少這麼快的顯示器（垂直同步開啟）
 Game Options
@@ -1731,8 +1731,6 @@ Speech: battle calls, field talk and cutscene dialogue
 	1. 開啟下載頁面（見下方），在 Assets 下載 llvm-mingw-<date>-ucrt-x86_64.zip。
 2. Unzip it to a folder of your own, for example C:\llvm-mingw.
 	2. 將它解壓縮到你自己的資料夾，例如 C:\llvm-mingw。
-3. Press Choose clang.exe… and pick bin\clang.exe in that folder (clang.exe, not clang++.exe).
-	3. 按「選擇 clang.exe…」，然後選取該資料夾中的 bin\clang.exe（是 clang.exe，不是 clang++.exe）。
 Open Terminal and run:  xcode-select --install  and follow Apple's installer. Or download "Command Line Tools for Xcode" from Apple's page (below; it needs an Apple account) and install it. Then press Check again.
 	開啟「終端機」並執行：  xcode-select --install  然後依照 Apple 的安裝程式操作。或從 Apple 的頁面（見下方；需要 Apple 帳號）下載 "Command Line Tools for Xcode" 並安裝。然後按「重新檢查」。
 Install it in a terminal, then press Check again:
@@ -2329,8 +2327,6 @@ Game: %s (ready)
 	%d / %d
  and the mod's ZIP
 	及模組的 ZIP
-Airship / NG+
-	飛空艇 / NG+
 Airship:
 	飛空艇：
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
@@ -2717,10 +2713,6 @@ The data folder was not moved
 	資料資料夾未移動
 It stays where it was: %s
 	它仍位於原處：%s
-13-2 Paradigms:
-	13-2戰術：
-Paradigms can be tuned as in XIII-2: Cross (-X, all on the leader's target) or Wide (-W, spread over the enemies). Main menu > Paradigms, customizing a paradigm: R3 / Page Down steps its tune
-	可像XIII-2一樣調整戰術：交叉（-X，全員攻擊隊長的目標）或廣域（-W，分散攻擊敵人）。主選單 > 戰術，自訂戰術時：R3 / Page Down 切換
 Off: the party's targeting as in the game
 	關：隊伍的目標選擇與遊戲相同
 Hardcore
@@ -3131,18 +3123,6 @@ The game's threads on the core sharing the fastest core's clock (the Snapdragon 
 	遊戲的執行緒在與最快核心共用時脈的核心上（Snapdragon 8 Elite 的第二顆超大核）；沒有則為「共用」
 No cores chosen: Android places every thread itself
 	不指定核心：由 Android 自行安排每個執行緒
-Data Packs
-	資料包
-Data Pack
-	資料包
-This is not a data pack.
-	這不是資料包。
-This data pack was made by a newer launcher: update this one.
-	此資料包由較新版本的啟動器製作：請更新本啟動器。
-This data pack is for %s.
-	此資料包適用於 %s。
-This data pack is damaged (cut short, or changed by something else).
-	此資料包已損壞（不完整，或被其他程式更動）。
 %d changed records are not in this game's data: kept at the end of their files.
 	有 %d 筆已修改的記錄不在此遊戲的資料中：已保留在各自檔案的結尾。
 Reading the game's battle data…
@@ -3157,28 +3137,18 @@ Could not write %s
 	無法寫入 %s
 %s opened: %d files changed.
 	已開啟 %s：%d 個檔案有修改。
-The data pack %s is gone.
-	資料包 %s 已不存在。
-Compiling the data pack…
-	正在編譯資料包…
-The data pack could not be compiled.
-	無法編譯資料包。
 The game uses its own data.
 	遊戲使用原本的資料。
 The running game takes it at its next start.
 	執行中的遊戲會在下次啟動時採用。
 Ready for the next start.
 	下次啟動時生效。
-%s: a new, empty data pack. Edit a file and save it.
-	%s：新的空資料包。編輯檔案並儲存即可。
 Saved. Compiling…
 	已儲存。正在編譯…
 Saved in %s. Turn on Use in Game to play with it.
 	已儲存到 %s。開啟「在遊戲中使用」即可遊玩。
 Saved.
 	已儲存。
-Save the data pack as
-	資料包另存新檔
 Saved as %s.
 	已另存為 %s。
 Reading the folder…
@@ -3221,42 +3191,22 @@ Compiling…
 	正在編譯…
 Turning it off…
 	正在關閉…
-On: the game plays with this data pack from its next start. Off: with its own data.
-	開：遊戲下次啟動起使用此資料包。關：使用原本的資料。
 Open…
 	開啟…
 Save As…
 	另存新檔…
 Import Folder…
 	匯入資料夾…
-A new, empty data pack
-	新的空資料包
-Open a data pack file
-	開啟資料包檔案
-Choose a data pack
-	選擇資料包
-Save this data pack under another name
-	以其他名稱儲存此資料包
-Take over a folder of text files: the changed ones are put in this data pack
-	匯入文字檔的資料夾：有變更的會放入此資料包
-Choose a folder of text files for the data pack
-	選擇資料包用的文字檔的資料夾
 (Vanilla)
 	(Vanilla)
-Open a data pack to play with it: this is the game's own data.
-	開啟資料包即可在遊戲中使用：這是遊戲原本的資料。
 %s (used in the game)
 	%s（在遊戲中使用）
-The game's own data, read only. New or Save As… makes a data pack to edit.
-	遊戲原本的資料，唯讀。用「新增」或「另存新檔…」製作可編輯的資料包。
 Search the files
 	搜尋檔案
 Nothing found
 	找不到
 Save
 	儲存
-Save this file in the data pack (Ctrl+S; Ctrl+Shift+S: every edited file)
-	將此檔案儲存到資料包（Ctrl+S；Ctrl+Shift+S：所有已編輯的檔案）
 New File…
 	新增檔案…
 A file of your own beside the game's, for new battles, groups or records
@@ -3265,8 +3215,6 @@ Delete File
 	刪除檔案
 Undo Changes
 	復原變更
-Take this file out of the data pack
-	將此檔案從資料包中移除
 Put the game's own text back in this file
 	將此檔案還原為遊戲原本的文字
 Find in this file
@@ -3285,22 +3233,16 @@ Enemy Formations: which enemies a battle has and where they stand, which battle 
 	敵人編隊：戰鬥中有哪些敵人及其站位、場景中的群組觸發哪場戰鬥，以及場景中敵人的位置。可以加入新的戰鬥、群組和敵人。
 Enemy Data: the enemies' stats, abilities, damage, statuses and AI.
 	敵人資料：敵人的屬性、技能、傷害、狀態和 AI。
-Save (Ctrl+S) keeps the file in the data pack and, with Use in Game on, compiles it for the game. The game's own files never change.
-	儲存（Ctrl+S）會將檔案存入資料包；開啟「在遊戲中使用」時還會為遊戲編譯。遊戲本身的檔案不會改變。
 Each file starts with what its words mean. Lines from # on are comments.
 	每個檔案開頭都說明了其中詞語的含義。# 之後為註解。
 Save the edited files?
 	儲存已編輯的檔案？
-%d files have changes that are not in the data pack yet.
-	有 %d 個檔案的變更尚未存入資料包。
 Don't Save
 	不儲存
 Delete this file?
 	刪除此檔案？
 Put the game's own text back?
 	還原遊戲原本的文字？
-%s is taken out of the data pack.
-	%s 將從資料包中移除。
 Every change in %s is undone.
 	%s 中的所有變更都將復原。
 New file
@@ -3319,10 +3261,6 @@ Give it a name.
 	請輸入名稱。
 Create
 	建立
-(no folders or data packs here)
-	（此處沒有資料夾或資料包）
-Click a data pack to open it.
-	點選資料包即可開啟。
 %d battles and %d fields changed.
 	已變更 %d 場戰鬥、%d 個區域。
 %d formation tables changed.
@@ -3359,3 +3297,105 @@ These buttons, whatever is connected: your imported icons go into the app
 	無論連接什麼都用這些按鍵：你匯入的圖示會放進應用程式
 Import the icons first (Features & Mods > Better Button Icons); until then the game's own
 	請先匯入圖示（功能與模組 > Better Button Icons）；在此之前用遊戲內建的
+Translate
+	轉換
+Translating the game's code
+	正在轉換遊戲程式碼
+Translating the game's code (once for each game and launcher version; about 1 GB of memory) ...
+	正在轉換遊戲程式碼(每個遊戲版本和啟動器版本各一次,約需 1 GB 記憶體) ...
+The game's code: translated already.
+	遊戲程式碼:已經轉換過。
+The game's code: translated (%d files, %d changed)
+	遊戲程式碼:已轉換(%d 個檔案,%d 個有變更)
+The C code: %s
+	C 程式碼:%s
+The launcher's own path is not known.
+	無法確定啟動器自身的路徑。
+The translation of bink2w32.dll has no table.
+	bink2w32.dll 的轉換結果沒有表。
+The translation's %s stopped (%s %d).
+	%s 的轉換中斷了(%s %d)。
+%s cannot be read: in Steam, Verify integrity of game files.
+	無法讀取 %s:請在 Steam 中使用「驗證遊戲檔案的完整性」。
+Cannot write %s (is the disk full?).
+	無法寫入 %s(磁碟已滿?)。
+The game's program has other code than this launcher's tables are for (.text SHA-256 %s, expected %s).
+	遊戲程式的程式碼與此啟動器的表不符(.text SHA-256 %s,應為 %s)。
+The game's bink2w32.dll is not the one this launcher's tables are for (SHA-256 %s, expected %s).
+	遊戲的 bink2w32.dll 與此啟動器的表不符(SHA-256 %s,應為 %s)。
+%s cannot be read.
+	無法讀取 %s。
+takes Steam's DRM wrapper off a copy of the game's program, to translate its code
+	從遊戲程式的複本中移除 Steam 的 DRM,用來轉換其程式碼
+not here yet: the first Build downloads it
+	還沒有:第一次建置時會下載
+Download Steamless
+	下載 Steamless
+Downloading Steamless
+	正在下載 Steamless
+Downloading Steamless %s (atom0s's, its license: CC BY-NC-ND 4.0) from %s
+	正在下載 Steamless %s(作者 atom0s,授權:CC BY-NC-ND 4.0),來自 %s
+Downloading Steamless failed (curl code %d): no internet connection, or a firewall, proxy or antivirus blocked it.
+	下載 Steamless 失敗(curl 代碼 %d):沒有網路連線,或被防火牆、Proxy 或防毒軟體封鎖。
+The download is not the Steamless release expected (its SHA-256 differs): it was not used.
+	下載的檔案不是所需的 Steamless 版本(SHA-256 不同):沒有使用。
+Steamless's ZIP cannot be read: it was deleted. Try again.
+	無法讀取 Steamless 的 ZIP:已刪除。請重試。
+Steamless's ZIP holds an unexpected path (%s): not unpacked.
+	Steamless 的 ZIP 中有意外的路徑(%s):沒有解壓縮。
+Steamless's ZIP has no Steamless.CLI.exe.
+	Steamless 的 ZIP 中沒有 Steamless.CLI.exe。
+There is no curl on this computer to download Steamless with. Download it yourself, and unpack its ZIP into the folder named in the log.
+	這台電腦上沒有可用來下載 Steamless 的 curl。請自行下載,並將 ZIP 解壓縮到記錄中所示的資料夾。
+Taking Steam's DRM wrapper off a copy of the program
+	正在從程式的複本中移除 Steam 的 DRM
+Steam's DRM wrapper: taken off a copy (deleted again after the translation).
+	Steam 的 DRM:已從複本中移除(轉換後會刪除複本)。
+Steamless made no unwrapped program (%s %d).
+	Steamless 沒有產生移除 DRM 的程式(%s %d)。
+(It needs the .NET Framework 4.5.2 or later: Windows 10 and 11 have it. An antivirus may also have stopped it.)
+	(需要 .NET Framework 4.5.2 或更新版本:Windows 10 和 11 已內建。也可能是被防毒軟體封鎖。)
+it runs with Mono, which is not installed: needed for Build
+	它需要 Mono 才能執行,但 Mono 沒有安裝:建置需要它
+Steamless runs with Mono here, and Mono is not installed: Home > Steamless installs it. Then Build again.
+	Steamless 在這裡需要 Mono 才能執行,但 Mono 沒有安裝:可在 首頁 > Steamless 中安裝,然後重新建置。
+Install Mono (%s)
+	安裝 Mono(%s)
+Install Mono (Homebrew)
+	安裝 Mono(Homebrew)
+Install Mono (www.mono-project.com)
+	安裝 Mono(www.mono-project.com)
+Download Steamless %s from the page below and unzip it into this folder, then add an empty text file named unpacked.txt there and press Check again:
+	請從下面的頁面下載 Steamless %s 並解壓縮到此資料夾,然後在其中新增一個名為 unpacked.txt 的空白文字檔,再按「重新檢查」:
+Not enough room: the translation and the Build need about %.1f GB free on the disk of %s, and there are %.1f GB. Free some space and Build again.
+	空間不足：轉換和建置需要約 %.1f GB 的可用空間（%s 所在的磁碟），目前只有 %.1f GB。請釋放一些空間，然後重新建置。
+Compiling the movie converter (once)
+	正在編譯影片轉換器（僅一次）
+The movie converter: compiled (%s)
+	影片轉換器：已編譯（%s）
+The movie converter could not be compiled; the game is not affected. Convert Movies tries again.
+	無法編譯影片轉換器；遊戲不受影響。「轉換影片」會再次嘗試。
+runs the Windows tools some mods need (HD textures, HD models)
+	執行某些模組需要的 Windows 工具（高解析度材質、高解析度模型）
+not found (only some mods need it)
+	找不到（只有某些模組需要它）
+not found: install Proton in Steam (only some mods need it)
+	找不到：請在 Steam 中安裝 Proton（只有某些模組需要它）
+Install Wine from your system's package manager or the page below, then press Check again. (Only some mods need it.)
+	請透過系統的套件管理員或下方頁面安裝 Wine，然後按「重新檢查」。（只有某些模組需要它。）
+Downloading the files for %s (%d MB)
+	正在下載 %s 的檔案 (%d MB)
+Downloading the files for %s (%d MB, only the first time) from %s
+	正在下載 %s 的檔案 (%d MB，僅第一次)：%s
+Downloading the files for %s failed (curl code %d): no internet connection, or a firewall, proxy or antivirus blocked it. You can also download %s from the releases page yourself and put it beside the launcher.
+	下載 %s 的檔案失敗 (curl 代碼 %d)：沒有網路連線，或被防火牆、Proxy 或防毒軟體封鎖。你也可以從發布頁面自行下載 %s，並放到啟動器旁邊。
+There is no curl on this computer to download the files for %s with. Download %s from the releases page yourself and put it beside the launcher.
+	這台電腦上沒有 curl，無法下載 %s 的檔案。請從發布頁面自行下載 %s，並放到啟動器旁邊。
+The download is not the file expected (its SHA-256 differs): it was not used. Try again.
+	下載的不是預期的檔案 (SHA-256 不同)：沒有使用。請重試。
+The files for %s could not be unpacked: %s
+	無法解壓縮 %s 的檔案：%s
+Unpacking the files (%d of %d)
+	正在解壓縮檔案 (%d / %d)
+Cannot delete the old files in %s.
+	無法刪除 %s 中的舊檔案。

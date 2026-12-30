@@ -109,7 +109,6 @@ Tab :: enum {
 	Game_Options, // (draw_options: what the game reads from its .cfg as it starts)
 	Build_Options, // (draw_options: what is compiled into it)
 	Features,
-	Data_Packs, // (datapack.odin, datapack_ui.odin)
 	Input, // (Input Map: inputmap.odin)
 }
 tab: Tab
@@ -181,7 +180,7 @@ build_stamp :: proc(gdir: string, dlss_asked: bool) {
 }
 
 main :: proc() {
-	dp_tool_main() // (--dp-tool: this process is one of the Data Packs' compilers -- datapack.odin; it does not come back)
+	translate_tool_main() // (--translate-tool: this process is the Build's translator -- translate.odin; it does not come back)
 	quiet_child_errors()
 	init_paths()
 	when ODIN_OS == .Darwin {mac_moltenvk_init()} // (the MoltenVK this macOS can run: mac_moltenvk_darwin.odin)
@@ -195,13 +194,12 @@ main :: proc() {
 
 	// --check / --build: without a window, the log to stdout (for scripts and for testing)
 	for a in os.args[1:] {
-		if a == "--data-pack" || a == "--data-pack-make" {dp_cli()} // (Data Packs without a window: datapack.odin)
 		if a == "--prepare" {rl_prepare()} // (RecompLauncher's setup step and Play: recomplauncher.odin)
 		if a == "--play" {rl_play()}
-		if a == "--build" {
+		if a == "--build" || a == "--translate" { // (--translate: only the C code made from the game, in <data>/src)
 			task_start("Checking", check_all_task)
 			thread_join_task()
-			task_start("Build", proc(t: ^Task) {build_task(t)})
+			if a == "--translate" {task_start("Translate", translate_task)} else {task_start("Build", proc(t: ^Task) {build_task(t)})}
 			last := ""
 			for sync.atomic_load(&task.running) {
 				sync.mutex_lock(&task.mutex)
@@ -216,7 +214,7 @@ main :: proc() {
 			k := Dep_Kind.Compiler
 			for b, i in os.args {
 				if b == "--install" && i + 1 < len(os.args) {
-					switch os.args[i + 1] {case "ffmpeg": k = .FFmpeg; case "wine": k = .Wine}
+					switch os.args[i + 1] {case "ffmpeg": k = .FFmpeg; case "wine": k = .Wine; case "steamless": k = .Steamless}
 				}
 			}
 			task_start("Checking", check_all_task)
@@ -480,7 +478,6 @@ main :: proc() {
 	}
 	g := Gui{s = max(app.window.dpi_scale, 1), win = app.window}
 	mono := regular
-	for p in te_font_files() {if ren_assets.font_add_file(&lib, "mono", p) {mono = "mono"; break}} // (the Data Packs tab's editor: textedit.odin)
 	font_src = {&lib, &app.renderer, regular, semibold, mono}
 	if bad, why := renderer_failed(&app.renderer, app.report); bad {graphics_failed("no renderer works on this computer", why)} // (graphics_check.odin)
 	fonts_make(&g) // (i18n.odin: with the fallbacks for the chosen language)
@@ -504,7 +501,6 @@ main :: proc() {
 			case "build": tab = .Build_Options
 			case "features": tab = .Features
 			case "input": tab = .Input
-			case "data": if DATAPACKS {tab = .Data_Packs}
 			}
 		}
 	}
@@ -517,12 +513,11 @@ main :: proc() {
 	// when offered: Mesa on Linux does) returns at once, and the launcher drew as fast as it could (70% of the CPU).
 	last_active := time.tick_now()
 	for {
-		if app.window.close_requested && dp_may_close() {break} // (Data Packs: edits not saved are asked about first)
-		if dp_quit {break}
+		if app.window.close_requested {break}
 		app.window.close_requested = false
 		frame_start := time.tick_now()
 		win_events := iv.pump(app, &ctx)
-		if len(app.window.input) > 0 || win_events != {} || sync.atomic_load(&task.running) || confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || release_dialog == 1 || sync.atomic_load(&install_failed_dialog) == 1 || saves_prompt == 1 || sync.atomic_load(&move_failed_dialog) == 1 || browser_is_open() || dp_active() {
+		if len(app.window.input) > 0 || win_events != {} || sync.atomic_load(&task.running) || confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || release_dialog == 1 || sync.atomic_load(&install_failed_dialog) == 1 || saves_prompt == 1 || sync.atomic_load(&move_failed_dialog) == 1 || browser_is_open() {
 			last_active = frame_start
 		}
 		mx, my := input.mouse_position(&ctx)
@@ -540,8 +535,7 @@ main :: proc() {
 			no_compiler_dialog = len(compilers_get()) == 0 && sync.atomic_load(&install_failed_dialog) != 1 ? 1 : 2 // (after a failed install: its own dialog)
 		}
 		pick_poll()
-		dp_poll() // (Data Packs: the tasks' results -- datapack.odin)
-		g.modal = confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || no_compiler_dialog == 1 || release_dialog == 1 || sync.atomic_load(&install_failed_dialog) == 1 || saves_prompt == 1 || sync.atomic_load(&move_failed_dialog) == 1 || browser_is_open() || dp_modal()
+		g.modal = confirm_discard || confirm_hd_discard || confirm_hd_uninstall || update_dialog == 1 || no_compiler_dialog == 1 || release_dialog == 1 || sync.atomic_load(&install_failed_dialog) == 1 || saves_prompt == 1 || sync.atomic_load(&move_failed_dialog) == 1 || browser_is_open()
 		_, wy := input.wheel(&ctx)
 		frame_wheel = int(wy * 3)
 		if !g.modal {log_scroll = max(0, log_scroll + frame_wheel)}
@@ -578,7 +572,7 @@ thread_join_task :: proc() {
 // entries' names; narrower: only their icons), 1 open, 2 closed
 nav_mode: int
 NAV_WIDE :: 1100
-TAB_NAMES :: [Tab]string{.Home = "Home", .Cross = "Cross-Compile", .Game_Options = "Game Options", .Build_Options = "Build Options", .Features = "Features & Mods", .Data_Packs = "Data Packs", .Input = "Input Map"}
+TAB_NAMES :: [Tab]string{.Home = "Home", .Cross = "Cross-Compile", .Game_Options = "Game Options", .Build_Options = "Build Options", .Features = "Features & Mods", .Input = "Input Map"}
 
 draw_window :: proc(g: ^Gui, w: ^platform.Window) {
 	// the header: the menu button, the logo, the app's name; the language at the right
@@ -607,7 +601,6 @@ draw_window :: proc(g: ^Gui, w: ^platform.Window) {
 	names := TAB_NAMES
 	y := side.y + px(g, 10)
 	for t in Tab {
-		if t == .Data_Packs && !DATAPACKS {continue}
 		it := ui.Rect{side.x + px(g, 8), y, side.w - px(g, 16), px(g, 44)}
 		if nav_item(g, it, tab_icon(t), names[t], t == tab, open) {tab = t}
 		y += px(g, 50)
@@ -633,8 +626,7 @@ draw_window :: proc(g: ^Gui, w: ^platform.Window) {
 		draw_cross(g, w, rest)
 	case .Features:
 		draw_features(g, w, rest)
-	case .Data_Packs:
-		draw_data_packs(g, w, rest)
+
 	case .Input:
 		draw_input_map(g, rest)
 	}
@@ -654,7 +646,6 @@ draw_window :: proc(g: ^Gui, w: ^platform.Window) {
 	if saves_prompt == 1 && !asked {draw_saves_prompt(g)}
 	if sync.atomic_load(&move_failed_dialog) == 1 {draw_move_failed(g)}
 	if sb_open && update_dialog != 1 && no_compiler_dialog != 1 && release_dialog != 1 && saves_prompt != 1 && sync.atomic_load(&move_failed_dialog) != 1 {draw_save_backups(g)} // (Options > Saves > View Save Backups: saves_backup.odin)
-	draw_data_pack_dialogs(g)
 	if browser_is_open() {draw_browser(g, frame_wheel)}
 }
 
@@ -682,7 +673,7 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 	conv_r, rest2 := ui.cut_right(restc, px(g, 140), px(g, 8))
 	disc_r, rest3 := ui.cut_right(rest2, px(g, 140), px(g, 8))
 	cancel_r, _ := ui.cut_right(rest3, px(g, 120), px(g, 8))
-	conv_ok, conv_why := convert_possible() // (wine.odin: on Linux and macOS through Wine)
+	conv_ok, conv_why := convert_possible()
 	can_convert := !running && gs.ok && conv_ok && gs.to_convert > 0
 	can_discard := !running && gs.ok && gs.discardable > 0
 	if button(g, disc_r, "Discard Movies", can_discard) {confirm_discard = true}
@@ -785,7 +776,7 @@ draw_home :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 
 	// ---- what the computer needs
 	// (Wine: only Linux and macOS need it)
-	kinds := ODIN_OS == .Windows ? []Dep_Kind{.Compiler, .FFmpeg} : []Dep_Kind{.Compiler, .FFmpeg, .Wine}
+	kinds := ODIN_OS == .Windows ? []Dep_Kind{.Compiler, .FFmpeg, .Steamless} : []Dep_Kind{.Compiler, .FFmpeg, .Steamless, .Wine}
 	rows := len(kinds)
 	dc, after2 := ui.cut_top(after1, px(g, 40) + rows * px(g, 48))
 	card(g, dc)
@@ -1170,13 +1161,13 @@ draw_options :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect, build: bool) {
 		{
 			_, ctrl, note := next_row(g, oi, &row, row_h, label_w, ctrl_w, "FPS:")
 			fps := FPS_CHOICES
-			names := []string{"30", "60", "Uncapped (VSync)", "90", "120", "144", "165", "240"}
+			names := []string{"30", "60", "Match display", "90", "120", "144", "165", "240"}
 			sel := 1
 			for f, k in fps {if settings.fps == f {sel = k}}
 			if n, ch := dropdown(g, "fps", ctrl, names, sel, active = active); ch {settings.fps = fps[n]; changed = true; game_changed = true}
 			// (over 60: the game logic at that rate, each update a shorter step -- XRC_FPS in the .cfg, ovr_game.c fl_rate;
-			// Uncapped: the display's refresh rate, with VSync on)
-			if settings.no_vsync {} else if settings.fps == FPS_VSYNC {note_text(g, "The display's refresh rate (VSync on)", note, DIM)} else if settings.fps > 60 {note_text(g, "Needs a display at least that fast (VSync on)", note, DIM)}
+			// Match display: XRC_FPS=vsync, the display's refresh rate, a cap with VSync off too)
+			if settings.fps == FPS_VSYNC {note_text(g, "The display's refresh rate, with VSync on or off", note, DIM)} else if settings.fps > 60 && !settings.no_vsync {note_text(g, "Needs a display at least that fast (VSync on)", note, DIM)}
 		}
 		// VSync: on (the default), each frame waits for the display; off, the FPS limit alone paces the game (XRC_VSYNC=0:
 		// vk_d3d9.c make_swapchain, vblank.c). No Build needed; the game's F1 menu has it too, live
@@ -1745,7 +1736,7 @@ draw_install_failed :: proc(g: ^Gui, w: ^platform.Window) {
 	defer g.in_modal = false
 	f := install_failed_get()
 	url, steps: string
-	name := f.kind == .Compiler ? "Clang" : f.kind == .FFmpeg ? "FFmpeg" : "Wine"
+	name := f.kind == .Compiler ? "Clang" : f.kind == .FFmpeg ? "FFmpeg" : f.kind == .Steamless ? "Steamless" : "Wine"
 	switch f.kind {
 	case .Compiler:
 		when ODIN_OS == .Windows {
@@ -1761,9 +1752,12 @@ draw_install_failed :: proc(g: ^Gui, w: ^platform.Window) {
 	case .FFmpeg:
 		url = "https://ffmpeg.org/download.html"
 		when ODIN_OS == .Darwin {steps = "Install Homebrew (brew.sh), then in Terminal:  brew install ffmpeg  -- then press Check again."} else when ODIN_OS == .Windows {steps = "Download a Windows build from the page below, unzip it, and put its bin folder on your PATH. Then press Check again."} else {steps = "Install it in a terminal (e.g.  sudo apt install ffmpeg  or  sudo dnf install ffmpeg-free ), then press Check again."}
+	case .Steamless:
+		url = STEAMLESS_PAGE
+		steps = fmt.tprintf(tr("Download Steamless %s from the page below and unzip it into this folder, then add an empty text file named unpacked.txt there and press Check again:\n%s"), STEAMLESS_VER, steamless_dir())
 	case .Wine:
 		url = "https://gitlab.winehq.org/wine/wine/-/wikis/Download"
-		when ODIN_OS == .Darwin {steps = "Install Wine from the page below (the macOS builds), or with Homebrew:  brew install --cask wine-stable  -- then press Check again."} else {steps = "Install Wine from your system's package manager or the page below, then press Check again. (Only Convert Movies needs it.)"}
+		when ODIN_OS == .Darwin {steps = "Install Wine from the page below (the macOS builds), or with Homebrew:  brew install --cask wine-stable  -- then press Check again."} else {steps = "Install Wine from your system's package manager or the page below, then press Check again. (Only some mods need it.)"}
 	}
 	logp := data_path("install.log") // (deps.odin install_dep_task: the install's whole log -- for a report)
 	have_log := file_exists(logp)

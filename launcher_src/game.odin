@@ -115,7 +115,7 @@ steam_manifest :: proc(game: string) -> string {
 OTHER_EDITIONS :: [?]u64{0x9727f06b4c294964}
 
 check_game_exe :: proc(exe: string) -> (ok: bool, why: string, edition: string) {
-	table, tok := bundle_read("gen/xrc_table.c", context.temp_allocator)
+	table, tok := bundle_read("translate/exe_check.txt", context.temp_allocator)
 	if !tok {return false, "the launcher's sources are damaged (no dispatch table)", ""}
 	// const XrcRange xrc_hash_ranges[] = {\n\t{0x...u, N},\n...}; ... xrc_data_hash = 0x...ull;
 	t := string(table)
@@ -208,7 +208,7 @@ steam_path_from_registry :: proc() -> string {return registry_steam_path()}
 
 // (Linux) the wine of each Proton Steam has: steamapps/common/Proton* in every library (the microSD card's too) and
 // compatibilitytools.d/* (GE-Proton and the like) in Steam's folders. Proton 5.13 on keeps it in files/bin, older
-// ones in dist/bin. Convert Movies uses it when no other Wine is installed: on a Steam Deck, SteamOS's system
+// ones in dist/bin. Used when no other Wine is installed: on a Steam Deck, SteamOS's system
 // partition is read-only and too small for Wine's packages (and an update would wipe them), while any Deck that runs
 // FF13 through Steam already has a Proton. Newest-looking name first.
 proton_wines :: proc() -> [dynamic]string {

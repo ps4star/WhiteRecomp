@@ -8,11 +8,20 @@
 /WhiteRecompLauncher_windows.exe
 /WhiteRecompLauncher_linux
 /WhiteRecompLauncher_linux_arm64
-# made by build.sh, embedded in the launchers; never C sources (launcher/publish.sh refuses them)
+# made by tools/make_bundle.sh and tools/fetch_deps.sh
 bundle.bin
 *.o
-*.c
-*.h
+*.res
+/build/
+/dist/
+/third_party/*
+!/third_party/vulkan/
+# code translated from the game: made on the player's computer, never published
+page_*.c
+xrc_table.c
+xrc_protos.h
+ovr_bink_table.c
+/translated/
 # local test builds of the launchers (not published)
 /builds/
 # the game's own files put here for testing (never published: publish.sh refuses them)

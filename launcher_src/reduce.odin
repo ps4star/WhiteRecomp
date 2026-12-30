@@ -29,6 +29,12 @@ import "core:time"
 
 REDUCE_MAX :: 512 // (a model's textures: at most this wide and high)
 REDUCE_VFX_MAX :: 256 // (an effect's)
+REDUCE_CUT_FEW :: 256 // (a model's cut-out texture -- a wire fence, leaves -- is kept whole: its next level has the holes closed. A fence is often a small part of a shared sheet, so this many see-through blocks are enough, 2026-12-28)
+// (2026-12-27: people keep theirs. The cutscene models' hair is a 1024 cut-out texture: at 512 its strands ran together
+// into broad flat locks -- a player's phone pictures --, their skin's normal map of 2048 went to a quarter; all of the
+// party's models are 47 MB more, the others' about 100, of some 3 GB)
+@(private = "file")
+reduce_keep :: proc(path: string) -> bool {return strings.has_prefix(path, "chr/pc/") || strings.has_prefix(path, "chr/npc/")}
 
 @(private = "file")
 Red_Stats :: struct {
@@ -65,6 +71,28 @@ Gtex :: struct {
 	new_off:            int,
 }
 
+// whether a DXT texture's first level (w x h, at data) is a cut-out: more than one block in 50 with see-through texels, or REDUCE_CUT_FEW of them
+@(private = "file")
+gtex_cutout :: proc(fmt: u8, data: []u8, w, h: int) -> bool {
+	bs := fmt == 24 ? 8 : 16 // (24: DXT1, 25: DXT3, 26: DXT5)
+	if fmt < 24 || fmt > 26 {return false}
+	n := min(((w + 3) / 4) * ((h + 3) / 4), len(data) / bs)
+	c := 0
+	for i in 0 ..< n {
+		b := data[i * bs:][:bs]
+		switch fmt {
+		case 24: 	// (three colours, and the fourth -- see-through -- used)
+			ix := u32(b[4]) | u32(b[5]) << 8 | u32(b[6]) << 16 | u32(b[7]) << 24
+			if u16(b[0]) | u16(b[1]) << 8 <= u16(b[2]) | u16(b[3]) << 8 && ix & (ix >> 1) & 0x55555555 != 0 {c += 1}
+		case 25:
+			for k in 0 ..< 8 {if b[k] & 0x0f < 8 || b[k] >> 4 < 8 {c += 1; break}}
+		case 26:
+			if min(b[0], b[1]) < 128 {c += 1}
+		}
+	}
+	return n > 0 && (c * 50 > n || c >= REDUCE_CUT_FEW)
+}
+
 // one container + .imgb pair: (new container, new .imgb), or ok false to keep both
 @(private = "file")
 reduce_pair :: proc(cont, imgb: []u8, limit: int, st: ^Red_Stats) -> (nc, ni: []u8, ok: bool) {
@@ -99,6 +127,8 @@ reduce_pair :: proc(cont, imgb: []u8, limit: int, st: ^Red_Stats) -> (nc, ni: []
 				if rbe32(cont, at + g.mt + 8 * k + 4) != ((lw + bw - 1) / bw) * ((lh + bw - 1) / bw) * bpb {sizes_ok = false}
 			}
 			if sizes_ok {
+				limit := limit
+				if limit >= 512 && gtex_cutout(cont[at + 6], imgb[g.off:g.end], g.w, g.h) {limit = max(limit, g.w, g.h)}
 				for max(g.w, g.h) >> uint(g.drop) > limit && g.drop + 1 < g.mips && min(g.w, g.h) >> uint(g.drop + 1) >= 4 {g.drop += 1}
 			} else {st.skipped_layout += 1}
 		}
@@ -206,7 +236,7 @@ reduce_archive :: proc(t: ^Task, src, out: string, fl: ^Filelist, raw: map[int][
 	defer {for _, v in newdata {delete(v)}; delete(newdata)}
 	for p, i in pos {
 		ext := strings.has_suffix(p.path, ".trb") ? ".trb" : strings.has_suffix(p.path, ".xfv") ? ".xfv" : ""
-		if ext == "" {continue}
+		if ext == "" || reduce_keep(p.path) {continue}
 		ii, has := by_path[strings.concatenate({p.path[:len(p.path) - 4], ".imgb"}, context.temp_allocator)]
 		if !has || at_pos[p.pos] > 1 || at_pos[pos[ii].pos] > 1 {continue}
 		{
@@ -286,7 +316,7 @@ reduce_for_app :: proc(t: ^Task) -> (out: map[string]string, ok: bool) {
 	game := pjoin({settings.game_dir, PACK_DATA_DIR}, context.temp_allocator)
 	// the key: the limits, and every archive's and filelist's size and time
 	kb := strings.builder_make(context.temp_allocator)
-	fmt.sbprintf(&kb, "reduce 3 max %d vfx %d\n", REDUCE_MAX, REDUCE_VFX_MAX)
+	fmt.sbprintf(&kb, "reduce 5 max %d vfx %d cut %d\n", REDUCE_MAX, REDUCE_VFX_MAX, REDUCE_CUT_FEW)
 	stat_line :: proc(b: ^strings.Builder, p: string) {
 		if st, e := os.stat(p, context.temp_allocator); e == nil {fmt.sbprintf(b, "%s %d %d\n", p, st.size, time.to_unix_seconds(st.modification_time))}
 	}

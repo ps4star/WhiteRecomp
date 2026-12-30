@@ -1,0 +1,2 @@
+AMD FidelityFX SDK v1.1.4's FSR 3.1 upscaler as a Linux library (MIT license, Copyright (C) 2024 Advanced Micro Devices, Inc.; the SDK has none for Linux). tools/cross_build.sh fsr_linux downloads the SDK's source, applies sdk_1.1.4_whiterecomp.diff and compiles it (build.sh).
+perm.tar.xz: the upscaler's shaders as the SDK's own tool FidelityFX_SC.exe compiled them (SPIR-V, as C headers). It runs on Windows only; shaders_win.sh makes them again.

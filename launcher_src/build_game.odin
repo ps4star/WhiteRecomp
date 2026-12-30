@@ -16,6 +16,7 @@ import "core:fmt"
 import "core:os"
 import "core:path/filepath"
 import "core:slice"
+import "core:strconv"
 import "core:strings"
 import "core:sync"
 import "core:thread"
@@ -90,15 +91,19 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	src := data_path("src")
 	// (no clean data folder first: the objects of the last Build are kept, and only what changed is compiled again --
 	// the Home tab's Clear Cache deletes them; sources an older bundle had and this one does not are deleted)
-	src_dirs := []string{"gen/", "runtime/", "include/", "ffmpeg/", "vulkan/", "pgo/", "sdl2/"} // (sdl2/: Windows only -- libSDL2.a, linked in)
+	src_dirs := []string{"overrides/", "gen_edits/", "bink2mp4/", "runtime/", "include/", "ffmpeg/", "vulkan/", "pgo/", "sdl2/"} // (sdl2/: Windows only -- libSDL2.a, linked in)
 	n := bundle_extract(t, src, src_dirs)
 	if n < 0 {t.failed = true; return}
 	if pruned := bundle_prune(t, src, src_dirs); pruned > 0 {logf(t, "Deleted %d old source files", pruned)}
 	if cancelled(t) {return}
 	logf(t, "Sources: %s (%d files changed)", src, n)
+	if !translate_step(t, exe, src) {if !cancelled(t) {t.failed = true}; return} // (the game's code, from the player's own copy: translate.odin)
+	if cancelled(t) {return}
+	if x == nil || spec.native {_ = utilities_build(t, src)} // (the movie converter, the first time: utilities.odin)
+	if cancelled(t) {return}
 	if x != nil { 	// (the target's system files and FFmpeg)
-		xn := bundle_extract(t, data_dir, {fmt.tprintf("cross/%s/", x.key)})
-		if xn < 0 {t.failed = true; return}
+		xn := cross_files(t, x.key, x.name) // (downloaded the first time: crossfiles.odin)
+		if xn < 0 {if !cancelled(t) {t.failed = true}; return}
 		have := x.windows ? file_exists(data_path("cross", x.key, "sdl2", "libSDL2.a")) : x.ios ? file_exists(data_path("cross", x.key, "MoltenVK.framework", "MoltenVK")) : x.android ? file_exists(pjoin({spec.sysroot, "glue", "android_native_app_glue.c"}, context.temp_allocator)) : file_exists(pjoin({spec.ffdir, "lib", "libavcodec.a"}, context.temp_allocator))
 		if !have {
 			logf(t, "This launcher carries no files for %s.", x.name)
@@ -234,11 +239,23 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	// it: a cancelled or failed build then recompiles only what is missing or older, not every page)
 	if !same_page {_ = os.remove(page_stamp_file)}
 	if !same_rt {_ = os.remove(rt_stamp_file)}
+	// (the objects made with other flags go now, and the kind's stamp is written at once: a build stopped halfway goes on where
+	// it was. An object that cannot be deleted: no stamp before the end, everything of its kind is compiled again)
+	gone_page, gone_rt := true, true
+	for u in units {
+		is_rt := raw_data(u.flags) == raw_data(rt_flags[:])
+		if is_rt ? same_rt : same_page {continue}
+		_ = os.remove(u.obj)
+		if os.exists(u.obj) {if is_rt {gone_rt = false} else {gone_page = false}}
+	}
+	if !same_page && gone_page {_ = os.write_entire_file(page_stamp_file, transmute([]u8)page_stamp)}
+	if !same_rt && gone_rt {_ = os.write_entire_file(rt_stamp_file, transmute([]u8)rt_stamp)}
 	_ = os.remove(pjoin({obj, "build.stamp"}, context.temp_allocator)) // (the old single stamp)
 	// (how many at once: one per core, but no more than the memory free holds -- a page takes ~200-400 MB to compile, and a
 	// player whose every compile stopped at once without a word (WhiteRecomp #70: "page_0046.c does not compile:" and
 	// nothing more, 5 of them together) most likely ran out: Windows then fails to start a program, or one dies, silently)
 	cores := max(1, os.get_processor_core_count())
+	if j, jok := strconv.parse_int(os.get_env("XRC_LAUNCHER_JOBS", context.temp_allocator)); jok && j > 0 {cores = min(cores, j)} // (a limit from outside: build servers, a computer in use)
 	jobs := cores
 	if avail, ok := mem_available(); ok {
 		jobs = clamp(int(avail / (512 * 1024 * 1024)), 1, cores)
@@ -337,9 +354,14 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	if x != nil && x.ios {out_exe = pjoin({obj, GAME_NAME}, context.temp_allocator)} // (packed into the .ipa after: ios_build.odin)
 	appimage := appimage_on(spec)
 	if appimage {out_exe = pjoin({obj, GAME_NAME}, context.temp_allocator)} // (packed into the AppImage after)
+	// Windows, for another system: the objects by name, linked from their folder. With whole paths the command line is too long and Clang
+	// hands it to the linker in a file of the system's code page: folder names it cannot write (Japanese on a German Windows) were lost
+	link_dir := ""
+	when ODIN_OS == .Windows {if x != nil && !x.windows {link_dir, _ = strings.replace_all(obj, "\\", "/", context.temp_allocator)}}
 	rsp := strings.builder_make(context.temp_allocator)
 	for u in units {
 		p, _ := strings.replace_all(u.obj, "\\", "/", context.temp_allocator)
+		if link_dir != "" && len(p) > len(link_dir) + 1 && strings.equal_fold(p[:len(link_dir)], link_dir) && p[len(link_dir)] == '/' {p = p[len(link_dir) + 1:]}
 		fmt.sbprintf(&rsp, "\"%s\"\n", p)
 	}
 	rsp_file := pjoin({obj, "link.rsp"}, context.temp_allocator)
@@ -386,7 +408,7 @@ build_task :: proc(t: ^Task, spec: Build_Spec = {}) {
 	// entry point stays main)
 	when ODIN_OS == .Windows {if !settings.tools && (x == nil || spec.native) {append(&args, "-Wl,--subsystem,windows")}}
 	link_out := strings.builder_make(context.temp_allocator)
-	if code, started := run(t, args[:], capture = &link_out); !started || code != 0 {
+	if code, started := run(t, args[:], dir = link_dir, capture = &link_out); !started || code != 0 {
 		link_hint(t, strings.to_string(link_out), code, started, cc)
 		log_line(t, "Linking failed.")
 		when ODIN_OS == .Windows {if x == nil || spec.native {logf(t, "(If WhiteRecomp is running, close it and Build again: Windows cannot replace a running program.)")}}
@@ -489,7 +511,6 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if len(s.save_dirs) > 0 {fmt.sbprintf(b, "XRC_SAVE_DIRS=%s\n", strings.join(s.save_dirs[:], "|", context.temp_allocator))} // (Features & Mods > Save Folders; "|": in no Windows path)
 	if spec.cross == nil && !rl_own_on() { // (under RecompLauncher with the launcher's own setup found: its lines instead, cfg_text -- recomplauncher.odin)
 		hd_cfg_line(b) // (Features & Mods > HD Textures: this computer's folder)
-		dp_cfg_lines(b) // (the battle data chosen, when the launcher has its tab: datapack.odin)
 		mods_cfg_line(b) // (Features & Mods > Hard Mode: the changed tables, this computer's -- mods.odin)
 		bb_cfg_line(b) // (Features & Mods > Better Button Icons)
 	}
@@ -499,6 +520,7 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if s.vol_music != 100 {fmt.sbprintf(b, "XRC_VOL_MUSIC=%d\n", s.vol_music)} // (Options > Audio & Controls: the volumes, percent; hle_xaudio2.c)
 	if s.vol_sfx != 100 {fmt.sbprintf(b, "XRC_VOL_SFX=%d\n", s.vol_sfx)}
 	if s.vol_voice != 100 {fmt.sbprintf(b, "XRC_VOL_VOICE=%d\n", s.vol_voice)}
+	if s.voice_far {fmt.sbprint(b, "XRC_VOICE_FAR=1\n")} // (the F1 menu's DISTANT VOICES: LOUDER -- kept here, no row of its own)
 	if s.gui_scale != 100 {fmt.sbprintf(b, "XRC_GUI_SCALE=%d\n", s.gui_scale)} // (Options > GUI Scale, percent: hle_d3d9.c gui_scale)
 	if s.fov != 100 {fmt.sbprintf(b, "XRC_FOV=%d\n", s.fov)} // (Display > Field of View: hle_d3d9.c fov_frame, live)
 	if s.mouse_sens != 100 {fmt.sbprintf(b, "XRC_MOUSE_SENS=%d\n", s.mouse_sens)} // (Options > Audio & Controls > Mouse Sensitivity: xrc_rt.c xrc_mouse_sens)
@@ -510,7 +532,6 @@ cfg_game_lines :: proc(b: ^strings.Builder, spec: Build_Spec = {}) {
 	if s.game_saturation != 100 {fmt.sbprintf(b, "XRC_GAME_SATURATION=%d\n", s.game_saturation)}
 	// (Features & Mods > Boosters: read by the game at start -- ovr_game.c)
 	if s.boost {fmt.sbprintf(b, "XRC_BOOST=1\n")} // (Boosters: the F1 menu's rows in the game, ovr_game.c)
-	if PREVIEW && s.paradigm_tune {fmt.sbprintf(b, "XRC_PARADIGM_TUNE=1\n")} // (Features & Mods > Battle > 13-2 Paradigms: ovr_game.c px_*)
 	if s.accessorize {fmt.sbprintf(b, "XRC_ACCESSORIZE=1\n")} // (Features & Mods > Accessorize: ovr_game.c acz_*)
 	if s.quick_shift {fmt.sbprintf(b, "XRC_QUICK_SHIFT=1\n")} // (Features & Mods > Quick Paradigm Shift: ovr_game.c qs_live)
 	if s.hardcore > 0 {fmt.sbprintf(b, "XRC_HARDCORE=%d\n", s.hardcore)} // (Features & Mods > Hardcore Mode: ovr_game.c hc_*)
@@ -609,7 +630,7 @@ cfg_text :: proc() -> string {
 // the game write there (clear_beside): never anything else of that folder (it is often Downloads, or the player's own).
 // (12-14: llvm-mingw is the compiler Install it for me put there -- deleting it left the compiler check green and every
 // file "could not be started"; translations: the player's imported packs; ios_sdk: the SDK the player put there)
-DATA_KEEP :: [?]string{"cdrive", "datapacks", "llvm-mingw", "translations", "ios_sdk", "android_key.bin", "android_cert.der", "button_icons", "mod_src", "hd"}
+DATA_KEEP :: [?]string{"cdrive", "llvm-mingw", "translations", "ios_sdk", "android_key.bin", "android_cert.der", "button_icons", "mod_src", "hd"}
 
 wipe_settings_ok: bool
 wipe_data_dir :: proc(t: ^Task) -> bool {
@@ -690,7 +711,7 @@ clear_beside :: proc(t: ^Task, failed: ^int) -> int {
 	return n
 }
 
-// FSR 3.1 off Windows (11-28): libamd_fidelityfx_vk.so, AMD's FidelityFX SDK built from source (tools/ffx_port: the
+// FSR 3.1 off Windows (11-28): libamd_fidelityfx_vk.so, AMD's FidelityFX SDK built from source (tools/native/fsr_linux: the
 // upscaler only), one per CPU in the bundle; always put beside the game (the .cfg can turn FSR on without a Build), where
 // the game looks for it (src/runtime/vk_fsr.h). Linux only: Android keeps v18's look (#31), macOS runs the Windows game.
 FSR_SO :: "libamd_fidelityfx_vk.so"

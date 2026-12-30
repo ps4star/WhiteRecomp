@@ -121,7 +121,7 @@ mac_app_install :: proc(t: ^Task, exe, dir: string) -> bool {
 	}
 }
 
-// macOS: MoltenVK and SDL2 for the built game, as Wine is carried for Convert Movies -- the .app has them in
+// macOS: MoltenVK and SDL2 for the built game, as Wine is carried for some mods -- the .app has them in
 // Contents/Frameworks (launcher/release.sh), and each Build (each .cfg written) copies them beside the game, which then
 // loads its own copies: it keeps working when the launcher's app is moved (Downloads -> Applications), replaced by a
 // newer one or deleted, and from the game's own app (mac_app_path). A copy is made again when the .app's differs in

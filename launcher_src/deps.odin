@@ -6,8 +6,7 @@
 //               not taken.
 //   FFmpeg      encodes the movies (Convert Movies: libx264 + aac). Playing them needs no FFmpeg program: the game
 //               links FFmpeg's libraries statically (third_party/ffmpeg, bundled)
-//   Wine        (Linux, macOS) runs the movie converter there: it is a 32-bit Windows program around the game's own
-//               Windows Bink DLL (wine.odin). The FFmpeg it runs is then the Windows one the launcher brings.
+//   Wine        (Linux, macOS) runs the tools of some mods, which are Windows programs (wine.odin).
 // Installs: Windows winget (per user: no administrator), Linux the distribution's package manager (always as
 // administrator: pkexec asks), macOS Xcode's command line tools and Homebrew (neither needs administrator).
 // A dependency whose install needs administrator says so on its button, and only that program is elevated.
@@ -25,7 +24,8 @@ import "shared:iv_system/platform"
 Dep_Kind :: enum {
 	Compiler,
 	FFmpeg,
-	Wine, // (Linux and macOS: runs the Windows converter, wine.odin; not listed on Windows)
+	Steamless, // (White: steamless.odin)
+	Wine, // (Linux and macOS: runs some mods' Windows tools, wine.odin; not listed on Windows)
 }
 
 Dep :: struct {
@@ -122,7 +122,6 @@ dep_get :: proc(k: Dep_Kind) -> Dep {
 	defer sync.mutex_unlock(&deps_mutex)
 	return deps[k]
 }
-@(private = "file")
 dep_set :: proc(k: Dep_Kind, d: Dep) {
 	sync.mutex_lock(&deps_mutex)
 	defer sync.mutex_unlock(&deps_mutex)
@@ -425,9 +424,9 @@ ffmpeg_candidates :: proc() -> [dynamic]string {
 ffmpeg_ready :: proc(t: ^Task, want: proc(t: ^Task, ff: string) -> bool = nil, wine := "") -> string {
 	d := dep_get(.FFmpeg)
 	tried := make([dynamic]string, context.temp_allocator)
-	own := bundle_has("tools/ffmpeg.exe") ? "tools/ffmpeg" : bundle_has("tools/wine/ffmpeg.exe") ? "tools/wine/ffmpeg" : ""
+	own := bundle_has("tools/ffmpeg" + EXE_SUFFIX) ? "tools/ffmpeg" : ""
 	if own != "" {
-		path := data_path(own == "tools/ffmpeg" ? "tools" : "tools/wine", "ffmpeg.exe")
+		path := data_path("tools", "ffmpeg" + EXE_SUFFIX)
 		append(&tried, path)
 		n := bundle_extract(t, data_dir, {own})
 		if n > 0 {logf(t, "FFmpeg: unpacked the launcher's own again (%s): it was missing or changed", path)}
@@ -478,17 +477,10 @@ ffmpeg_starts :: proc(t: ^Task, path: string, wine := "", quiet := false) -> boo
 @(private = "file")
 check_ffmpeg :: proc(t: ^Task) -> Dep {
 	d := Dep{name = "FFmpeg", purpose = "converts the movies (the game plays them without it)"}
-	// the launcher's own (the Windows bundle: tools/ffmpeg.exe, unpacked with the converter by Build and Convert Movies)
-	if bundle_has("tools/ffmpeg.exe") {
-		d.path = strings.clone(data_path("tools", "ffmpeg.exe"))
+	// the launcher's own (built by tools/ffmpeg_tool.sh, unpacked with the converter by Build and Convert Movies)
+	if bundle_has("tools/ffmpeg" + EXE_SUFFIX) {
+		d.path = strings.clone(data_path("tools", "ffmpeg" + EXE_SUFFIX))
 		d.note = "included with the launcher"
-		d.can_encode = true
-		return d
-	}
-	// (Linux x86-64, macOS: the Windows one, which the converter runs under Wine -- wine.odin; the system's FFmpeg is not used)
-	if bundle_has("tools/wine/ffmpeg.exe") {
-		d.path = strings.clone(data_path("tools", "wine", "ffmpeg.exe"))
-		d.note = "included with the launcher (the Windows FFmpeg: Convert Movies runs it through Wine)"
 		d.can_encode = true
 		return d
 	}
@@ -539,7 +531,6 @@ check_ffmpeg :: proc(t: ^Task) -> Dep {
 }
 
 // ---------------------------------------------------------------------------------------------- installing
-@(private = "file")
 clone_cmd :: proc(cmd: []string) -> []string {
 	out := make([]string, len(cmd))
 	for s, i in cmd {out[i] = strings.clone(s)}
@@ -559,12 +550,14 @@ linux_install_cmd :: proc(what: string) -> (pm: string, cmd: []string) {
 		}
 		if what == "sdl2" {return "apt", apt(p, "", "libsdl2-2.0-0")}
 		if what == "compiler" {return "apt", apt(p, "", "clang libc6-dev")}
+		if what == "mono" {return "apt", apt(p, "", "mono-runtime libmono-microsoft-csharp4.0-cil curl")}
 		if what == "wine" {return "apt", apt(p, "dpkg --add-architecture i386 && ", "wine wine32:i386")} // (its 32-bit half, wine32, is an i386 package: that architecture added first)
 		return "apt", apt(p, "", "ffmpeg")
 	}
 	if p := find_program("dnf"); p != "" {
 		if what == "sdl2" {return "dnf", clone_cmd({p, "install", "-y", "SDL2"})}
 		if what == "compiler" {return "dnf", clone_cmd({p, "install", "-y", "clang", "glibc-devel"})}
+		if what == "mono" {return "dnf", clone_cmd({p, "install", "-y", "mono-core", "curl"})}
 		if what == "wine" {return "dnf", clone_cmd({p, "install", "-y", "wine"})}
 		return "dnf", clone_cmd({p, "install", "-y", "ffmpeg-free"})
 	}
@@ -574,6 +567,7 @@ linux_install_cmd :: proc(what: string) -> (pm: string, cmd: []string) {
 	if p := find_program("zypper"); p != "" {
 		if what == "sdl2" {return "zypper", clone_cmd({p, "--non-interactive", "install", "libSDL2-2_0-0"})}
 		if what == "compiler" {return "zypper", clone_cmd({p, "--non-interactive", "install", "clang", "glibc-devel"})}
+		if what == "mono" {return "zypper", clone_cmd({p, "--non-interactive", "install", "mono-core", "curl"})}
 		if what == "wine" {return "zypper", clone_cmd({p, "--non-interactive", "install", "wine"})}
 		return "zypper", clone_cmd({p, "--non-interactive", "install", "ffmpeg"})
 	}
@@ -586,6 +580,7 @@ check_deps_task :: proc(t: ^Task) {
 	choose_compiler()
 	set_status(t, -1, "Looking for FFmpeg")
 	dep_set(.FFmpeg, check_ffmpeg(t))
+	dep_set(.Steamless, check_steamless(t))
 	when ODIN_OS != .Windows {
 		set_status(t, -1, "Looking for Wine")
 		dep_set(.Wine, check_wine(t))
@@ -644,6 +639,18 @@ install_dep_task :: proc(t: ^Task) {
 	cmd := d.install
 	when INSTALL_TEST != "" {cmd = strings.split(INSTALL_TEST == "env" ? os.get_env("INSTALL_TEST_CMD", context.temp_allocator) : INSTALL_TEST, ",", context.temp_allocator)}
 	if cmd == nil {return}
+	if k == .Steamless && (ODIN_OS == .Windows || mono_path() != "") { // (else Mono first, below)
+		defer save_install_log(t)
+		why := tr(steamless_install(t))
+		if cancelled(t) {return}
+		dep_set(.Steamless, check_steamless(t))
+		if why == "" {return}
+		log_line(t, "")
+		log_line(t, why)
+		t.failed = true
+		install_failed_set(k, why)
+		return
+	}
 	when ODIN_OS == .Windows {
 		if k == .Compiler && (INSTALL_TEST == "" || INSTALL_TEST_LLVM) {
 			defer save_install_log(t)
@@ -686,6 +693,9 @@ install_dep_task :: proc(t: ^Task) {
 	}
 	when ODIN_OS == .Darwin {
 		if k == .Compiler && why == "" {log_line(t, "Finish the installer Apple opened, then press Check again.")}
+	}
+	if k == .Steamless && !t.failed { // (Mono is there: Steamless itself)
+		if s := tr(steamless_install(t)); s != "" && !cancelled(t) {why = s; log_line(t, ""); log_line(t, why); t.failed = true}
 	}
 	check_deps_task(t)
 	if cancelled(t) {return}
@@ -883,7 +893,7 @@ c_headers_missing :: proc() -> bool {return !file_exists("/usr/include/pthread.h
 // A SteamOS update puts the read-only system back, without what was installed: then Install again.
 @(private = "file")
 pacman_cmd :: proc(pm, what: string) -> []string {
-	pkg := what == "compiler" ? "clang" : what == "wine" ? "wine" : what == "sdl2" ? "sdl2" : "ffmpeg"
+	pkg := what == "compiler" ? "clang" : what == "wine" ? "wine" : what == "mono" ? "mono curl" : what == "sdl2" ? "sdl2" : "ffmpeg"
 	steps := make([dynamic]string, context.temp_allocator)
 	lead, cache := "", ""
 	if is_steamos() {
@@ -898,14 +908,13 @@ pacman_cmd :: proc(pm, what: string) -> []string {
 	if what == "compiler" && (c_headers_missing() || is_steamos()) {
 		append(&steps, fmt.tprintf("'%s' -S --noconfirm%s glibc linux-api-headers", pm, cache))
 	}
-	if len(steps) == 1 {return clone_cmd({pm, "-S", "--needed", "--noconfirm", pkg})}
+	if len(steps) == 1 && what != "mono" {return clone_cmd({pm, "-S", "--needed", "--noconfirm", pkg})}
 	return clone_cmd({"/bin/sh", "-c", strings.concatenate({lead, strings.join(steps[:], " && ", context.temp_allocator)}, context.temp_allocator)})
 }
 
 // ---------------------------------------------------------------------------------------------- Wine
 // (Linux, macOS) the wine that runs Windows programs: PATH's, then where WineHQ's packages and the macOS apps put it.
-// Found when `wine --version` runs; whether it runs 32-bit programs (the converter is one) is tried when Convert
-// Movies starts (wine.odin wine_ready), since that sets up its folder first.
+// Found when `wine --version` runs; whether it runs a mod's tools is tried when the mod is imported.
 // (macOS) the PATH a Terminal window has: an app started from the Finder gets only the system's
 // (/usr/bin:/bin:/usr/sbin:/sbin), so a wine the player put on PATH in ~/.zshrc (as the macOS Wine builds' instructions
 // say) was not found although `wine` works in Terminal (a player's bug report). The login shell is asked, interactive
@@ -956,14 +965,14 @@ wine_candidates :: proc(t: ^Task) -> [dynamic]string {
 		for p in ([]string{"/usr/bin/wine", "/opt/wine-stable/bin/wine", "/opt/wine-staging/bin/wine", "/opt/wine-devel/bin/wine"}) {add(&c, p)}
 		for p in proton_wines() {add(&c, p)} // (Steam's Protons: a Steam Deck's Wine -- game.odin)
 	}
-	// (last: a wine64 alone runs no 32-bit program unless it is a WoW64 build; wine_ready tells)
+	// (last: a wine64 alone runs no 32-bit program unless it is a WoW64 build)
 	if p := find_program("wine64"); p != "" {add(&c, p)}
 	return c
 }
 
 @(private = "file")
 check_wine :: proc(t: ^Task) -> Dep {
-	d := Dep{name = "Wine", purpose = "runs the movie converter (a Windows program) for Convert Movies"}
+	d := Dep{name = "Wine", purpose = "runs the Windows tools some mods need (HD textures, HD models)"}
 	when ODIN_OS == .Darwin {
 		if w := app_wine(); w != "" {
 			// (the .app's own Wine: unzipped from a download, its files carry the quarantine flag, which would have
@@ -990,7 +999,7 @@ check_wine :: proc(t: ^Task) -> Dep {
 		d.note = fmt.aprintf("%s (%s)", strings.trim_space(strings.to_string(out)), p)
 		return d
 	}
-	d.note = "not found (only Convert Movies needs it)"
+	d.note = "not found (only some mods need it)"
 	when ODIN_OS == .Darwin {
 		brew := ""
 		for p in ([]string{"/opt/homebrew/bin/brew", "/usr/local/bin/brew"}) {if file_exists(p) {brew = p}}
@@ -1003,7 +1012,7 @@ check_wine :: proc(t: ^Task) -> Dep {
 	} else {
 		pm, cmd := linux_install_cmd("wine")
 		if is_steamos() { // (Wine's packages do not fit SteamOS's read-only system partition, and an update wipes them: Proton's Wine)
-			d.note = "not found: install Proton in Steam (only Convert Movies needs it)"
+			d.note = "not found: install Proton in Steam (only some mods need it)"
 			d.install_how = "In Steam: Library > search Proton > install one, then Check again"
 		} else if pm != "" {
 			d.install = cmd

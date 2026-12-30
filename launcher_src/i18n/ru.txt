@@ -937,10 +937,10 @@ Always these, whatever is plugged in
 	Всегда эти, что бы ни было подключено
 Import the mod above for these icons (else the game's own)
 	Импортируйте мод выше для этих значков (иначе — значки игры)
-Uncapped (VSync)
-	Без ограничения (VSync)
-The display's refresh rate (VSync on)
-	Частота обновления экрана (VSync вкл.)
+Match display
+	Как у экрана
+The display's refresh rate, with VSync on or off
+	Частота обновления экрана, с VSync и без
 Needs a display at least that fast (VSync on)
 	Нужен экран не медленнее этого (VSync вкл.)
 Game Options
@@ -1691,8 +1691,6 @@ Speech: battle calls, field talk and cutscene dialogue
 	1. Откройте страницу загрузки (ниже) и в разделе Assets скачайте llvm-mingw-<date>-ucrt-x86_64.zip.
 2. Unzip it to a folder of your own, for example C:\llvm-mingw.
 	2. Распакуйте его в свою папку, например C:\llvm-mingw.
-3. Press Choose clang.exe… and pick bin\clang.exe in that folder (clang.exe, not clang++.exe).
-	3. Нажмите «Выбрать clang.exe…» и укажите bin\clang.exe в этой папке (clang.exe, а не clang++.exe).
 Open Terminal and run:  xcode-select --install  and follow Apple's installer. Or download "Command Line Tools for Xcode" from Apple's page (below; it needs an Apple account) and install it. Then press Check again.
 	Откройте Terminal и выполните:  xcode-select --install  и следуйте указаниям установщика Apple. Или скачайте "Command Line Tools for Xcode" со страницы Apple (ниже; нужна учётная запись Apple) и установите. Затем нажмите «Проверить снова».
 Install it in a terminal, then press Check again:
@@ -2285,8 +2283,6 @@ Game: %s (ready)
 	%d из %d
  and the mod's ZIP
 	 и ZIP-архив мода
-Airship / NG+
-	Воздушный корабль / NG+
 Airship:
 	Воздушный корабль:
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
@@ -2689,10 +2685,6 @@ The data folder was not moved
 	Папка данных не перемещена
 It stays where it was: %s
 	Она остаётся на прежнем месте: %s
-13-2 Paradigms:
-	Парадигмы 13-2:
-Paradigms can be tuned as in XIII-2: Cross (-X, all on the leader's target) or Wide (-W, spread over the enemies). Main menu > Paradigms, customizing a paradigm: R3 / Page Down steps its tune
-	Парадигмы настраиваются как в XIII-2: Cross (-X, все бьют цель лидера) или Wide (-W, распределяются по врагам). Главное меню > Парадигмы, при настройке парадигмы: R3 / Page Down переключает режим
 Off: the party's targeting as in the game
 	Выкл.: выбор целей отрядом как в игре
 Hardcore
@@ -3097,18 +3089,6 @@ The game's threads on the core sharing the fastest core's clock (the Snapdragon 
 	Потоки игры на ядре, делящем частоту с самым быстрым (второе прайм-ядро Snapdragon 8 Elite); иначе «Общий»
 No cores chosen: Android places every thread itself
 	Ядра не задаются: Android сам размещает все потоки
-Data Packs
-	Наборы данных
-Data Pack
-	Набор данных
-This is not a data pack.
-	Это не набор данных.
-This data pack was made by a newer launcher: update this one.
-	Этот набор данных создан в более новом лаунчере: обновите этот.
-This data pack is for %s.
-	Этот набор данных для %s.
-This data pack is damaged (cut short, or changed by something else).
-	Этот набор данных повреждён (обрезан или изменён чем-то другим).
 %d changed records are not in this game's data: kept at the end of their files.
 	Изменённых записей, которых нет в данных этой игры: %d. Они оставлены в конце своих файлов.
 Reading the game's battle data…
@@ -3123,28 +3103,18 @@ Could not write %s
 	Не удалось записать %s
 %s opened: %d files changed.
 	Открыт %s: изменённых файлов: %d.
-The data pack %s is gone.
-	Набора данных %s больше нет.
-Compiling the data pack…
-	Компиляция набора данных…
-The data pack could not be compiled.
-	Не удалось скомпилировать набор данных.
 The game uses its own data.
 	Игра использует собственные данные.
 The running game takes it at its next start.
 	Запущенная игра применит его при следующем запуске.
 Ready for the next start.
 	Готово к следующему запуску.
-%s: a new, empty data pack. Edit a file and save it.
-	%s: новый пустой набор данных. Измените файл и сохраните его.
 Saved. Compiling…
 	Сохранено. Компиляция…
 Saved in %s. Turn on Use in Game to play with it.
 	Сохранено в %s. Чтобы играть с ним, включите «Использовать в игре».
 Saved.
 	Сохранено.
-Save the data pack as
-	Сохранить набор данных как
 Saved as %s.
 	Сохранено как %s.
 Reading the folder…
@@ -3187,42 +3157,22 @@ Compiling…
 	Компиляция…
 Turning it off…
 	Выключение…
-On: the game plays with this data pack from its next start. Off: with its own data.
-	Вкл.: со следующего запуска игра использует этот набор данных. Выкл.: собственные данные.
 Open…
 	Открыть…
 Save As…
 	Сохранить как…
 Import Folder…
 	Импорт папки…
-A new, empty data pack
-	Новый пустой набор данных
-Open a data pack file
-	Открыть файл набора данных
-Choose a data pack
-	Выберите набор данных
-Save this data pack under another name
-	Сохранить этот набор данных под другим именем
-Take over a folder of text files: the changed ones are put in this data pack
-	Взять папку с текстовыми файлами: изменённые попадут в этот набор данных
-Choose a folder of text files for the data pack
-	Выберите папку с текстовыми файлами для набора данных
 (Vanilla)
 	(Vanilla)
-Open a data pack to play with it: this is the game's own data.
-	Откройте набор данных, чтобы играть с ним: это собственные данные игры.
 %s (used in the game)
 	%s (используется в игре)
-The game's own data, read only. New or Save As… makes a data pack to edit.
-	Собственные данные игры, только чтение. Новый или Сохранить как… создаёт набор данных для правки.
 Search the files
 	Поиск по файлам
 Nothing found
 	Ничего не найдено
 Save
 	Сохранить
-Save this file in the data pack (Ctrl+S; Ctrl+Shift+S: every edited file)
-	Сохранить этот файл в набор данных (Ctrl+S; Ctrl+Shift+S: все изменённые файлы)
 New File…
 	Новый файл…
 A file of your own beside the game's, for new battles, groups or records
@@ -3231,8 +3181,6 @@ Delete File
 	Удалить файл
 Undo Changes
 	Отменить изменения
-Take this file out of the data pack
-	Убрать этот файл из набора данных
 Put the game's own text back in this file
 	Вернуть в этот файл исходный текст игры
 Find in this file
@@ -3251,22 +3199,16 @@ Enemy Formations: which enemies a battle has and where they stand, which battle 
 	Построения врагов: какие враги в бою и где они стоят, какой бой начинает группа на локации и где находятся враги на локации. Можно добавлять новые бои, группы и врагов.
 Enemy Data: the enemies' stats, abilities, damage, statuses and AI.
 	Данные врагов: характеристики, способности, урон, состояния и ИИ врагов.
-Save (Ctrl+S) keeps the file in the data pack and, with Use in Game on, compiles it for the game. The game's own files never change.
-	Сохранить (Ctrl+S) записывает файл в набор данных и, если включено «Использовать в игре», компилирует его для игры. Файлы самой игры не меняются.
 Each file starts with what its words mean. Lines from # on are comments.
 	В начале каждого файла объяснены его слова. Всё после # — комментарий.
 Save the edited files?
 	Сохранить изменённые файлы?
-%d files have changes that are not in the data pack yet.
-	Файлов с изменениями, которых ещё нет в наборе данных: %d.
 Don't Save
 	Не сохранять
 Delete this file?
 	Удалить этот файл?
 Put the game's own text back?
 	Вернуть исходный текст игры?
-%s is taken out of the data pack.
-	%s будет убран из набора данных.
 Every change in %s is undone.
 	Все изменения в %s будут отменены.
 New file
@@ -3285,10 +3227,6 @@ Give it a name.
 	Введите имя.
 Create
 	Создать
-(no folders or data packs here)
-	(здесь нет папок и наборов данных)
-Click a data pack to open it.
-	Щёлкните набор данных, чтобы открыть его.
 %d battles and %d fields changed.
 	Изменено боёв: %d, локаций: %d.
 %d formation tables changed.
@@ -3325,3 +3263,105 @@ These buttons, whatever is connected: your imported icons go into the app
 	Эти кнопки, какой бы геймпад ни был: ваши импортированные значки войдут в приложение
 Import the icons first (Features & Mods > Better Button Icons); until then the game's own
 	Сначала импортируйте значки (Функции и моды > Улучшенные значки кнопок); до этого — из самой игры
+Translate
+	Перевести
+Translating the game's code
+	Перевод кода игры
+Translating the game's code (once for each game and launcher version; about 1 GB of memory) ...
+	Перевод кода игры (один раз для каждой версии игры и лаунчера; около 1 ГБ памяти) ...
+The game's code: translated already.
+	Код игры: уже переведён.
+The game's code: translated (%d files, %d changed)
+	Код игры: переведён (файлов: %d, изменено: %d)
+The C code: %s
+	Код на C: %s
+The launcher's own path is not known.
+	Путь к самому лаунчеру неизвестен.
+The translation of bink2w32.dll has no table.
+	У перевода bink2w32.dll нет таблицы.
+The translation's %s stopped (%s %d).
+	Перевод %s остановился (%s %d).
+%s cannot be read: in Steam, Verify integrity of game files.
+	Не удаётся прочитать %s: в Steam выберите «Проверить целостность файлов игры».
+Cannot write %s (is the disk full?).
+	Не удаётся записать %s (диск заполнен?).
+The game's program has other code than this launcher's tables are for (.text SHA-256 %s, expected %s).
+	В программе игры другой код, не тот, для которого сделаны таблицы этого лаунчера (.text SHA-256 %s, ожидалось %s).
+The game's bink2w32.dll is not the one this launcher's tables are for (SHA-256 %s, expected %s).
+	Файл bink2w32.dll игры не тот, для которого сделаны таблицы этого лаунчера (SHA-256 %s, ожидалось %s).
+%s cannot be read.
+	Не удаётся прочитать %s.
+takes Steam's DRM wrapper off a copy of the game's program, to translate its code
+	снимает DRM-обёртку Steam с копии программы игры, чтобы перевести её код
+not here yet: the first Build downloads it
+	ещё нет: его скачает первая сборка
+Download Steamless
+	Скачать Steamless
+Downloading Steamless
+	Скачивание Steamless
+Downloading Steamless %s (atom0s's, its license: CC BY-NC-ND 4.0) from %s
+	Скачивание Steamless %s (автор atom0s, лицензия: CC BY-NC-ND 4.0) с %s
+Downloading Steamless failed (curl code %d): no internet connection, or a firewall, proxy or antivirus blocked it.
+	Не удалось скачать Steamless (код curl %d): нет подключения к интернету, или его заблокировал брандмауэр, прокси или антивирус.
+The download is not the Steamless release expected (its SHA-256 differs): it was not used.
+	Скачанный файл — не ожидаемый выпуск Steamless (его SHA-256 отличается): он не использован.
+Steamless's ZIP cannot be read: it was deleted. Try again.
+	Не удаётся прочитать ZIP Steamless: он удалён. Попробуйте ещё раз.
+Steamless's ZIP holds an unexpected path (%s): not unpacked.
+	В ZIP Steamless есть неожиданный путь (%s): он не распакован.
+Steamless's ZIP has no Steamless.CLI.exe.
+	В ZIP Steamless нет Steamless.CLI.exe.
+There is no curl on this computer to download Steamless with. Download it yourself, and unpack its ZIP into the folder named in the log.
+	На этом компьютере нет curl, чтобы скачать Steamless. Скачайте его сами и распакуйте ZIP в папку, указанную в журнале.
+Taking Steam's DRM wrapper off a copy of the program
+	Снятие DRM-обёртки Steam с копии программы
+Steam's DRM wrapper: taken off a copy (deleted again after the translation).
+	DRM-обёртка Steam: снята с копии (после перевода копия удаляется).
+Steamless made no unwrapped program (%s %d).
+	Steamless не создал программу без обёртки (%s %d).
+(It needs the .NET Framework 4.5.2 or later: Windows 10 and 11 have it. An antivirus may also have stopped it.)
+	(Нужен .NET Framework 4.5.2 или новее: в Windows 10 и 11 он есть. Его также мог остановить антивирус.)
+it runs with Mono, which is not installed: needed for Build
+	работает через Mono, а он не установлен: нужен для сборки
+Steamless runs with Mono here, and Mono is not installed: Home > Steamless installs it. Then Build again.
+	Steamless здесь работает через Mono, а Mono не установлен: его установит Главная > Steamless. Затем запустите сборку снова.
+Install Mono (%s)
+	Установить Mono (%s)
+Install Mono (Homebrew)
+	Установить Mono (Homebrew)
+Install Mono (www.mono-project.com)
+	Установить Mono (www.mono-project.com)
+Download Steamless %s from the page below and unzip it into this folder, then add an empty text file named unpacked.txt there and press Check again:
+	Скачайте Steamless %s со страницы ниже и распакуйте в эту папку, затем создайте там пустой текстовый файл unpacked.txt и нажмите «Проверить снова»:
+Not enough room: the translation and the Build need about %.1f GB free on the disk of %s, and there are %.1f GB. Free some space and Build again.
+	Недостаточно места: для перевода и сборки нужно около %.1f ГБ свободного места на диске %s, а свободно %.1f ГБ. Освободите место и запустите сборку снова.
+Compiling the movie converter (once)
+	Компиляция конвертера видео (один раз)
+The movie converter: compiled (%s)
+	Конвертер видео: скомпилирован (%s)
+The movie converter could not be compiled; the game is not affected. Convert Movies tries again.
+	Не удалось скомпилировать конвертер видео; на игру это не влияет. «Конвертировать видео» попробует снова.
+runs the Windows tools some mods need (HD textures, HD models)
+	запускает инструменты Windows, нужные некоторым модам (HD-текстуры, HD-модели)
+not found (only some mods need it)
+	не найден (нужен только некоторым модам)
+not found: install Proton in Steam (only some mods need it)
+	не найден: установите Proton в Steam (нужен только некоторым модам)
+Install Wine from your system's package manager or the page below, then press Check again. (Only some mods need it.)
+	Установите Wine через менеджер пакетов вашей системы или со страницы ниже, затем нажмите «Проверить снова». (Он нужен только некоторым модам.)
+Downloading the files for %s (%d MB)
+	Загрузка файлов для %s (%d МБ)
+Downloading the files for %s (%d MB, only the first time) from %s
+	Загрузка файлов для %s (%d МБ, только в первый раз) с %s
+Downloading the files for %s failed (curl code %d): no internet connection, or a firewall, proxy or antivirus blocked it. You can also download %s from the releases page yourself and put it beside the launcher.
+	Не удалось загрузить файлы для %s (код curl %d): нет подключения к интернету либо загрузку заблокировал брандмауэр, прокси или антивирус. Вы также можете сами загрузить %s со страницы выпусков и положить рядом с лаунчером.
+There is no curl on this computer to download the files for %s with. Download %s from the releases page yourself and put it beside the launcher.
+	На этом компьютере нет curl, чтобы загрузить файлы для %s. Загрузите %s со страницы выпусков сами и положите рядом с лаунчером.
+The download is not the file expected (its SHA-256 differs): it was not used. Try again.
+	Загружен не тот файл, который ожидался (его SHA-256 отличается): он не использован. Повторите попытку.
+The files for %s could not be unpacked: %s
+	Не удалось распаковать файлы для %s: %s
+Unpacking the files (%d of %d)
+	Распаковка файлов (%d из %d)
+Cannot delete the old files in %s.
+	Не удаётся удалить старые файлы в %s.

@@ -1,0 +1,45 @@
+# XRC_NODEBUG=1 (xrc_nodebug.odin): what is debug output in FINAL FANTASY XIII (Steam ffxiiiimg.exe, unpacked).
+# 2026-12-22, from the Ghidra decompile (analysis/ghidra/functions) and the 12-21 entry-count profile.
+
+# The log sinks: GameMain sets all four (00e8b110) to 00410210 (debug output: OutputDebugString, an on-screen
+# warning list for "WARN:" lines, a MessageBox for level 4 behind a debug flag) or to the empty 00de3bc0.
+hook 0269e0e4 026e4f20 026e4f1c 026e4f18
+# The render core's log sink (00eae040): the empty 00ca8d50 unless set (4.1M calls a bench run, all empty)
+hook 026e4fdc
+# The assert handler (a function-static pointer, lazily set to the module's handler: format "%s(%d): <assert>",
+# the log sink, then the deliberate store to address 0); guard bit 0 of 026e80c4
+hook 026e80c0
+state 026e80c4
+
+# CRT formatting / string building: writes only through its first argument
+format 0100ea7c   # __snprintf_s
+format 010130f9   # __snprintf
+format 0102334e   # __vsnprintf
+format 0102329b   # __vsnprintf_l
+format 010101bd   # __vsnprintf_s
+format 010100b6   # __vsnprintf_s_l
+format 01012244   # __vsprintf_l
+format 01010011   # __vsprintf_s_l
+format 0100e9e1   # _sprintf
+format 0100ea5e   # _sprintf_s
+format 010122c2   # _vsprintf
+format 01010099   # _vsprintf_s
+format 0100ed32   # _strcat_s
+format 0101208b   # _strcpy_s
+format 0100fe10   # _strncat
+format 0100edb0   # _strncpy
+format 0102b928   # _strncpy_s
+
+# no visible side effects
+pure 0100dd36     # __security_check_cookie (ecx: the cookie; a mismatch never returns)
+pure 010179c0     # _strlen
+pure 0100e8c4     # _strncmp
+pure 0102a720     # _strcmp
+pure 0100ddf0     # _strstr
+pure 01014b00     # _strrchr
+pure 01016e40     # _strcspn
+pure 0102d810     # _strpbrk
+
+# The game's DebugUtil.cpp (all of it behind debug flags the retail game never sets, or into the debug message list
+# 008463d0 that nothing draws): warning / assert / error reports and the debug message list itself
+debug 008a5b20 008a5d80 008a5a70 008a5e80 008a5f30 008a5fe0 008a6070 008a6120 008a61d0 008463d0

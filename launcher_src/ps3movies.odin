@@ -412,24 +412,10 @@ ps3_list_add :: proc(dir, kind, file: string) -> bool {
 	return werr == nil
 }
 
-// FFmpeg for the import: a native one with the ATRAC3plus decoder and AAC (the bundled Windows one on Windows; on Linux
-// and macOS the system's, else the bundled Windows one through Wine). wine: the Wine to run it with ("": none)
+// FFmpeg for the import: one with the ATRAC3plus decoder and AAC (the launcher's own; else one of this computer)
 @(private = "file")
-ps3_ffmpeg :: proc(t: ^Task) -> (ff, wine: string) {
-	when ODIN_OS == .Windows {
-		return ffmpeg_ready(t, ps3_ffmpeg_can), "" // (the launcher's own, unpacked again if gone; else another with ATRAC3plus)
-	} else {
-		if p := find_program("ffmpeg"); p != "" {
-			out := strings.builder_make(context.temp_allocator)
-			if code, started := run(t, {p, "-hide_banner", "-decoders"}, mode = .Quiet, capture = &out); started && code == 0 && strings.contains(strings.to_string(out), "atrac3p") {return p, ""}
-		}
-		d := dep_get(.FFmpeg)
-		if strings.has_suffix(d.path, ".exe") && dep_get(.Wine).path != "" {
-			w := dep_get(.Wine).path
-			if ff := ffmpeg_ready(t, nil, w); ff != "" {return ff, w}
-		}
-		return "", ""
-	}
+ps3_ffmpeg :: proc(t: ^Task) -> string {
+	return ffmpeg_ready(t, ps3_ffmpeg_can) // (the launcher's own, unpacked again if gone; else another with ATRAC3plus)
 }
 // (a found FFmpeg: has the ATRAC3plus decoder and the AAC encoder)
 @(private = "file")
@@ -613,17 +599,13 @@ ps3_import_task :: proc(t: ^Task, path: string) {
 		}
 		if short {logf(t, "(The image is shorter than its disc, %.2f of %.2f GB, but the cutscenes are all in it.)", f64(d.size) / 1e9, f64(d.vol * d.raw) / 1e9)}
 	}
-	ff, wine := ps3_ffmpeg(t)
+	ff := ps3_ffmpeg(t)
 	if ff == "" {
 		log_line(t, tr("Needs FFmpeg with the ATRAC3plus decoder: install FFmpeg (Home > Requirements) and try again (the reason is above)."))
 		t.failed = true
 		return
 	}
-	wp :: proc(wine, p: string) -> string {return wine != "" ? win_path(p) : p}
-	if wine != "" {
-		if !wine_ready(t, wine, ff) {t.failed = true; return}
-		logf(t, "FFmpeg through Wine: %s", ff)
-	} else {logf(t, "FFmpeg: %s", ff)}
+	logf(t, "FFmpeg: %s", ff)
 
 	// every PS3 movie file's streams, and the PC movie each file is named for
 	Ps3_Stream :: struct {
@@ -861,7 +843,7 @@ ps3_import_task :: proc(t: ^Task, path: string) {
 			video := ""
 			if at, one := image_span(&d, df, off, size); one {
 				img := df.path != "" ? df.path : path
-				video = fmt.tprintf("subfile,,start,%d,end,%d,,:%s", at, at + size, wp(wine, img))
+				video = fmt.tprintf("subfile,,start,%d,end,%d,,:%s", at, at + size, img)
 			} else {
 				vtmp := pjoin({scratch, "picture.pamf"}, context.temp_allocator)
 				vf, err := os.open(vtmp, {.Write, .Create, .Trunc})
@@ -875,7 +857,7 @@ ps3_import_task :: proc(t: ^Task, path: string) {
 				}
 				os.close(vf)
 				if !ok {logf(t, "%s: cannot copy the PS3 stream out (is the disk full?)", base); failed += 1; all = false; continue}
-				video = wp(wine, vtmp)
+				video = vtmp
 			}
 			tmp := strings.concatenate({s.mp4, ".ps3.mp4"}, context.temp_allocator)
 			args := make([dynamic]string, context.temp_allocator)
@@ -883,13 +865,12 @@ ps3_import_task :: proc(t: ^Task, path: string) {
 			if info.has_audio {
 				// (the sound's start against the picture's, in seconds: before it is negative)
 				shift := info.v0 >= 0 && info.a0 >= 0 ? f64(info.a0 - info.v0) / 90000.0 : 0
-				append(&args, "-itsoffset", fmt.tprintf("%.6f", shift), "-i", wp(wine, oma), "-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "384k", "-ac", "6")
+				append(&args, "-itsoffset", fmt.tprintf("%.6f", shift), "-i", oma, "-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "384k", "-ac", "6")
 			} else {
 				append(&args, "-map", "0:v:0")
 			}
-			append(&args, "-c:v", "copy", "-movflags", "+faststart", "-f", "mp4", wp(wine, tmp))
+			append(&args, "-c:v", "copy", "-movflags", "+faststart", "-f", "mp4", tmp)
 			cmd := args[:]
-			if wine != "" {cmd = wine_cmd(wine, args[:])}
 			set_status(t, f32(ps3.done) / f32(max(ps3.total, 1)), "Cutscene %d of %d (%s): writing the MP4", ps3.stream_n, ps3.streams, base)
 			code, started := run(t, cmd, mode = .Quiet, on_line = proc(t: ^Task, line: string) {
 				if strings.has_prefix(line, "out_time_us=") {

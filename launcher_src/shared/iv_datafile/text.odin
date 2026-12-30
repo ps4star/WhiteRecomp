@@ -1,4 +1,4 @@
-// Reading and writing the data of a program: text files made of lines (data packs, settings, save files) and a small binary format of tagged chunks.
+// Reading and writing the data of a program: text files made of lines (data files, settings, save files) and a small binary format of tagged chunks.
 //
 // Text files. They are made of lines, one thing a line; blank lines and lines that start with # are notes. A line is one of two kinds:
 //   words   a first word that says what the line is, then words and numbers split by spaces or tabs (next_word, next_int, next_f32, next_bool)

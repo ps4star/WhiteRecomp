@@ -1,7 +1,7 @@
 // A first program on iv_system: opens a window, says which backend it got and why, and draws a few things until the window
 // is closed (or Esc is pressed, or `-frames N` frames have run: for a check without a person).
 //
-//   odin run iv_system/examples/hello -collection:shared=C:/Users/psivstar/Documents/proj/shared
+//   odin run iv_system/examples/hello -collection:shared=shared
 //   odin run iv_system/examples/hello -collection:shared=... -- -frames 60
 package main
 

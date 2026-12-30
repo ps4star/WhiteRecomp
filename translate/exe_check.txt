@@ -1,0 +1,8 @@
+const XrcRange xrc_hash_ranges[] = {
+	{0x01094000u, 23108142},
+	{0x0269e000u, 303104},
+	{0x02872000u, 137},
+	{0x02873000u, 91668},
+};
+const unsigned xrc_nhash_ranges = 4;
+const unsigned long long xrc_data_hash = 0x3d58a49963920f46ull;

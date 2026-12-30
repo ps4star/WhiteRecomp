@@ -1,0 +1,348 @@
+# Every program of a release is made here, on GitHub's machines, from this repository and the fixed, checked downloads of tools/*.sh.
+# Nothing is uploaded from anybody's own computer. No game file and no code made from one is used or stored: the launcher translates the
+# player's own copy of the game on the player's computer.
+#   a push or a pull request   builds the Windows and Linux launchers
+#   Actions > Launchers > Run workflow   builds the macOS one too; with a tag (v1.2.3) it then makes the release, as a draft:
+#   it is public only when the maintainer presses "Publish release"
+#   a push to the branch test-build   builds everything and publishes it as a pre-release "TEST, don't download" (tag test-<run>): no
+#   launcher announces it as an update, and "Latest" stays the last real release
+name: Launchers
+on:
+  push:
+    branches: [main, test-build]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v0.0.45 (empty: build only)"
+        required: false
+        default: ""
+permissions:
+  contents: read
+env:
+  TAG: ${{ github.ref == 'refs/heads/test-build' && format('test-{0}', github.run_number) || inputs.tag }}
+  ODIN_TAG: dev-2026-12
+  ODIN_SHA256: ba6a84b22abf05827792352b859a573ddca5c25c7fd1743ca9194609b11fec01
+  ODIN_WINDOWS_SHA256: d2eb99e47200927217e45a7be8de807178bf635111ff43041795290fa2ddaea8
+  LLVM_MINGW: 20261117
+  LLVM_MINGW_SHA256: "e7a15a49a2ea95e9f3d8a9d0cfabe5052a4b10fb4777cc54de5a8c27b64bb701"
+jobs:
+  check: # (a wrong tag stops before an hour of building)
+    runs-on: ubuntu-24.04
+    steps:
+      - if: inputs.tag != ''
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          printf '%s' "$TAG" | grep -qxE 'v[0-9]+(\.[0-9]+)*' || { echo "'$TAG' is no release tag"; exit 1; }
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "a release is made from main, not from $GITHUB_REF"; exit 1; }
+          ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > /dev/null 2>&1 || { echo "$TAG exists already: a fix gets a new tag"; exit 1; }
+  native: # the libraries this repository compiles for the Cross-Compile tab and FSR (kept between runs while their sources stay the same)
+    needs: check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: kept
+        with:
+          path: native
+          key: native-${{ hashFiles('tools/cross_build.sh', 'tools/native/**', 'runtime/vk_*.h', 'third_party/vulkan/**') }}
+      - name: Turnip, LSFG, FSR
+        if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y ninja-build flex bison glslang-tools lld llvm clang patch
+          pip install --break-system-packages 'meson==1.9.1' mako pyyaml
+          JOBS=$(nproc) sh tools/cross_build.sh turnip lsfg fsr_linux
+          mkdir -p native/cross/android_arm64 native/fsr
+          cp -r third_party/cross/android_arm64/turnip native/cross/android_arm64/
+          [ ! -d third_party/cross/android_arm64/lsfg ] || cp -r third_party/cross/android_arm64/lsfg native/cross/android_arm64/
+          cp third_party/fsr/*.so native/fsr/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: {name: native, path: native/, if-no-files-found: error, retention-days: 3}
+  ffmpeg: # the FFmpeg program each launcher carries (Convert Movies), from FFmpeg's and x264's sources (kept between runs while the script stays the same)
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {target: windows, os: ubuntu-22.04}
+          - {target: linux, os: ubuntu-22.04}
+          - {target: linux_arm64, os: ubuntu-22.04}
+    runs-on: ${{ matrix.os }}
+    steps: &ffmpeg_steps
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: kept
+        with:
+          path: third_party/ffmpeg_tool
+          key: ffmpeg-${{ matrix.target }}-${{ hashFiles('tools/ffmpeg_tool.sh') }}
+      - name: FFmpeg and x264
+        if: steps.kept.outputs.cache-hit != 'true'
+        env: {T: "${{ matrix.target }}"}
+        run: |
+          case $T in
+          macos) brew install nasm;;
+          *) sudo apt-get update; sudo apt-get install -y nasm lld llvm clang make;; esac
+          case $T in
+          windows)
+            M="llvm-mingw-$LLVM_MINGW-ucrt-ubuntu-22.04-x86_64"
+            curl -fsSL -o mingw.tar.xz "https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW/$M.tar.xz"
+            echo "$LLVM_MINGW_SHA256  mingw.tar.xz" | sha256sum -c -
+            tar xf mingw.tar.xz -C "$RUNNER_TEMP"; PATH="$RUNNER_TEMP/$M/bin:$PATH";;
+          linux_arm64) sh tools/fetch_deps.sh linux_arm64; sh tools/cross_deps.sh linux_arm64;; esac
+          JOBS=4 sh tools/ffmpeg_tool.sh "$T"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: {name: "ffmpeg-${{ matrix.target }}", path: third_party/ffmpeg_tool/, if-no-files-found: error, retention-days: 3}
+  ffmpeg_macos: # (on its own: GitHub is often short of Macs, and the other systems' launchers need not wait for one)
+    needs: check
+    strategy: {matrix: {include: [{target: macos}]}}
+    runs-on: macos-15-intel # (builds for both kinds of Mac; ARM Macs are the ones GitHub is short of. The last Intel image, there until autumn 2027: macos-latest works too)
+    steps: *ffmpeg_steps
+  crosspack: # (what the Cross-Compile tab needs, one ZIP per target: files of the release, not of the launchers)
+    needs: native
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: LLVM-MinGW (fixed version, checked)
+        run: |
+          M="llvm-mingw-$LLVM_MINGW-ucrt-ubuntu-22.04-x86_64"
+          curl -fsSL -o mingw.tar.xz "https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW/$M.tar.xz"
+          echo "$LLVM_MINGW_SHA256  mingw.tar.xz" | sha256sum -c -
+          tar xf mingw.tar.xz -C "$RUNNER_TEMP"; echo "$RUNNER_TEMP/$M/bin" >> "$GITHUB_PATH"; rm mingw.tar.xz
+      - run: sh tools/fetch_deps.sh linux_arm64
+      - run: sh tools/cross_deps.sh linux_arm64 windows_arm64 android_arm64 ios_arm64
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: {name: native, path: third_party/}
+      - run: sh tools/cross_pack.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: {name: cross-packs, path: third_party/cross_packs/, if-no-files-found: error}
+  launcher:
+    needs: [native, ffmpeg, crosspack]
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {target: windows, deps: windows_amd64}
+          - {target: linux, deps: linux_amd64}
+          - {target: linux_arm64, deps: linux_arm64}
+    steps: &launcher_steps
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Compilers (fixed versions, checked)
+        run: |
+          curl -fsSL -o odin.tar.gz "https://github.com/odin-lang/Odin/releases/download/$ODIN_TAG/odin-linux-amd64-$ODIN_TAG.tar.gz"
+          echo "$ODIN_SHA256  odin.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/odin" && tar xf odin.tar.gz -C "$RUNNER_TEMP/odin" --strip-components=1
+          M="llvm-mingw-$LLVM_MINGW-ucrt-ubuntu-22.04-x86_64"
+          curl -fsSL -o mingw.tar.xz "https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW/$M.tar.xz"
+          echo "$LLVM_MINGW_SHA256  mingw.tar.xz" | sha256sum -c -
+          tar xf mingw.tar.xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/odin" >> "$GITHUB_PATH"; echo "$RUNNER_TEMP/$M/bin" >> "$GITHUB_PATH"
+          rm odin.tar.gz mingw.tar.xz
+      - name: Third-party files
+        run: sh tools/fetch_deps.sh ${{ matrix.deps }} linux_arm64
+      - name: What the Cross-Compile tab and FSR need
+        run: sh tools/cross_deps.sh
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: {name: native, path: third_party/}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: {name: "ffmpeg-${{ matrix.target }}", path: third_party/ffmpeg_tool/}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: {name: cross-packs, path: third_party/cross_packs/}
+      - name: The bundle
+        run: sh tools/make_bundle.sh ${{ matrix.target }}
+      - name: The launcher (Linux)
+        if: startsWith(matrix.target, 'linux')
+        run: |
+          command -v ld.lld > /dev/null || sudo apt-get install -y lld
+          LAUNCHER_VERSION="$TAG" LAUNCHER_COMMIT="$(git rev-parse --short=7 HEAD)" sh tools/build_launcher.sh ${{ matrix.target }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: startsWith(matrix.target, 'linux')
+        with: {name: "launcher-${{ matrix.target }}", path: dist/, if-no-files-found: error}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # (this repository's sources and the third-party files: no game code)
+        if: matrix.target == 'windows' || matrix.target == 'macos'
+        with: {name: "bundle-${{ matrix.target }}", path: "launcher_src/bundle.bin\nlauncher_src/launcher_icon.res", if-no-files-found: error, retention-days: 1}
+  macbundle:
+    needs: [native, ffmpeg_macos, crosspack]
+    runs-on: ubuntu-22.04
+    strategy: {matrix: {include: [{target: macos, deps: darwin_arm64 darwin_amd64}]}}
+    steps: *launcher_steps
+  windows: # (Odin links Windows programs with Microsoft's linker: on a Windows runner)
+    needs: launcher
+    runs-on: windows-2022
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: {name: bundle-windows, path: launcher_src}
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+      - name: Odin (fixed version, checked)
+        run: |
+          curl -fsSL -o odin.zip "https://github.com/odin-lang/Odin/releases/download/$ODIN_TAG/odin-windows-amd64-$ODIN_TAG.zip"
+          echo "$ODIN_WINDOWS_SHA256  odin.zip" | sha256sum -c -
+          7z x -y -oodin odin.zip > /dev/null; rm odin.zip
+      - name: The launcher
+        run: LAUNCHER_VERSION="$TAG" LAUNCHER_COMMIT="$(git rev-parse --short=7 HEAD)" ODIN="$(dirname "$(find odin -name odin.exe | head -1)")/odin.exe" sh tools/build_launcher.sh windows
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: {name: launcher-windows, path: dist/, if-no-files-found: error}
+  macos: # both kinds of Mac (launcher_src/release.sh: Apple silicon and Intel, joined with lipo), with MoltenVK, SDL2 and Wine in the app. Not signed (no Developer ID)
+    needs: macbundle
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/test-build'
+    runs-on: macos-latest # (Apple silicon; a pinned version stops working when GitHub retires it)
+    env:
+      ODIN_COMMIT: 709b1cf510c95f4890976aae2f57e06e2efde230 # (the Odin the other launchers are built with)
+      MOLTENVK_VERSION: v1.4.2
+      # (1.4.1 and later need macOS 12: 1.4.0, the last for 10.15 on Intel and 11 on Apple silicon, goes in beside it as
+      # Frameworks/legacy/ -- release.sh MOLTENVK_LEGACY, used before macOS 12: mac_moltenvk_darwin.odin)
+      MOLTENVK_LEGACY_VERSION: v1.4.0
+      SDL2_VERSION: 2.32.8
+      # Wine carried in the app (Contents/Resources/wine): Gcenx's Wine Stable, a WoW64 build (32-bit Windows programs on
+      # Catalina and later; Rosetta 2 on Apple silicon), its SHA-256 pinned
+      WINE_URL: https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.0_1/wine-stable-11.0_1-macos-x64.tar.xz
+      WINE_SHA256: b50dc50ec7f41d58b115a6b685d4d1315ba3c797bd3aa0f49213f2703cb82388
+      WINE_LICENSE_URL: https://gitlab.winehq.org/wine/wine/-/raw/wine-11.0/COPYING.LIB
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {path: repo}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {repository: odin-lang/Odin, ref: "${{ env.ODIN_COMMIT }}", path: odin}
+      - name: Odin
+        run: |
+          brew install llvm@20
+          cd odin && ./build_odin.sh release
+          ./odin version
+      - name: MoltenVK and SDL2 (universal)
+        run: |
+          set -x # (each command in the log: a failure names its line)
+          mkdir -p deps && cd deps
+          curl -fsSL -o mvk.tar "https://github.com/KhronosGroup/MoltenVK/releases/download/$MOLTENVK_VERSION/MoltenVK-macos.tar"
+          tar xf mvk.tar
+          MVK=$(find . -path '*dylib/macOS/libMoltenVK.dylib' | head -1)
+          cp "$MVK" libMoltenVK.dylib
+          cp "$(find . -maxdepth 2 -name LICENSE | head -1)" MoltenVK_LICENSE
+          rm -rf MoltenVK mvk.tar
+          curl -fsSL -o mvk.tar "https://github.com/KhronosGroup/MoltenVK/releases/download/$MOLTENVK_LEGACY_VERSION/MoltenVK-macos.tar"
+          tar xf mvk.tar
+          cp "$(find . -path '*dylib/macOS/libMoltenVK.dylib' | head -1)" libMoltenVK_legacy.dylib
+          rm -rf MoltenVK mvk.tar
+          lipo -archs libMoltenVK_legacy.dylib
+          curl -fsSL -o sdl.dmg "https://github.com/libsdl-org/SDL/releases/download/release-$SDL2_VERSION/SDL2-$SDL2_VERSION.dmg"
+          hdiutil attach -nobrowse -readonly -mountpoint "$PWD/sdlmnt" sdl.dmg
+          ls -la sdlmnt
+          # (the framework and its license wherever the image keeps them: the license is not always inside it)
+          FW=$(find sdlmnt -maxdepth 3 -name SDL2.framework -type d | head -1)
+          [ -n "$FW" ] || { echo "no SDL2.framework in the SDL2 image"; exit 1; }
+          BIN="$FW/Versions/A/SDL2"; [ -f "$BIN" ] || BIN="$FW/SDL2"
+          cp -L "$BIN" libSDL2-2.0.0.dylib
+          LIC=$(find -L sdlmnt -type f \( -iname 'LICENSE*' -o -iname 'COPYING*' \) | head -1)
+          [ -n "$LIC" ] || { echo "no license file in the SDL2 image:"; find sdlmnt | head -50; exit 1; }
+          cp "$LIC" SDL2_LICENSE.txt
+          hdiutil detach sdlmnt
+          install_name_tool -id @rpath/libSDL2-2.0.0.dylib libSDL2-2.0.0.dylib
+          codesign --force --sign - libSDL2-2.0.0.dylib
+          lipo -archs libMoltenVK.dylib; lipo -archs libSDL2-2.0.0.dylib
+      - name: Wine
+        run: |
+          set -x
+          mkdir -p deps && cd deps
+          # (the asset renamed on its release since -- it was -osx64 until 2026-11-30: the one with the pinned sha256)
+          curl -fsSL -o wine.tar.xz "$WINE_URL" || {
+            T=${WINE_URL%/*}; T=${T##*/}
+            U=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/Gcenx/macOS_Wine_builds/releases/tags/$T" |
+              jq -r --arg d "sha256:$WINE_SHA256" '.assets[] | select(.digest == $d) | .browser_download_url' | head -1)
+            [ -n "$U" ] || { echo "no Wine archive with sha256 $WINE_SHA256 on Gcenx/macOS_Wine_builds $T"; exit 1; }
+            curl -fsSL -o wine.tar.xz "$U"
+          }
+          echo "$WINE_SHA256  wine.tar.xz" | shasum -a 256 -c -
+          tar xf wine.tar.xz
+          W="Wine Stable.app/Contents/Resources/wine"
+          [ -x "$W/bin/wine" ] || { echo "no bin/wine in the Wine archive"; exit 1; }
+          # (Gecko and Mono: not used -- the launcher runs Wine with mscoree and mshtml off -- 440 MB)
+          rm -rf "$W/share/wine/gecko" "$W/share/wine/mono"
+          mv "$W" wine
+          # (Wine's own MoltenVK, for Windows Vulkan programs -- the ones the launcher runs use none -- is built for macOS
+          # 11: the 1.4.0 one in its place, so that everything in the app runs on 10.15)
+          [ -f wine/lib/libMoltenVK.dylib ] && cp libMoltenVK_legacy.dylib wine/lib/libMoltenVK.dylib
+          rm -rf "Wine Stable.app" wine.tar.xz
+          xattr -cr wine || true
+          curl -fsSL -o WINE_LICENSE.txt "$WINE_LICENSE_URL"
+          du -sh wine
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: {name: bundle-macos, path: deps}
+      - name: Build
+        run: |
+          # (release.sh's layout: launcher/ and shared/ side by side, as in ff13decomp2)
+          mkdir -p work && cp -R repo/launcher_src work/launcher && mv work/launcher/shared work/shared
+          cp repo/README.md work/launcher/release/README.md # (publish.sh keeps it at the repo's root only)
+          cd work
+          LAUNCHER_VERSION="$TAG" LAUNCHER_COMMIT="$(git -C "$GITHUB_WORKSPACE/repo" rev-parse --short=7 HEAD)" \
+          ODIN="$GITHUB_WORKSPACE/odin/odin" BUNDLE="$GITHUB_WORKSPACE/deps/bundle.bin" \
+          MOLTENVK="$GITHUB_WORKSPACE/deps/libMoltenVK.dylib" MOLTENVK_LEGACY="$GITHUB_WORKSPACE/deps/libMoltenVK_legacy.dylib" MOLTENVK_LICENSE="$GITHUB_WORKSPACE/deps/MoltenVK_LICENSE" \
+          SDL2="$GITHUB_WORKSPACE/deps/libSDL2-2.0.0.dylib" SDL2_LICENSE="$GITHUB_WORKSPACE/deps/SDL2_LICENSE.txt" \
+          WINE="$GITHUB_WORKSPACE/deps/wine" WINE_LICENSE="$GITHUB_WORKSPACE/deps/WINE_LICENSE.txt" \
+            sh launcher/release.sh
+          # (ad-hoc signature: Apple silicon runs nothing unsigned)
+          codesign --force --deep --sign - dist/WhiteRecomp.app
+          rm -f dist/ff13-launcher-macos.zip
+          ditto -c -k --keepParent dist/WhiteRecomp.app "$GITHUB_WORKSPACE/WhiteRecompLauncher_macos.zip"
+          # (RecompLauncher's recomplauncher.json beside the app, at the zip's top -- a tag from before it has none)
+          J="$GITHUB_WORKSPACE/repo/launcher_src/release/recomplauncher.json"
+          if [ -f "$J" ]; then cp "$J" recomplauncher.json && zip -j "$GITHUB_WORKSPACE/WhiteRecompLauncher_macos.zip" recomplauncher.json; fi
+          ls -la "$GITHUB_WORKSPACE/WhiteRecompLauncher_macos.zip"
+      - name: The game compiles on both kinds of Mac
+        # (the launcher compiles the game on the player's Mac, and the maintainer has none: the runtime
+        # compiled here as an Intel Mac on macOS 10.15 and an Apple-silicon one would -- 12-04, an Intel Mac's first build
+        # failed in xrc_rt.c -- syntax only, with the launcher's flags; a failure stops the upload)
+        run: |
+          APP=$(ls -d work/dist/*.app | head -1)
+          EXE=$(ls "$APP/Contents/MacOS/" | head -1)
+          "$APP/Contents/MacOS/$EXE" --extract-src "$GITHUB_WORKSPACE/gsrc" | tail -3
+          S="$GITHUB_WORKSPACE/gsrc"; bad=0
+          for A in "-arch x86_64 -mmacosx-version-min=10.15 -march=x86-64-v2 -mrecip=none" "-arch arm64 -mmacosx-version-min=11.0 -mcpu=apple-m1"; do
+            for f in "$S"/runtime/*.c; do
+              [ -f "$f" ] || continue
+              clang $A -fsyntax-only -O2 -w -ffast-math -fno-associative-math -fno-reciprocal-math -fsigned-zeros -fno-finite-math-only -ffp-contract=off \
+                -DXRC_FRAME_LIMIT=60 -DXRC_NO_TOOLS -DXRC_VULKAN -I "$S/include" -I "$S/runtime" -I "$S/runtime/mimalloc/include" -include "$S/runtime/xrc_alloc.h" -I "$S/ffmpeg/include" -I "$S/vulkan/include" "$f" || { echo "::error::$f ($A)"; bad=1; }
+            done
+          done
+          exit $bad
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: {name: launcher-macos, path: WhiteRecompLauncher_macos.zip, if-no-files-found: error}
+  release:
+    needs: [launcher, windows, macos]
+    # (a test release may lack the Mac app when GitHub has no Mac to spare; a real release never)
+    if: >-
+      !cancelled() && needs.launcher.result == 'success' && needs.windows.result == 'success' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.tag != '' && needs.macos.result == 'success') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/test-build'))
+    runs-on: ubuntu-24.04
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: {pattern: "launcher-*", path: made}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: {name: cross-packs, path: packs}
+      - name: The release's files
+        run: |
+          N=WhiteRecomp; mkdir out; J=launcher_src/release/recomplauncher.json
+          cp made/launcher-windows/${N}Launcher_windows.exe made/launcher-linux/${N}Launcher_linux made/launcher-linux_arm64/${N}Launcher_linux_arm64 out/
+          if [ -f made/launcher-macos/${N}Launcher_macos.zip ]; then cp made/launcher-macos/${N}Launcher_macos.zip out/; elif [ "$GITHUB_REF" = refs/heads/test-build ]; then echo "::warning::no Mac app in this test release"; else echo "no Mac app"; exit 1; fi
+          chmod 755 out/${N}Launcher_linux*
+          for f in out/*Launcher_*; do case $f in *.zip) continue;; esac; grep -aqF "launcher-release $TAG g$(git rev-parse --short=7 HEAD)" "$f" || { echo "$f is not this release's"; exit 1; }; done
+          # (for RecompLauncher: each launcher with recomplauncher.json beside it)
+          for x in "windows-x64 windows.exe" "linux-x64 linux" "linux-arm64 linux_arm64"; do set -- $x
+            mkdir "t_$1"; cp "out/${N}Launcher_$2" "$J" "t_$1/"
+            if [ "$1" = windows-x64 ]; then (cd "t_$1" && zip -q "../out/$N-$TAG-$1.zip" ./*); else tar -C "t_$1" --owner=0 --group=0 --numeric-owner -czf "out/$N-$TAG-$1.tar.gz" "${N}Launcher_$2" recomplauncher.json; fi; done
+          while read -r k s n f; do echo "$s  packs/$f" | sha256sum -c -; cp "packs/$f" out/; done < packs/packs.txt # (the launchers know these sums)
+          (cd out && sha256sum * > SHA256SUMS.txt); cat out/SHA256SUMS.txt; ls -la out
+      - name: The test release (branch test-build)
+        if: github.ref == 'refs/heads/test-build'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          printf '%s\n' "**TEST, don't download.** An automatic test of the build on GitHub's machines, not a release: use the [latest release](https://github.com/$GITHUB_REPOSITORY/releases/latest)." > notes.md
+          gh release create "$TAG" --prerelease --latest=false --target "$GITHUB_SHA" --title "TEST, don't download ($TAG)" --notes-file notes.md out/*
+      - name: The release, as a draft
+        if: github.ref != 'refs/heads/test-build'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "$TAG" --notes-file launcher_src/release/NOTES.md out/*

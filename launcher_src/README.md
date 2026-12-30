@@ -1,22 +1,12 @@
 # WhiteRecomp launcher sources
 
 > **Playing the game? You don't need anything in this folder.** Download the launcher for your system from the
-> [Releases page](https://github.com/ps4star/WhiteRecomp/releases) (Linux ARM64, e.g. a Raspberry Pi:
-> `WhiteRecompLauncher_linux_arm64`), run it, and press **Build**: that compiles the game on your own computer.
-> The scripts here build the launchers themselves, on the maintainer's Windows PC (WSL); they cannot run elsewhere.
+> [Releases page](https://github.com/ps4star/WhiteRecomp/releases), run it, and press **Build**: that translates your copy of the
+> game and compiles it on your own computer.
 
-The launcher (Odin): `*.odin` here, with the `iv_*` libraries of `shared/` as the `shared` collection.
+The launcher (Odin): `*.odin` here, with the `iv_*` libraries of `shared/` as the `shared` collection. `translate*.odin` start the
+translator, which is in this folder too.
 
-It is built inside the ff13decomp2 project (it lives there as `launcher/`), because what the launcher
-carries -- its `bundle.bin`: the translated game code, the runtime, FFmpeg's libraries and the movie
-converter -- comes from that project's build:
-
-    sh launcher/publish.sh        # copies these sources into this repo; then commit and push
-    LAUNCHER_VERSION=vX.Y.Z sh launcher/build.sh all   # after the push: build/WhiteRecompLauncher_windows.exe and _linux,
-                                  # the release's version and commit (origin/main) in their window title
-    LAUNCHER_VERSION=vX.Y.Z sh launcher/build.sh linux_arm64   # build/WhiteRecompLauncher_linux_arm64
-    LAUNCHER_VERSION=vX.Y.Z sh launcher/build.sh macos         # build/bundle_macos.bin (GitHub's Mac runner builds that one)
-    sh launcher/publish.sh release vX.Y.Z   # uploads the launchers to a GitHub release (it checks each one's version and commit)
-
-`bundle.bin` is not in this repo (it is made per target by `tools/bundle`, and is embedded in the launchers).
-The launchers are on the repo's GitHub Releases, not in the repo.
+What the launcher carries is its `bundle.bin`: the runtime, the overrides, FFmpeg's libraries and the helper programs. It holds no code
+of the game. It is not in this repository; `tools/make_bundle.sh` makes it, and `tools/build_launcher.sh` builds the launcher with it.
+See "Building the launcher" in the [main README](../README.md).

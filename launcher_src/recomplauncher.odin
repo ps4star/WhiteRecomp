@@ -164,7 +164,6 @@ rl_own_find :: proc() {
 	if kept.airship {settings.airship = true} // (the page's Airship switch: its own files are among the mods)
 	b := strings.builder_make(context.temp_allocator)
 	hd_cfg_line(&b)
-	dp_cfg_lines(&b)
 	mods_cfg_line(&b)
 	bb_cfg_line(&b)
 	if p, ok := tl_chosen(settings); ok {fmt.sbprintf(&b, "XRC_LANGUAGE=%s\n", p.base)}
@@ -281,7 +280,6 @@ rl_cfg_fill :: proc(b: ^strings.Builder, s: Settings) {
 		put(b, "XRC_QUICK_SHIFT", "0")
 		put(b, "XRC_HARDCORE", "0")
 		put(b, "XRC_ACCESSORIZE", "0")
-		put(b, "XRC_PARADIGM_TUNE", "0")
 		put(b, "XRC_AIRSHIP", "0")
 	}
 	put(b, "XRC_FOV", "100")

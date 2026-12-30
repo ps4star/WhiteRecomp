@@ -945,10 +945,10 @@ Always these, whatever is plugged in
 	Toujours ceux-ci, quelle que soit la manette branchée
 Import the mod above for these icons (else the game's own)
 	Importez le mod ci-dessus pour ces icônes (sinon celles du jeu)
-Uncapped (VSync)
-	Illimité (VSync)
-The display's refresh rate (VSync on)
-	La fréquence de rafraîchissement de l'écran (VSync activée)
+Match display
+	Comme l'écran
+The display's refresh rate, with VSync on or off
+	La fréquence de rafraîchissement de l'écran, que VSync soit activée ou non
 Needs a display at least that fast (VSync on)
 	Nécessite un écran au moins aussi rapide (VSync activée)
 Game Options
@@ -1667,8 +1667,6 @@ Speech: battle calls, field talk and cutscene dialogue
 	1. Ouvrez la page de téléchargement (ci-dessous) et, sous Assets, téléchargez llvm-mingw-<date>-ucrt-x86_64.zip.
 2. Unzip it to a folder of your own, for example C:\llvm-mingw.
 	2. Décompressez-le dans un dossier de votre choix, par exemple C:\llvm-mingw.
-3. Press Choose clang.exe… and pick bin\clang.exe in that folder (clang.exe, not clang++.exe).
-	3. Cliquez sur « Choisir clang.exe… » et sélectionnez bin\clang.exe dans ce dossier (clang.exe, pas clang++.exe).
 Open Terminal and run:  xcode-select --install  and follow Apple's installer. Or download "Command Line Tools for Xcode" from Apple's page (below; it needs an Apple account) and install it. Then press Check again.
 	Ouvrez Terminal et exécutez :  xcode-select --install  puis suivez l'installation d'Apple. Ou téléchargez "Command Line Tools for Xcode" depuis la page d'Apple (ci-dessous ; un compte Apple est nécessaire) et installez-le. Puis cliquez sur « Vérifier à nouveau ».
 Install it in a terminal, then press Check again:
@@ -2253,8 +2251,6 @@ Game: %s (ready)
 	%d sur %d
  and the mod's ZIP
 	 et le ZIP du mod
-Airship / NG+
-	Aéronef / NG+
 Airship:
 	Aéronef :
 Once the Crystarium reaches stage 10, Orphan's Cradle's portals go to any Gran Pulse area; the F1 menu brings you back
@@ -2647,10 +2643,6 @@ The data folder was not moved
 	Le dossier de données n'a pas été déplacé
 It stays where it was: %s
 	Il reste à son emplacement : %s
-13-2 Paradigms:
-	Stratégies de 13-2 :
-Paradigms can be tuned as in XIII-2: Cross (-X, all on the leader's target) or Wide (-W, spread over the enemies). Main menu > Paradigms, customizing a paradigm: R3 / Page Down steps its tune
-	Les stratégies se règlent comme dans XIII-2 : Cross (-X, tous sur la cible du chef) ou Wide (-W, répartis sur les ennemis). Menu principal > Stratégies, en personnalisant une stratégie : R3 / Page suiv. change son réglage
 Off: the party's targeting as in the game
 	Non : le choix des cibles de l'équipe comme dans le jeu
 Hardcore Mode:
@@ -3057,18 +3049,6 @@ The game's threads on the core sharing the fastest core's clock (the Snapdragon 
 	Les threads du jeu sur le cœur qui partage la fréquence du plus rapide (le second cœur principal du Snapdragon 8 Elite) ; sinon Partagé
 No cores chosen: Android places every thread itself
 	Aucun cœur choisi : Android place lui-même chaque thread
-Data Packs
-	Packs de données
-Data Pack
-	Pack de données
-This is not a data pack.
-	Ce n'est pas un pack de données.
-This data pack was made by a newer launcher: update this one.
-	Ce pack de données vient d'un launcher plus récent : mettez celui-ci à jour.
-This data pack is for %s.
-	Ce pack de données est pour %s.
-This data pack is damaged (cut short, or changed by something else).
-	Ce pack de données est endommagé (tronqué ou modifié par autre chose).
 %d changed records are not in this game's data: kept at the end of their files.
 	%d entrées modifiées ne sont pas dans les données de ce jeu : elles sont gardées à la fin de leurs fichiers.
 Reading the game's battle data…
@@ -3083,28 +3063,18 @@ Could not write %s
 	Impossible d'écrire %s
 %s opened: %d files changed.
 	%s ouvert : %d fichiers modifiés.
-The data pack %s is gone.
-	Le pack de données %s a disparu.
-Compiling the data pack…
-	Compilation du pack de données…
-The data pack could not be compiled.
-	Le pack de données n'a pas pu être compilé.
 The game uses its own data.
 	Le jeu utilise ses propres données.
 The running game takes it at its next start.
 	Le jeu en cours le prendra à son prochain démarrage.
 Ready for the next start.
 	Prêt pour le prochain démarrage.
-%s: a new, empty data pack. Edit a file and save it.
-	%s : un nouveau pack de données vide. Modifiez un fichier et enregistrez-le.
 Saved. Compiling…
 	Enregistré. Compilation…
 Saved in %s. Turn on Use in Game to play with it.
 	Enregistré dans %s. Activez Utiliser en jeu pour jouer avec.
 Saved.
 	Enregistré.
-Save the data pack as
-	Enregistrer le pack de données sous
 Saved as %s.
 	Enregistré sous %s.
 Reading the folder…
@@ -3147,42 +3117,22 @@ Compiling…
 	Compilation…
 Turning it off…
 	Désactivation…
-On: the game plays with this data pack from its next start. Off: with its own data.
-	Activé : le jeu utilise ce pack de données dès son prochain démarrage. Désactivé : ses propres données.
 Open…
 	Ouvrir…
 Save As…
 	Enregistrer sous…
 Import Folder…
 	Importer un dossier…
-A new, empty data pack
-	Un nouveau pack de données vide
-Open a data pack file
-	Ouvrir un fichier de pack de données
-Choose a data pack
-	Choisissez un pack de données
-Save this data pack under another name
-	Enregistrer ce pack de données sous un autre nom
-Take over a folder of text files: the changed ones are put in this data pack
-	Reprendre un dossier de fichiers texte : ceux qui diffèrent vont dans ce pack de données
-Choose a folder of text files for the data pack
-	Choisissez un dossier de fichiers texte pour le pack de données
 (Vanilla)
 	(Vanilla)
-Open a data pack to play with it: this is the game's own data.
-	Ouvrez un pack de données pour jouer avec : ce sont ici les données propres au jeu.
 %s (used in the game)
 	%s (utilisé en jeu)
-The game's own data, read only. New or Save As… makes a data pack to edit.
-	Les données propres au jeu, en lecture seule. Nouvelle ou Enregistrer sous… crée un pack de données modifiable.
 Search the files
 	Rechercher dans les fichiers
 Nothing found
 	Rien trouvé
 Save
 	Enregistrer
-Save this file in the data pack (Ctrl+S; Ctrl+Shift+S: every edited file)
-	Enregistrer ce fichier dans le pack de données (Ctrl+S ; Ctrl+Maj+S : tous les fichiers modifiés)
 New File…
 	Nouveau fichier…
 A file of your own beside the game's, for new battles, groups or records
@@ -3191,8 +3141,6 @@ Delete File
 	Supprimer le fichier
 Undo Changes
 	Annuler les changements
-Take this file out of the data pack
-	Retirer ce fichier du pack de données
 Put the game's own text back in this file
 	Remettre le texte d'origine du jeu dans ce fichier
 Find in this file
@@ -3211,22 +3159,16 @@ Enemy Formations: which enemies a battle has and where they stand, which battle 
 	Formations d'ennemis : les ennemis d'un combat et leur place, le combat que lance un groupe sur le terrain, et l'emplacement des ennemis sur le terrain. De nouveaux combats, groupes et ennemis peuvent être ajoutés.
 Enemy Data: the enemies' stats, abilities, damage, statuses and AI.
 	Données des ennemis : caractéristiques, capacités, dégâts, altérations et IA des ennemis.
-Save (Ctrl+S) keeps the file in the data pack and, with Use in Game on, compiles it for the game. The game's own files never change.
-	Enregistrer (Ctrl+S) garde le fichier dans le pack de données et, si Utiliser en jeu est activé, le compile pour le jeu. Les fichiers du jeu ne changent jamais.
 Each file starts with what its words mean. Lines from # on are comments.
 	Chaque fichier commence par le sens de ses mots. Tout ce qui suit # est un commentaire.
 Save the edited files?
 	Enregistrer les fichiers modifiés ?
-%d files have changes that are not in the data pack yet.
-	%d fichiers ont des changements qui ne sont pas encore dans le pack de données.
 Don't Save
 	Ne pas enregistrer
 Delete this file?
 	Supprimer ce fichier ?
 Put the game's own text back?
 	Remettre le texte d'origine du jeu ?
-%s is taken out of the data pack.
-	%s sera retiré du pack de données.
 Every change in %s is undone.
 	Tous les changements de %s seront annulés.
 New file
@@ -3245,10 +3187,6 @@ Give it a name.
 	Donnez-lui un nom.
 Create
 	Créer
-(no folders or data packs here)
-	(aucun dossier ni pack de données ici)
-Click a data pack to open it.
-	Cliquez sur un pack de données pour l'ouvrir.
 %d battles and %d fields changed.
 	%d combats et %d zones modifiés.
 %d formation tables changed.
@@ -3285,3 +3223,105 @@ These buttons, whatever is connected: your imported icons go into the app
 	Ces boutons, quelle que soit la manette : vos icônes importées vont dans l'app
 Import the icons first (Features & Mods > Better Button Icons); until then the game's own
 	Importez d'abord les icônes (Fonctions et mods > Icônes de boutons améliorées) ; d'ici là, celles du jeu
+Translate
+	Traduire
+Translating the game's code
+	Traduction du code du jeu
+Translating the game's code (once for each game and launcher version; about 1 GB of memory) ...
+	Traduction du code du jeu (une fois par version du jeu et du launcher ; environ 1 Go de mémoire) ...
+The game's code: translated already.
+	Code du jeu : déjà traduit.
+The game's code: translated (%d files, %d changed)
+	Code du jeu : traduit (%d fichiers, %d modifiés)
+The C code: %s
+	Le code C : %s
+The launcher's own path is not known.
+	Le chemin du launcher lui-même est inconnu.
+The translation of bink2w32.dll has no table.
+	La traduction de bink2w32.dll n'a pas de table.
+The translation's %s stopped (%s %d).
+	La traduction de %s s'est arrêtée (%s %d).
+%s cannot be read: in Steam, Verify integrity of game files.
+	Impossible de lire %s : dans Steam, utilisez « Vérifier l'intégrité des fichiers du jeu ».
+Cannot write %s (is the disk full?).
+	Impossible d'écrire %s (le disque est-il plein ?).
+The game's program has other code than this launcher's tables are for (.text SHA-256 %s, expected %s).
+	Le programme du jeu contient un autre code que celui attendu par les tables de ce launcher (.text SHA-256 %s, attendu %s).
+The game's bink2w32.dll is not the one this launcher's tables are for (SHA-256 %s, expected %s).
+	La bink2w32.dll du jeu n'est pas celle attendue par les tables de ce launcher (SHA-256 %s, attendu %s).
+%s cannot be read.
+	Impossible de lire %s.
+takes Steam's DRM wrapper off a copy of the game's program, to translate its code
+	retire l'enveloppe DRM de Steam d'une copie du programme du jeu, pour traduire son code
+not here yet: the first Build downloads it
+	pas encore là : la première compilation le télécharge
+Download Steamless
+	Télécharger Steamless
+Downloading Steamless
+	Téléchargement de Steamless
+Downloading Steamless %s (atom0s's, its license: CC BY-NC-ND 4.0) from %s
+	Téléchargement de Steamless %s (d'atom0s, licence : CC BY-NC-ND 4.0) depuis %s
+Downloading Steamless failed (curl code %d): no internet connection, or a firewall, proxy or antivirus blocked it.
+	Le téléchargement de Steamless a échoué (code curl %d) : pas de connexion Internet, ou un pare-feu, un proxy ou un antivirus l'a bloqué.
+The download is not the Steamless release expected (its SHA-256 differs): it was not used.
+	Le fichier téléchargé n'est pas la version de Steamless attendue (son SHA-256 est différent) : il n'a pas été utilisé.
+Steamless's ZIP cannot be read: it was deleted. Try again.
+	Le ZIP de Steamless est illisible : il a été supprimé. Réessayez.
+Steamless's ZIP holds an unexpected path (%s): not unpacked.
+	Le ZIP de Steamless contient un chemin inattendu (%s) : il n'a pas été décompressé.
+Steamless's ZIP has no Steamless.CLI.exe.
+	Le ZIP de Steamless ne contient pas Steamless.CLI.exe.
+There is no curl on this computer to download Steamless with. Download it yourself, and unpack its ZIP into the folder named in the log.
+	Il n'y a pas de curl sur cet ordinateur pour télécharger Steamless. Téléchargez-le vous-même et décompressez son ZIP dans le dossier indiqué dans le journal.
+Taking Steam's DRM wrapper off a copy of the program
+	Retrait de l'enveloppe DRM de Steam d'une copie du programme
+Steam's DRM wrapper: taken off a copy (deleted again after the translation).
+	Enveloppe DRM de Steam : retirée d'une copie (supprimée après la traduction).
+Steamless made no unwrapped program (%s %d).
+	Steamless n'a pas produit de programme sans enveloppe (%s %d).
+(It needs the .NET Framework 4.5.2 or later: Windows 10 and 11 have it. An antivirus may also have stopped it.)
+	(Il lui faut .NET Framework 4.5.2 ou plus récent : Windows 10 et 11 l'ont. Un antivirus peut aussi l'avoir arrêté.)
+it runs with Mono, which is not installed: needed for Build
+	il fonctionne avec Mono, qui n'est pas installé : nécessaire pour compiler
+Steamless runs with Mono here, and Mono is not installed: Home > Steamless installs it. Then Build again.
+	Steamless fonctionne ici avec Mono, et Mono n'est pas installé : Accueil > Steamless l'installe. Relancez ensuite la compilation.
+Install Mono (%s)
+	Installer Mono (%s)
+Install Mono (Homebrew)
+	Installer Mono (Homebrew)
+Install Mono (www.mono-project.com)
+	Installer Mono (www.mono-project.com)
+Download Steamless %s from the page below and unzip it into this folder, then add an empty text file named unpacked.txt there and press Check again:
+	Téléchargez Steamless %s depuis la page ci-dessous et décompressez-le dans ce dossier, puis créez-y un fichier texte vide nommé unpacked.txt et appuyez sur Vérifier à nouveau :
+Not enough room: the translation and the Build need about %.1f GB free on the disk of %s, and there are %.1f GB. Free some space and Build again.
+	Pas assez de place : la traduction et la compilation nécessitent environ %.1f Go libres sur le disque de %s, et il y en a %.1f. Libérez de l'espace et relancez la compilation.
+Compiling the movie converter (once)
+	Compilation du convertisseur de vidéos (une seule fois)
+The movie converter: compiled (%s)
+	Le convertisseur de vidéos : compilé (%s)
+The movie converter could not be compiled; the game is not affected. Convert Movies tries again.
+	Le convertisseur de vidéos n'a pas pu être compilé ; le jeu n'est pas concerné. « Convertir les vidéos » réessaiera.
+runs the Windows tools some mods need (HD textures, HD models)
+	exécute les outils Windows dont certains mods ont besoin (textures HD, modèles HD)
+not found (only some mods need it)
+	introuvable (seuls certains mods en ont besoin)
+not found: install Proton in Steam (only some mods need it)
+	introuvable : installez Proton dans Steam (seuls certains mods en ont besoin)
+Install Wine from your system's package manager or the page below, then press Check again. (Only some mods need it.)
+	Installez Wine avec le gestionnaire de paquets de votre système ou depuis la page ci-dessous, puis cliquez sur « Vérifier à nouveau ». (Seuls certains mods en ont besoin.)
+Downloading the files for %s (%d MB)
+	Téléchargement des fichiers pour %s (%d Mo)
+Downloading the files for %s (%d MB, only the first time) from %s
+	Téléchargement des fichiers pour %s (%d Mo, seulement la première fois) depuis %s
+Downloading the files for %s failed (curl code %d): no internet connection, or a firewall, proxy or antivirus blocked it. You can also download %s from the releases page yourself and put it beside the launcher.
+	Le téléchargement des fichiers pour %s a échoué (code curl %d) : pas de connexion Internet, ou un pare-feu, un proxy ou un antivirus l'a bloqué. Vous pouvez aussi télécharger %s vous-même depuis la page des versions et le placer à côté du launcher.
+There is no curl on this computer to download the files for %s with. Download %s from the releases page yourself and put it beside the launcher.
+	Il n'y a pas de curl sur cet ordinateur pour télécharger les fichiers pour %s. Téléchargez %s vous-même depuis la page des versions et placez-le à côté du launcher.
+The download is not the file expected (its SHA-256 differs): it was not used. Try again.
+	Le téléchargement n'est pas le fichier attendu (son SHA-256 est différent) : il n'a pas été utilisé. Réessayez.
+The files for %s could not be unpacked: %s
+	Les fichiers pour %s n'ont pas pu être décompressés : %s
+Unpacking the files (%d of %d)
+	Décompression des fichiers (%d sur %d)
+Cannot delete the old files in %s.
+	Impossible de supprimer les anciens fichiers dans %s.

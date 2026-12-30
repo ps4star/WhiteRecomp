@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the game's theme: fullscreen, and the window drawn into the display cutout on the short edges (a punch-hole camera at
+     the left in landscape); without it the window began right of the cutout and the touch controls' bottom left
+     corner ("E") was ~90 px from the screen's edge -->
+<resources>
+  <style name="GameTheme" parent="@android:style/Theme.NoTitleBar.Fullscreen">
+    <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    <!-- (2026-12-17) black wherever no picture is: the window's background, and the system bars while a swipe shows them
+         (xrc_android.c sb_hide, immersive: a Nova phone kept a white navigation bar over the whole game) -->
+    <item name="android:windowBackground">@android:color/black</item>
+    <item name="android:navigationBarColor">@android:color/black</item>
+    <item name="android:statusBarColor">@android:color/black</item>
+    <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+  </style>
+</resources>

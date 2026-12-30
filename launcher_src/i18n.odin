@@ -128,7 +128,7 @@ fonts_make :: proc(g: ^Gui) {
 	g.small = mk(g, font_src.regular, 12)
 	g.bold = mk(g, font_src.semibold, 14)
 	g.big = mk(g, font_src.semibold, 20)
-	g.mono = mk(g, font_src.mono, 13) // (the Data Packs tab's editor)
+	g.mono = mk(g, font_src.mono, 13)
 	if g.mono != nil {g.mono.kerning = nil}
 }
 

@@ -497,11 +497,6 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		if on, ch := toggle(g, ctrl, settings.quick_shift, active); ch {settings.quick_shift = on; changed = true}
 		note_text(g, settings.quick_shift ? "Every paradigm shift is the short one, the first of a battle too" : "Off: a battle's first paradigm shift plays the long cinematic, as in the game", note, DIM)
 	}
-	if PREVIEW { // (XRC_PARADIGM_TUNE=1 in the .cfg: ovr_game.c px_* -- XIII-2's Normal / Cross / Wide paradigms; live, also in the F1 menu; experimental: dev launchers only, version.odin PREVIEW)
-		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "13-2 Paradigms:")
-		if on, ch := toggle(g, ctrl, settings.paradigm_tune, active); ch {settings.paradigm_tune = on; changed = true}
-		note_text(g, settings.paradigm_tune ? "Paradigms can be tuned as in XIII-2: Cross (-X, all on the leader's target) or Wide (-W, spread over the enemies). Main menu > Paradigms, customizing a paradigm: R3 / Page Down steps its tune" : "Off: the party's targeting as in the game", note, DIM)
-	}
 	{ // (XRC_ACCESSORIZE=1 in the .cfg: ovr_game.c acz_* -- live, also in the F1 menu; issue #58)
 		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Accessorize:")
 		if on, ch := toggle(g, ctrl, settings.accessorize, active); ch {settings.accessorize = on; changed = true}
@@ -514,7 +509,7 @@ draw_features :: proc(g: ^Gui, w: ^platform.Window, r: ui.Rect) {
 		if n, ch := dropdown(g, "hardcore", ctrl, modes[:], clamp(settings.hardcore, 0, 2), active = active); ch {settings.hardcore = n; changed = true}
 		note_text(g, settings.hardcore == 1 ? "A Game Over goes straight to the title, and a battle cannot be retried from the pause menu" : settings.hardcore == 2 ? "Any party member KO'd goes straight to the title, even mid-battle, and a battle cannot be retried from the pause menu" : "Off: a Game Over offers Restart, as in the game", note, settings.hardcore > 0 ? TEXT : DIM)
 	}
-	section(g, oi, &row, &first, "Airship (EXPERIMENTAL, MAY CRASH)") // (12-07: the user's wording -- chapter visits not proven everywhere. 12-10: "/ NG+" dropped: the title's NEW GAME PLUS is held out of releases, ovr_game.c XRC_TITLE_PREVIEW)
+	section(g, oi, &row, &first, "Airship (EXPERIMENTAL, MAY CRASH)") // (12-07: the user's wording -- chapter visits not proven everywhere., ovr_game.c XRC_TITLE_PREVIEW)
 	{ // (after the game is finished: XRC_AIRSHIP=1 in the .cfg -- ovr_game.c as_*; off by default)
 		ctrl, note := next_row(g, oi, &row, &first, row_h, label_w, ctrl_w, "Airship:")
 		if on, ch := toggle(g, ctrl, settings.airship, active); ch {settings.airship = on; changed = true}

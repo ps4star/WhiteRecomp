@@ -31,11 +31,11 @@ The `WhiteRecomp-vN-windows-x64.zip`, `-linux-x64.tar.gz` and `-linux-arm64.tar.
 ## Quick start
 
 1. **Start the launcher.** It finds the game through Steam. If it doesn't, press **Browse…** and pick the `FINAL FANTASY XIII` folder (the one containing `white_data`).
-2. **Install what it says is missing.** Usually that's just a C compiler. The launcher offers to install one, and asks for administrator permission only for an install that needs it.
+2. **Install what it says is missing.** Usually that's just a C compiler. The launcher offers to install one, and asks for administrator permission only for an install that needs it. It also offers to download [Steamless](https://github.com/atom0s/Steamless): the Steam version's program is wrapped, and the translator needs it unwrapped. That is done on a temporary copy, which is deleted afterwards. On Linux and macOS, Steamless runs with [Mono](https://www.mono-project.com): the same button installs that first (Linux: your package manager; macOS: Homebrew).
 3. **Options** (optional). See [Options](#options) below.
-4. **Build.** This compiles the game, which takes a few minutes. The result is `WhiteRecomp.exe` (Linux: `WhiteRecomp`) beside the launcher, with `WhiteRecomp.cfg` next to it, which records where your game and saves are.
+4. **Build.** This first translates your copy of the game to C (your game folder is only read, never changed), then compiles it, which takes a few minutes. The result is `WhiteRecomp.exe` (Linux: `WhiteRecomp`) beside the launcher, with `WhiteRecomp.cfg` next to it, which records where your game and saves are.
 5. **Run** starts the game. You can also start `WhiteRecomp.exe` directly.
-6. **Cutscenes** play straight from the game's own movie files when **Cutscene Files** is set to **Bink2** ([Options > Cutscenes](#cutscenes)); nothing to convert. Or, for MP4: **Convert Movies** (on Linux and macOS it needs Wine) converts the game's cutscenes to MP4, once. There are about 7 hours of them (English and Japanese), so it takes a while, but it can be stopped and resumed.
+6. **Cutscenes** play straight from the game's own movie files when **Cutscene Files** is set to **Bink2** ([Options > Cutscenes](#cutscenes)); nothing to convert. Or, for MP4: **Convert Movies** converts the game's cutscenes to MP4, once. There are about 7 hours of them (English and Japanese), so it takes a while, but it can be stopped and resumed.
 7. **Discard Movies** (optional, MP4 only). Once the MP4s exist, this frees about 40 GB by cutting the original movie files down. Bink2 then can't be used any more.
 
 **The launcher's language:** the drop-down at the top right of its window (English, 日本語, 繁體中文, 简体中文, 한국어, Русский, Deutsch, Français, Español, Português (Brasil), Italiano, Polski). It changes only the launcher's own text; the game's language is under [Features & Mods > Language](#language).
@@ -56,7 +56,9 @@ A **Build** compiles only what changed since the last one, so a second Build is 
   - **Steam Deck (SteamOS):** SteamOS removes the C headers from its system, so Clang alone can't build anything. The launcher's **Install it for me** unlocks SteamOS's read-only system, installs Clang and puts the headers back (it asks for your password: set one first with `passwd` in Konsole if you haven't). A SteamOS update undoes this; press Install it for me again afterwards.
 - **A GPU with Vulkan** (1.0 or newer; 1.3 is best). On Vulkan 1.3, or 1.1 and 1.2 with dynamic rendering, the game draws as it always has. An older driver (every Vulkan 1.0 one, and many older Android phones) gets the same picture through classic render passes.
 - **SDL2 (Linux):** the launcher's window and the game both use it, on Wayland or X11. Most desktops already have it, but not all (a fresh Xubuntu does not). When it is missing, the launcher says so in a dialog when it starts and offers to install it (it asks for your password); or install `libsdl2-2.0-0` (Ubuntu, Debian), `SDL2` (Fedora) or `sdl2` (Arch) yourself. The macOS app carries its own.
-- **Movies:** the converter is a 32-bit Windows program that uses the game's own Bink DLL. On Linux (x86-64) and macOS it runs through **Wine**, which must run 32-bit programs (Wine 9 or later; on Debian and Ubuntu also `wine32`). **On macOS, Wine comes inside WhiteRecomp.app**: nothing to install (on Apple silicon Macs it needs Rosetta 2, which the Requirements list offers to install). The Requirements list finds Wine and can install it. With no Wine installed, it uses the Wine inside one of Steam's **Proton** versions (from any Steam library, including a microSD card, and custom ones such as GE-Proton). On a **Steam Deck** that is the way: SteamOS's system partition is read-only and too small for Wine's packages, so the launcher does not offer to install them there. If no Proton is installed, install one in Steam (Library, search "Proton"). The launcher brings the FFmpeg program it needs (the Windows one, for Wine), and gives Wine a folder of its own in the launcher's data folder, so your own Wine setup isn't touched. On ARM64 Linux, convert on another PC. Playing converted movies needs no FFmpeg program, because the game has FFmpeg's libraries built in.
+- **Steamless** (all systems), and on Linux and macOS **Mono** to run it: both are offered by the launcher, on the Home tab. Without them the game's program cannot be translated. By hand on Ubuntu and Debian: `sudo apt install mono-runtime libmono-microsoft-csharp4.0-cil curl`.
+- **Movies:** nothing to install. The first **Build** also makes the movie converter, a program for your system, from the game's own `bink2w32.dll`; the FFmpeg program it encodes with comes with the launcher.
+- **Wine** (Linux and macOS, optional): only for mods whose tools are Windows programs (HD Textures, HD Models+, Body Sculpting). **On macOS, Wine comes inside WhiteRecomp.app** (on Apple silicon Macs it needs Rosetta 2, which the Requirements list offers to install). On Linux the Requirements list finds Wine and can install it. With no Wine installed, it uses the Wine inside one of Steam's **Proton** versions (from any Steam library, including a microSD card, and custom ones such as GE-Proton). On a **Steam Deck** that is the way: SteamOS's system partition is read-only and too small for Wine's packages. If no Proton is installed, install one in Steam (Library, search "Proton"). The launcher gives Wine a folder of its own, so your own Wine setup isn't touched.
 - **Steam achievements and overlay (Windows, Linux):** have Steam running and signed in when you start the game. See [Steam Integration](#steam-integration).
 
 ## macOS
@@ -630,18 +632,69 @@ The **Input Map** tab changes which controller button or key presses each of the
 ## What the download contains
 
 - **The launcher program.** Packed inside it are:
-  - **The translated game code:** C source files generated from the game program and compiled on your computer.
-  - **The runtime those sources run on:** C sources for memory, threads, files, graphics (Vulkan), sound and movies.
+  - **The translator (XRC):** it turns the program of your own copy of the game into C source files on your computer, as the first step of **Build**. No code of the game is in the download.
+  - **The runtime the translated sources run on:** C sources for memory, threads, files, graphics (Vulkan), sound and movies.
   - **FFmpeg's libraries** (libavformat, libavcodec, libswresample, libavutil; LGPL 2.1 or later), which the game is linked with to play the movies.
   - **For the Cross-Compile tab:** Linux ARM64's system headers and libraries (from Ubuntu's packages) and FFmpeg's libraries for Linux ARM64; Android's system headers and link libraries for API 29, Clang's runtime for ARM64 Android and the NativeActivity glue (from the Android NDK: Apache 2.0, BSD, the Linux headers' GPL-2.0 with the syscall exception; their `NOTICE` is extracted with them), and the APK's compiled manifest.
-  - **On Windows, the movie converter:** a 32-bit Windows program.
+  - **The movie converter's sources:** on the first **Build** the launcher turns your game's own `bink2w32.dll` into a small converter program for your system. **Clear Cache** deletes it, and the next Build makes it again.
   - **On Windows, the Steam achievements helper:** a small 32-bit Windows program that loads your install's own Steam files (`sgw.dll` and `steam_api.dll`), since the 64-bit game can't. Nothing of Valve's is included.
-  - **On Windows, the FFmpeg program it encodes with** (`ffmpeg.exe`, GPL 3). It's a separate program; see `THIRD_PARTY_LICENSES.txt`.
+  - **An FFmpeg program** (GPL 2 or later, with x264) for **Convert Movies**. It's a separate program; see `THIRD_PARTY_LICENSES.txt`.
 - **`THIRD_PARTY_LICENSES.txt`:** the licenses of the libraries and fonts in the launcher, and of FFmpeg, with where to get its source and how to use your own build of it.
 
 ## Building the launcher
 
-The launcher's sources are in [`launcher_src/`](launcher_src/). It's written in [Odin](https://odin-lang.org/) and is built inside the main decompilation project, because the bundle it carries (the translated code, the runtime and the tools) comes from that project's build. See [`launcher_src/README.md`](launcher_src/README.md).
+Everything the launcher is made from is in this repository; no file of the game is needed to build it. It's written in [Odin](https://odin-lang.org/).
+
+| Folder | What it holds |
+| --- | --- |
+| `launcher_src/` | the launcher, with the translator (XRC) |
+| `runtime/`, `include/` | the C sources the translated game runs on |
+| `overrides/` | functions written by hand in place of translated ones |
+| `gen_edits/`, `translate/` | corrections made to the translated code, and the check of the game's program |
+| `pgo/` | the profile for Profile-Guided Optimization, recorded while playing: function addresses and counts |
+| `tools/` | the scripts below, the movie converter and the Steam achievements helper |
+
+On Linux it needs:
+
+- `git`, `curl`, `unzip`, `xz`, `clang`, `lld`, `llvm`, `make` and `nasm` (Ubuntu, Debian: `sudo apt install git curl unzip xz-utils clang lld llvm make nasm`)
+- [Odin](https://github.com/odin-lang/Odin/releases), with its `odin` in PATH
+- [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw/releases) (the `ucrt-ubuntu-22.04-x86_64` archive), with its `bin` folder in PATH: it builds the Steam achievements helper and the Windows launcher's FFmpeg
+
+The versions used are at the top of `.github/workflows/launchers.yml`. Then, in the repository's folder:
+
+```sh
+sh tools/fetch_deps.sh linux_amd64   # third-party files, at fixed versions, checked
+sh tools/ffmpeg_tool.sh linux        # the FFmpeg program for Convert Movies, from its sources
+sh tools/make_bundle.sh linux        # what the launcher carries
+sh tools/build_launcher.sh linux     # dist/
+```
+
+For the Windows launcher, run the first three on Linux too (WSL will do), with `windows_amd64`, `windows` and `windows`. Then copy the folder, with what they made in `launcher_src/`, to Windows, where these are needed: [Git for Windows](https://git-scm.com) (its Git Bash runs the script), [Odin](https://github.com/odin-lang/Odin/releases) with `odin.exe` in PATH, and Visual Studio or its Build Tools with "Desktop development with C++" (Odin links with Microsoft's linker). In Git Bash, in that folder:
+
+```sh
+sh tools/build_launcher.sh windows   # dist/
+```
+
+Optional, on Linux before `make_bundle.sh`: the files for the launcher's **Cross-Compile** tab (Android, Linux ARM64, Windows ARM64, iOS) and AMD's FSR library for Windows. They need `make` and `dpkg-deb` too:
+
+```sh
+sh tools/fetch_deps.sh linux_arm64
+sh tools/cross_deps.sh               # about 900 MB of downloads
+```
+
+`sh tools/cross_build.sh` compiles the rest of our releases' libraries: `turnip` (Mesa's driver for Qualcomm GPUs, a big build), `lsfg` (frame generation on Android), `fsr_linux` (FSR on Linux). What each needs is at the top of the script.
+
+Without them the launcher works the same otherwise, and the tab says that it carries no files for the system you chose. The Android part comes from Google's NDK and build tools: downloading them means accepting Google's licence for them.
+
+The Linux ARM64 launcher is built on x86-64 Linux as well, with `lld` installed and after the two commands above: `sh tools/ffmpeg_tool.sh linux_arm64`, `sh tools/make_bundle.sh linux_arm64`, then `sh tools/build_launcher.sh linux_arm64`.
+
+GitHub Actions does all of this in `.github/workflows/launchers.yml`, and every release is made there: no program in it was built on, or uploaded from, anybody's own computer. Nothing in the launchers is compressed or packed, so antivirus programs can look into them. Each release lists its files' SHA-256.
+
+## License
+
+The code written for this project (the launcher, the translator, the runtime, the hand-written overrides, the tools and the scripts) is in the public domain under the [Unlicense](LICENSE). Third-party parts keep their own licenses: see [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).
+
+No rights in the games are given: FINAL FANTASY XIII, its program, data, names and trademarks belong to Square Enix.
 
 ## Thanks
 
